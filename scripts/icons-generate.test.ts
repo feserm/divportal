@@ -65,7 +65,7 @@ describe('no hand-drawn icon', () => {
     const allowed = new Set([
       'apps/web/src/lib/components/Icon.svelte',
       'packages/ui-kit/src/Icon.svelte',
-      'modules/kpi-analytics/ui/Sparkline.svelte',
+      'modules/analysis-gwas/ui/Sparkline.svelte',
     ]);
     const offenders = ['modules', 'packages', 'apps/web/src']
       .flatMap((dir) => walk(join(root, dir)))

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { fieldsOf, merged, problemsOf } from './widget-settings.ts';
 
 // What `z.toJSONSchema(…, { io: 'input' })` writes for a widget's configuration: `service` and `category` are not
-// fields the form knows (they were Scorpion's KPI filter, ADR-0002), so it leaves them to the widget.
+// fields the form knows (they were a filter of the upstream project's domain widgets, DivPortal ADR-0002), so it leaves them to the widget.
 const trends = {
   type: 'object',
   properties: {

@@ -10,7 +10,7 @@ describe('isBelow', () => {
     ['/admin/users', '/admin/users', false],
     ['/admin/users-old', '/admin/users', false],
     ['/admin/users/:id', '/admin/users', true],
-    ['/services', '/', false],
+    ['/studies', '/', false],
     ['/', '/', false],
     ['/admin', '/admin/users', false],
   ];
@@ -22,17 +22,17 @@ describe('isBelow', () => {
 describe('currentId', () => {
   const items = [
     entry('home', '/'),
-    entry('services', '/services'),
-    entry('impact', '/services/evaluate'),
+    entry('studies', '/studies'),
+    entry('results', '/studies/results'),
     entry('users', '/admin/users', 'admin'),
     entry('pending', '/admin/users/pending', 'admin'),
   ];
   const cases: [string | undefined, string | undefined][] = [
     ['/', 'home'],
-    ['/services', 'services'],
-    ['/services/:slug', 'services'],
-    ['/services/evaluate', 'impact'],
-    ['/services/evaluate/detail', 'impact'],
+    ['/studies', 'studies'],
+    ['/studies/:id', 'studies'],
+    ['/studies/results', 'results'],
+    ['/studies/results/detail', 'results'],
     ['/admin/users', 'users'],
     ['/admin/users/:id', 'users'],
     ['/admin/users/pending', 'pending'],
@@ -50,14 +50,14 @@ describe('rowsOf', () => {
     const rows = rowsOf([
       entry('profile', '/profile', 'account'),
       entry('inbox', '/inbox', 'account'),
-      entry('organisations', '/account/organisations', 'account'),
+      entry('collections', '/account/collections', 'account'),
       entry('notifications', '/profile/notifications', 'account'),
     ]);
     expect(rows.map((row) => [row.item.id, row.depth])).toEqual([
       ['profile', 0],
       ['notifications', 1],
       ['inbox', 0],
-      ['organisations', 0],
+      ['collections', 0],
     ]);
   });
 

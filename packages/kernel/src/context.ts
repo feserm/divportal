@@ -14,7 +14,7 @@ import type { z } from 'zod';
  * Public service objects by module id. Each module's `public.ts` adds its own entry:
  *
  *     declare module '@scorpion/kernel' {
- *       interface ModuleServices { 'kpi.ingestion': IngestionService }
+ *       interface ModuleServices { 'brapi.germplasm': IngestionService }
  *     }
  */
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type

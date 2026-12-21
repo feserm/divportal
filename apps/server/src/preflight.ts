@@ -1,5 +1,5 @@
 // The CORS step with the methods of the path asked about (M10 sprint 2). `cors()` answers a preflight with one list of methods; given the
-// methods of the whole v1 surface, `OPTIONS /api/v1/providers` would claim `POST` the day `POST /api/v1/measurements` exists. This builds
+// methods of the whole v1 surface, `OPTIONS /api/v1/programs` would claim `POST` the day `POST /api/v1/collections` exists. This builds
 // one `cors()` per distinct list of methods and picks by the path: the methods of the routes whose path matches, else (a path no route has)
 // the methods of the whole surface, as before. It lives beside `app.ts` and changes nothing in `pipeline/`: `cors()` is used as it is.
 import type { MiddlewareHandler } from 'hono';

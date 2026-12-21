@@ -68,9 +68,9 @@
     label: 'Licence',
     options: [option('MIT'), option('Apache-2.0'), option(':none', 'Unknown')],
   };
-  const kpiSet: Facet = {
-    id: 'kpi-set',
-    label: 'KPI set',
+  const trait: Facet = {
+    id: 'trait-set',
+    label: 'Trait set',
     options: [option('core', 'Core'), option('extended', 'Extended')],
   };
   const topic: Facet = {
@@ -85,7 +85,7 @@
 
   const lists: Facet[] =
     set === '6'
-      ? [consortium, stage, provider, licence, kpiSet, topic]
+      ? [consortium, stage, provider, licence, trait, topic]
       : set === '300'
         ? [provider, stage]
         : set === 'range'

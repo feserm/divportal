@@ -59,10 +59,10 @@ export async function browserState(page: Page): Promise<string> {
   return JSON.stringify({ storage, cookies });
 }
 
-/** Opens the reference and waits until Scalar has drawn the routes. */
+/** Opens the reference and waits until Scalar has drawn the document (its title; there is no v1 route yet). */
 export async function openReference(page: Page, at: (path: string) => string): Promise<void> {
   await page.goto(at('/docs/reference'));
-  await expect(page.getByRole('link', { name: 'List the providers' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Public API' }).first()).toBeVisible();
 }
 
 /**

@@ -203,7 +203,7 @@ describe('the token routes', () => {
       ['an empty scope list', { name: 'a', scopes: [] }],
       ['an empty name', { name: '', scopes: GOOD }],
       ['an unknown scope shape', { name: 'a', scopes: ['superuser'] }],
-      ['a legacy scope', { name: 'a', scopes: ['read:kpi'] }],
+      ['a legacy scope', { name: 'a', scopes: ['read:germplasm'] }],
       ['a permission that no module declares', { name: 'a', scopes: ['core.identity.nothing'] }],
       ['a wildcard scope', { name: 'a', scopes: ['core.identity.*'] }],
       ['an expiry in the past', { name: 'a', scopes: GOOD, expiresAt: '2001-01-01T00:00:00Z' }],

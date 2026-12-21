@@ -37,7 +37,7 @@ describe('REFERENCE', () => {
   it.each([
     ['core.identity:avatar:0198f1c0-7a52-7000-8000-000000000001', true],
     ['core.settings:branding:logo-light', true],
-    ['kpi.ingestion:attachment:abc_123.v2', true],
+    ['brapi.germplasm:attachment:abc_123.v2', true],
     ['no-colons', false],
     ['two:parts', false],
     ['Core.identity:avatar:1', false],

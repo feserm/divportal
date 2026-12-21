@@ -147,7 +147,7 @@ describe('register', () => {
                 decide: (registration: { email?: string }) => {
                   seen(registration);
                   return {
-                    status: registration.email?.endsWith('@ipk-gatersleben.de')
+                    status: registration.email?.endsWith('@trusted.example.org')
                       ? 'active'
                       : 'pending',
                   };
@@ -159,7 +159,7 @@ describe('register', () => {
       },
     });
 
-    const trusted = (await id.accounts.register({ ...input, email: 'a@ipk-gatersleben.de' }))!;
+    const trusted = (await id.accounts.register({ ...input, email: 'a@trusted.example.org' }))!;
     const other = (await id.accounts.register({
       ...input,
       username: 'carol',
@@ -170,7 +170,7 @@ describe('register', () => {
     expect(other.status).toBe('pending');
     expect(seen).toHaveBeenCalledWith({
       username: 'alice',
-      email: 'a@ipk-gatersleben.de',
+      email: 'a@trusted.example.org',
       emailVerified: false,
       provider: 'local',
     });

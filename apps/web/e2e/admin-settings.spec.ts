@@ -259,11 +259,8 @@ test.describe('branding', () => {
       await signInAsAdmin(page, at);
       await page.goto(at('/admin/settings/branding'));
       await expect(page.getByRole('heading', { name: 'Branding', level: 1 })).toBeVisible();
-      // Until an operator uploads one, the header draws the built-in logos of the software, from the app's own assets.
-      await expect(page.locator('header img.logo-light')).toHaveAttribute(
-        'src',
-        /^(data:image\/png|(?!.*\/api\/internal\/files\/).+\.png$)/,
-      );
+      // Until an operator uploads one, the header draws no logo (the software ships none).
+      await expect(page.locator('header img')).toHaveCount(0);
 
       const logos = page.getByRole('group', { name: 'Logos' });
       await logos
@@ -278,15 +275,17 @@ test.describe('branding', () => {
         'src',
         /\/api\/internal\/files\/[0-9a-f]{64}$/,
       );
+      // The dark theme falls back to the light upload.
+      await expect(page.locator('header img.logo-dark')).toHaveAttribute(
+        'src',
+        /\/api\/internal\/files\/[0-9a-f]{64}$/,
+      );
 
       await logos.getByRole('button', { name: 'Remove the file' }).click();
       await page.getByRole('button', { name: 'Save' }).click();
       await expect(toast(page).getByText('The settings were saved.').last()).toBeVisible();
-      // Removing the upload brings the built-in logo back; the slot is never empty.
-      await expect(page.locator('header img.logo-light')).toHaveAttribute(
-        'src',
-        /^(data:image\/png|(?!.*\/api\/internal\/files\/).+\.png$)/,
-      );
+      // Removing the upload leaves the header without a logo again.
+      await expect(page.locator('header img')).toHaveCount(0);
     } finally {
       const now = await api.get<{ version: number; values: Record<string, unknown> }>(
         '/settings/core.settings',

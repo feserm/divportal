@@ -4,20 +4,18 @@ import { renderProfileModule, renderUiModule } from './codegen.ts';
 describe('renderProfileModule', () => {
   it('writes static imports of each manifest and package.json', () => {
     const source = renderProfileModule({
-      profileName: 'kpi-tracker',
-      moduleIds: ['kpi.framework', 'core.ui-shell'],
-      packageNames: ['@scorpion/kpi-framework', '@scorpion/core-ui-shell'],
+      profileName: 'explore-only',
+      moduleIds: ['brapi.core', 'core.ui-shell'],
+      packageNames: ['@scorpion/brapi-core', '@scorpion/core-ui-shell'],
     });
-    expect(source).toContain("import module0 from '@scorpion/kpi-framework/module';");
+    expect(source).toContain("import module0 from '@scorpion/brapi-core/module';");
     expect(source).toContain(
-      "import package0 from '@scorpion/kpi-framework/package.json' with { type: 'json' };",
+      "import package0 from '@scorpion/brapi-core/package.json' with { type: 'json' };",
     );
     expect(source).toContain("import module1 from '@scorpion/core-ui-shell/module';");
     expect(source).toContain('{ manifest: module1, packageJson: package1 },');
-    expect(source).toContain('export const profileName = "kpi-tracker";');
-    expect(source).toContain(
-      'export const moduleIds = ["kpi.framework","core.ui-shell"] as const;',
-    );
+    expect(source).toContain('export const profileName = "explore-only";');
+    expect(source).toContain('export const moduleIds = ["brapi.core","core.ui-shell"] as const;');
   });
 
   it('writes a valid file for a profile without modules', () => {

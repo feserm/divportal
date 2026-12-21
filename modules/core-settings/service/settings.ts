@@ -112,9 +112,9 @@ const fn = <T>() =>
   z.custom<T>((value) => typeof value === 'function', { message: 'expected a function' });
 
 /**
- * An entry of `settings.check`: the rule of one module's settings that needs another module's data (the indicator of `bibliometrics` must
- * be a numeric indicator of `kpi.framework`). `check` gets the values about to be stored and those stored before, and answers problems
- * with paths **inside** the values (`kpi.indicatorId`); core.settings puts them under `values.` and refuses the save with one 422. It is
+ * An entry of `settings.check`: the rule of one module's settings that needs another module's data (a default trait of one module must
+ * be a numeric variable of `brapi.phenotyping`). `check` gets the values about to be stored and those stored before, and answers problems
+ * with paths **inside** the values (`defaults.traitId`); core.settings puts them under `values.` and refuses the save with one 422. It is
  * asked on every save of that module, from the form or from code, inside the transaction of the save, so a refusal writes nothing. It
  * should ask only about what changed, so a later change of the other module's data never keeps an administrator from saving.
  */

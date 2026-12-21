@@ -32,7 +32,7 @@ describe('loadConfig', () => {
     expect(
       loadConfig({
         ...base,
-        PROFILE: 'kpi-tracker',
+        PROFILE: 'explore-only',
         PORT: '8080',
         BASE_PATH: '/a/b',
         LOG_LEVEL: 'debug',
@@ -42,7 +42,7 @@ describe('loadConfig', () => {
       }),
     ).toEqual({
       ...base,
-      PROFILE: 'kpi-tracker',
+      PROFILE: 'explore-only',
       PORT: 8080,
       BASE_PATH: '/a/b',
       LOG_LEVEL: 'debug',

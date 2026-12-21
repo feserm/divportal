@@ -86,7 +86,7 @@ describe('the manifest', () => {
       '@scorpion/contracts',
       '@scorpion/core-authz',
       '@scorpion/core-settings',
-      // The address-range table of the webhook, shared with the SRP sync's logo fetch.
+      // The address-range table of the webhook, in packages/integrations.
       '@scorpion/integrations',
       '@scorpion/kernel',
     ]);

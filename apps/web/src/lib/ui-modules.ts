@@ -7,7 +7,7 @@ export interface UiModule {
   routes: UiRoute[];
   messages: UiMessages;
   widgets: UiWidgets;
-  /** What the module contributes to the services wizard and the service page; the shell forwards it. */
+  /** What the module contributes to the wizards and schema forms of other modules; the shell forwards it. */
   wizardExtensions?: WizardExtensions | undefined;
 }
 

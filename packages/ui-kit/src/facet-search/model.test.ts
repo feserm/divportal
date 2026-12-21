@@ -33,19 +33,19 @@ const consortium: FacetDefinition = {
     { value: ':none', label: 'No consortium', count: 1 },
   ],
 };
-const kpiSet: FacetDefinition = {
-  id: 'kpi-set',
-  label: 'KPI set',
+const trait: FacetDefinition = {
+  id: 'trait-set',
+  label: 'Trait set',
   type: 'checkbox',
   options: [{ value: 'core', label: 'Core', count: 3 }],
 };
 const year: FacetDefinition = { id: 'year', label: 'Year', type: 'range', min: 2000, max: 2030 };
-const definitions = [provider, consortium, kpiSet, year];
+const definitions = [provider, consortium, trait, year];
 /** The same facets as a German page gets them: the labels come from the API in the page's language. */
 const german: FacetDefinition[] = [
   { ...provider, label: 'Anbieter' },
   { ...consortium, label: 'Konsortium' },
-  { ...kpiSet, label: 'KPI-Satz' },
+  { ...trait, label: 'Merkmal-Satz' },
   { ...year, label: 'Jahr' },
 ];
 
@@ -69,13 +69,13 @@ describe('parseShortcut', () => {
     ['provider:"IPK Gat', definitions, 'provider', 'IPK Gat'],
     ['provider:IPK Gatersleben', definitions, 'provider', 'IPK Gatersleben'],
     ['consortium:BioNet', definitions, 'consortium', 'BioNet'],
-    ['"KPI set":core', definitions, 'kpi-set', 'core'],
-    ['kpi-set:core', definitions, 'kpi-set', 'core'],
+    ['"Trait set":core', definitions, 'trait-set', 'core'],
+    ['trait-set:core', definitions, 'trait-set', 'core'],
     // The label in the page's language, and the id in any language.
     ['Anbieter:ipk', german, 'provider', 'ipk'],
     ['anbieter:ipk', german, 'provider', 'ipk'],
     ['provider:ipk', german, 'provider', 'ipk'],
-    ['"KPI-Satz":core', german, 'kpi-set', 'core'],
+    ['"Merkmal-Satz":core', german, 'trait-set', 'core'],
     ['Konsortium:plant', german, 'consortium', 'plant'],
     // An unknown facet, or no colon, is plain search text.
     ['Anbieter:ipk', definitions, undefined, undefined],
@@ -86,7 +86,7 @@ describe('parseShortcut', () => {
     ['', definitions, undefined, undefined],
     [':ipk', definitions, undefined, undefined],
     ['"":ipk', definitions, undefined, undefined],
-    ['"KPI set" core', definitions, undefined, undefined],
+    ['"Trait set" core', definitions, undefined, undefined],
     ['  provider  :  ipk  ', definitions, 'provider', 'ipk'],
     ['provider:""', definitions, 'provider', ''],
   ])('%s (%#)', (text, facets, facet, value) => {

@@ -32,8 +32,8 @@ describe('groupPermissions', () => {
 
   it('trusts the module the API names, not the shape of the id', () => {
     // An id that does not start with its module's id (a module may name its permissions as it likes).
-    expect(groupPermissions([info('odd.name.read', 'kpi.framework')])).toEqual([
-      { module: 'kpi.framework', permissions: [info('odd.name.read', 'kpi.framework')] },
+    expect(groupPermissions([info('odd.name.read', 'brapi.core')])).toEqual([
+      { module: 'brapi.core', permissions: [info('odd.name.read', 'brapi.core')] },
     ]);
   });
 

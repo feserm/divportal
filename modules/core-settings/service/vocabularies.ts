@@ -20,7 +20,7 @@ import { labelFor, orderTerms } from './vocabulary-order.ts';
 
 export const VOCABULARY_REGISTRY = 'vocabulary';
 
-/** `stage`, `thematic-category`, or a module's own `kpi.framework.value-kind`. */
+/** `stage`, `thematic-category`, or a module's own `brapi.core.value-kind`. */
 export const VOCABULARY_ID = /^[a-z][a-z0-9-]*(\.[a-z][a-z0-9-]*)*$/;
 /** What other modules store. Case matters (`PROD`, `mandatory`). */
 export const TERM_KEY = /^[A-Za-z][A-Za-z0-9_-]*$/;

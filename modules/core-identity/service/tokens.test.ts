@@ -476,9 +476,9 @@ describe('scopes are permission ids', () => {
     const raw = id.tokens;
     await expect(raw.create(actor, { name: 'a' })).rejects.toBeInstanceOf(Invalid);
     await expect(raw.create(actor, { name: 'a', scopes: [] })).rejects.toBeInstanceOf(Invalid);
-    await expect(raw.create(actor, { name: 'a', scopes: ['read:kpi'] })).rejects.toBeInstanceOf(
-      Invalid,
-    );
+    await expect(
+      raw.create(actor, { name: 'a', scopes: ['read:germplasm'] }),
+    ).rejects.toBeInstanceOf(Invalid);
     await expect(
       raw.create(actor, { name: 'a', scopes: [SCOPE, 'core.identity.nothing.here'] }),
     ).rejects.toMatchObject({

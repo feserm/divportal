@@ -24,7 +24,7 @@ test.describe('the permission tree of a new token', () => {
     // The parents are partly ticked, not ticked, and say 1 of N.
     await expect(core).toHaveJSProperty('indeterminate', true);
     await expect(core).not.toBeChecked();
-    // The count of the `core` group (other groups, such as `bibliometrics`, may come before it).
+    // The count of the `core` group (other groups, such as `collections`, may come before it).
     await expect(tree.locator('#perm-info-core').getByTestId('perm-count')).toContainText(
       /^1 of \d+$/,
     );

@@ -11,7 +11,7 @@ import {
   type RangeValue,
 } from '../facets.ts';
 
-/** The three looks an administrator chooses between (`registry.services`, setting `catalogueFilters`). */
+/** The three looks an administrator chooses between (a module's setting, such as a catalogue's filter look). */
 export const FACET_LOOKS = ['sidebar', 'bar', 'combined'] as const;
 export type FacetLook = (typeof FACET_LOOKS)[number];
 
@@ -138,7 +138,7 @@ function splitShortcut(text: string): { name: string; rest: string } | undefined
 }
 
 /**
- * Reads `provider:ipk`, `Anbieter:ipk`, `provider:"IPK Gatersleben"` and `"KPI set":core`. The facet is named by its
+ * Reads `provider:ipk`, `Anbieter:ipk`, `provider:"IPK Gatersleben"` and `"Trait set":core`. The facet is named by its
  * id or by its label in the page's language (the definitions carry that label), without case or accents; a label
  * with spaces is quoted. An unknown facet name, or text without a colon, is no shortcut: it stays search text.
  */

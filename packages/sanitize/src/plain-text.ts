@@ -1,5 +1,5 @@
-// Markdown as plain text, for a field that is plain text everywhere (a service's `description`: its page, public v1 and
-// Schema.org) when the source holds Markdown (the SRP's descriptions, docs/srp-sync-spec.md §5). It renders with the one
+// Markdown as plain text, for a field that is plain text everywhere (a description shown in a list, a page title or an
+// export) when the source holds Markdown. It renders with the one
 // Markdown pipeline of this package (`renderMarkdown`, already sanitised) and takes the text content, so there is no second
 // parser and no new dependency (plan decision D5). Blocks become paragraphs, list items lines starting with "- ", a link
 // keeps its label; no markup and no URL of a link survives.

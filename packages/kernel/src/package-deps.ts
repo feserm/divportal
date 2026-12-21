@@ -39,7 +39,7 @@ export function computeModuleDependencies(
   return { required: required.sort(), optional: optional.sort() };
 }
 
-/** `kpi.ingestion` → `@scorpion/kpi-ingestion`. */
+/** `brapi.germplasm` → `@scorpion/brapi-germplasm`. */
 export function packageNameForModule(id: string): string {
   return `@scorpion/${id.replaceAll('.', '-')}`;
 }

@@ -16,8 +16,8 @@ export async function profileOf(
 }
 
 /**
- * Opens the groups of the permission tree on the way to a permission (`registry.services.v1.read` opens `registry`,
- * `registry.services` and `registry.services.v1`) and returns its checkbox. The tree starts closed.
+ * Opens the groups of the permission tree on the way to a permission (`core.identity.me.read` opens `core` and
+ * `core.identity`) and returns its checkbox. The tree starts closed.
  */
 export async function permissionBox(region: Locator, id: string): Promise<Locator> {
   const segments = id.split('.');

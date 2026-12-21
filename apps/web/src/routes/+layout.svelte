@@ -10,7 +10,7 @@
   } from '$app/navigation';
   import { onMount } from 'svelte';
   import { createApiClient } from '@scorpion/contracts/client';
-  import { isLocalPath, stripBase, url } from '@scorpion/contracts';
+  import { isLocalPath, url } from '@scorpion/contracts';
   import {
     createReauthController,
     createToaster,
@@ -32,7 +32,6 @@
   import { shownPage } from '#lib/shown-page.ts';
   import Widgets from '#lib/components/Widgets.svelte';
   import ThemeToggle from '#lib/components/ThemeToggle.svelte';
-  import { builtInFavicon, builtInLogos } from '#lib/builtin-logos.ts';
   import { logoSources } from '#lib/logos.ts';
   import { themeHref } from '#lib/theme-link.ts';
   import { shellMessages } from '#lib/messages.ts';
@@ -199,31 +198,18 @@
   }
 
   const brand = $derived(data.branding);
-  // The start page and the two catalogues (tables with filters) use the full width; every other page keeps a readable column.
-  const WIDE_PAGES = ['/', '/services', '/catalog/services'];
+  // The start page uses the full width; every other page keeps a readable column. Wide tables (germplasm, trial results) join this list
+  // when their pages arrive.
+  const WIDE_PAGES = ['/'];
   const wide = $derived(WIDE_PAGES.includes((page.data as { pattern?: string }).pattern ?? ''));
-  // A built asset's address comes from the build in one of three forms: a `data:` address (a small file, inlined; the CSP allows it for
-  // images), a path (`/_app/...`), or a full address with the origin the server saw. Only the path is kept and put below the base
-  // path like every page: the origin of a build is not the one a visitor reaches the instance by.
-  const assetHref = (file: string) => {
-    if (file.startsWith('data:')) return file;
-    const { pathname, search } = new URL(file, 'http://localhost');
-    // Under a base path the build's address may already carry it (the server saw it in the request); it is never added twice.
-    return href((stripBase(basePath, pathname) ?? pathname) + search);
-  };
   const theme = $derived(themeHref(brand, href));
-  const logos = $derived(
-    logoSources(
-      brand.logos,
-      { light: assetHref(builtInLogos.light), dark: assetHref(builtInLogos.dark) },
-      (hash) => href(`/api/internal/files/${hash}`),
-    ),
-  );
+  const logos = $derived(logoSources(brand.logos, (hash) => href(`/api/internal/files/${hash}`)));
 </script>
 
 <svelte:head>
   <title>{brand.instanceName}</title>
-  <link rel="icon" type="image/png" href={assetHref(builtInFavicon)} />
+  <!-- No icon of the software's own (no hard-coded branding): an empty one, so the browser asks for no /favicon.ico. -->
+  <link rel="icon" href="data:," />
   <!-- The administrator's theme colours (ADR-0051), only when some are set: a stylesheet from this origin, never inline style. -->
   {#if theme}<link rel="stylesheet" href={theme} />{/if}
 </svelte:head>
@@ -255,9 +241,9 @@
         <Icon name="menu" />
       </button>
       <a href={href('/')} class="flex items-center gap-2 text-lg font-bold">
-        <!-- An uploaded logo, or the built-in ones of the software until there is one. -->
-        <img class="logo-light h-8 w-auto" src={logos.light} alt="" />
-        <img class="logo-dark h-8 w-auto" src={logos.dark} alt="" />
+        <!-- The operator's uploaded logo; none until there is one. -->
+        {#if logos.light}<img class="logo-light h-8 w-auto" src={logos.light} alt="" />{/if}
+        {#if logos.dark}<img class="logo-dark h-8 w-auto" src={logos.dark} alt="" />{/if}
         <span>{brand.instanceName}</span>
       </a>
       <div class="flex-1"></div>

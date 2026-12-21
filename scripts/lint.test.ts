@@ -21,7 +21,7 @@ describe('the parts of `pnpm lint`', () => {
   });
 
   it.each([
-    'modules/kpi-framework/module.ts',
+    'modules/brapi-core/module.ts',
     'apps/server/src/cli.ts',
     'apps/web/vite.config.ts',
     'packages/kernel/src/index.ts',

@@ -6,7 +6,7 @@ describe('needsChangeset', () => {
     [['docs/architecture.md']],
     [['docs/adr/0002-x.md', 'docs/img/diagram.png']],
     [['README.md', 'CONTRIBUTING.md']],
-    [['modules/kpi-ingestion/README.md']],
+    [['modules/brapi-germplasm/README.md']],
     [['.github/ISSUE_TEMPLATE/bug.yml', '.github/ISSUE_TEMPLATE/config.yml']],
     [['.github/pull_request_template.md']],
     [['docs/backlog.md', 'CLAUDE.md']],

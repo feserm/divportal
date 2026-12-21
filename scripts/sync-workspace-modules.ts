@@ -19,7 +19,7 @@ for (const pkg of scanModulePackages([join(root, 'modules')])) {
 }
 entries.sort(([a], [b]) => a.localeCompare(b));
 
-// Quoted only when it has to be, as Prettier writes it (`matomo`, `'core.settings'`), so formatting never makes the file stale.
+// Quoted only when it has to be, as Prettier writes it (`collections`, `'core.settings'`), so formatting never makes the file stale.
 const key = (id: string) => (/^[A-Za-z_$][\w$]*$/.test(id) ? id : `'${id}'`);
 
 const body = entries.length

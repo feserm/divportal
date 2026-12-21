@@ -36,7 +36,7 @@ const draw = (name: string, locale = 'en') =>
 describe('the footer', () => {
   it('names the instance in the copyright, whatever the instance is called', () => {
     const year = new Date().getFullYear();
-    for (const name of ['de.NBI', 'NFDI4Plants', 'A & B <Registry']) {
+    for (const name of ['Plant Lab', 'Crop Network 4', 'A & B <Registry']) {
       const html = draw(name);
       const shown = name.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
       expect(html, name).toContain(`© ${year} ${shown}`);
@@ -48,7 +48,8 @@ describe('the footer', () => {
       const html = draw(name);
       expect(html, name).toContain('data-testid="software-attribution"');
       expect(html, name).toContain('Powered by');
-      expect(html, name).toContain(`href="${SOFTWARE.url}"`);
+      if (SOFTWARE.url) expect(html, name).toContain(`href="${SOFTWARE.url}"`);
+      expect(html, name).toContain(SOFTWARE.name);
       expect(html, name).toContain(`href="${SOFTWARE.licenceUrl}"`);
       expect(html, name).toContain('ISC licence');
       expect(html, name).toContain(` ${SOFTWARE.version} `);
@@ -67,7 +68,10 @@ describe('the footer', () => {
     const html = draw('x', 'de');
     expect(html).toContain('Betrieben mit');
     expect(html).toContain('Lizenz: ISC');
-    expect(html.match(/rel="noopener noreferrer"/g)?.length).toBeGreaterThanOrEqual(2);
+    // The licence link, and the software's own link once it has an address.
+    expect(html.match(/rel="noopener noreferrer"/g)?.length).toBeGreaterThanOrEqual(
+      SOFTWARE.url ? 2 : 1,
+    );
   });
 
   it('has no setting behind the attribution: the settings schema names no such field', () => {

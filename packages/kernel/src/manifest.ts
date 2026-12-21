@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { KernelStartupError } from './errors.ts';
 import type { ModuleContext, ModuleServices } from './context.ts';
 
-/** `kpi.ingestion`, `core.ui-shell`, `maturity`: dot-separated segments of lower-case kebab case. */
+/** `brapi.germplasm`, `core.ui-shell`, `maturity`: dot-separated segments of lower-case kebab case. */
 export const MODULE_ID = /^[a-z][a-z0-9]*(-[a-z0-9]+)*(\.[a-z][a-z0-9]*(-[a-z0-9]+)*)*$/;
 /** `service.created@1`. The version is part of the name. */
 export const EVENT_NAME = /^[a-z][a-zA-Z0-9]*(\.[a-zA-Z][a-zA-Z0-9]*)+@[1-9][0-9]*$/;
@@ -53,7 +53,7 @@ export interface PermissionDef {
 export type JobResult = Record<string, number | boolean | string>;
 
 export interface JobDef<C = ModuleContext> {
-  /** Prefixed with the module id: `kpi.ingestion.reminder`. */
+  /** Prefixed with the module id: `brapi.germplasm.reminder`. */
   name: string;
   /** Cron expression in UTC (five fields). A new schedule also runs once right after it is created. */
   schedule?: string;
@@ -126,11 +126,11 @@ export interface ModuleManifest<Services = unknown, C = ModuleContext> {
   /** Dotted id. The package name is `@scorpion/<id with dots as dashes>`. */
   id: string;
   version: string;
-  /** A short name for people ("Service registry"), shown on the About page and in the docs export. Default: the id. */
+  /** A short name for people ("Germplasm"), shown on the About page. Default: the id. */
   displayName?: string;
   /**
    * Prefix of the module's table names. Defaults to the id with dots and dashes as underscores
-   * plus `_` (`kpi.ingestion` → `kpi_ingestion_`). See ADR 0004.
+   * plus `_` (`brapi.germplasm` → `brapi_germplasm_`). See ADR 0004.
    */
   tablePrefix?: string;
   /**
@@ -175,7 +175,7 @@ const recordOf = <T extends z.ZodType>(value: T) => z.record(z.string(), value);
 const manifestSchema = z.strictObject({
   id: z
     .string()
-    .regex(MODULE_ID, 'must be dot-separated lower-case kebab case, e.g. "kpi.ingestion"'),
+    .regex(MODULE_ID, 'must be dot-separated lower-case kebab case, e.g. "brapi.germplasm"'),
   version: z.string().regex(/^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$/, 'must be a semantic version'),
   displayName: z.string().min(1).max(60).optional(),
   tablePrefix: z
@@ -242,7 +242,7 @@ const manifestSchema = z.strictObject({
  * Declares a module. Validated by the loader at startup; see `validateManifest`.
  *
  * Name the dependencies you use as type arguments so that `ctx.deps` is typed from their
- * `public.ts`: `defineModule<Service, 'kpi.framework', 'kpi.impact'>({ ... })` for one required
+ * `public.ts`: `defineModule<Service, 'brapi.core', 'brapi.phenotyping'>({ ... })` for one required
  * and one optional dependency. The type arguments only shape `ctx.deps`; the dependencies
  * themselves come from package.json (ADR 0002). A fourth argument types `ctx.settings.get()`:
  * pass `z.output<typeof settingsSchema>`.

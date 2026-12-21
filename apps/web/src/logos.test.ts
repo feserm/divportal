@@ -1,18 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { logoSources, type LogoSettings } from './lib/logos.ts';
 
-const BUILT_IN = { light: '/_app/scorpion-light.png', dark: '/_app/scorpion-dark.png' };
 const file = (hash: string) => `/api/internal/files/${hash}`;
 
 describe('logoSources', () => {
-  const cases: [string, LogoSettings, { light: string; dark: string; custom: boolean }][] = [
+  const cases: [
+    string,
+    LogoSettings,
+    { light: string | null; dark: string | null; custom: boolean },
+  ][] = [
     [
-      'no upload: both built-in logos',
+      'no upload: no logo at all',
       { light: null, dark: null },
-      { light: BUILT_IN.light, dark: BUILT_IN.dark, custom: false },
+      { light: null, dark: null, custom: false },
     ],
     [
-      'a light upload: it is used for both themes, the built-in dark one is not mixed in',
+      'a light upload: it is used for both themes',
       { light: 'a'.repeat(64), dark: null },
       { light: file('a'.repeat(64)), dark: file('a'.repeat(64)), custom: true },
     ],
@@ -22,12 +25,12 @@ describe('logoSources', () => {
       { light: file('a'.repeat(64)), dark: file('b'.repeat(64)), custom: true },
     ],
     [
-      'a dark upload only: the light theme keeps the built-in light logo',
+      'a dark upload only: the light theme has no logo',
       { light: null, dark: 'b'.repeat(64) },
-      { light: BUILT_IN.light, dark: file('b'.repeat(64)), custom: true },
+      { light: null, dark: file('b'.repeat(64)), custom: true },
     ],
   ];
   it.each(cases)('%s', (_name, logos, expected) => {
-    expect(logoSources(logos, BUILT_IN, file)).toEqual(expected);
+    expect(logoSources(logos, file)).toEqual(expected);
   });
 });

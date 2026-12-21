@@ -155,7 +155,7 @@ describe('scope ∩ owner (grants and withinScopes)', () => {
     ['a token compares exactly, no prefix', token('a'), 'a.read', false, false],
     ['a token compares exactly, no wildcard', token('a.*'), 'a.read', false, false],
     ['a token compares exactly, case matters', token('A.READ'), 'a.read', false, false],
-    ['a token with the legacy scope shape', token('read:kpi'), 'a.read', false, false],
+    ['a token with the legacy scope shape', token('read:germplasm'), 'a.read', false, false],
   ])('%s', (_name, caller, permission, inScopes, granted) => {
     expect(withinScopes(caller, permission)).toBe(inScopes);
     expect(grants(held, caller, permission)).toBe(granted);

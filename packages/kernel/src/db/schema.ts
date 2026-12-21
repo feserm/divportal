@@ -71,7 +71,7 @@ export const jobRun = pgTable(
   'kernel_job_run',
   {
     id: uuid().primaryKey(),
-    /** Full job name, `kpi.ingestion.reminder`. */
+    /** Full job name, `brapi.germplasm.reminder`. */
     jobName: text('job_name').notNull(),
     /** Id of the module that declares the job. */
     module: text().notNull(),

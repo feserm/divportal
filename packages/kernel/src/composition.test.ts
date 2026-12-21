@@ -202,12 +202,12 @@ describe('buildComposition', () => {
   });
 
   it('rejects overlapping table prefixes and the kernel prefix', () => {
-    const a = defineModule({ id: 'kpi', version: '1.0.0', tablePrefix: 'kpi_' });
-    const b = defineModule({ id: 'kpi.ingestion', version: '1.0.0' });
+    const a = defineModule({ id: 'brapi', version: '1.0.0', tablePrefix: 'brapi_' });
+    const b = defineModule({ id: 'brapi.germplasm', version: '1.0.0' });
     const c = defineModule({ id: 'kernel', version: '1.0.0' });
     expect(problemsOfInline([a, b, c])).toEqual([
+      'table prefixes of brapi ("brapi_") and brapi.germplasm ("brapi_germplasm_") overlap',
       'kernel: table prefix "kernel_" is reserved for the kernel',
-      'table prefixes of kpi ("kpi_") and kpi.ingestion ("kpi_ingestion_") overlap',
     ]);
   });
 
@@ -255,7 +255,7 @@ describe('buildComposition', () => {
 
 describe('tablePrefixOf', () => {
   it.each([
-    [{ id: 'kpi.ingestion', manifest: {} }, 'kpi_ingestion_'],
+    [{ id: 'brapi.germplasm', manifest: {} }, 'brapi_germplasm_'],
     [{ id: 'core.ui-shell', manifest: {} }, 'core_ui_shell_'],
     [{ id: 'maturity', manifest: {} }, 'maturity_'],
     [{ id: 'core.identity', manifest: { tablePrefix: 'identity_' } }, 'identity_'],

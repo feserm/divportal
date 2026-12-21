@@ -15,7 +15,11 @@
       <!-- The software's own attribution: fixed, no setting (ADR-0050). -->
       <p data-testid="software-attribution" class="text-base-content/70">
         {t('app.footer.poweredBy')}
-        <a class="link" href={SOFTWARE.url} rel="noopener noreferrer">{SOFTWARE.name}</a>
+        {#if SOFTWARE.url}
+          <a class="link" href={SOFTWARE.url} rel="noopener noreferrer">{SOFTWARE.name}</a>
+        {:else}
+          {SOFTWARE.name}
+        {/if}
         {SOFTWARE.version} ·
         <a class="link" href={SOFTWARE.licenceUrl} rel="noopener noreferrer">
           {t('app.footer.licence', { licence: SOFTWARE.licence })}

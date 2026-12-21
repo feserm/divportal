@@ -14,13 +14,13 @@ import {
 
 const perm = (id: string) => ({ id, description: `Does ${id}` });
 const PERMISSIONS = [
-  'registry.services.service.read',
-  'registry.services.service.write',
-  'registry.services.provider.read',
-  'registry.organisations.read',
-  'kpi.impact.read',
-  'kpi.read',
-  'kpi.read.all',
+  'workflows.runs.run.read',
+  'workflows.runs.run.write',
+  'workflows.runs.definition.read',
+  'workflows.clowm.read',
+  'phenotyping.index.read',
+  'phenotyping.read',
+  'phenotyping.read.all',
   'identity.token.manage',
 ].map(perm);
 const ALL = PERMISSIONS.map((p) => p.id);
@@ -41,27 +41,27 @@ const find = (key: string): TreeNode => {
 
 describe('buildTree', () => {
   it('makes one node per dotted segment, sorted by label', () => {
-    expect(tree.map((node) => node.label)).toEqual(['identity', 'kpi', 'registry']);
-    expect(find('registry').children.map((node) => node.key)).toEqual([
-      'registry.organisations',
-      'registry.services',
+    expect(tree.map((node) => node.label)).toEqual(['identity', 'phenotyping', 'workflows']);
+    expect(find('workflows').children.map((node) => node.key)).toEqual([
+      'workflows.clowm',
+      'workflows.runs',
     ]);
-    expect(find('registry.services.service').children.map((node) => node.label)).toEqual([
+    expect(find('workflows.runs.run').children.map((node) => node.label)).toEqual([
       'read',
       'write',
     ]);
   });
 
   it('gives every node the ids at and below it', () => {
-    expect(find('registry').ids).toEqual(ALL.filter((id) => id.startsWith('registry.')).sort());
-    expect(find('registry.services.service.read').ids).toEqual(['registry.services.service.read']);
+    expect(find('workflows').ids).toEqual(ALL.filter((id) => id.startsWith('workflows.')).sort());
+    expect(find('workflows.runs.run.read').ids).toEqual(['workflows.runs.run.read']);
   });
 
   it('lets a node be a permission and have children', () => {
-    const node = find('kpi.read');
-    expect(node.permission?.id).toBe('kpi.read');
-    expect(node.children.map((child) => child.key)).toEqual(['kpi.read.all']);
-    expect(node.ids).toEqual(['kpi.read', 'kpi.read.all']);
+    const node = find('phenotyping.read');
+    expect(node.permission?.id).toBe('phenotyping.read');
+    expect(node.children.map((child) => child.key)).toEqual(['phenotyping.read.all']);
+    expect(node.ids).toEqual(['phenotyping.read', 'phenotyping.read.all']);
   });
 
   it('ignores a repeated id and an empty id', () => {
@@ -77,13 +77,13 @@ describe('buildTree', () => {
 
 describe('state and count', () => {
   const cases: [string, string[], 'checked' | 'mixed' | 'unchecked', number, number][] = [
-    ['registry', [], 'unchecked', 0, 4],
-    ['registry', ['registry.organisations.read'], 'mixed', 1, 4],
-    ['registry', ALL.filter((id) => id.startsWith('registry.')), 'checked', 4, 4],
-    ['registry.services.service', ['registry.services.service.read'], 'mixed', 1, 2],
-    ['registry.services.service.read', ['registry.services.service.read'], 'checked', 1, 1],
-    ['kpi.read', ['kpi.read.all'], 'mixed', 1, 2],
-    ['identity', ['kpi.read'], 'unchecked', 0, 1],
+    ['workflows', [], 'unchecked', 0, 4],
+    ['workflows', ['workflows.clowm.read'], 'mixed', 1, 4],
+    ['workflows', ALL.filter((id) => id.startsWith('workflows.')), 'checked', 4, 4],
+    ['workflows.runs.run', ['workflows.runs.run.read'], 'mixed', 1, 2],
+    ['workflows.runs.run.read', ['workflows.runs.run.read'], 'checked', 1, 1],
+    ['phenotyping.read', ['phenotyping.read.all'], 'mixed', 1, 2],
+    ['identity', ['phenotyping.read'], 'unchecked', 0, 1],
   ];
   it.each(cases)('%s with %j is %s (%i of %i)', (key, selected, state, chosen, total) => {
     const set = new Set(selected);
@@ -95,26 +95,26 @@ describe('state and count', () => {
 describe('toggle', () => {
   const cases: [string, string[], string[]][] = [
     // unchecked selects every leaf below
-    [
-      'registry.services.service',
-      [],
-      ['registry.services.service.read', 'registry.services.service.write'],
-    ],
+    ['workflows.runs.run', [], ['workflows.runs.run.read', 'workflows.runs.run.write']],
     // partly selected selects all
     [
-      'registry.services.service',
-      ['registry.services.service.read'],
-      ['registry.services.service.read', 'registry.services.service.write'],
+      'workflows.runs.run',
+      ['workflows.runs.run.read'],
+      ['workflows.runs.run.read', 'workflows.runs.run.write'],
     ],
     // fully selected clears all and keeps the rest
     [
-      'registry.services.service',
-      ['registry.services.service.read', 'registry.services.service.write', 'kpi.read'],
-      ['kpi.read'],
+      'workflows.runs.run',
+      ['workflows.runs.run.read', 'workflows.runs.run.write', 'phenotyping.read'],
+      ['phenotyping.read'],
     ],
     // a leaf toggles itself
-    ['kpi.impact.read', ['kpi.read'], ['kpi.read', 'kpi.impact.read']],
-    ['kpi.impact.read', ['kpi.impact.read'], []],
+    [
+      'phenotyping.index.read',
+      ['phenotyping.read'],
+      ['phenotyping.read', 'phenotyping.index.read'],
+    ],
+    ['phenotyping.index.read', ['phenotyping.index.read'], []],
   ];
   it.each(cases)('%s from %j gives %j (in the order of the list)', (key, from, expected) => {
     const result = toggle(find(key), from, ALL);
@@ -123,13 +123,15 @@ describe('toggle', () => {
   });
 
   it('keeps an id it does not know out of the result', () => {
-    expect(toggle(find('kpi.impact'), ['gone.away'], ALL)).toEqual(['kpi.impact.read']);
+    expect(toggle(find('phenotyping.index'), ['gone.away'], ALL)).toEqual([
+      'phenotyping.index.read',
+    ]);
   });
 
   it('never selects a parent that is not a permission, only the ids below it', () => {
-    const result = toggle(find('registry'), [], ALL);
+    const result = toggle(find('workflows'), [], ALL);
     expect(result.every((id) => ALL.includes(id))).toBe(true);
-    expect(result).not.toContain('registry');
+    expect(result).not.toContain('workflows');
   });
 });
 
@@ -137,43 +139,66 @@ describe('visibleNodes and move', () => {
   it('shows only the top level while nothing is open', () => {
     expect(visibleNodes(tree, new Set()).map((node) => node.key)).toEqual([
       'identity',
-      'kpi',
-      'registry',
+      'phenotyping',
+      'workflows',
     ]);
   });
 
   it('shows the children of an open node, in order', () => {
-    expect(visibleNodes(tree, new Set(['kpi', 'kpi.read'])).map((node) => node.key)).toEqual([
+    expect(
+      visibleNodes(tree, new Set(['phenotyping', 'phenotyping.read'])).map((node) => node.key),
+    ).toEqual([
       'identity',
-      'kpi',
-      'kpi.impact',
-      'kpi.read',
-      'kpi.read.all',
-      'registry',
+      'phenotyping',
+      'phenotyping.index',
+      'phenotyping.read',
+      'phenotyping.read.all',
+      'workflows',
     ]);
   });
 
   const closed = new Set<string>();
-  const open = new Set(['kpi', 'kpi.read']);
+  const open = new Set(['phenotyping', 'phenotyping.read']);
   const cases: [string, Set<string>, string, Move, string, string[]][] = [
-    ['down from the first', closed, 'identity', 'down', 'kpi', []],
+    ['down from the first', closed, 'identity', 'down', 'phenotyping', []],
     ['up from the first stays', closed, 'identity', 'up', 'identity', []],
-    ['down from the last stays', closed, 'registry', 'down', 'registry', []],
-    ['first', closed, 'registry', 'first', 'identity', []],
-    ['last', closed, 'identity', 'last', 'registry', []],
-    ['right opens a closed node', closed, 'kpi', 'right', 'kpi', ['kpi']],
-    ['right enters an open node', new Set(['kpi']), 'kpi', 'right', 'kpi.impact', ['kpi']],
-    ['right on a leaf stays', open, 'kpi.read.all', 'right', 'kpi.read.all', ['kpi', 'kpi.read']],
-    ['left closes an open node', open, 'kpi.read', 'left', 'kpi.read', ['kpi']],
+    ['down from the last stays', closed, 'workflows', 'down', 'workflows', []],
+    ['first', closed, 'workflows', 'first', 'identity', []],
+    ['last', closed, 'identity', 'last', 'workflows', []],
+    ['right opens a closed node', closed, 'phenotyping', 'right', 'phenotyping', ['phenotyping']],
+    [
+      'right enters an open node',
+      new Set(['phenotyping']),
+      'phenotyping',
+      'right',
+      'phenotyping.index',
+      ['phenotyping'],
+    ],
+    [
+      'right on a leaf stays',
+      open,
+      'phenotyping.read.all',
+      'right',
+      'phenotyping.read.all',
+      ['phenotyping', 'phenotyping.read'],
+    ],
+    [
+      'left closes an open node',
+      open,
+      'phenotyping.read',
+      'left',
+      'phenotyping.read',
+      ['phenotyping'],
+    ],
     [
       'left on a leaf goes to the parent',
       open,
-      'kpi.read.all',
+      'phenotyping.read.all',
       'left',
-      'kpi.read',
-      ['kpi', 'kpi.read'],
+      'phenotyping.read',
+      ['phenotyping', 'phenotyping.read'],
     ],
-    ['left on a closed top node stays', closed, 'kpi', 'left', 'kpi', []],
+    ['left on a closed top node stays', closed, 'phenotyping', 'left', 'phenotyping', []],
     ['an unknown key goes to the first node', closed, 'nope', 'down', 'identity', []],
   ];
   it.each(cases)('%s', (_name, expanded, from, direction, focus, opened) => {
@@ -184,21 +209,21 @@ describe('visibleNodes and move', () => {
 
   it('does not change the set it was given', () => {
     const input = new Set<string>();
-    move(tree, input, 'kpi', 'right');
+    move(tree, input, 'phenotyping', 'right');
     expect(input.size).toBe(0);
   });
 });
 
 describe('parentKey and openForSelection', () => {
   it('names the parent of a key', () => {
-    expect(parentKey('kpi.impact.read')).toBe('kpi.impact');
-    expect(parentKey('kpi')).toBeUndefined();
+    expect(parentKey('phenotyping.index.read')).toBe('phenotyping.index');
+    expect(parentKey('phenotyping')).toBeUndefined();
   });
 
   it('opens the nodes that hold a selected permission', () => {
-    expect([...openForSelection(tree, new Set(['kpi.read.all']))].sort()).toEqual([
-      'kpi',
-      'kpi.read',
+    expect([...openForSelection(tree, new Set(['phenotyping.read.all']))].sort()).toEqual([
+      'phenotyping',
+      'phenotyping.read',
     ]);
     expect(openForSelection(tree, new Set()).size).toBe(0);
   });

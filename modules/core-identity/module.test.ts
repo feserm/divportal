@@ -152,7 +152,7 @@ describe('the module', () => {
     await Promise.all([identity.start({ databaseUrl: url }), identity.start({ databaseUrl: url })]);
     const { kernel } = await identity.start({ databaseUrl: url });
     const journal = await kernel.pool.query(`select * from kernel_migrations_core_identity`);
-    expect(journal.rows).toHaveLength(1); // 0000 (regenerated as one initial migration, ADR-0002), once
+    expect(journal.rows).toHaveLength(1); // 0000 (regenerated as one initial migration, DivPortal ADR-0002), once
   });
 
   it('keeps no secret in the clear: every secret or password column is a hash', async () => {

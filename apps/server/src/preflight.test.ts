@@ -8,11 +8,11 @@ import { methodsForPath, preflightCors, type PreflightRoute } from './preflight.
 const ALLOWED = 'https://app.example.org';
 const log = createLogger({ level: 'silent' });
 const routes: PreflightRoute[] = [
-  { method: 'get', path: '/api/v1/providers' },
-  { method: 'get', path: '/api/v1/services' },
-  { method: 'get', path: '/api/v1/services/{id}' },
-  { method: 'get', path: '/api/v1/measurements' },
-  { method: 'post', path: '/api/v1/measurements' },
+  { method: 'get', path: '/api/v1/programs' },
+  { method: 'get', path: '/api/v1/studies' },
+  { method: 'get', path: '/api/v1/studies/{id}' },
+  { method: 'get', path: '/api/v1/collections' },
+  { method: 'post', path: '/api/v1/collections' },
 ];
 
 const appWith = (base = '') => {
@@ -35,25 +35,25 @@ const preflight = (app: Hono, path: string, method = 'POST') =>
 
 describe('methodsForPath', () => {
   it.each([
-    ['/api/v1/measurements', ['GET', 'POST']],
-    ['/api/v1/measurements/', ['GET', 'POST']],
-    ['/api/v1/providers', ['GET']],
-    ['/api/v1/services/0198f3a5', ['GET']],
-    ['/api/v1/services/a/b', []],
+    ['/api/v1/collections', ['GET', 'POST']],
+    ['/api/v1/collections/', ['GET', 'POST']],
+    ['/api/v1/programs', ['GET']],
+    ['/api/v1/studies/0198f3a5', ['GET']],
+    ['/api/v1/studies/a/b', []],
     ['/api/v1/nothing', []],
-    ['/api/v1/measurementsx', []],
+    ['/api/v1/collectionsx', []],
   ])('%s has %j', (path, methods) => {
     expect(methodsForPath(routes, path)).toEqual(methods);
   });
 });
 
 describe('preflightCors', () => {
-  it('names GET, POST and OPTIONS for /api/v1/measurements and only GET and OPTIONS for the other paths', async () => {
+  it('names GET, POST and OPTIONS for /api/v1/collections and only GET and OPTIONS for the other paths', async () => {
     const app = appWith();
-    const withPost = await preflight(app, '/api/v1/measurements');
+    const withPost = await preflight(app, '/api/v1/collections');
     expect(withPost.status).toBe(204);
     expect(withPost.headers.get('access-control-allow-methods')).toBe('GET, POST, OPTIONS');
-    for (const path of ['/api/v1/providers', '/api/v1/services', '/api/v1/services/abc']) {
+    for (const path of ['/api/v1/programs', '/api/v1/studies', '/api/v1/studies/abc']) {
       const res = await preflight(app, path, 'GET');
       expect(res.status, path).toBe(204);
       expect(res.headers.get('access-control-allow-methods'), path).toBe('GET, OPTIONS');
@@ -63,12 +63,10 @@ describe('preflightCors', () => {
   it('works under a base path of several segments', async () => {
     const app = appWith('/a/b');
     expect(
-      (await preflight(app, '/a/b/api/v1/measurements')).headers.get(
-        'access-control-allow-methods',
-      ),
+      (await preflight(app, '/a/b/api/v1/collections')).headers.get('access-control-allow-methods'),
     ).toBe('GET, POST, OPTIONS');
     expect(
-      (await preflight(app, '/a/b/api/v1/providers', 'GET')).headers.get(
+      (await preflight(app, '/a/b/api/v1/programs', 'GET')).headers.get(
         'access-control-allow-methods',
       ),
     ).toBe('GET, OPTIONS');
@@ -79,7 +77,7 @@ describe('preflightCors', () => {
     expect(
       (await preflight(app, '/api/v1/unknown')).headers.get('access-control-allow-methods'),
     ).toBe('GET, POST, OPTIONS');
-    const refused = await app.request('/api/v1/measurements', {
+    const refused = await app.request('/api/v1/collections', {
       method: 'OPTIONS',
       headers: { origin: 'https://evil.example', 'access-control-request-method': 'POST' },
     });
@@ -90,7 +88,7 @@ describe('preflightCors', () => {
 
   it('adds the origin to a real answer of an allowed origin and to no other path', async () => {
     const app = appWith();
-    const ok = await app.request('/api/v1/measurements', { headers: { origin: ALLOWED } });
+    const ok = await app.request('/api/v1/collections', { headers: { origin: ALLOWED } });
     expect(ok.headers.get('access-control-allow-origin')).toBe(ALLOWED);
     expect(ok.headers.get('access-control-allow-credentials')).toBeNull();
     const elsewhere = await app.request('/api/internal/x', { headers: { origin: ALLOWED } });

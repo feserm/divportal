@@ -2,10 +2,17 @@
 // no setting changes it, and an operator cannot remove it. The version is read from the root package at build time.
 declare const __SCORPION_VERSION__: string | undefined;
 
-export const SOFTWARE = {
+// The repository has no public address yet; `url` stays undefined (the name is shown without a link) until it has one.
+export const SOFTWARE: {
+  name: string;
+  version: string;
+  url: string | undefined;
+  licence: string;
+  licenceUrl: string;
+} = {
   name: 'Scorpion',
   version: typeof __SCORPION_VERSION__ === 'string' ? __SCORPION_VERSION__ : 'unknown',
-  url: 'https://github.com/scorpion-monitoring/scorpion',
+  url: undefined,
   licence: 'ISC',
-  licenceUrl: 'https://github.com/scorpion-monitoring/scorpion/blob/main/LICENSE',
-} as const;
+  licenceUrl: 'https://spdx.org/licenses/ISC.html',
+};

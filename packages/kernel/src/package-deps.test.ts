@@ -6,9 +6,9 @@ import {
 } from './package-deps.ts';
 
 const modulePackages = new Set([
-  '@scorpion/kpi-framework',
-  '@scorpion/kpi-impact',
-  '@scorpion/registry-services',
+  '@scorpion/brapi-core',
+  '@scorpion/brapi-phenotyping',
+  '@scorpion/collections',
 ]);
 const isModule = (name: string) => modulePackages.has(name);
 
@@ -19,11 +19,11 @@ describe('computeModuleDependencies', () => {
       'module packages in dependencies are required',
       {
         dependencies: {
-          '@scorpion/registry-services': 'workspace:*',
-          '@scorpion/kpi-framework': 'workspace:*',
+          '@scorpion/collections': 'workspace:*',
+          '@scorpion/brapi-core': 'workspace:*',
         },
       },
-      { required: ['@scorpion/kpi-framework', '@scorpion/registry-services'], optional: [] },
+      { required: ['@scorpion/brapi-core', '@scorpion/collections'], optional: [] },
     ],
     [
       'other packages are ignored, also @scorpion ones that are not modules',
@@ -39,29 +39,29 @@ describe('computeModuleDependencies', () => {
     [
       'optional peer dependencies are optional',
       {
-        peerDependencies: { '@scorpion/kpi-impact': 'workspace:*' },
-        peerDependenciesMeta: { '@scorpion/kpi-impact': { optional: true } },
+        peerDependencies: { '@scorpion/brapi-phenotyping': 'workspace:*' },
+        peerDependenciesMeta: { '@scorpion/brapi-phenotyping': { optional: true } },
       },
-      { required: [], optional: ['@scorpion/kpi-impact'] },
+      { required: [], optional: ['@scorpion/brapi-phenotyping'] },
     ],
     [
       'a peer dependency not marked optional is not a module dependency',
-      { peerDependencies: { '@scorpion/kpi-impact': 'workspace:*' } },
+      { peerDependencies: { '@scorpion/brapi-phenotyping': 'workspace:*' } },
       { required: [], optional: [] },
     ],
     [
       'peerDependenciesMeta without a peer entry declares nothing',
-      { peerDependenciesMeta: { '@scorpion/kpi-impact': { optional: true } } },
+      { peerDependenciesMeta: { '@scorpion/brapi-phenotyping': { optional: true } } },
       { required: [], optional: [] },
     ],
     [
       'a package in both lists is required',
       {
-        dependencies: { '@scorpion/kpi-impact': 'workspace:*' },
-        peerDependencies: { '@scorpion/kpi-impact': 'workspace:*' },
-        peerDependenciesMeta: { '@scorpion/kpi-impact': { optional: true } },
+        dependencies: { '@scorpion/brapi-phenotyping': 'workspace:*' },
+        peerDependencies: { '@scorpion/brapi-phenotyping': 'workspace:*' },
+        peerDependenciesMeta: { '@scorpion/brapi-phenotyping': { optional: true } },
       },
-      { required: ['@scorpion/kpi-impact'], optional: [] },
+      { required: ['@scorpion/brapi-phenotyping'], optional: [] },
     ],
   ];
 
@@ -70,14 +70,16 @@ describe('computeModuleDependencies', () => {
   });
 
   it('does not read devDependencies', () => {
-    const pkg = { devDependencies: { '@scorpion/kpi-impact': 'workspace:*' } } as PackageDeps;
+    const pkg = {
+      devDependencies: { '@scorpion/brapi-phenotyping': 'workspace:*' },
+    } as PackageDeps;
     expect(computeModuleDependencies(pkg, isModule)).toEqual({ required: [], optional: [] });
   });
 });
 
 describe('packageNameForModule', () => {
   it.each([
-    ['kpi.ingestion', '@scorpion/kpi-ingestion'],
+    ['brapi.germplasm', '@scorpion/brapi-germplasm'],
     ['core.ui-shell', '@scorpion/core-ui-shell'],
     ['maturity', '@scorpion/maturity'],
   ])('%s → %s', (id, name) => {

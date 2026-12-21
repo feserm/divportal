@@ -1,6 +1,6 @@
 // Which IP addresses the server may connect to when the address comes from data it does not control: the webhook of
-// core.notifications (ADR 0020) and the logos the SRP sync fetches (`public-fetch.ts`). It moved here from core.notifications
-// so that both use one table. Written in-house, no dependency. The rule is "public unicast only": everything that is
+// core.notifications (ADR 0020), and any later fetch of an address taken from outside data. It moved here from
+// core.notifications so that every such fetch uses one table. Written in-house, no dependency. The rule is "public unicast only": everything that is
 // loopback, private, link-local, unique-local, shared, multicast, documentation, reserved or a cloud metadata address is
 // refused, in IPv4, IPv6 and the IPv4 forms inside IPv6 (mapped, NAT64, 6to4, compatible). A form we cannot parse is refused.
 import { isIP } from 'node:net';

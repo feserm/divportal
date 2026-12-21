@@ -153,10 +153,10 @@ describe('scope', () => {
   it.each<[string, string, boolean]>([
     ['a permission id', 'core.identity.me.read', true],
     ['kebab case in a segment', 'core.identity.auth-method.link', true],
-    ['two segments', 'kpi.read', true],
-    ['the legacy shape read:<resource>', 'read:kpi', false],
-    ['the legacy shape write:<resource>', 'write:registry.services', false],
-    ['one segment', 'kpi', false],
+    ['two segments', 'germplasm.read', true],
+    ['the legacy shape read:<resource>', 'read:germplasm', false],
+    ['the legacy shape write:<resource>', 'write:collections.items', false],
+    ['one segment', 'germplasm', false],
     ['upper case', 'core.Identity.me.read', false],
     ['a wildcard', 'core.identity.*', false],
     ['a space', 'core.identity. me', false],
@@ -201,7 +201,7 @@ describe('createTokenInput', () => {
     ['a control character in the name', { name: 'a\u0000b', scopes: GOOD }],
     ['a number for the name', { name: 7, scopes: GOOD }],
     ['an unknown scope shape', { name: 'a', scopes: ['everything'] }],
-    ['a legacy scope', { name: 'a', scopes: ['read:kpi'] }],
+    ['a legacy scope', { name: 'a', scopes: ['read:germplasm'] }],
     [
       'too many scopes',
       { name: 'a', scopes: Array.from({ length: 21 }, (_, i) => `core.a.read${i}`) },

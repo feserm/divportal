@@ -11,7 +11,7 @@ export interface GraphNode {
  * count only if they are in the graph. Ties are broken by id, so the order is deterministic.
  *
  * Throws a `KernelStartupError` naming each missing dependency
- * (`kpi.ingestion → kpi.framework (not in profile "kpi-tracker")`) and each cycle
+ * (`brapi.germplasm → brapi.core (not in profile "explore-only")`) and each cycle
  * (`a → b → a`).
  */
 export function resolveOrder(profileName: string, nodes: readonly GraphNode[]): string[] {

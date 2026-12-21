@@ -3,7 +3,7 @@
 // test. `docs/security/authentication.md` lists them for the reader.
 
 /** Fixed for every installation; the instance's own names come from the settings. */
-export const PROJECT_WORDS = ['Scorpion', 'de.NBI', 'NFDI', 'IPK'] as const;
+export const PROJECT_WORDS = ['DivPortal', 'BrAPI', 'IPK'] as const;
 
 /** A term counts from this many characters (letters and digits), a part of a longer term from `PART_MIN`. */
 const TERM_MIN = 3;
@@ -11,7 +11,7 @@ const PART_MIN = 4;
 
 /**
  * The words of a text: lower case, split at everything that is not a letter or a digit and at
- * every border between letters and digits, so `Scorpion2024!` is `scorpion` and `2024`.
+ * every border between letters and digits, so `DivPortal2024!` is `divportal` and `2024`.
  */
 export function wordsOf(text: string): string[] {
   return text
@@ -37,7 +37,7 @@ const length = (phrase: ContextTerm) => phrase.join('').length;
 
 /**
  * The terms for one password: each source as a phrase, each longer word of a multi-word source on
- * its own, and a multi-word source written together (`de.NBI` also as `denbi`).
+ * its own, and a multi-word source written together (`Plant Explorer` also as `plantexplorer`).
  */
 export function contextTerms(sources: ContextSources): ContextTerm[] {
   const texts = [

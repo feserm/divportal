@@ -65,13 +65,13 @@ describe('log redaction', () => {
   it('keeps ordinary text intact', () => {
     const { lines, logger } = capture();
     logger.info(
-      { count: 3, name: 'kpi.ingestion' },
+      { count: 3, name: 'brapi.germplasm' },
       'applied migrations to http://localhost:3000/healthz',
     );
     const line = JSON.parse(lines[0]!) as Record<string, unknown>;
     expect(line).toMatchObject({
       count: 3,
-      name: 'kpi.ingestion',
+      name: 'brapi.germplasm',
       msg: 'applied migrations to http://localhost:3000/healthz',
     });
   });
@@ -106,13 +106,13 @@ describe('log redaction', () => {
 describe('childLogger', () => {
   it('carries module, requestId and jobId when present, and leaves out the others', () => {
     const { lines, logger } = capture();
-    childLogger(logger, { module: 'kpi.ingestion', requestId: 'r-1' }).info('a');
-    childLogger(logger, { module: 'kpi.ingestion', jobId: 'j-1' }).info('b');
-    childLogger(logger, { module: 'kpi.ingestion', requestId: undefined }).info('c');
+    childLogger(logger, { module: 'brapi.germplasm', requestId: 'r-1' }).info('a');
+    childLogger(logger, { module: 'brapi.germplasm', jobId: 'j-1' }).info('b');
+    childLogger(logger, { module: 'brapi.germplasm', requestId: undefined }).info('c');
     const [a, b, c] = lines.map((line) => JSON.parse(line) as Record<string, unknown>);
-    expect(a).toMatchObject({ module: 'kpi.ingestion', requestId: 'r-1' });
+    expect(a).toMatchObject({ module: 'brapi.germplasm', requestId: 'r-1' });
     expect(a).not.toHaveProperty('jobId');
-    expect(b).toMatchObject({ module: 'kpi.ingestion', jobId: 'j-1' });
+    expect(b).toMatchObject({ module: 'brapi.germplasm', jobId: 'j-1' });
     expect(b).not.toHaveProperty('requestId');
     expect(c).not.toHaveProperty('requestId');
   });

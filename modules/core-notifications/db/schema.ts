@@ -86,7 +86,7 @@ export const inboxItem = pgTable(
   {
     id: uuid().primaryKey(), // UUIDv7
     userId: uuid('user_id').notNull(),
-    /** The template key the item came from: `registry.membership-decided`. */
+    /** The template key the item came from: `identity.approved`. */
     template: text().notNull(),
     title: text().notNull(),
     text: text().notNull(),

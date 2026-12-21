@@ -1,7 +1,7 @@
 // What the shared settings form of a widget draws, from the JSON Schema of the widget's configuration (`GET /ui/navigation` lists it, derived
 // from the module's Zod schema, ADR-0044). The form knows `range` by name (a choice among the schema's values, with labels of its own) and
-// draws any boolean toggle; another string enum is a plain choice. (Scorpion's `service` and `category` fields served its KPI widgets and
-// were removed with them, ADR-0002.) A field of another shape (the lists of per-series states a chart keeps
+// draws any boolean toggle; another string enum is a plain choice. (The upstream project's `service` and `category` fields served its
+// domain widgets and were removed with them, DivPortal ADR-0002.) A field of another shape (the lists of per-series states a chart keeps
 // for itself) is not drawn: the widget has its own controls for those and the form leaves them as they are. Pure, so a test reads it.
 import { checkJsonSchema, type JsonSchema, type SchemaIssue } from './json-schema-check.ts';
 

@@ -163,7 +163,7 @@ describe('GET /branding and GET /legal/{page}', () => {
   it('shows what an administrator saved, and never the sender address', async () => {
     const s = await start();
     await save(s, {
-      instanceName: 'de.NBI Registry',
+      instanceName: 'Barley Explorer',
       mailFrom: 'registry@example.org',
       contactEmail: 'help@example.org',
       logos: { light: 'a'.repeat(64) },
@@ -171,7 +171,7 @@ describe('GET /branding and GET /legal/{page}', () => {
     });
     const reply = await s.get('/branding');
     expect(reply.body).toMatchObject({
-      instanceName: 'de.NBI Registry',
+      instanceName: 'Barley Explorer',
       contactEmail: 'help@example.org',
       logos: { light: 'a'.repeat(64), dark: null },
       legalPages: ['privacy'],

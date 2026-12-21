@@ -26,10 +26,10 @@ const draw = (data: unknown, locale = 'en') =>
 const operations = [
   {
     method: 'get',
-    path: '/providers',
-    summary: 'List the providers',
+    path: '/collections',
+    summary: 'List the collections',
     public: false,
-    permission: 'registry.organisations.v1.read',
+    permission: 'collections.v1.read',
   },
   {
     method: 'get',
@@ -39,7 +39,7 @@ const operations = [
     permission: null,
   },
 ];
-const data = { operations, scopes: ['registry.organisations.v1.read'] };
+const data = { operations, scopes: ['collections.v1.read'] };
 
 describe('the landing page of the API documentation', () => {
   it('links to the reference and to the document with a full page load', () => {
@@ -58,8 +58,8 @@ describe('the landing page of the API documentation', () => {
 
   it('names the permission of each route, and says "public" for the one that needs none', () => {
     const html = draw(data);
-    expect(html).toContain('<code class="num">registry.organisations.v1.read</code>');
-    expect(html).toContain('/providers');
+    expect(html).toContain('<code class="num">collections.v1.read</code>');
+    expect(html).toContain('/collections');
     expect(html).toContain('Public');
     expect(html).toContain('list of allowed origins');
   });

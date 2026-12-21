@@ -1,6 +1,6 @@
 import { admin, createUser, expect, signIn, test, type Credentials } from './support/fixtures.ts';
 
-// The About page (core.ui-shell, ADR-0045): a signed-in person finds which profile, which Scorpion version and which
+// The About page (core.ui-shell, ADR-0045): a signed-in person finds which profile, which DivPortal version and which
 // modules the instance runs. The stack under test is the `full` profile (support/stack.ts).
 const plain: Credentials = { username: 'aboutuser', password: 'another long password 1' };
 
@@ -24,11 +24,12 @@ test.describe('the About page', () => {
     await expect(page.getByTestId('about-version')).toHaveText(/^\d+\.\d+\.\d+/);
     const core = page.getByRole('table', { name: 'Core modules' });
     await expect(core.getByRole('cell', { name: 'core.ui-shell', exact: true })).toBeVisible();
-    const optional = page.getByRole('table', { name: 'Optional modules' });
+    await expect(core.getByRole('cell', { name: 'core.notifications', exact: true })).toBeVisible();
+    // M0's `full` profile holds only core modules, so the optional section says there are none.
+    await expect(page.getByRole('table', { name: 'Optional modules' })).toHaveCount(0);
     await expect(
-      optional.getByRole('cell', { name: 'registry.services', exact: true }),
+      page.getByRole('region', { name: 'Optional modules' }).getByRole('status'),
     ).toBeVisible();
-    await expect(optional.getByRole('cell', { name: 'kpi.ingestion', exact: true })).toBeVisible();
   });
 
   test('is the same for an Admin, and a visitor who is not signed in is sent to sign in', async ({

@@ -39,7 +39,7 @@ describe('the effective branding', () => {
     const { settings, save } = await setup();
     await save({
       productName: 'Registry',
-      instanceName: 'de.NBI Registry',
+      instanceName: 'Barley Explorer',
       mailFrom: 'registry@example.org',
       contactEmail: 'help@example.org',
       imprintUrl: 'https://example.org/imprint',
@@ -48,7 +48,7 @@ describe('the effective branding', () => {
     });
     expect(await settings.getBranding()).toEqual({
       productName: 'Registry',
-      instanceName: 'de.NBI Registry',
+      instanceName: 'Barley Explorer',
       mailFrom: 'registry@example.org',
       contactEmail: 'help@example.org',
       imprintUrl: 'https://example.org/imprint',

@@ -1,7 +1,7 @@
 // `{@html}` renders a string as HTML, so it may appear in one place only: ui-kit's SafeHtml, for text the
 // server has sanitised (CLAUDE.md, security rules). The ESLint rule `svelte/no-at-html-tags` refuses it
 // elsewhere; this scan also refuses a way around the rule (a disable comment). (Scorpion's JSON-LD block, the
-// second exception, was removed with its organisation and service pages, ADR-0002.)
+// second exception, was removed with its organisation and service pages, DivPortal ADR-0002.)
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';

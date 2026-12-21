@@ -4,8 +4,8 @@
 //   apps/web/src/generated/openapi-v1.json              the public API (v1) of the profile, for /docs
 //   packages/contracts/src/generated/schema.ts          the types of the internal API (openapi-typescript), only for `full`
 //
-// The client is typed against the `full` profile plus every module that only another profile has (denbi.srp, in
-// `denbi` only), so the pages of such a module type-check too; the Docker build of another profile writes only the v1
+// The client is typed against the `full` profile plus every module that only another profile has, so the pages of
+// such a module type-check too; the Docker build of another profile writes only the v1
 // document. A module outside `full` must be a (development) dependency of this package for its manifest to load. No database is needed: each module's `routes()` runs with a registrar
 // that only collects the route definitions and with stand-ins for the services, which never run.
 // `--check` reports a file that differs instead of writing it (`pnpm check` runs it); `--web-only` writes the v1 document alone.

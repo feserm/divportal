@@ -73,7 +73,7 @@ export function widgetsModule(id = 'fix.widgets'): { id: string; manifest: Modul
             usage: (key: string) => Promise.resolve(termsInUse.has(`${id}.size:${key}`)),
           },
           // ... and `stage`, a vocabulary without the module's prefix, the shape Scorpion's built-in vocabularies had
-          // (DivPortal declares none in core.settings; ADR-0002). Two entries of one id are merged: terms from the
+          // (DivPortal declares none in core.settings; DivPortal ADR-0002). Two entries of one id are merged: terms from the
           // first, a usage check from the second.
           {
             id: 'stage',

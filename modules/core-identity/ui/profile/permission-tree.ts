@@ -1,4 +1,4 @@
-// The permissions of a token as a tree per dotted segment (`kpi.impact.read` is `kpi` > `impact` > `read`). Everything
+// The permissions of a token as a tree per dotted segment (`phenotyping.index.read` is `phenotyping` > `index` > `read`). Everything
 // here is pure: the component draws what these functions say. The stored value stays the flat list of ids, so the API
 // and the form value do not change.
 
@@ -8,7 +8,7 @@ export interface PermissionLike {
 }
 
 export interface TreeNode {
-  /** The dotted path of the node (`kpi.impact`); unique, and the id of the permission for a leaf. */
+  /** The dotted path of the node (`phenotyping.index`); unique, and the id of the permission for a leaf. */
   key: string;
   /** The last segment, shown as the label. */
   label: string;
@@ -150,7 +150,7 @@ export function move(
   }
 }
 
-/** The key of the parent (`kpi.impact` for `kpi.impact.read`), or undefined for a top-level node. */
+/** The key of the parent (`phenotyping.index` for `phenotyping.index.read`), or undefined for a top-level node. */
 export function parentKey(key: string): string | undefined {
   const cut = key.lastIndexOf('.');
   return cut < 0 ? undefined : key.slice(0, cut);

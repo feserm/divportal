@@ -186,7 +186,7 @@ describe('the breach check', () => {
 describe('context words', () => {
   it('refuses the documented project words, whole or inside the password [ASVS-6.1.2]', async () => {
     const { identity: id } = await start();
-    const attempts = ['scorpion', 'NFDI', 'de.NBI', 'IPK', 'my-Scorpion-password', 'x ipk y z'];
+    const attempts = ['divportal', 'BrAPI', 'IPK', 'my-DivPortal-password', 'x ipk y z'];
     for (const [index, password] of attempts.entries()) {
       const error = await id.accounts
         .register({ username: `user${index}`, email: `u${index}@example.org`, password })
@@ -202,21 +202,23 @@ describe('context words', () => {
     await makeSetting(kernel.pool, 'core.settings', { branding: { instanceName: 'Plant Atlas' } });
 
     const register = (password: string) =>
-      id.accounts.register({ username: 'feser-m', email: 'manuel.feser@example.org', password });
+      id.accounts.register({ username: 'hopper-g', email: 'grace.hopper@example.org', password });
     for (const password of [
       'plant atlas 2024',
       'my-ATLAS-key',
       'monitoring.example.org',
       'the monitoring horse',
-      'feser-m',
-      'feser-m-1234',
-      'MANUEL.FESER',
-      'manuel xyz abc',
+      'hopper-g',
+      'hopper-g-1234',
+      'GRACE.HOPPER',
+      'grace xyz abc',
     ]) {
       expect(await fields(register(password)), password).toEqual(['password']);
     }
     // Not whole words.
-    await expect(register('atlases and manuals')).resolves.toMatchObject({ username: 'feser-m' });
+    await expect(register('atlases and graceful hoppers')).resolves.toMatchObject({
+      username: 'hopper-g',
+    });
   });
 
   it('refuses the names of the account on reset and on change', async () => {

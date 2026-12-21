@@ -72,7 +72,7 @@ describe('migration 0002: branding from identity', () => {
       'core.identity',
       {
         localAccounts: false,
-        instanceName: 'de.NBI Registry',
+        instanceName: 'Barley Explorer',
         mailFrom: 'registry@example.org',
       },
       3,
@@ -83,7 +83,7 @@ describe('migration 0002: branding from identity', () => {
       version: 4,
     });
     expect(await stored(pool, 'core.settings')).toEqual({
-      value: { branding: { instanceName: 'de.NBI Registry', mailFrom: 'registry@example.org' } },
+      value: { branding: { instanceName: 'Barley Explorer', mailFrom: 'registry@example.org' } },
       version: 1,
     });
   });
@@ -158,14 +158,14 @@ describe('migration 0002: branding from identity', () => {
   it('gives a kernel started on the migrated database the old name', async () => {
     const pool = await database();
     await put(pool, 'core.identity', {
-      instanceName: 'de.NBI Registry',
+      instanceName: 'Barley Explorer',
       mailFrom: 'registry@example.org',
     });
     await migrate(pool, folder);
     const url = pool.options.connectionString!;
     const started = await harness.start({ databaseUrl: url });
     expect(await started.settings.getBranding()).toMatchObject({
-      instanceName: 'de.NBI Registry',
+      instanceName: 'Barley Explorer',
       mailFrom: 'registry@example.org',
     });
   });

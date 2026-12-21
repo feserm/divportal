@@ -1,5 +1,5 @@
 // A fixture module that declares the vocabulary `stage`, for the tests of the vocabulary routes. DivPortal's
-// core.settings declares no vocabulary of its own (Scorpion's built-in ones were removed, ADR-0002), so a
+// core.settings declares no vocabulary of its own (Scorpion's built-in ones were removed, DivPortal ADR-0002), so a
 // test that needs terms brings a module that contributes them, as a feature module will.
 import { defineModule } from '@scorpion/kernel';
 

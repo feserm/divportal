@@ -28,7 +28,7 @@ const changes = async (pool: { query: (text: string) => Promise<{ rows: unknown[
   ).rows.map((row) => row.payload);
 
 describe('the seeded vocabularies', () => {
-  it('declares none of its own: the vocabularies are the ones modules contribute (ADR-0002)', async () => {
+  it('declares none of its own: the vocabularies are the ones modules contribute (DivPortal ADR-0002)', async () => {
     const { service, member } = await setup();
     expect((await service.list(member)).map((v) => v.id)).toEqual(['fix.widgets.size', 'stage']);
   });

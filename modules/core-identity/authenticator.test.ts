@@ -161,7 +161,7 @@ describe('the token half (ADR 0008)', () => {
     tokenId: 't1',
     userId: 'u1',
     username: 'alice',
-    scopes: ['read:kpi'],
+    scopes: ['read:germplasm'],
   };
   const token = 'scp_abcdEFGH_0123456789012345678901234567890123456789012';
   const accept = (presented: string) => Promise.resolve(presented === token ? good : undefined);
@@ -184,7 +184,7 @@ describe('the token half (ADR 0008)', () => {
           username: 'alice',
           roles: [],
           via: 'token',
-          scopes: ['read:kpi'],
+          scopes: ['read:germplasm'],
           tokenId: 't1', // for the audit trail: the id of the token, never the token
         },
       });

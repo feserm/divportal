@@ -55,8 +55,8 @@ describe('resolveOrder', () => {
   const failures: [string, GraphNode[], string[]][] = [
     [
       'a missing dependency names the path and the profile',
-      [node('kpi.ingestion', ['kpi.framework'])],
-      ['kpi.ingestion → kpi.framework (not in profile "p")'],
+      [node('brapi.germplasm', ['brapi.core'])],
+      ['brapi.germplasm → brapi.core (not in profile "p")'],
     ],
     [
       'every missing dependency is reported',
@@ -87,8 +87,8 @@ describe('resolveOrder', () => {
   });
 
   it('puts the problems in the message', () => {
-    expect(() => resolveOrder('kpi-tracker', [node('a', ['b'])])).toThrowError(
-      /Cannot resolve profile "kpi-tracker"[\s\S]*a → b \(not in profile "kpi-tracker"\)/,
+    expect(() => resolveOrder('explore-only', [node('a', ['b'])])).toThrowError(
+      /Cannot resolve profile "explore-only"[\s\S]*a → b \(not in profile "explore-only"\)/,
     );
   });
 });

@@ -37,28 +37,4 @@ test.describe('the sidebar of an administrator', () => {
     );
     await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
   });
-
-  test('marks only Impact on /services/evaluate and Services on the catalogue', async ({
-    page,
-    at,
-  }) => {
-    await signInThroughPage(page, at, admin);
-    await page.goto(at('/services/evaluate'));
-    const nav = page.getByRole('navigation', { name: 'Main navigation' });
-    const impact = nav.getByRole('link', { name: 'Impact' });
-    await expect(impact).toHaveAttribute('aria-current', 'page');
-    await expect(impact).toHaveAttribute('data-depth', '1');
-    await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
-    await expect(nav.getByRole('link', { name: 'Services', exact: true })).not.toHaveAttribute(
-      'aria-current',
-      'page',
-    );
-
-    await page.goto(at('/services'));
-    await expect(nav.getByRole('link', { name: 'Services', exact: true })).toHaveAttribute(
-      'aria-current',
-      'page',
-    );
-    await expect(nav.locator('[aria-current="page"]')).toHaveCount(1);
-  });
 });

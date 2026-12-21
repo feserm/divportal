@@ -463,17 +463,18 @@ describe('the committed document', () => {
   const file = resolve(import.meta.dirname, '../apps/web/src/generated/openapi-v1.json');
   const committed = JSON.parse(readFileSync(file, 'utf8')) as Obj;
 
+  // DivPortal has no v1 route yet (docs/backlog.md), so the document may have no paths: it is then a first contract.
   it('is compatible with itself', () => {
     expect(diffOpenApi(committed, committed)).toEqual({
       breaking: [],
       additive: [],
-      firstContract: false,
+      firstContract: Object.keys(asObj(committed.paths)).length === 0,
     });
   });
 
   it('breaks when a route of it is taken away', () => {
-    const head = structuredClone(committed);
-    delete asObj(head.paths)['/providers'];
-    expect(diffOpenApi(committed, head).breaking).toEqual(['GET /providers: removed']);
+    const base = structuredClone(committed);
+    asObj(base.paths)['/probe'] = { get: { responses: { '200': { description: 'OK' } } } };
+    expect(diffOpenApi(base, committed).breaking).toEqual(['GET /probe: removed']);
   });
 });

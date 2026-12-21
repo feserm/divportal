@@ -57,8 +57,8 @@ describe('the pages of the full profile', () => {
 
   it('have a page in the browser half for every path of the server half, and none without one', async () => {
     // The browser half of each module that has one, as the web app imports it.
-    // A module may register a page on the server before the page exists (`notOffered`, registry.services until
-    // its wizard and its service page arrive); that is the only difference allowed.
+    // A module may register a page on the server before the page exists (`notOffered`, while its
+    // pages are still being built); that is the only difference allowed.
     const browser: string[] = [];
     const notOffered: string[] = [];
     for (const { manifest } of sources) {

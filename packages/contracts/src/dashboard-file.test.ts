@@ -9,7 +9,7 @@ import {
 
 const item = {
   id: 'abcd',
-  widget: 'kpi.analytics.trends',
+  widget: 'analysis.gwas.trends',
   x: 4,
   y: 3,
   w: 8,

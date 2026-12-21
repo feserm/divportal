@@ -1,8 +1,8 @@
 import { expect, inBothThemes, test } from './support.ts';
 
 // WidgetSettings (harness/scenes/widget-settings.svelte): the form every widget of the dashboard shares, drawn from the JSON Schema of its
-// configuration. (Scorpion's service and category pickers and its dialog of dashboard defaults served the KPI widgets and were removed with
-// them, ADR-0002.)
+// configuration. (The upstream project's service and category pickers and its dialog of dashboard defaults served its domain widgets and were
+// removed with them, DivPortal ADR-0002.)
 
 test.describe('WidgetSettings', () => {
   test('draws the range, the toggles and the choices, and keeps the keys it does not draw', async ({

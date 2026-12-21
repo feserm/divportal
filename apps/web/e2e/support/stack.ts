@@ -35,7 +35,7 @@ export interface Stack extends StackSpec {
   origin: string;
   /** The connection string of the stack's own database, for a test that reads a mail or ages a session. */
   databaseUrl: string;
-  /** The stack's `SECRETS_KEY`, for a second node that runs one piece of the product against the same database (`runReminder`). */
+  /** The stack's `SECRETS_KEY`, for a second node that runs one piece of the product against the same database. */
   secretsKey: string;
   /** Everything the two processes wrote, for a failing test. */
   logs: () => string;
@@ -124,20 +124,6 @@ export async function startStack(spec: StackSpec, database: StartedPostgres): Pr
           maxAttempts: 20,
         }),
       ],
-    );
-    // The SRP sync must never reach the real SRP. Its key is stored only by the journey that needs it (srp-sync.spec.ts), and
-    // that journey runs the sync as a second node over the fixture snapshot; this address, which never resolves (RFC 2606), is
-    // what the stack's own daily job would ask once a key is stored.
-    await client.query(
-      `insert into settings_setting (module_id, value, version) values ('denbi.srp', $1, 1)`,
-      [JSON.stringify({ baseUrl: 'https://srp.invalid' })],
-    );
-    // The same for the OSIRIS import (osiris-report.spec.ts): its key is stored only by that journey, which runs the import as a
-    // second node over the fixture snapshot. The stack's own weekly job finds no key at its start and does nothing; should it
-    // run after the journey stored one, it asks this address, which never resolves, and writes nothing.
-    await client.query(
-      `insert into settings_setting (module_id, value, version) values ('osiris', $1, 1)`,
-      [JSON.stringify({ baseUrl: 'https://osiris.invalid' })],
     );
   } finally {
     await client.end();

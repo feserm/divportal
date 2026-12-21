@@ -4,7 +4,7 @@ import { KernelStartupError } from './errors.ts';
 import { defineModule, MODULE_ID, EVENT_NAME, validateManifest } from './manifest.ts';
 import { defineProfile } from './profile.ts';
 
-const valid = { id: 'kpi.ingestion', version: '1.0.0' };
+const valid = { id: 'brapi.germplasm', version: '1.0.0' };
 
 function problemsOf(manifest: unknown): readonly string[] {
   try {
@@ -17,19 +17,26 @@ function problemsOf(manifest: unknown): readonly string[] {
 }
 
 describe('module and event names', () => {
-  it.each(['kpi.ingestion', 'core.ui-shell', 'maturity', 'a.b.c', 'public-api'])(
+  it.each(['brapi.germplasm', 'core.ui-shell', 'maturity', 'a.b.c', 'public-api'])(
     'accepts module id %s',
     (id) => {
       expect(MODULE_ID.test(id)).toBe(true);
     },
   );
-  it.each(['', 'Kpi', 'kpi.', '.kpi', 'kpi..x', 'kpi_x', '1kpi', 'kpi.-x', 'kpi.x-'])(
-    'rejects module id "%s"',
-    (id) => {
-      expect(MODULE_ID.test(id)).toBe(false);
-    },
-  );
-  it.each(['service.created@1', 'kpiSet.changed@2', 'measurement.recorded@10'])(
+  it.each([
+    '',
+    'Brapi',
+    'brapi.',
+    '.brapi',
+    'brapi..x',
+    'brapi_x',
+    '1brapi',
+    'brapi.-x',
+    'brapi.x-',
+  ])('rejects module id "%s"', (id) => {
+    expect(MODULE_ID.test(id)).toBe(false);
+  });
+  it.each(['service.created@1', 'trait.changed@2', 'measurement.recorded@10'])(
     'accepts event %s',
     (name) => {
       expect(EVENT_NAME.test(name)).toBe(true);
@@ -51,9 +58,9 @@ describe('validateManifest', () => {
     expect(validateManifest(valid, 'test')).toEqual(valid);
     const full = defineModule({
       ...valid,
-      tablePrefix: 'kpi_ingestion_',
+      tablePrefix: 'brapi_germplasm_',
       permissions: {
-        'kpi.ingestion.measurement.submit': { scope: 'service', description: 'Submit' },
+        'brapi.germplasm.measurement.submit': { scope: 'service', description: 'Submit' },
       },
       settings: z.object({ maxRows: z.number().default(1000) }),
       schema: () => Promise.resolve({}),
@@ -62,7 +69,7 @@ describe('validateManifest', () => {
       routes: () => {},
       jobs: [
         {
-          name: 'kpi.ingestion.reminder',
+          name: 'brapi.germplasm.reminder',
           schedule: '0 6 5 * *',
           handler: async () => {},
           retry: { limit: 3, delaySeconds: 60 },
@@ -82,7 +89,7 @@ describe('validateManifest', () => {
 
   const invalid: [string, unknown, string][] = [
     ['not an object', 'nope', 'expected object'],
-    ['a bad id', { ...valid, id: 'Kpi Ingestion' }, 'id: must be dot-separated'],
+    ['a bad id', { ...valid, id: 'Brapi Germplasm' }, 'id: must be dot-separated'],
     ['a bad version', { ...valid, version: '1' }, 'version: must be a semantic version'],
     [
       'a dependsOn list (dependencies come from package.json)',
@@ -100,7 +107,7 @@ describe('validateManifest', () => {
       { ...valid, services: {} },
       'services: expected a function',
     ],
-    ['a bad table prefix', { ...valid, tablePrefix: 'Kpi' }, 'tablePrefix'],
+    ['a bad table prefix', { ...valid, tablePrefix: 'Brapi' }, 'tablePrefix'],
     [
       'an unprefixed permission',
       { ...valid, permissions: { 'measurement.submit': { description: 'x' } } },
@@ -108,17 +115,17 @@ describe('validateManifest', () => {
     ],
     [
       'a permission that is only the prefix',
-      { ...valid, permissions: { 'kpi.ingestion.': { description: 'x' } } },
+      { ...valid, permissions: { 'brapi.germplasm.': { description: 'x' } } },
       'must be prefixed with the module id',
     ],
     [
       'a permission of another module',
-      { ...valid, permissions: { 'kpi.framework.read': { description: 'x' } } },
+      { ...valid, permissions: { 'brapi.core.read': { description: 'x' } } },
       'must be prefixed with the module id',
     ],
     [
       'a permission without a description',
-      { ...valid, permissions: { 'kpi.ingestion.x': {} } },
+      { ...valid, permissions: { 'brapi.germplasm.x': {} } },
       'description',
     ],
     [
@@ -153,7 +160,10 @@ describe('validateManifest', () => {
     ],
     [
       'a job without retry settings',
-      { ...valid, jobs: [{ name: 'kpi.ingestion.x', handler: async () => {}, timeoutSeconds: 1 }] },
+      {
+        ...valid,
+        jobs: [{ name: 'brapi.germplasm.x', handler: async () => {}, timeoutSeconds: 1 }],
+      },
       'jobs.0.retry',
     ],
     [
@@ -193,20 +203,20 @@ describe('validateManifest', () => {
         ...valid,
         jobs: [
           {
-            name: 'kpi.ingestion.x',
+            name: 'brapi.germplasm.x',
             handler: async () => {},
             retry: { limit: 1, delaySeconds: 1 },
             timeoutSeconds: 1,
           },
           {
-            name: 'kpi.ingestion.x',
+            name: 'brapi.germplasm.x',
             handler: async () => {},
             retry: { limit: 1, delaySeconds: 1 },
             timeoutSeconds: 1,
           },
         ],
       },
-      'job "kpi.ingestion.x" is declared twice',
+      'job "brapi.germplasm.x" is declared twice',
     ],
   ];
 
@@ -216,16 +226,16 @@ describe('validateManifest', () => {
 
   it('names the module in the message', () => {
     expect(() => validateManifest({ ...valid, version: 'x' }, 'test')).toThrowError(
-      /Invalid module "kpi.ingestion":/,
+      /Invalid module "brapi.germplasm":/,
     );
   });
 });
 
 describe('validateManifest displayName', () => {
   it('accepts a short name and refuses an empty or a long one', () => {
-    expect(
-      validateManifest({ ...valid, displayName: 'Service registry' }, 'test').displayName,
-    ).toBe('Service registry');
+    expect(validateManifest({ ...valid, displayName: 'Germplasm' }, 'test').displayName).toBe(
+      'Germplasm',
+    );
     expect(() => validateManifest({ ...valid, displayName: '' }, 'test')).toThrow(
       KernelStartupError,
     );
@@ -241,8 +251,8 @@ describe('defineProfile', () => {
   });
 
   it('checks module ids against the workspace (an id that is no workspace module is an error)', () => {
-    // @ts-expect-error 'kpi.nothing' is not a module in the workspace
-    defineProfile({ name: 'x', modules: ['kpi.nothing'] });
+    // @ts-expect-error 'brapi.nothing' is not a module in the workspace
+    defineProfile({ name: 'x', modules: ['brapi.nothing'] });
   });
 });
 

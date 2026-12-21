@@ -1,7 +1,7 @@
 // Rule 3 of CLAUDE.md ("own your tables"): no source file and no migration of a module names a table
 // that another module owns. Moved here from core.identity's bootstrap-migration test (Scorpion's
 // ADR-0014 exception, migration 0006, was removed when DivPortal regenerated core.identity's
-// migrations; ADR-0002), so the list of exceptions is now empty.
+// migrations; DivPortal ADR-0002), so the list of exceptions is now empty.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';

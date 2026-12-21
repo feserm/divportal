@@ -1,7 +1,7 @@
 import { defineProfile } from '@scorpion/kernel';
 
 // Profile `full`: every module of DivPortal, in dependency order. The core modules come from Scorpion
-// (ADR-0002); the BrAPI, collection and analysis modules join from M2 on (docs/implementation.md).
+// (DivPortal ADR-0002); the BrAPI, collection and analysis modules join from M2 on (docs/implementation.md).
 //
 // Modules:
 //   Core: core.authz, core.settings, core.blob, core.notifications, core.identity, core.audit, core.ui-shell

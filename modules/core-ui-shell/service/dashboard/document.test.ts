@@ -430,7 +430,7 @@ describe('serialiseDashboard', () => {
     const items = Array.from({ length: 20 }, (_, i) =>
       tile({
         id: `k${String(i).padStart(2, '0')}x9a2`,
-        widget: 'kpi.analytics.trends',
+        widget: 'analysis.gwas.trends',
         x: (i % 2) * 6,
         y: Math.floor(i / 2) * 4,
         config: {
@@ -438,7 +438,7 @@ describe('serialiseDashboard', () => {
           range: '1y',
           category: 'Usage',
           cumulative: false,
-          hidden: ['kpi-a', 'kpi-b'],
+          hidden: ['widget-a', 'widget-b'],
           secondary: [],
         },
       }),
