@@ -1,6 +1,6 @@
 # ADR-0004: `brapi.client`, the one way to read a BrAPI server
 
-- Status: proposed (draft for the maintainer's review)
+- Status: accepted
 - Date: 2026-12-21
 - Milestone: M2
 
@@ -333,13 +333,15 @@ These are generic and can be offered back to Scorpion:
   - an undeclared call and a call that is not offered are refused, and so is a write.
 - **E2E:** the operator enters the mock's address and a token, re-checks, sees the offered calls, and sees a module change state on `/admin/modules`. The E2E stack lists `127.0.0.1` in `BRAPI_PRIVATE_HOSTS`, and uses the `gating` stack's fixture module `test.gating`, which requires `GET studies`.
 
-## Open questions for the maintainer
+## Maintainer's answers (2026-12-21)
 
-1. **Spec document:** the `brapi-V2.1` branch at `0a56264` (with later fixes), or a document built from the 2022 tag `V2.1` (proposal: the branch commit).
-2. **Calling module:** the kernel's `consumerView` (proposal), or `client.for(ctx)` with no kernel change.
-3. **One ARC per deployment.** MIRA serves one BrAPI root per ARC (`/<repo>/brapi/v2`), so a DivPortal deployment reads exactly one ARC. Is that intended for v1, or should several ARCs be readable? Several would be outside M2 and need its own ADR.
-4. **Private addresses:** the deployment-level allow-list `BRAPI_PRIVATE_HOSTS` (proposal), or an operator setting.
-5. **Search `GET` fallback:** refuse multi-valued filters without `POST search` (proposal), or fan out up to a small limit.
-6. **Limiter defaults:** 50 per minute, burst 5, 4 concurrent per process. MIRA counts per pod, so several MIRA pods would allow more, but DivPortal cannot know how many there are.
-7. **Fixtures:** which ARC to record (a public one would make anonymisation simpler). The maintainer runs `record` with a read-only token, or gives Claude the address and the token outside the repository.
-8. **Nightly `test:smoke`** against MIRA: it stays in the backlog until M3 has a user journey to run (proposal).
+The draft left eight questions open. The maintainer accepted every proposal:
+
+1. **Spec document:** the `brapi-V2.1` branch at `0a56264` (section 1).
+2. **Calling module:** the kernel's `consumerView` (section 3).
+3. **One ARC per deployment:** intended for v1. A deployment reads the one BrAPI root its base URL names; reading several ARCs would need its own ADR.
+4. **Private addresses:** the deployment-level allow-list `BRAPI_PRIVATE_HOSTS` (section 9).
+5. **Search `GET` fallback:** a filter with several values in one field and no `POST search` is refused (section 4).
+6. **Limiter defaults:** 50 per minute, burst 5, 4 concurrent per process (section 6).
+7. **Fixtures:** recorded from the MIRA instance and ARC the maintainer named in the developer's local, untracked `.env` (`MIRA_*`). The token never enters the repository, a log or the fixtures.
+8. **Nightly `test:smoke`:** stays in the backlog until M3 has a user journey to run.
