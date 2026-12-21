@@ -137,8 +137,6 @@ describe('in a kernel', () => {
       'fix.partial',
       'fix.secret-link',
       'notifications.test',
-      'onboarding.application-decided',
-      'onboarding.application-submitted',
     ]);
   });
 

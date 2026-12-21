@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { fieldsOf, merged, problemsOf } from './widget-settings.ts';
 
-// What `z.toJSONSchema(…, { io: 'input' })` writes for the analytics widgets' configuration.
+// What `z.toJSONSchema(…, { io: 'input' })` writes for a widget's configuration: `service` and `category` are not
+// fields the form knows (they were Scorpion's KPI filter, ADR-0002), so it leaves them to the widget.
 const trends = {
   type: 'object',
   properties: {
@@ -18,9 +19,7 @@ const trends = {
 describe('fieldsOf', () => {
   it('draws the filter, the toggles and the choices in the order of the schema, and leaves the other shapes to the widget', () => {
     expect(fieldsOf(trends)).toEqual([
-      { kind: 'service', name: 'service' },
       { kind: 'range', name: 'range', options: ['3m', '6m', '1y', '2y', 'all'] },
-      { kind: 'category', name: 'category' },
       { kind: 'boolean', name: 'showTable' },
       { kind: 'choice', name: 'layout', options: ['compact', 'wide'] },
     ]);
@@ -34,7 +33,7 @@ describe('fieldsOf', () => {
     ['a range whose enum holds a number', { properties: { range: { enum: ['1y', 3] } } }],
   ])('draws nothing for %s and does not throw', (_name, schema) => {
     expect(() => fieldsOf(schema as never)).not.toThrow();
-    expect(fieldsOf(schema as never).filter((field) => field.kind !== 'category')).toEqual([]);
+    expect(fieldsOf(schema as never)).toEqual([]);
   });
 });
 
@@ -42,17 +41,17 @@ describe('merged', () => {
   const fields = fieldsOf(trends);
   it('replaces the fields the form draws and keeps every other key exactly', () => {
     const config = { service: null, range: '1y', hidden: ['0123456789ab'], extra: { n: 1 } };
-    expect(merged(config, { service: 'abc', range: '3m' }, fields)).toEqual({
-      service: 'abc',
+    expect(merged(config, { range: '3m', service: 'ignored' }, fields)).toEqual({
+      service: null,
       range: '3m',
       hidden: ['0123456789ab'],
       extra: { n: 1 },
     });
   });
-  it('leaves a key out when the draft has none, except the service, which is "Choose a service" (null), and does not change its input', () => {
-    const config = Object.freeze({ range: '1y', category: 'Usage' });
-    expect(merged(config, { range: '2y' }, fields)).toEqual({ range: '2y', service: null });
-    expect(config).toEqual({ range: '1y', category: 'Usage' });
+  it('leaves a key out when the draft has none, and does not change its input', () => {
+    const config = Object.freeze({ range: '1y', showTable: true, category: 'Usage' });
+    expect(merged(config, { range: '2y' }, fields)).toEqual({ range: '2y', category: 'Usage' });
+    expect(config).toEqual({ range: '1y', showTable: true, category: 'Usage' });
   });
 });
 

@@ -189,25 +189,25 @@ describe('what a mail leaves in the inbox', () => {
           inApp: true,
         }),
       );
-    const decided = { organisation: 'Organisation A', decision: 'approved' };
+    const decided = { username: 'alice', signInUrl: 'https://divportal.example.org/login' };
 
-    expect(await send('registry.membership-decided', decided)).not.toBeNull();
+    expect(await send('identity.approved', decided)).not.toBeNull();
     const inbox = (await s.get('/notifications/inbox', session(alice))).body as Envelope;
     expect(inbox.result).toHaveLength(1);
     expect(inbox.result[0]).toMatchObject({
-      template: 'registry.membership-decided',
-      title: 'You are a member of Organisation A',
+      template: 'identity.approved',
+      title: 'Your account is approved',
       readAt: null,
     });
 
     // Switch the category off through the preference routes of core.settings.
     const off = await s.call('PUT', '/preferences/notifications.preferences', {
       ...session(alice),
-      body: { value: { membership: { email: false, inApp: false } } },
+      body: { value: { account: { email: false, inApp: false } } },
     });
     expect(off.status).toBe(200);
     const before = (await s.mail.all()).length;
-    expect(await send('registry.membership-decided', decided)).toBeNull();
+    expect(await send('identity.approved', decided)).toBeNull();
     expect((await s.mail.all()).length).toBe(before);
     expect(
       ((await s.get('/notifications/inbox', session(alice))).body as Envelope).result,
@@ -216,9 +216,9 @@ describe('what a mail leaves in the inbox', () => {
     // Switch only email off: the item comes, the mail does not.
     await s.call('PUT', '/preferences/notifications.preferences', {
       ...session(alice),
-      body: { value: { membership: { email: false } } },
+      body: { value: { account: { email: false } } },
     });
-    expect(await send('registry.membership-decided', decided)).toBeNull();
+    expect(await send('identity.approved', decided)).toBeNull();
     expect(
       ((await s.get('/notifications/inbox', session(alice))).body as Envelope).result,
     ).toHaveLength(2);
@@ -267,14 +267,10 @@ describe('what a mail leaves in the inbox', () => {
     expect(Object.keys(byName).sort()).toEqual([
       'account',
       'administration',
-      'membership',
-      'onboarding',
-      'registry-service', // M7 sprint 3: the publication notice
       'security',
       'system',
     ]);
-    // `reminders` belongs to kpi.ingestion since M10 sprint 5 (the template moved with its key): this profile has no such module.
-    expect(body.metadata.totalCount).toBe(7);
+    expect(body.metadata.totalCount).toBe(4);
     expect(byName.security).toMatchObject({ mandatory: true });
     expect(byName.account).toMatchObject({ mandatory: false });
     for (const category of body.result) {

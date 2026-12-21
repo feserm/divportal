@@ -53,9 +53,9 @@ describe('the SafeHtml rule', () => {
   });
 });
 
-describe('the JSON-LD exception (Decision 17)', () => {
-  const JSON_LD = 'packages/ui-kit/src/JsonLd.svelte';
-  // The severity the real configuration gives `svelte/no-at-html-tags` for a path: 'off' only where the exception is.
+describe('{@html} (Scorpion Decision 17, without its JSON-LD exception)', () => {
+  // The severity the real configuration gives `svelte/no-at-html-tags` for a path. DivPortal has no file that may
+  // use {@html} by configuration: ui-kit's SafeHtml carries its own disable comment (apps/web/src/safe-html.test.ts).
   const severity = async (file: string) => {
     const config = (await eslint.calculateConfigForFile(file)) as {
       rules?: Record<string, unknown>;
@@ -65,26 +65,19 @@ describe('the JSON-LD exception (Decision 17)', () => {
     return level === 0 || level === 'off' ? 'off' : 'on';
   };
 
-  it('lets exactly one file use {@html}: the component for the JSON-LD block', async () => {
-    expect(await severity(JSON_LD)).toBe('off');
-    // The same name elsewhere, a sibling in the same folder, a file of another module, the shell and ui-kit keep the rule.
-    for (const other of [
-      'modules/registry-organisations/ui/Other.svelte',
-      'modules/registry-organisations/ui/JsonLd.svelte', // where it was before M7 sprint 3
+  it('keeps the rule on everywhere, also where Scorpion had its exception', async () => {
+    for (const file of [
+      'packages/ui-kit/src/JsonLd.svelte',
       'packages/ui-kit/src/Other.svelte',
-      'packages/ui-kit/src/nested/JsonLd.svelte',
-      'modules/registry-organisations/ui/nested/JsonLd.svelte',
       'modules/core-audit/ui/JsonLd.svelte',
       'apps/web/src/lib/components/JsonLd.svelte',
       'tools/lint-fixtures/ui/html-tag.svelte',
     ]) {
-      expect(await severity(other), other).toBe('on');
+      expect(await severity(file), file).toBe('on');
     }
   });
 
-  it('is lint-clean itself, and is the only file with {@html} besides SafeHtml', async () => {
-    const [result] = await eslint.lintFiles([JSON_LD]);
-    expect(result?.messages.map((message) => message.ruleId)).toEqual([]);
+  it('is used by SafeHtml only', async () => {
     const { readFileSync } = await import('node:fs');
     const { execFileSync } = await import('node:child_process');
     const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard', '*.svelte'], {
@@ -96,7 +89,7 @@ describe('the JSON-LD exception (Decision 17)', () => {
     const using = files.filter((file) =>
       /\{@html\b/.test(readFileSync(resolve(repoRoot, file), 'utf8')),
     );
-    expect(using.sort()).toEqual([JSON_LD, 'packages/ui-kit/src/SafeHtml.svelte'].sort());
+    expect(using.sort()).toEqual(['packages/ui-kit/src/SafeHtml.svelte']);
   });
 });
 

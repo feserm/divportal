@@ -12,32 +12,27 @@ const shellMessages: UiMessages = {
     'home.about.kicker': 'For the research community of {name}',
     'home.about.title': 'What is {product}?',
     'home.about.lead':
-      '{product} is the service registry and KPI tracker of a research infrastructure: one place that says which services exist, who runs them and how well they are doing.',
-    'home.about.browse': 'Browse the service catalogue',
+      '{product} opens the plant phenotyping data of a BrAPI server to researchers: explore trials, studies and germplasm, collect the accessions that stand out, and send them into analyses.',
     'home.about.docs': 'API documentation',
     'home.about.offers': 'What it offers',
-    'home.about.registry.title': 'A registry of services',
-    'home.about.registry.text':
-      'Providers describe their services once, with stage, licence and the consortia they belong to. Anyone can search what has been made public.',
-    'home.about.kpi.title': 'Key performance indicators',
-    'home.about.kpi.text':
-      'Operators report measurements against a shared set of indicators, and the trends show where a service stands and what needs attention.',
-    'home.about.api.title': 'Open data and an API',
-    'home.about.api.text':
-      'The catalogue and the figures are available through a documented API and as linked data, so other systems can use them.',
+    'home.about.explore.title': 'Explore trial results',
+    'home.about.explore.text':
+      'Browse programs, trials, studies and germplasm, and look at the observations of a trial, trait by trait.',
+    'home.about.collect.title': 'Build collections',
+    'home.about.collect.text':
+      'Gather the germplasm that interests you into named collections, keyed by its persistent identifier, and share them.',
+    'home.about.analyse.title': 'Run analyses',
+    'home.about.analyse.text':
+      'Send a collection into an analysis workflow and follow the results back to the germplasm and the observations.',
     'home.about.how': 'How it works',
-    'home.about.step.collect.title': 'Describe',
-    'home.about.step.collect.text':
-      'A provider registers its services and who is responsible for them.',
-    'home.about.step.report.title': 'Report',
-    'home.about.step.report.text':
-      'Members submit the indicators for each period, by hand or from a file.',
-    'home.about.step.share.title': 'Share',
-    'home.about.step.share.text':
-      'Reviewers publish what is ready, and the consortium sees the whole picture.',
-    'home.about.cta.title': 'Run a service in this community?',
-    'home.about.cta.text':
-      'Create an account, ask to join your organisation, and add your services.',
+    'home.about.step.explore.title': 'Explore',
+    'home.about.step.explore.text': 'Find the trials and the traits you care about.',
+    'home.about.step.collect.title': 'Collect',
+    'home.about.step.collect.text': 'Select the accessions that stand out and keep them.',
+    'home.about.step.analyse.title': 'Analyse',
+    'home.about.step.analyse.text': 'Start an analysis on a collection and read its results.',
+    'home.about.cta.title': 'Work with this data?',
+    'home.about.cta.text': 'Create an account to explore the data and build collections.',
     'home.about.cta.register': 'Create an account',
     'dashboard.customise': 'Customise dashboard',
     'dashboard.menu': 'Add a widget',
@@ -143,32 +138,27 @@ const shellMessages: UiMessages = {
     'home.about.kicker': 'Für die Forschungsgemeinschaft von {name}',
     'home.about.title': 'Was ist {product}?',
     'home.about.lead':
-      '{product} ist das Dienstregister und der KPI-Tracker einer Forschungsinfrastruktur: ein Ort, der sagt, welche Dienste es gibt, wer sie betreibt und wie gut sie laufen.',
-    'home.about.browse': 'Dienstekatalog durchsuchen',
+      '{product} macht die Phänotypisierungsdaten eines BrAPI-Servers für Forschende zugänglich: Versuche, Studien und Genbankmaterial erkunden, auffällige Akzessionen sammeln und in Analysen schicken.',
     'home.about.docs': 'API-Dokumentation',
     'home.about.offers': 'Was es bietet',
-    'home.about.registry.title': 'Ein Register der Dienste',
-    'home.about.registry.text':
-      'Anbieter beschreiben ihre Dienste einmal, mit Stufe, Lizenz und den Konsortien, zu denen sie gehören. Alle können durchsuchen, was veröffentlicht wurde.',
-    'home.about.kpi.title': 'Leistungskennzahlen',
-    'home.about.kpi.text':
-      'Betreiber melden Messwerte zu gemeinsamen Kennzahlen, und die Verläufe zeigen, wo ein Dienst steht und was Aufmerksamkeit braucht.',
-    'home.about.api.title': 'Offene Daten und eine API',
-    'home.about.api.text':
-      'Der Katalog und die Zahlen stehen über eine dokumentierte API und als Linked Data bereit, damit andere Systeme sie nutzen können.',
+    'home.about.explore.title': 'Versuchsergebnisse erkunden',
+    'home.about.explore.text':
+      'Programme, Versuche, Studien und Genbankmaterial durchsuchen und die Beobachtungen eines Versuchs Merkmal für Merkmal ansehen.',
+    'home.about.collect.title': 'Sammlungen anlegen',
+    'home.about.collect.text':
+      'Interessantes Genbankmaterial in benannten Sammlungen zusammenstellen, über seinen persistenten Bezeichner, und teilen.',
+    'home.about.analyse.title': 'Analysen starten',
+    'home.about.analyse.text':
+      'Eine Sammlung in einen Analyse-Workflow schicken und die Ergebnisse bis zum Genbankmaterial und zu den Beobachtungen zurückverfolgen.',
     'home.about.how': 'So funktioniert es',
-    'home.about.step.collect.title': 'Beschreiben',
-    'home.about.step.collect.text':
-      'Ein Anbieter erfasst seine Dienste und wer dafür verantwortlich ist.',
-    'home.about.step.report.title': 'Melden',
-    'home.about.step.report.text':
-      'Mitglieder reichen die Kennzahlen je Zeitraum ein, von Hand oder aus einer Datei.',
-    'home.about.step.share.title': 'Teilen',
-    'home.about.step.share.text':
-      'Prüfende veröffentlichen, was bereit ist, und das Konsortium sieht das Gesamtbild.',
-    'home.about.cta.title': 'Sie betreiben einen Dienst in dieser Gemeinschaft?',
-    'home.about.cta.text':
-      'Legen Sie ein Konto an, bitten Sie um Aufnahme in Ihre Organisation und erfassen Sie Ihre Dienste.',
+    'home.about.step.explore.title': 'Erkunden',
+    'home.about.step.explore.text': 'Die Versuche und Merkmale finden, die Sie interessieren.',
+    'home.about.step.collect.title': 'Sammeln',
+    'home.about.step.collect.text': 'Auffällige Akzessionen auswählen und behalten.',
+    'home.about.step.analyse.title': 'Analysieren',
+    'home.about.step.analyse.text': 'Eine Analyse für eine Sammlung starten und ihre Ergebnisse lesen.',
+    'home.about.cta.title': 'Sie arbeiten mit diesen Daten?',
+    'home.about.cta.text': 'Legen Sie ein Konto an, um die Daten zu erkunden und Sammlungen anzulegen.',
     'home.about.cta.register': 'Konto anlegen',
     'dashboard.customise': 'Dashboard anpassen',
     'dashboard.menu': 'Widget hinzufügen',

@@ -1,5 +1,5 @@
-// Templates of this module's own messages. Kept apart from SHIPPED_TEMPLATES, which are the ones
-// for modules that do not exist yet.
+// Templates of this module's own messages. Other modules register their templates in `notify.template`
+// themselves (core.identity's mails, for example).
 import { z } from '@scorpion/contracts';
 import { defineTemplate } from '../service/templates/define.ts';
 

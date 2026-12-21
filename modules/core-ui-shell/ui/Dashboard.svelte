@@ -14,13 +14,11 @@
   import {
     Alert,
     ConfirmDialog,
-    createAnalyticsReads,
     getShell,
     Icon,
     loadDashboardGrid,
     placeNew,
     saveBlob,
-    setAnalyticsReads,
     WidgetSettings,
     type DashboardGridComponent,
     type DashboardGridExports,
@@ -48,10 +46,6 @@
   let { initial }: { initial: DashboardView } = $props();
 
   const { t, api, navigation, Widget } = getShell();
-
-  // The widgets of this page read their numbers through one store, so widgets over the same service, range and category cost one request
-  // together. It lives as long as the page, so data reported in the meantime is read again on the next visit.
-  setAnalyticsReads(createAnalyticsReads(api));
 
   // The grid's code (Snapgrid and dnd-kit, about 134 kB) is fetched here, on the start page, and nowhere else.
   let Grid = $state.raw<DashboardGridComponent>();

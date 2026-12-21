@@ -1,6 +1,6 @@
 <script lang="ts">
   // The start page. Signed in: the dashboard, at the full width, with no banner above it. A visitor: an introduction to
-  // what the software is and what it offers, with the ways in (sign in, the public catalogue, the API documentation).
+  // what the software is and what it offers, with the ways in (sign in, the API documentation).
   // The names come from the branding settings; the words about the software are texts of the catalogue.
   import { getShell, Icon } from '@scorpion/ui-kit';
   import Dashboard from './Dashboard.svelte';
@@ -11,11 +11,11 @@
   const who = $derived(session());
 
   const features = [
-    { id: 'registry', icon: 'list' },
-    { id: 'kpi', icon: 'chart' },
-    { id: 'api', icon: 'book' },
+    { id: 'explore', icon: 'list' },
+    { id: 'collect', icon: 'book' },
+    { id: 'analyse', icon: 'chart' },
   ] as const;
-  const steps = ['collect', 'report', 'share'] as const;
+  const steps = ['explore', 'collect', 'analyse'] as const;
 </script>
 
 <svelte:head>
@@ -43,7 +43,6 @@
         </p>
         <div class="mt-2 flex flex-wrap justify-center gap-3">
           <a class="btn btn-primary" href={href('/login')}>{t('app.account.signIn')}</a>
-          <a class="btn" href={href('/catalog/services')}>{t('home.about.browse')}</a>
           <a class="btn btn-ghost" href={href('/docs')}>{t('home.about.docs')}</a>
         </div>
       </div>

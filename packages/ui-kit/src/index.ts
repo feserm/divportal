@@ -15,7 +15,6 @@ export {
 } from './i18n.ts';
 export { getShell, setShell, type Shell, type ShownPage } from './context.ts';
 export { default as SafeHtml } from './SafeHtml.svelte';
-export { default as JsonLd } from './JsonLd.svelte';
 export { uiKitMessages } from './messages.ts';
 export {
   failureMessage,
@@ -38,8 +37,6 @@ export {
 } from './reauth.ts';
 export { default as Alert } from './Alert.svelte';
 export { default as Icon } from './Icon.svelte';
-export { default as ImageBlock } from './ImageBlock.svelte';
-export type { ImageBlockTexts } from './image-block.ts';
 export { default as Dialog } from './Dialog.svelte';
 export { default as ReauthDialog } from './ReauthDialog.svelte';
 export { default as SubmitButton } from './SubmitButton.svelte';
@@ -160,23 +157,7 @@ export {
   type DashboardGridExports,
   type DashboardGridProps,
 } from './dashboard-grid/load.ts';
-export {
-  createAnalyticsReads,
-  createDedupe,
-  getAnalyticsReads,
-  normalise as normaliseRead,
-  readKey,
-  setAnalyticsReads,
-  WIDGET_PAGE_SIZE,
-  type AnalyticsReads,
-  type Dedupe,
-  type ReadKind,
-  type ReadQuery,
-  type ServiceName,
-  type VocabularyTerm,
-} from './read-store.ts';
 export { default as WidgetSettings } from './WidgetSettings.svelte';
-export { default as DashboardDefaults } from './DashboardDefaults.svelte';
 export {
   fieldsOf,
   merged as mergedSettings,

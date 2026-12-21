@@ -4,7 +4,6 @@ import { createSeedDevMailCommand } from './service/seed-dev-mail-command.ts';
 import { templateEntrySchema, TEMPLATE_REGISTRY } from './service/templates/define.ts';
 import { SUPPORTED_LOCALES } from './service/templates/locale.ts';
 import { buildTemplateIndex } from './service/templates/registry.ts';
-import { SHIPPED_TEMPLATES } from './templates/index.ts';
 import { SYSTEM_TEMPLATES } from './templates/system.ts';
 import { registerNotificationRoutes, PERMISSION_PREFERENCE_READ } from './routes.ts';
 import {
@@ -217,7 +216,7 @@ export function createNotificationsModule(options: NotificationsModuleOptions = 
       // The bell in the header and a card of the dashboard.
       'ui.widget': NOTIFICATION_WIDGETS,
       // The templates of modules that do not exist yet ship here, registered and tested.
-      [TEMPLATE_REGISTRY]: [...SHIPPED_TEMPLATES, ...SYSTEM_TEMPLATES],
+      [TEMPLATE_REGISTRY]: [...SYSTEM_TEMPLATES],
       'authz.defaultRole': [{ role: 'user', permissions: USER_PERMISSIONS }],
       // The language of a person's mail. Registered here because this module is what reads it.
       'settings.userPreference': [

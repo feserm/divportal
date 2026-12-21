@@ -2,20 +2,17 @@ import type { Page } from '@playwright/test';
 import { violations } from './support/a11y.ts';
 import { adminApi } from './support/admin.ts';
 import { admin, expect, signIn, test } from './support/fixtures.ts';
-import { sharedCatalogue } from './support/services.ts';
 import { applyThemeColours, CUSTOM_COLOURS } from './support/theme.ts';
 
 // M12a sprint 4: with a custom set of theme colours applied (ADR-0051), no serious or critical axe violation on the pages that draw
-// colour, in both themes: the start page, the catalogues with their stage badges, a service page, the dashboard, the administration
-// (the colour editor and its preview among it), signed out and signed in. Each test puts back the colours it replaced.
+// colour, in both themes: the start page, the dashboard, the administration (the colour editor and its preview among it), signed out
+// and signed in. Each test puts back the colours it replaced.
 
 test.use({ reducedMotion: 'reduce' });
 
-const SIGNED_OUT = ['/', '/login', '/register', '/catalog/services', '/docs'];
+const SIGNED_OUT = ['/', '/login', '/register', '/docs'];
 const SIGNED_IN = [
   '/',
-  '/services',
-  '/organisations',
   '/admin/users',
   '/admin/settings',
   '/admin/settings/branding',
@@ -42,8 +39,6 @@ for (const scheme of ['light', 'dark'] as const) {
   }) => {
     test.slow();
     const api = await adminApi(playwright, baseURL, at);
-    // The catalogue the accessibility spec of the services reads (seeded once per stack, not per run).
-    const catalogue = await sharedCatalogue(api, baseURL!, 'a11y');
     const { restore } = await applyThemeColours(api);
     const context = await browser.newContext({ baseURL, colorScheme: scheme });
     try {
@@ -55,17 +50,10 @@ for (const scheme of ['light', 'dark'] as const) {
       );
       expect(primary).toBe(CUSTOM_COLOURS[scheme].primary);
 
-      const found = await check(page, at, [
-        ...SIGNED_OUT,
-        `/catalog/services/${catalogue.alpha.slug}`,
-      ]);
+      const found = await check(page, at, SIGNED_OUT);
       await signIn(context.request, at, admin);
       found.push(
-        ...(await check(page, at, [
-          ...SIGNED_IN,
-          `/services/${catalogue.zeta.id}`,
-          `/services?q=${encodeURIComponent(catalogue.tag)}`,
-        ])),
+        ...(await check(page, at, SIGNED_IN)),
       );
       expect(found).toEqual([]);
     } finally {

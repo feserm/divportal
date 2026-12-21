@@ -1,10 +1,11 @@
 // The vocabulary routes and the public branding and legal routes, through the whole pipeline. The
 // denied cases are in defect-01.privilege-escalation.test.ts.
 import { describe, expect, it } from 'vitest';
+import { stageVocabularyModule } from './testing/fixture-vocabulary.ts';
 import { useIdentityApp } from './testing/identity-app.ts';
 
 const app = useIdentityApp();
-const start = () => app.start();
+const start = () => app.start({ extraModules: [stageVocabularyModule] });
 type Started = Awaited<ReturnType<typeof start>>;
 const as = (who: { cookie: string; csrf: string }) => ({ cookie: who.cookie, csrf: who.csrf });
 const admin = (s: Started) => s.signedIn('adminy', { roles: ['admin'] });
@@ -20,13 +21,7 @@ describe('vocabularies', () => {
     const s = await start();
     const user = await s.signedIn('plain');
     const all = await s.get('/vocabularies', as(user));
-    expect((all.body as Page<{ id: string }>).result.map((v) => v.id)).toEqual([
-      'aggregate',
-      'necessity',
-      'sender-type',
-      'stage',
-      'thematic-category',
-    ]);
+    expect((all.body as Page<{ id: string }>).result.map((v) => v.id)).toEqual(['stage']);
     const stages = await s.get('/vocabularies/stage/terms', as(user));
     expect(stages.status).toBe(200);
     expect(keys(stages)).toEqual(['DEV', 'DEMO', 'PROD', 'TERM']);

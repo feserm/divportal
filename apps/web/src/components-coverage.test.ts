@@ -19,7 +19,6 @@ const WITH_SPECS = [
   'Breadcrumb',
   'Chart',
   'ConfirmDialog',
-  'DashboardDefaults',
   'DashboardGrid',
   'DataTable',
   'Facets',
@@ -36,7 +35,6 @@ const WITH_SPECS = [
 const PARTS_OF: Record<string, string> = {
   FieldShell: 'SchemaForm',
   SchemaField: 'SchemaForm',
-  ServiceChoice: 'WidgetSettings',
   SettingsFields: 'WidgetSettings',
 };
 
@@ -50,15 +48,6 @@ const THROUGH_PAGES = [
   // The icon of the closed table (`@scorpion/contracts/icons`): decorative, `aria-hidden`, drawn inside the buttons and
   // links that carry the name. The web app has had its own copy since M5; this one is for the shared components.
   'Icon',
-  // Moved from the organisation module's `LogoBlock` (M7 sprint 2, Decision 18) with its behaviour unchanged:
-  // the logo journeys of `e2e/organisations.spec.ts` upload, replace and remove through it, and
-  // `e2e/accessibility-organisations.spec.ts` runs axe over the pages that hold it.
-  'ImageBlock',
-  // The JSON-LD block (M7 sprint 3, moved from the organisation module with its test): a data block in the head,
-  // with no control and nothing to focus, so it has no keyboard test or axe check of its own. The hostile-input
-  // render test in `json-ld.test.ts` is its check, and the organisation page (and from sprint 6 the service page)
-  // that holds it is covered by the journeys and the axe runs over those pages.
-  'JsonLd',
   'ReauthDialog',
   'SafeHtml',
   'SubmitButton',

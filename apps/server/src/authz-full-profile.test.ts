@@ -85,17 +85,6 @@ describe('profile full with core.authz', () => {
       'core.identity',
       'core.audit',
       'core.ui-shell',
-      'registry.organisations',
-      'registry.services',
-      'kpi.framework',
-      'kpi.ingestion',
-      'kpi.analytics',
-      'kpi.impact',
-      'bibliometrics',
-      'public-api',
-      'matomo',
-      'denbi.srp',
-      'osiris',
     ]);
   });
 

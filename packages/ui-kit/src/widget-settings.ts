@@ -1,14 +1,12 @@
 // What the shared settings form of a widget draws, from the JSON Schema of the widget's configuration (`GET /ui/navigation` lists it, derived
-// from the module's Zod schema, ADR-0044). The form knows four fields by name because they are the dashboard's own filter: `service` (a picker
-// over the services the person may read), `range` (a choice among the schema's values), `category` (the thematic categories the defaults route
-// lists) and any boolean toggle; another string enum is a plain choice. A field of another shape (the lists of per-series states a chart keeps
+// from the module's Zod schema, ADR-0044). The form knows `range` by name (a choice among the schema's values, with labels of its own) and
+// draws any boolean toggle; another string enum is a plain choice. (Scorpion's `service` and `category` fields served its KPI widgets and
+// were removed with them, ADR-0002.) A field of another shape (the lists of per-series states a chart keeps
 // for itself) is not drawn: the widget has its own controls for those and the form leaves them as they are. Pure, so a test reads it.
 import { checkJsonSchema, type JsonSchema, type SchemaIssue } from './json-schema-check.ts';
 
 export type SettingsField =
-  | { kind: 'service'; name: string }
   | { kind: 'range'; name: string; options: string[] }
-  | { kind: 'category'; name: string }
   | { kind: 'boolean'; name: string }
   | { kind: 'choice'; name: string; options: string[] };
 
@@ -29,9 +27,7 @@ export function fieldsOf(schema: JsonSchema): SettingsField[] {
   for (const [name, rule] of Object.entries(properties)) {
     if (!isObject(rule)) continue;
     const options = stringEnum(rule);
-    if (name === 'service') fields.push({ kind: 'service', name });
-    else if (name === 'range' && options) fields.push({ kind: 'range', name, options });
-    else if (name === 'category') fields.push({ kind: 'category', name });
+    if (name === 'range' && options) fields.push({ kind: 'range', name, options });
     else if (rule.type === 'boolean') fields.push({ kind: 'boolean', name });
     else if (options) fields.push({ kind: 'choice', name, options });
   }
@@ -40,7 +36,7 @@ export function fieldsOf(schema: JsonSchema): SettingsField[] {
 
 /**
  * What the form sends: the configuration it was opened with, with the drawn fields replaced by the draft. A key the form does not draw
- * (`hidden`, `secondary`) is kept exactly; a draft value of `undefined` leaves the key out, except for the service, which becomes `null`.
+ * (`hidden`, `secondary`) is kept exactly; a draft value of `undefined` leaves the key out.
  */
 export function merged(
   config: Readonly<Record<string, unknown>>,
@@ -48,12 +44,9 @@ export function merged(
   fields: readonly SettingsField[],
 ): Record<string, unknown> {
   const next: Record<string, unknown> = { ...config };
-  for (const { name, kind } of fields) {
-    // A service the person did not choose is a choice made: "Choose a service" (`null`), not a tile that was never set up (no key).
-    if (draft[name] === undefined) {
-      if (kind === 'service') next[name] = null;
-      else delete next[name];
-    } else next[name] = draft[name];
+  for (const { name } of fields) {
+    if (draft[name] === undefined) delete next[name];
+    else next[name] = draft[name];
   }
   return next;
 }

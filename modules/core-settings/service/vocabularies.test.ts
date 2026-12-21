@@ -27,26 +27,18 @@ const changes = async (pool: { query: (text: string) => Promise<{ rows: unknown[
     )) as { rows: { payload: Record<string, string> }[] }
   ).rows.map((row) => row.payload);
 
-describe('the built-in vocabularies (seeds)', () => {
-  it('has the five vocabularies of FEATURES, with the values of the legacy app', async () => {
-    const { settings } = await setup();
-    expect(keys(await settings.listTerms('stage'))).toEqual(['DEV', 'DEMO', 'PROD', 'TERM']);
-    expect(keys(await settings.listTerms('thematic-category'))).toEqual([
-      'Bibliographic',
-      'Usage',
-      'Technical',
-      'Satisfaction',
-    ]);
-    expect(keys(await settings.listTerms('necessity'))).toEqual([
-      'mandatory',
-      'recommended',
-      'optional',
-    ]);
-    expect(keys(await settings.listTerms('sender-type'))).toEqual(['System', 'Reviewer']);
-    expect(keys(await settings.listTerms('aggregate'))).toEqual(['sum', 'avg', 'min', 'max']);
+describe('the seeded vocabularies', () => {
+  it('declares none of its own: the vocabularies are the ones modules contribute (ADR-0002)', async () => {
+    const { service, member } = await setup();
+    expect((await service.list(member)).map((v) => v.id)).toEqual(['fix.widgets.size', 'stage']);
   });
 
-  it('adds TERM as a stage (defect 9) with a label', async () => {
+  it('seeds the terms a module declares, in their order', async () => {
+    const { settings } = await setup();
+    expect(keys(await settings.listTerms('stage'))).toEqual(['DEV', 'DEMO', 'PROD', 'TERM']);
+  });
+
+  it('gives a seeded term its label', async () => {
     const { settings } = await setup();
     const term = (await settings.listTerms('stage')).find((t) => t.key === 'TERM');
     expect(term).toMatchObject({ label: 'Terminated', active: true });
@@ -140,14 +132,7 @@ describe('reading', () => {
   it('lists the vocabularies with their counts, and the terms in order (a User may)', async () => {
     const { service, member } = await setup();
     const all = await service.list(member);
-    expect(all.map((v) => v.id)).toEqual([
-      'aggregate',
-      'fix.widgets.size',
-      'necessity',
-      'sender-type',
-      'stage',
-      'thematic-category',
-    ]);
+    expect(all.map((v) => v.id)).toEqual(['fix.widgets.size', 'stage']);
     expect(all.find((v) => v.id === 'stage')).toMatchObject({ terms: 4, activeTerms: 4 });
     expect(keys(await service.listTerms(member, 'stage'))).toEqual(['DEV', 'DEMO', 'PROD', 'TERM']);
   });

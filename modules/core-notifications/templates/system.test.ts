@@ -3,7 +3,6 @@
 import { templateProblems } from '@scorpion/testing';
 import { describe, expect, it } from 'vitest';
 import { BRANDING } from '../test/template-fixtures.ts';
-import { SHIPPED_TEMPLATES } from './index.ts';
 import { SYSTEM_TEMPLATES, testMail } from './system.ts';
 
 describe('the test mail', () => {
@@ -30,11 +29,9 @@ const HOSTILE = 'Ada\r\n\u202Egnp.exe\u0000 <script>';
 /** Data for each template; `text` goes into every free-text field. */
 const samples: Record<string, (text: string) => unknown> = {
   'notifications.test': () => ({}),
-  'onboarding.application-submitted': (text) => ({ service: text }),
-  'onboarding.application-decided': (text) => ({ service: text, decision: 'rejected', note: text }),
 };
 
-describe.each([...SHIPPED_TEMPLATES, ...SYSTEM_TEMPLATES].map((t) => [t.key, t] as const))(
+describe.each(SYSTEM_TEMPLATES.map((t) => [t.key, t] as const))(
   '%s',
   (_key, entry) => {
     it('has a category description in both languages', () => {

@@ -3,7 +3,6 @@
   // configuration. "Apply" checks the draft against that schema (the server checks it again when the dashboard is saved) and gives the new
   // configuration to the widget, which stores it with the layout. The keys the form does not draw are kept as they are.
   import { getShell } from './context.ts';
-  import DashboardDefaults from './DashboardDefaults.svelte';
   import type { JsonSchema } from './json-schema-check.ts';
   import SettingsFields from './SettingsFields.svelte';
   import { fieldsOf, merged, problemsOf } from './widget-settings.ts';
@@ -28,16 +27,6 @@
   // svelte-ignore state_referenced_locally
   let draft = $state<Record<string, unknown>>({ ...config });
   let problems = $state<ReadonlySet<string>>(new Set());
-  let showDefaults = $state(false);
-
-  // A widget with the dashboard's filter fields offers the dialog of the defaults.
-  const hasFilter = $derived(
-    fields.some((field) => ['service', 'range', 'category'].includes(field.kind)),
-  );
-  const ranges = $derived(
-    (fields.find((field) => field.kind === 'range') as { options: string[] } | undefined)
-      ?.options ?? [],
-  );
 
   function apply(event: SubmitEvent) {
     event.preventDefault();
@@ -59,21 +48,10 @@
   {#if problems.size > 0}
     <Alert kind="error">{t('kit.widget.invalid')}</Alert>
   {/if}
-  <div class="flex flex-wrap items-center justify-between gap-2">
-    {#if hasFilter}
-      <button type="button" class="btn btn-ghost btn-sm" onclick={() => (showDefaults = true)}>
-        {t('kit.widget.defaults')}
-      </button>
-    {:else}
-      <span></span>
-    {/if}
+  <div class="flex flex-wrap items-center justify-end gap-2">
     <div class="flex gap-2">
       <button type="button" class="btn" onclick={onclose}>{t('kit.widget.cancel')}</button>
       <button type="submit" class="btn btn-primary">{t('kit.widget.apply')}</button>
     </div>
   </div>
 </form>
-
-{#if showDefaults}
-  <DashboardDefaults {ranges} onclose={() => (showDefaults = false)} />
-{/if}

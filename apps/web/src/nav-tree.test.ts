@@ -109,13 +109,11 @@ describe('the navigation of the full profile', () => {
     }
   });
 
-  it('shows Pending approvals under Users and Impact under Services', () => {
+  it('shows Pending approvals under Users', () => {
     const rows = rowsOf(nav.filter((item) => item.section === 'admin'));
     const depth = (id: string) => rows.find((row) => row.item.id === id)?.depth;
     expect(depth('admin.users')).toBe(0);
     expect(depth('admin.users.pending')).toBe(1);
-    const main = rowsOf(nav.filter((item) => item.section === 'main'));
-    expect(main.find((row) => row.item.id === 'services.impact')?.depth).toBe(1);
     // The row right after Users is its child.
     const at = rows.findIndex((row) => row.item.id === 'admin.users');
     expect(rows[at + 1]?.item.id).toBe('admin.users.pending');
