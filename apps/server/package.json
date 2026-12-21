@@ -10,6 +10,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@divportal/brapi-client": "workspace:*",
     "@divportal/contracts": "workspace:*",
     "@divportal/core-audit": "workspace:*",
     "@divportal/core-authz": "workspace:*",

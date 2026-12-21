@@ -23,13 +23,14 @@ export interface PinnedTarget {
 export type PinnedFailure = 'timeout' | 'aborted' | 'too-large' | 'network';
 
 export class PinnedRequestError extends Error {
-  constructor(
-    readonly code: PinnedFailure,
-    /** The system error code of a network failure (`ECONNREFUSED`), when there is one. */
-    readonly systemCode?: string,
-  ) {
+  readonly code: PinnedFailure;
+  /** The system error code of a network failure (`ECONNREFUSED`), when there is one. */
+  readonly systemCode: string | undefined;
+  constructor(code: PinnedFailure, systemCode?: string) {
     super(`request failed: ${code}`);
     this.name = 'PinnedRequestError';
+    this.code = code;
+    this.systemCode = systemCode;
   }
 }
 
