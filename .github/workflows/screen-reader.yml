@@ -1,6 +1,6 @@
 name: Screen readers
 
-# The screen-reader gate of the faceted search (M12a sprint 3, item 7; docs/m12a-plan.md §8): Guidepup drives real
+# The screen-reader gate of the faceted search (copied from Scorpion; DivPortal's searches use the component): Guidepup drives real
 # screen readers through the keyboard path of the look `combined` on the component harness (a static page: no
 # Docker, no server, no database).
 #

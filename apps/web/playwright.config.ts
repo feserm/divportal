@@ -12,7 +12,7 @@ export default defineConfig<{ basePath: string }>({
   retries: process.env.CI ? 1 : 0,
   workers: 1,
   globalSetup: './e2e/global-setup.ts',
-  // The JUnit file is evidence for `pnpm security:asvs` (a test tagged `[ASVS-x.y.z]` passed in this run).
+  // The JUnit file is kept as an artifact of the CI run; tests tagged `[ASVS-x.y.z]` name the requirement they prove.
   reporter: process.env.CI
     ? [
         ['list'],
