@@ -79,6 +79,38 @@ describe('scheduled jobs', () => {
   });
 });
 
+describe('a module that is not on (DivPortal ADR-0003)', () => {
+  it('records its job as skipped and does not call the handler', async () => {
+    let called = false;
+    const manifest = {
+      ...jobModule([
+        {
+          name: 'sync',
+          handler: () => {
+            called = true;
+            return Promise.resolve();
+          },
+        },
+      ]),
+      // No capability source in this profile: a module that requires a call is unavailable (fail closed).
+      brapi: { requires: [{ service: 'studies', method: 'GET' as const }] },
+    };
+    const kernel = await kernels.inline([manifest], {}, quick);
+    await kernel.start();
+    await kernel.startWorkers();
+    await enqueue(kernel)('sync');
+
+    await vi.waitFor(
+      async () => {
+        const [run] = await listJobRuns(kernel.db, { jobName: 'worker.sync' });
+        expect(run).toMatchObject({ status: 'succeeded', result: { skipped: 'unavailable' } });
+      },
+      { timeout: 20_000, interval: 250 },
+    );
+    expect(called).toBe(false);
+  }, 30_000);
+});
+
 describe('ctx.jobs.enqueue', () => {
   it('runs a job with validated data and records the run', async () => {
     const kernel = await kernels.fixture('ab', quick);

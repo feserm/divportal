@@ -53,6 +53,11 @@ export interface JobsOptions {
   /** The modules with their declared jobs, and the modules each may enqueue jobs of. */
   modules: readonly { id: string; manifest: ModuleManifest; reachable: ReadonlySet<string> }[];
   contextFor: (moduleId: string) => ModuleContext;
+  /**
+   * The state of a module (DivPortal ADR-0003). A run of a module that is not `on` is recorded as
+   * skipped and completes without calling the handler. Default: every module is on.
+   */
+  stateOf?: (moduleId: string) => Promise<'on' | 'off' | 'unavailable'>;
   /** Called after every attempt; the server uses it for metrics. */
   onRun?: (report: JobRunReport) => void;
   /** Seconds between polls for new jobs. Default 2. */
@@ -175,6 +180,21 @@ export function createJobs(options: JobsOptions): Jobs {
     const onAbort = () => controller.abort(job.signal.reason);
     job.signal.addEventListener('abort', onAbort);
     await record(run, 'start');
+
+    // A module that is off or unavailable does not run its jobs. The run completes (no retry) and the history
+    // says why; a scheduled job catches up at its next run once the module is on again.
+    const state = (await options.stateOf?.(module)) ?? 'on';
+    if (state !== 'on') {
+      log.info({ job: def.name, jobId: job.id, state }, 'job skipped: its module is not on');
+      await record(run, 'end', {
+        status: 'succeeded',
+        durationMs: Date.now() - started,
+        summary: { skipped: state },
+      });
+      job.signal.removeEventListener('abort', onAbort);
+      active.delete(controller);
+      return;
+    }
 
     const ctx: ModuleContext = {
       ...contextFor(module),

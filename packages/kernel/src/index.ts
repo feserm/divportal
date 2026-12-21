@@ -142,3 +142,38 @@ export {
   type SettingsPort,
   type SettingsStore,
 } from './settings.ts';
+export {
+  CAPABILITY_CACHE_TTL_MS,
+  CAPABILITY_SOURCE_REGISTRY,
+  createCapabilityRegistry,
+  createStaticCapabilitySource,
+  missingCalls,
+  normaliseService,
+  offeredCalls,
+  snapshotOffers,
+  type CapabilitiesApi,
+  type CapabilityAnswer,
+  type CapabilitySnapshot,
+  type CapabilitySource,
+  type ServerCall,
+  type StaticCapabilitySource,
+} from './capabilities.ts';
+export {
+  computeModuleStates,
+  createModuleStates,
+  MODULE_SWITCH_REGISTRY,
+  switchableModules,
+  type ModulesApi,
+  type ModuleStateName,
+  type ModuleStateReason,
+  type ModuleStateView,
+  type ModuleSwitchStore,
+} from './module-state.ts';
+export type { BrapiRequirements } from './manifest.ts';
+export {
+  BRAPI_METHODS,
+  brapiCallSchema,
+  formatCall,
+  type BrapiCall,
+  type BrapiMethod,
+} from '@divportal/contracts/brapi';

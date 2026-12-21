@@ -275,6 +275,7 @@ starts; a wrong field is reported with its name.
 | `version`        | Semantic version of the module.                                                                                                                                                                                                   |
 | `tablePrefix`    | Prefix of the module's tables, ending in `_`. Default: the id with dots and dashes as underscores plus `_` (`brapi.germplasm` → `brapi_germplasm_`). No prefix may start with another module's prefix, and `kernel_` is reserved. |
 | `permissions`    | `{ [id]: { scope?, description } }`. Each id starts with the module's id and a dot: `example.notes.read`. Ids are unique across the profile, and an id that carries another module's id as its prefix is rejected.                |
+| `brapi`          | `{ requires?, optional? }`: the BrAPI calls the module needs, as `{ service, method }` pairs spelled as `/serverinfo` spells them. See [Capability gating](#capability-gating).                                                   |
 | `settings`       | A Zod schema for the module's settings JSON. The kernel stores it and checks it at load; the settings store itself arrives with `core.settings` (M3).                                                                             |
 | `schema`         | `() => import('./db/schema.ts')`: the Drizzle tables.                                                                                                                                                                             |
 | `migrations`     | The folder with the Drizzle migrations: `new URL('./migrations', import.meta.url)` (or an absolute path).                                                                                                                         |
@@ -330,22 +331,25 @@ export default defineModule<MyService, 'brapi.core', 'brapi.phenotyping'>({
 
 ## `ctx`: what a module receives
 
-| Member                | What it gives you                                                                                                                                                                                                                                                                                         |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ctx.moduleId`        | The id of the module.                                                                                                                                                                                                                                                                                     |
-| `ctx.db`              | Drizzle over one shared `pg` pool. `ctx.db.tx(fn)` runs `fn(tx)` in one transaction.                                                                                                                                                                                                                      |
-| `ctx.log`             | A pino logger with `module` bound (and `jobId` inside a job). Secrets are redacted.                                                                                                                                                                                                                       |
-| `ctx.config`          | The validated environment: `DATABASE_URL`, `PROFILE`, `PORT`, `BASE_PATH`, `LOG_LEVEL`, `WORKER_MODE`, `ORIGIN`, `TRUSTED_PROXIES`.                                                                                                                                                                       |
-| `ctx.events`          | `emit(name, payload)` into the outbox.                                                                                                                                                                                                                                                                    |
-| `ctx.jobs`            | `enqueue(name, data?)`.                                                                                                                                                                                                                                                                                   |
-| `ctx.audit`           | `(entry) => Promise<void>`: one audit entry, in the caller's transaction; a no-op without `core.audit` ([below](#audit)).                                                                                                                                                                                 |
-| `ctx.registry(name)`  | The validated entries of a registry of this module or of a dependency (frozen).                                                                                                                                                                                                                           |
-| `ctx.deps`            | The public service objects of the declared dependencies.                                                                                                                                                                                                                                                  |
-| `ctx.permissions`     | Every permission the loaded manifests declare (`id`, `module`, `scope`, `description`, `impliedBy`), read-only. `core.authz` validates against it.                                                                                                                                                        |
-| `ctx.instance`        | `{ profile, version, modules }`: the profile name, the DivPortal version and the loaded modules (`id`, `displayName`, `version`, `kind`), read-only. No secret, no setting. The manifest's optional `displayName` is the module's name for people. `core.ui-shell` shows it on the About page (ADR-0045). |
-| `ctx.settings`        | `get()`: the module's own settings, validated by its manifest `settings` schema, defaults applied ([below](#settings)).                                                                                                                                                                                   |
-| `ctx.settingsSchemas` | The `settings` schema of every loaded module that has one, by module id, read-only. `core.settings` validates writes against it.                                                                                                                                                                          |
-| `ctx.routes()`        | The routes every loaded module registered, on both surfaces; empty until all `routes()` have returned, so call it from a handler. `public-api` builds its document from it (ADR-0037).                                                                                                                    |
+| Member                      | What it gives you                                                                                                                                                                                                                                                                                         |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ctx.moduleId`              | The id of the module.                                                                                                                                                                                                                                                                                     |
+| `ctx.db`                    | Drizzle over one shared `pg` pool. `ctx.db.tx(fn)` runs `fn(tx)` in one transaction.                                                                                                                                                                                                                      |
+| `ctx.log`                   | A pino logger with `module` bound (and `jobId` inside a job). Secrets are redacted.                                                                                                                                                                                                                       |
+| `ctx.config`                | The validated environment: `DATABASE_URL`, `PROFILE`, `PORT`, `BASE_PATH`, `LOG_LEVEL`, `WORKER_MODE`, `ORIGIN`, `TRUSTED_PROXIES`.                                                                                                                                                                       |
+| `ctx.events`                | `emit(name, payload)` into the outbox.                                                                                                                                                                                                                                                                    |
+| `ctx.jobs`                  | `enqueue(name, data?)`.                                                                                                                                                                                                                                                                                   |
+| `ctx.audit`                 | `(entry) => Promise<void>`: one audit entry, in the caller's transaction; a no-op without `core.audit` ([below](#audit)).                                                                                                                                                                                 |
+| `ctx.registry(name)`        | The validated entries of a registry of this module or of a dependency (frozen).                                                                                                                                                                                                                           |
+| `ctx.registryEntries(name)` | The same entries as `ctx.registry(name)`, each as `{ module, value }` with the id of the module that contributed it, so an owner can hide the entries of a module that is not on.                                                                                                                         |
+| `ctx.capabilities`          | `snapshot()`, `offers(call)`, `refresh()`: the BrAPI calls the server offers ([Capability gating](#capability-gating)).                                                                                                                                                                                   |
+| `ctx.modules`               | `states()`, `state(id)`, `isOn(id)`: every loaded module with its state (`on`, `off`, `unavailable`) and the reasons ([Capability gating](#capability-gating)).                                                                                                                                           |
+| `ctx.deps`                  | The public service objects of the declared dependencies.                                                                                                                                                                                                                                                  |
+| `ctx.permissions`           | Every permission the loaded manifests declare (`id`, `module`, `scope`, `description`, `impliedBy`), read-only. `core.authz` validates against it.                                                                                                                                                        |
+| `ctx.instance`              | `{ profile, version, modules }`: the profile name, the DivPortal version and the loaded modules (`id`, `displayName`, `version`, `kind`), read-only. No secret, no setting. The manifest's optional `displayName` is the module's name for people. `core.ui-shell` shows it on the About page (ADR-0045). |
+| `ctx.settings`              | `get()`: the module's own settings, validated by its manifest `settings` schema, defaults applied ([below](#settings)).                                                                                                                                                                                   |
+| `ctx.settingsSchemas`       | The `settings` schema of every loaded module that has one, by module id, read-only. `core.settings` validates writes against it.                                                                                                                                                                          |
+| `ctx.routes()`              | The routes every loaded module registered, on both surfaces; empty until all `routes()` have returned, so call it from a handler. `public-api` builds its document from it (ADR-0037).                                                                                                                    |
 
 `ctx.deps` reaches nothing else: asking for the id of a module that is not a declared dependency
 throws (`Module "x" cannot reach "y"`), also for a dependency of a dependency. An absent optional
@@ -450,6 +454,8 @@ A job is `{ name, schedule?, data?, handler, retry, timeoutSeconds }`:
   of counts and flags (`{ deleted: 12 }`); the kernel keeps it as `result` when the attempt succeeds, drops
   anything nested and cuts strings at 200 characters. Return numbers, never a name or an address.
   `deleteJobRuns(db, { olderThan, limit })` removes finished runs (never a `running` one).
+- A run of a module that is not on (off by the operator, or unavailable) does not call the handler: it is
+  recorded as succeeded with `result: { skipped: 'off' | 'unavailable' }` and not retried (DivPortal ADR-0003).
 - `ctx.jobs.enqueue()` works from any process. **Jobs only run where the workers run**: in the web
   process with `WORKER_MODE=inline` (the default), or in `divportal worker`.
 
@@ -469,9 +475,41 @@ registry entries, not `if` branches in the owner.
 - If a module has an optional dependency that is not in the profile, contributions and subscriptions
   to names that no module in the profile provides are skipped (and logged), because they may belong
   to that absent module. Without such a dependency they are errors.
-- The kernel declares four registries itself, `kernel.authenticator`, `kernel.authorizer`,
-  `kernel.settingsStore` and `kernel.auditSink`, which any module may contribute to (see Routes, Settings and
-  Audit). At most one entry may exist in each.
+- The kernel declares six registries itself, `kernel.authenticator`, `kernel.authorizer`,
+  `kernel.settingsStore`, `kernel.auditSink`, `kernel.capabilitySource` and `kernel.moduleSwitch`, which any module
+  may contribute to (see Routes, Settings, Audit and Capability gating). At most one entry may exist in each.
+
+## Capability gating
+
+DivPortal ADR-0003. A module lists the BrAPI calls it needs in `brapi`, spelled as `/serverinfo` spells them:
+
+```ts
+brapi: {
+  requires: [{ service: 'studies', method: 'GET' }],
+  optional: [{ service: 'seasons', method: 'GET' }],
+},
+```
+
+The manifest refuses a call spelled another way (a slash at either end, a `brapi/v2/` prefix, a lower-case
+method), a call listed twice, a call both required and optional, and a registry entry whose own `brapi` field
+names a call that is not in the module's `brapi.optional`.
+
+- **Capabilities.** The registry `kernel.capabilitySource` takes one entry, `{ read() }`, which answers the latest
+  `/serverinfo` calls or `undefined` while there is none (`brapi.client` from M2). `createStaticCapabilitySource(calls)`
+  is a source for tests and development, changeable with `set()`. A call is offered when the service matches after
+  the server's spelling is normalised (slashes, `brapi/v2/`, path parameters compared by position), the method is
+  listed, and the call names a `2.x` version or none. Nothing looks at `serverName`.
+- **Fail closed.** Without a source, or before it has answered, no call is offered: every module that requires a call
+  is unavailable. A module without `brapi.requires` is never affected. A source that fails keeps its last answer.
+- **No restart.** Each process reads the source at most every 5 s (`capabilityCacheTtlMs`);
+  `ctx.capabilities.refresh()` forgets the snapshot of the calling process at once.
+- **States.** `ctx.modules` works out, in dependency order: `off` when the operator switched the module off
+  (`kernel.moduleSwitch`, contributed by `core.settings`); else `unavailable` when a required call is missing, the
+  capabilities are not known yet, or a required dependency is not on; else `on`. Core modules and modules another
+  loaded module requires cannot be switched.
+- **What "not on" means.** The server answers the module's routes with the 404 of an unknown path (pipeline step
+  2b); the shell drops its pages, links and widgets; its jobs are skipped. Event handlers, CLI commands and
+  `system.ready` still run.
 
 ## CLI commands
 
