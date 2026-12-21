@@ -119,14 +119,14 @@ The `CI` workflow runs its work as parallel jobs, so a run takes as long as its 
 | Job                          | Does                                                                                    |
 | ---------------------------- | --------------------------------------------------------------------------------------- |
 | `Static checks`              | branch policy, changeset check, `pnpm check`, `pnpm openapi:diff` (v1 compatibility)    |
-| `Unit tests (n/6)`           | `pnpm test --shard=n/6`, one JUnit file per shard                                       |
-| `End-to-end tests (n/4)`     | Playwright, one JUnit file per shard (the browser download is cached)                   |
+| `Unit tests (n/3)`           | `pnpm test --shard=n/3`, one JUnit file per shard                                       |
+| `End-to-end tests (n/2)`     | Playwright, one JUnit file per shard (the browser download is cached)                   |
 | **`Lint, type check, test`** | the gate: succeeds only when the three jobs above did; this is the required check       |
 | `Image (...)`                | builds and smoke-tests each profile image beside the tests (needs only `Static checks`) |
 
 Branch protection requires the gate by name, so the jobs behind it can be split, renamed or
 added without a change to the ruleset. When the unit tests near the 20-minute limit of a job,
-raise the shard count in `.github/workflows/ci.yml` (the matrix and the `/6` or `/4` in the command);
+raise the shard count in `.github/workflows/ci.yml` (the matrix and the `/3` or `/2` in the command);
 do not raise the limit. `pnpm test` without `--shard` still runs everything, as before.
 
 ## Images in the registry

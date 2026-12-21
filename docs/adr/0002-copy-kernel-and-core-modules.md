@@ -124,6 +124,7 @@ Grouped by area. The commits on `feature/m0-bootstrap` hold the details.
 - Tests of removed features were removed.
 - Fixtures that used Scorpion's domain as an example now use DivPortal's planned module ids (`brapi.core`, `brapi.germplasm`, `collections`, …) or neutral names.
 - Personal data in test fixtures was replaced by fictional names.
+- **The suite was triaged** at the maintainer's request (2026-12-21: "not every bit needs to be covered in tests"). Scorpion tests exhaustively; DivPortal keeps what `CLAUDE.md` and the definition of done require (per service method the main path, a denied case and a rollback case for multi-row writes; 422 on invalid input) and security-critical behaviour (sessions, CSRF, OIDC, passwords, rate limits, authorization, secrets, the sanitiser, redaction). Tests of trivial code and wording, the same behaviour at a second layer, long tables of near-identical inputs, and meta-tests of conventions were removed. Unit and integration tests went from about 2,860 cases to about 1,400, and Playwright from 512 tests to 127: the base-path project runs only the tests tagged `@base-path`, the component harness checks each component once with axe in the light theme, and the second fresh stack is gone. CI runs three unit and two end-to-end shards instead of six and four. A Scorpion test that DivPortal dropped is no reason to drop a fix when porting.
 
 **CI.**
 
