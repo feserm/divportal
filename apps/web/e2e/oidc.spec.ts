@@ -18,6 +18,35 @@ import {
 const { idp, signInAs } = useStubProvider();
 
 test.describe('a sign-in at a provider', () => {
+  test('signs in an administrator, who reaches the administration with no password (M0 acceptance)', async ({
+    page,
+    playwright,
+    baseURL,
+    at,
+  }) => {
+    signInAs({
+      subject: 'sub-oidc-admin',
+      email: 'oidc-admin@example.org',
+      emailVerified: true,
+      preferredUsername: 'oidcadmin',
+    });
+    // The first sign-in makes an account that waits; an Admin approves it with the role `admin`.
+    await page.goto(at('/login'));
+    await providerButton(page).click();
+    await expect(page).toHaveURL(/\/login\?error=account-pending$/);
+    await approve(playwright, baseURL, at, 'oidcadmin', 'admin');
+
+    await page.goto(at('/login'));
+    await providerButton(page).click();
+    await expect(page).toHaveURL(new RegExp(`${at('/')}$`));
+    await page.getByRole('button', { name: 'Account menu' }).click();
+    await expect(page.locator('#account-menu').getByText('Signed in as oidcadmin')).toBeVisible();
+    const nav = page.getByRole('navigation', { name: 'Main navigation' });
+    await expect(nav.getByText('Administration')).toBeVisible();
+    await page.goto(at('/admin/users'));
+    await expect(page.getByRole('heading', { level: 1, name: 'Users' })).toBeVisible();
+  });
+
   test('[ASVS-10.2.1] says why a sign-in failed on the sign-in page, with a fixed code and none of the provider’s words', async ({
     page,
     at,

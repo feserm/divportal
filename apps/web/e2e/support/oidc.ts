@@ -50,12 +50,13 @@ export function useStubProvider() {
 export const providerButton = (page: Page) =>
   page.getByRole('button', { name: 'Sign in with Stub provider' });
 
-/** Approves a pending account through the API (the administration screen is sprint 3). */
+/** Approves a pending account through the API, with the role `role` when one is given (default: `user`). */
 export async function approve(
   playwright: PlaywrightWorkerArgs['playwright'],
   baseURL: string | undefined,
   at: (path: string) => string,
   username: string,
+  role?: string,
 ) {
   const api = await playwright.request.newContext({ baseURL });
   try {
@@ -67,9 +68,9 @@ export async function approve(
     expect(user, `${username} waits for approval: ${JSON.stringify(pending)}`).toBeDefined();
     const done = await api.post(at(`/api/internal/users/${user!.id}/approve`), {
       headers: { 'x-csrf-token': csrf },
-      data: {},
+      data: role ? { role } : {},
     });
-    expect(done.status()).toBe(200);
+    expect(done.status(), await done.text()).toBe(200);
   } finally {
     await api.dispose();
   }

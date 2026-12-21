@@ -383,76 +383,25 @@ test.describe('secrets', () => {
 });
 
 test.describe('vocabularies', () => {
-  test('an Admin adds a term, relabels it, deactivates it and removes it; a declared term is only deactivated', async ({
+  // No module of the `full` profile declares a vocabulary in M0 (Scorpion's built-in ones left with its domain, DivPortal
+  // ADR-0002). Editing terms is covered by the route and service tests over a fixture module; the journey that adds, relabels,
+  // deactivates and removes a term comes back with the first module that declares one (docs/backlog.md).
+  test('the page says that no module declares a vocabulary yet, and the API lists none', async ({
     page,
     playwright,
     baseURL,
     at,
   }) => {
     const api = await adminApi(playwright, baseURL, at);
-    const key = `E2E${unique('t')}`;
     try {
+      const listed = await api.get<{ result: unknown[] }>('/vocabularies');
+      expect(listed.result).toEqual([]);
       await signInAsAdmin(page, at);
       await page.goto(at('/admin/settings/vocabularies'));
-      await page.getByLabel('Vocabulary').selectOption('stage');
-      const table = page.getByRole('table', { name: 'Terms of stage' });
-      await expect(table.getByRole('rowheader', { name: /^PROD/ })).toBeVisible();
-      await expect(
-        table.getByRole('rowheader', { name: /PROD/ }).getByText('declared by a module'),
-      ).toBeVisible();
-
-      const form = page.getByRole('region', { name: 'Add a term' });
-      await form.getByLabel('Key').fill(key);
-      await form.getByLabel('Label (en)').fill('End to end');
-      await form.getByLabel('Label (de)').fill('Ende zu Ende');
-      await form.getByLabel('Position').fill('900');
-      await form.getByRole('button', { name: 'Add the term' }).click();
-      await expect(toast(page).getByText(`The term ${key} was added.`)).toBeVisible();
-      const row = table.getByRole('row').filter({ hasText: key });
-      await expect(row).toContainText('End to end');
-      await expect(row).toContainText('Ende zu Ende');
-
-      // The same key again is refused, with a message that says why.
-      await form.getByLabel('Key').fill(key);
-      await form.getByLabel('Label (en)').fill('Again');
-      await form.getByRole('button', { name: 'Add the term' }).click();
-      await expect(page.getByRole('alert')).toContainText('A term with this key exists already');
-
-      await row.getByRole('button', { name: `Edit the term ${key}` }).click();
-      const dialog = page.getByRole('dialog', { name: `Edit ${key}` });
-      await dialog.getByLabel('Label (en)').fill('End to end test');
-      await dialog.getByRole('button', { name: 'Save' }).click();
-      await expect(toast(page).getByText(`The term ${key} was saved.`)).toBeVisible();
-      await expect(row).toContainText('End to end test');
-
-      await row.getByRole('button', { name: `Deactivate the term ${key}` }).click();
-      await expect(row).toContainText('Inactive');
-      await row.getByRole('button', { name: `Activate the term ${key}` }).click();
-      await expect(row).toContainText('Active');
-
-      await row.getByRole('button', { name: `Remove the term ${key}` }).click();
-      await page
-        .getByRole('dialog', { name: 'Remove this term?' })
-        .getByRole('button', { name: 'Remove' })
-        .click();
-      await expect(table.getByRole('row').filter({ hasText: key })).toHaveCount(0);
-
-      // A term a module declared is kept: removing it deactivates it.
-      const demo = table.getByRole('row').filter({ hasText: 'DEMO' });
-      await demo.getByRole('button', { name: 'Remove the term DEMO' }).click();
-      await page
-        .getByRole('dialog', { name: 'Remove this term?' })
-        .getByRole('button', { name: 'Remove' })
-        .click();
-      await expect(
-        toast(page).getByText(
-          'The term DEMO is kept, as it is declared or in use, and is inactive now.',
-        ),
-      ).toBeVisible();
-      await expect(demo).toContainText('Inactive');
+      await expect(page.getByRole('heading', { name: 'Vocabularies', level: 1 })).toBeVisible();
+      await expect(page.getByText('No module declares a vocabulary yet.')).toBeVisible();
+      await expect(page.getByLabel('Vocabulary')).toHaveCount(0);
     } finally {
-      await api.send('PATCH', '/vocabularies/stage/terms/DEMO', { active: true });
-      await api.send('DELETE', `/vocabularies/stage/terms/${key}`);
       await api.dispose();
     }
   });

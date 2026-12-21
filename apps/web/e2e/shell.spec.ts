@@ -21,13 +21,13 @@ test.describe('the shell', () => {
     const csrf = await signIn(request, at, admin);
     await saveSettings(request, at, csrf, 'core.settings', (values) => ({
       ...values,
-      branding: { ...(values.branding as object), instanceName: 'Test Registry' },
+      branding: { ...(values.branding as object), instanceName: 'Test Portal' },
     }));
     await request.post(at('/api/internal/auth/logout'), { headers: { 'x-csrf-token': csrf } });
 
     await page.goto(at('/'));
-    await expect(page.getByRole('banner').getByText('Test Registry')).toBeVisible();
-    await expect(page).toHaveTitle('Test Registry');
+    await expect(page.getByRole('banner').getByText('Test Portal')).toBeVisible();
+    await expect(page).toHaveTitle('Test Portal');
     // A visitor gets the introduction: "What is <product>?".
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       `What is ${await productName(request, at)}?`,

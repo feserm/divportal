@@ -146,12 +146,9 @@ for (const scheme of ['light', 'dark'] as const) {
           await page.keyboard.press('Escape');
           await page.goto(at('/admin/settings/vocabularies'));
           await heading('Vocabularies');
-          await page.getByLabel('Vocabulary').selectOption('stage');
-          await expect(page.getByRole('button', { name: 'Edit the term DEV' })).toBeVisible();
+          // No module declares a vocabulary in M0: the page says so (the term editor is checked again when one does).
+          await expect(page.getByText('No module declares a vocabulary yet.')).toBeVisible();
           await clean('/admin/settings/vocabularies');
-          await page.getByRole('button', { name: 'Edit the term DEV' }).click();
-          await expect(page.getByRole('dialog')).toBeVisible();
-          await clean('/admin/settings/vocabularies with the edit dialog');
         });
       } finally {
         await api.send('DELETE', `/secrets/${secret}`);
