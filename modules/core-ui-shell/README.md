@@ -1,8 +1,10 @@
 # core.ui-shell
 
+> Copied from Scorpion at `d6ad9e3` and adapted ([DivPortal ADR-0002](../../docs/adr/0002-copy-kernel-and-core-modules.md)). A bare ADR number here means Scorpion's ADR, and milestone or sprint names (M3, M12a, …) are Scorpion's.
+
 The shell of the web app: the registries through which modules put pages, links, dashboard cards and themes into it, and the one
 route that tells the browser what the caller may see. It owns no table. The web app (`apps/web`) draws the layout and one catch-all
-route `/[...path]`; this module is the part the server knows about ([ADR-0027](../../docs/adr/0027-web-shell-catch-all-proxy-and-typed-client.md)).
+route `/[...path]`; this module is the part the server knows about ([ADR-0027](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0027-web-shell-catch-all-proxy-and-typed-client.md)).
 
 Status: released in `0.13.0` (M11): the dashboard of widgets on the start page (the document and its two routes, the extended `ui.widget`, the grid, edit mode, the FAB menu and the saving, the settings of a tile and the shared read store). Its other pages are the start page, the legal pages, the API documentation and the administration of roles and settings; the screens of the other `core.*`
 modules are theirs (the sign-in, registration, recovery and profile pages and the administration of users are `core.identity`'s; the audit and notification screens are `core.audit`'s and `core.notifications`').
@@ -37,7 +39,7 @@ app in its image; a profile without it runs the API alone.
 runs, in two tables (core and optional) with each module's display name, id and version. It is the answer to "Which modules does my instance have?". The data is `ctx.instance`
 of the kernel (the profile, the product version read from the root `package.json`, and each manifest's `id`, `displayName` and `version`); the response has exactly
 `profile`, `version` and `modules`, and nothing about settings, the environment or dependencies. A visitor who is not signed in gets 401 from the route
-and the sign-in page from the shell. Who may see it and why: [ADR-0045](../../docs/adr/0045-about-page-and-instance-info.md).
+and the sign-in page from the shell. Who may see it and why: [ADR-0045](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0045-about-page-and-instance-info.md).
 
 ## How a module adds a page
 
@@ -113,11 +115,11 @@ the order of their first entry, entries by `order` and then `id`.
 
 ## Pages of the shell
 
-| Path           | Access | What                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| -------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`            | public | Start page: product and instance name from the branding settings                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| `/legal/:page` | public | `terms`, `privacy` or `imprint`, rendered from the Markdown of the branding settings by `GET /legal/{page}` (sanitised on the server; shown through `SafeHtml`). Write the text from level 2 down (`##`): the page has its own title. A page nobody wrote is a 404                                                                                                                                                                                                                                                                                         |
-| `/docs`        | public | The landing page of the API documentation: how to get a token (the profile page, the permissions to tick, `Authorization: Bearer` or `X-API-Key`), the routes of this build and the permission each needs (from `apps/web/src/generated/openapi-v1.json`), the address of the OpenAPI document, the CORS note, and a link to the reference. It makes no API call of its own. The reference itself, `/docs/reference`, is a document of the web app's own (Scalar, [ADR-0038](../../docs/adr/0038-api-reference-with-scalar.md)), not a page of this module |
+| Path           | Access | What                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| -------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`            | public | Start page: product and instance name from the branding settings                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| `/legal/:page` | public | `terms`, `privacy` or `imprint`, rendered from the Markdown of the branding settings by `GET /legal/{page}` (sanitised on the server; shown through `SafeHtml`). Write the text from level 2 down (`##`): the page has its own title. A page nobody wrote is a 404                                                                                                                                                                                                                                                                                                                                                                                 |
+| `/docs`        | public | The landing page of the API documentation: how to get a token (the profile page, the permissions to tick, `Authorization: Bearer` or `X-API-Key`), the routes of this build and the permission each needs (from `apps/web/src/generated/openapi-v1.json`), the address of the OpenAPI document, the CORS note, and a link to the reference. It makes no API call of its own. The reference itself, `/docs/reference`, is a document of the web app's own (Scalar, [ADR-0038](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0038-api-reference-with-scalar.md)), not a page of this module |
 
 Public pages are declared in `ui/routes.ts` (and, for another module, in its own `ui/routes.ts`) with a reason each, and listed in `PUBLIC_PAGES` of `public.ts`; `apps/server/src/ui-routes.test.ts` fails for a public page of any module that
 is not on the list of declared public pages.
@@ -142,7 +144,7 @@ The order of the paths matters only in that a fixed word beats `:module` (`/admi
 form comes from the schemas: a module labels its fields with `.meta({ title, description, group, widget })` (see the `ui-kit` README). A schema with a field `.meta({ widget: 'logo' })`
 gets the upload control.
 
-**The theme colours** (M12a sprint 4, [ADR-0051](../../docs/adr/0051-theme-stylesheet-route.md)). `branding.colors` asks for the widget `themeColors`
+**The theme colours** (M12a sprint 4, [ADR-0051](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0051-theme-stylesheet-route.md)). `branding.colors` asks for the widget `themeColors`
 (`ui/admin/ThemeColorsWidget.svelte`): the light and the dark theme are two tabs (`Tabs` of ui-kit), each with a row per token the schema names (a
 colour picker and a `#rrggbb` field; an empty field keeps the built-in colour, or for a text colour, shows the black or white that will be derived),
 a live list of the pairs that would be refused, a reset to the built-in colours and a preview. The live list runs `contrastFailures` of
@@ -167,7 +169,7 @@ stays valid; an entry of the `dashboard` slot without `grid` is a card of the ol
 ```ts
 contributes: {
   'ui.widget': [{
-    id: 'kpi.analytics.trends', slot: 'dashboard', component: 'KpiTrends', order: 20, permission: 'kpi.analytics.read',
+    id: 'collections.recent', slot: 'dashboard', component: 'RecentCollections', order: 20, permission: 'collections.read',
     grid: { w: 6, h: 4, minW: 3, minH: 3, maxH: 8, default: { x: 0, y: 4, w: 6, h: 4 } },
     label: 'widget.trends', description: 'widget.trends.about', icon: 'list',
     configSchema: z.object({ range: z.enum(['3m', '6m', '1y', '2y', 'all']).default('1y') }),
@@ -236,15 +238,13 @@ person may see, and a read never writes (opening the page sends no `PUT`).
 - **What a load left out** (`dropped`, `reset`) is shown above the grid ("2 widgets are no longer available and are not shown", "Your saved dashboard could not be read,
   so the default dashboard is shown") until the next successful save has written the repaired document.
 - **Instance ids** of new tiles come from `crypto.getRandomValues` (never `Math.random`), 8 characters of lower-case letters and digits, redrawn on a collision.
-- **Settings of a tile (M11 sprint 4).** A widget whose entry has a `configSchema` gets a gear in edit mode (and, since M13c, may draw its own gear in view mode through `openSettings`; the widgets of `kpi.analytics` do).
+- **Settings of a tile (M11 sprint 4).** A widget whose entry has a `configSchema` gets a gear in edit mode (and, since Scorpion's M13c, may draw its own gear in view mode through `openSettings`).
   A change made in view mode is saved like any other change; opening the page still writes nothing. It opens `WidgetSettings` of `packages/ui-kit` in the grid's dialog: the form is drawn from
-  the JSON Schema `GET /ui/navigation` lists (service picker, range, thematic category, toggles; see the ui-kit README), checks the draft with that schema, and gives the new `config` to the tile,
+  the JSON Schema `GET /ui/navigation` lists (range, toggles, choices; see the ui-kit README), checks the draft with that schema, and gives the new `config` to the tile,
   which is saved with the layout. A widget with no schema has no gear.
-- **The read store.** `Dashboard.svelte` makes one `createAnalyticsReads(api)` store when it mounts and provides it with `setAnalyticsReads`: the widgets of the page read through it, so widgets over the same
-  (service, range, category) cost one request together. It lives as long as the page, so data reported in the meantime is read again on the next visit.
 - **Names of tiles.** The name of a tile (its controls and its announcements) is its widget's `label`; when the dashboard has several tiles of one widget they are numbered in document order ("Trends (1)", "Trends (2)").
-- **Calls** (counted by `e2e/dashboard.spec.ts` and `e2e/dashboard-widgets.spec.ts`, printed as `[dashboard-calls]`; the numbers are in `docs/backlog.md`, "Release follow-ups (M11 sprint 6)"): the document and the widget list come with the page, so on arrival the browser
-  sends only what the shell and the widgets read (`/inbox/stream`, the three older cards' reads and, for the analytics widgets, **one read per distinct (service, range)**, one `GET /services/{id}` per distinct service, one read of the vocabulary of units, and one `GET /kpi/analytics/defaults` while a tile has no service);
+- **Calls:** the document and the widget list come with the page, so on arrival the browser
+  sends only what the shell and the widgets read (`/inbox/stream` and the cards' reads);
   adding a widget sends that widget's own read; moving, resizing and dragging send nothing; a burst of changes is one `PUT`.
 - **The CSP.** dnd-kit writes a `<style>` element while something is dragged. The page's policy has no `'unsafe-inline'` for styles, so the grid gives dnd-kit the nonce
   SvelteKit puts on the page's own script and style tags (`element.nonce`).
@@ -255,7 +255,7 @@ Files: `ui/Home.svelte`, `ui/Dashboard.svelte` (the page), `ui/dashboard.ts` (th
 
 ### The dashboard
 
-A person's dashboard is one **document** in the user preference `core.ui-shell.dashboard` ([ADR-0042](../../docs/adr/0042-dashboard-document-and-grid.md)); the module
+A person's dashboard is one **document** in the user preference `core.ui-shell.dashboard` ([ADR-0042](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0042-dashboard-document-and-grid.md)); the module
 has no table, no migration and no event of its own.
 
 ```json
@@ -264,7 +264,7 @@ has no table, no migration and no event of its own.
   "items": [
     {
       "id": "k3x9a2",
-      "widget": "kpi.analytics.trends",
+      "widget": "collections.recent",
       "x": 0,
       "y": 0,
       "w": 6,
@@ -298,7 +298,7 @@ packed, at most 8 KiB document; `parse(serialise(x))` equals `x`; parsing is ide
 
 ## Export and import (M13c)
 
-A person saves their dashboard to a file and imports it again, on their own account or another's ([ADR-0055](../../docs/adr/0055-dashboard-export-file.md)).
+A person saves their dashboard to a file and imports it again, on their own account or another's ([ADR-0055](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0055-dashboard-export-file.md)).
 
 - **The file** (`@scorpion/contracts/dashboard-file`): `{ "format": "scorpion.dashboard", "version": 1, "items": [{ id, widget, x, y, w, h, config }] }`, indented,
   named `dashboard-<YYYY-MM-DD>.json`. Nothing personal: no instance, user or time inside. `version` is the version of the stored document, so the document's

@@ -1,5 +1,7 @@
 # @scorpion/ui-kit
 
+> Copied from Scorpion at `d6ad9e3` and adapted ([DivPortal ADR-0002](../../docs/adr/0002-copy-kernel-and-core-modules.md)). A bare ADR number here means Scorpion's ADR, and milestone or sprint names (M3, M12a, …) are Scorpion's.
+
 Shared Svelte code of the web app and of the pages of modules. The pieces of M5 sprint 3 (`SchemaForm`, `DataTable`, `Wizard`, `Facets`, the chart
 adapter, toasts, the confirm dialog, tabs, breadcrumb and pagination) are listed at the end.
 
@@ -26,7 +28,7 @@ adapter, toasts, the confirm dialog, tabs, breadcrumb and pagination) are listed
   the server and in the browser). `failureOf(error)` reads a thrown `ApiError` as `{ status, type, fields, general, retryAfterSeconds }`; the server judges the input and the
   page shows its words.
 - `Dialog`: a modal on the platform's `<dialog>` (focus trap, inert page, Escape; focus goes back to the button that opened it).
-- **Re-authentication** ([ADR-0025](../../docs/adr/0025-absolute-session-lifetime-and-recent-authentication.md)): `getShell().withReauth(action, intent?)` runs an action; on
+- **Re-authentication** ([ADR-0025](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0025-absolute-session-lifetime-and-recent-authentication.md)): `getShell().withReauth(action, intent?)` runs an action; on
   `401 reauthentication-required` the layout's `ReauthDialog` asks for the password (`POST /account/reauthenticate`), and for an account with none (`409`) for a sign-in at a
   provider (`POST /account/reauthenticate/oidc/{provider}`), then runs the action again. The password path keeps the action in memory. The provider path leaves the page and the
   callback returns to the start page with no return path, so the intended path and an `intent` (an id and a small payload, never a secret) are kept in `sessionStorage` for ten
@@ -80,7 +82,7 @@ fails for a component that has neither the pair of specs nor a place in its list
 
 ## `FacetSearch` (M12a sprint 3)
 
-The faceted search of a list, used by both service catalogues. **One state, several looks**: `FacetSearch.svelte` holds the text, the
+The faceted search of a list (in Scorpion: its service catalogues; in DivPortal: the germplasm and study searches to come). **One state, several looks**: `FacetSearch.svelte` holds the text, the
 selection, the address, the history and the announcements; a look (`facet-search/*Look.svelte`, picked by name in `facet-search/looks.ts`)
 only draws and calls the functions of the `view` it is given (`facet-search/types.ts`). The pure parts are in `facet-search/model.ts` with
 table-driven tests.
@@ -88,7 +90,7 @@ table-driven tests.
 - **Props:** `definitions` (the facets as `Facets` takes them, counted over the text and the other facets), `suggestions` (the same
   counted without the text, for the hint below; default `definitions`), `state` and `q` (from the address), `total`, `look`, `path`,
   `label`, `countKey` (the page's words for the count line: `<key>.one`, `.other`, `.none`, `.noName`), `shortcuts`, and the list itself
-  as children. The catalogues pass the look from the list answers' `filterStyle` (setting `catalogueFilters` of `registry.services`).
+  as children. A page passes the look it wants, for example from a module setting.
 - **The address** is the one `Facets` wrote (`?q=&f.<facet>=<value>`, `f.<facet>.min`/`.max`), built by `facetSearchParams()` over
   `serializeFacets()`: every change drops `page`; `sort`, `dir` and `pageSize` stay.
 - **Live search:** the text is sent after 250 ms of rest (Enter sends at once). A run of typing adds **one** history entry and
@@ -128,7 +130,7 @@ table-driven tests.
 The widget grid of the start page, on [Snapgrid](https://snapgrid.dev/svelte/docs/getting-started)'s **headless API** (`createGridContainer`, `createGridItem` with
 `attachHandle`, `createGridResizeHandle`, `createContainerWidth`, under dnd-kit's `DragDropProvider`), **in `src/dashboard-grid/` and nowhere else**: nothing outside that
 directory imports Snapgrid or dnd-kit (ESLint `no-restricted-imports` and `dashboard-grid/boundary.test.ts` say so), so a replacement is that directory
-([ADR-0042](../../docs/adr/0042-dashboard-document-and-grid.md), Decision 2, "Amended in sprint 2").
+([ADR-0042](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0042-dashboard-document-and-grid.md), Decision 2, "Amended in sprint 2").
 
 - **Loading.** The component is not in the main entry. `loadDashboardGrid()` (typed by `DashboardGridComponent`) imports it, so Snapgrid and dnd-kit are fetched by the page that draws the
   grid and by no other. The pure rules are exported normally (`moveTile`, `resizeTile`, `placeNew`, `stackedOrder`, `visibleLayout`, `newInstanceId`, ... in `src/dashboard-grid/layout.ts`).
@@ -153,22 +155,17 @@ directory imports Snapgrid or dnd-kit (ESLint `no-restricted-imports` and `dashb
 - `Icon` is the closed icon table (`@scorpion/contracts/icons`) as a component for shared parts and module pages.
 - **New runtime dependencies** (ADR-0042, Decision 4): `@snapgridjs/svelte` 0.12.0, `@dnd-kit/svelte` and `@dnd-kit/dom` 0.5.1, pinned exactly (19 packages new to the lockfile, all MIT, none with an install script). `fast-check` is a development dependency (the layout properties).
 
-## The widgets of the dashboard (M11 sprint 4, [ADR-0044](../../docs/adr/0044-widgets-settings-and-the-read-store.md))
+## The widgets of the dashboard (Scorpion M11 sprint 4, [ADR-0044](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0044-widgets-settings-and-the-read-store.md))
 
-- **The read store** (`read-store.ts`): `createAnalyticsReads(api)` gives `summary(query)`, `series(query)`, `defaults()`, `service(id)` and `terms(vocabulary)`; each returns **one in-flight promise per distinct
-  key** and keeps it for the visit (the dashboard makes a store when it mounts and provides it with `setAnalyticsReads`; widgets use `getAnalyticsReads()`). A read that fails is forgotten, so "Try again" sends a new one.
-  `readKey(kind, query)` is the canonical key (KPIs trimmed, without duplicates, sorted; a page that is not a whole number is the default) and `createDedupe()` the pure part; both are table-driven and have properties.
-  It calls the API only through the typed client. `WIDGET_PAGE_SIZE` (50) is the one page size of every widget read, so widgets share a request.
-- **`WidgetSettings`** (+ `SettingsFields`, `ServiceChoice`, `widget-settings.ts`): the settings form every widget shares, drawn from the JSON Schema of the widget's configuration: `service` (a search box and a select
-  over the services the person may read, with "Choose a service"), `range` (the schema's values), `category` (the thematic categories the defaults route lists), any boolean (a checkbox) and any other string enum (a
-  select). A field of another shape (the lists a chart keeps for itself) is not drawn and is kept as it was. "Apply" checks the draft with `checkJsonSchema` and gives the new configuration to the widget.
-  `json-schema-check` understands `anyOf` (how Zod writes a nullable value).
-- **`DashboardDefaults`**: the "Dashboard defaults" dialog of FEATURES §3.8. It edits the preference `kpi.analytics.defaults` through `PUT /preferences/{key}` with the same fields and the same lists, and forgets the cached defaults.
+- **`WidgetSettings`** (+ `SettingsFields`, `widget-settings.ts`): the settings form every widget shares, drawn from the JSON Schema of the widget's configuration: `range` (the schema's values), any boolean
+  (a checkbox) and any other string enum (a select). A field of another shape (the lists a chart keeps for itself) is not drawn and is kept as it was. "Apply" checks the draft with `checkJsonSchema` and gives
+  the new configuration to the widget. `json-schema-check` understands `anyOf` (how Zod writes a nullable value). (Scorpion's service and category pickers, its read store and its "Dashboard defaults" dialog
+  served its domain widgets and were removed with them, DivPortal ADR-0002.)
 - **`Chart`** gained (additively) `ChartSeries.secondary` (a second y axis on the right, `chartOption` tests), a tooltip drawn **inside the SVG** (`renderMode: 'richText'`; the HTML tooltip needs `style`
   attributes the page's policy refuses) in the colours of the theme, `size="fill"` (the height of the box it is in), reading by keyboard (the arrow keys, Home, End and Escape step through the categories, the tooltip
   follows and a live region says the values: `nextCategory`, `describeCategory`) and a focusable table region when the table is wider than its box.
 
 ## `saveBlob` (M13c)
 
-`saveBlob(blob, name)` hands the person a file the page made (a click on a link to a blob URL, freed at once). The Export menu of the KPI widgets and the
+`saveBlob(blob, name)` hands the person a file the page made (a click on a link to a blob URL, freed at once). The Export menu of a widget and the
 dashboard's "Export dashboard" use it. Browser only.

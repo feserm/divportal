@@ -1,8 +1,10 @@
 # core.settings
 
+> Copied from Scorpion at `d6ad9e3` and adapted ([DivPortal ADR-0002](../../docs/adr/0002-copy-kernel-and-core-modules.md)). A bare ADR number here means Scorpion's ADR, and milestone or sprint names (M3, M12a, …) are Scorpion's.
+
 Settings of every module, per-user preferences and the encrypted secrets store. It is the module that makes
 configuration data instead of constants: an administrator changes a setting through the API and the module that owns it
-sees the change within a few seconds, with no restart. It depends on `core.authz` ([ADR-0014](../../docs/adr/0014-authorisation-model-and-dependency-direction.md))
+sees the change within a few seconds, with no restart. It depends on `core.authz` ([ADR-0014](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0014-authorisation-model-and-dependency-direction.md))
 and, like it, knows nothing about users: a user id is an opaque value with no foreign key.
 
 Status: M3 sprint 4 (complete): settings, preferences, secrets, [vocabularies](#vocabularies) and [branding](#branding). The blob store is its own module, [core.blob](../core-blob/README.md).
@@ -17,9 +19,9 @@ Status: M3 sprint 4 (complete): settings, preferences, secrets, [vocabularies](#
 | routes         | internal API: [settings](#settings), [secrets](#secrets), [preferences](#user-preferences) and [vocabularies](#vocabularies); public: `GET /branding`, `GET /legal/{page}` ([branding](#branding))                                                                                                                                                                                                                                                             |
 | jobs           | none                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | CLI            | `set-secret <name>`, `rotate-secrets [--batch-size <n>]` ([below](#cli))                                                                                                                                                                                                                                                                                                                                                                                       |
-| env            | `SECRETS_KEY` (required, secret) and `SECRETS_KEY_NEXT` (secret, only while rotating), declared in the manifest's `env` so that `scorpion docs:export` lists them ([ADR-0047](../../docs/adr/0047-docs-export.md))                                                                                                                                                                                                                                             |
+| env            | `SECRETS_KEY` (required, secret) and `SECRETS_KEY_NEXT` (secret, only while rotating), declared in the manifest's `env` so that `scorpion docs:export` lists them ([ADR-0047](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0047-docs-export.md))                                                                                                                                                     |
 | events         | emits `settings.changed@1`, `settings.secret.changed@1`, `settings.preference.changed@1`, `settings.vocabulary.changed@1` ([below](#events))                                                                                                                                                                                                                                                                                                                   |
-| registries     | declares `settings.userPreference`, `vocabulary` and `settings.check` ([below](#a-check-that-needs-another-modules-data)); contributes `kernel.settingsStore` (the one entry that backs `ctx.settings`, [ADR-0017](../../docs/adr/0017-settings-port.md)) and `authz.defaultRole`                                                                                                                                                                              |
+| registries     | declares `settings.userPreference`, `vocabulary` and `settings.check` ([below](#a-check-that-needs-another-modules-data)); contributes `kernel.settingsStore` (the one entry that backs `ctx.settings`, [ADR-0017](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0017-settings-port.md)) and `authz.defaultRole`                                                                                      |
 | public service | `ctx.deps['core.settings']`, for trusted code (no permission check): `getSecret(name)` ([below](#reading-a-secret-from-code)), `getBranding()` ([below](#branding)), `getUserPreference(userId, key)` and `setUserPreference(actor, key, value)` ([below](#user-preferences)), `seedSettings(moduleId, values)` and `seedSettingKey(moduleId, key, value)` ([below](#seeding-settings-from-code)), `listTerms()` and `validateTerm()` ([below](#vocabularies)) |
 
 ### Permissions
@@ -42,7 +44,7 @@ from the role `user`.
 
 A module declares a Zod schema in its manifest (`settings`). This module stores what an administrator saved for it and
 the module reads it, validated, with its defaults, through **`ctx.settings.get()`**
-([ADR-0017](../../docs/adr/0017-settings-port.md)); see the kernel README for the port. Without this module in the
+([ADR-0017](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0017-settings-port.md)); see the kernel README for the port. Without this module in the
 profile `ctx.settings` yields the schema's defaults.
 
 - **Stored as JSON, one row per module** (`settings_setting`): the object that was saved, `version`, who and when. No row
@@ -66,7 +68,7 @@ profile `ctx.settings` yields the schema's defaults.
   (`SETTINGS_CACHE_TTL_MS`). A write empties the entry in the process that made it, so that process sees it at once.
   **Another process learns of a change when its entry expires**, so with several server processes a changed setting
   (turning local accounts off, say) takes effect there within 5 seconds. It is the bound of sessions
-  ([ADR-0007](../../docs/adr/0007-session-cookie-and-csrf.md)) and permissions (ADR-0014). Tests prove it with two kernels over one
+  ([ADR-0007](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0007-session-cookie-and-csrf.md)) and permissions (ADR-0014). Tests prove it with two kernels over one
   database.
 
 ### Settings of this module
@@ -77,7 +79,7 @@ profile `ctx.settings` yields the schema's defaults.
 | `rateLimits.default` | `{ burst: 120, perMinute: 120 }`      | The server's rate limit for ordinary routes, per client address, per credential and, for a signed-in person, per session: a burst, then a steady rate. Read on every request, from the cache |
 | `rateLimits.strict`  | `{ burst: 10, perMinute: 10 }`        | The same for routes an attacker gains from by repeating them (login, register, token use and creation, secrets)                                                                              |
 
-The address bucket of a call that carries a token or an API key is separate from the browsers' bucket and ten times larger (`TOKEN_ADDRESS_FACTOR`, [ADR-0037](../../docs/adr/0037-public-api.md)); the credential's own bucket is the size above. A request that carries a session cookie is charged to the address bucket of the browsers, ten times larger (`SESSION_ADDRESS_FACTOR`), and, once the session is found good, to a bucket of the session itself, the size above, so people behind one address no longer share a budget ([ADR-0006](../../docs/adr/0006-actor-authenticator-interim-authorisation.md), M12a). The `strict` group is not scaled.
+The address bucket of a call that carries a token or an API key is separate from the browsers' bucket and ten times larger (`TOKEN_ADDRESS_FACTOR`, [ADR-0037](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0037-public-api.md)); the credential's own bucket is the size above. A request that carries a session cookie is charged to the address bucket of the browsers, ten times larger (`SESSION_ADDRESS_FACTOR`), and, once the session is found good, to a bucket of the session itself, the size above, so people behind one address no longer share a budget ([ADR-0006](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0006-actor-authenticator-interim-authorisation.md), M12a). The `strict` group is not scaled.
 
 The pipeline is not a module, so the module that stores settings owns these numbers; the server reads them with
 `kernel.settingsOf('core.settings')` and uses its constants when the profile has no core.settings or the value cannot be
@@ -111,12 +113,12 @@ The two public routes need no login (FEATURES 3.2) and are rate limited.
 
 ### A check that needs another module's data
 
-A schema cannot see other modules: `bibliometrics` must refuse an indicator id that is not a numeric indicator of the
-category `Bibliographic` of `kpi.framework`. Such a module contributes an entry to the registry **`settings.check`**:
+A schema cannot see other modules: a module whose settings name a default trait must refuse a trait id that is not a
+numeric variable of `brapi.phenotyping`. Such a module contributes an entry to the registry **`settings.check`**:
 
 ```ts
 contributes: {
-  'settings.check': [{ module: 'bibliometrics', check: async (values, before) => [{ path: 'kpi.indicatorId', message: '...' }] }],
+  'settings.check': [{ module: 'analysis.gwas', check: async (values, before) => [{ path: 'defaults.traitId', message: '...' }] }],
 }
 ```
 
@@ -130,7 +132,7 @@ colours too). A malformed entry stops the start.
 ## Secrets
 
 The secrets store keeps values the application needs but nobody should read again: today the OIDC client secrets
-(`oidc.<provider id>.client-secret`). Design and rotation are in [ADR-0016](../../docs/adr/0016-secrets-store-and-key-rotation.md).
+(`oidc.<provider id>.client-secret`). Design and rotation are in [ADR-0016](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0016-secrets-store-and-key-rotation.md).
 
 - **AES-256-GCM** (`node:crypto`), a **new random 12-byte nonce for every value**, the secret's name as additional
   authenticated data (a row copied under another name does not decrypt). A row holds `ciphertext` (value then the 16-byte
@@ -167,7 +169,7 @@ it (the OIDC code exchange) and put it nowhere else. A row that cannot be decryp
 
 ### CLI
 
-Both are commands of this module ([ADR-0009](../../docs/adr/0009-module-cli-commands.md)); they go through the secrets
+Both are commands of this module ([ADR-0009](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0009-module-cli-commands.md)); they go through the secrets
 service and never print a value.
 
 ```bash
@@ -236,23 +238,22 @@ Three more methods are for code of another module (no route; ADR-0015). Two chec
   core.notifications is the one user today.
 - `seedSettingKey(moduleId, key, value)` stores **one key** of a module's settings only when the stored value has
   no such key, keeping every other stored key (a row is created when there is none; `'seeded'`, else `'kept'`). It is
-  for a module's upgrade step that pins the value an existing instance had before a default changed;
-  `registry.services` uses it for `catalogueFilters` (M12a sprint 3). The value is checked by the module's schema,
+  for a module's upgrade step that pins the value an existing instance had before a default changed. The value is checked by the module's schema,
   the version is bumped and `settings.changed@1` is emitted, in one transaction.
 
 ## Vocabularies
 
-Stages, thematic categories, necessity levels, sender types and aggregates are data, not pg enums (CLAUDE.md rule 8; a
+Lists of terms that administrators may change (in Scorpion: stages, thematic categories, …) are data, not pg enums (CLAUDE.md rule 8; a
 test fails on any pg enum in the repository). A module **declares** a vocabulary in the registry `vocabulary`; this
-module stores the terms and lets an administrator change them ([ADR-0018](../../docs/adr/0018-vocabularies-blob-store-and-branding.md)).
+module stores the terms and lets an administrator change them ([ADR-0018](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0018-vocabularies-blob-store-and-branding.md)).
 
 ```ts
 contributes: {
   vocabulary: [
     // the module that owns the keys: declares the terms ...
-    { id: 'kpi.value-kind', description: 'Kinds of indicator value', terms: [{ key: 'number', labels: { en: 'Number' } }] },
+    { id: 'collections.purpose', description: 'Purposes of a collection', terms: [{ key: 'gwas', labels: { en: 'GWAS' } }] },
     // ... and says whether a key is in use (so it is deactivated, not deleted); may be a separate entry of the same id
-    { id: 'stage', usage: async (key) => (await countServicesWithStage(key)) > 0 },
+    { id: 'collections.purpose', usage: async (key) => (await countCollectionsWithPurpose(key)) > 0 },
   ],
 }
 ```
@@ -302,7 +303,7 @@ The `branding` group of this module's settings, saved with `PUT /settings/core.s
 
 ### Theme colours
 
-`branding.colors` holds the colours of the two themes of the web app (`scorpionlight`, `scorpiondark`; M12a sprint 4, [ADR-0051](../../docs/adr/0051-theme-stylesheet-route.md)).
+`branding.colors` holds the colours of the two themes of the web app (`scorpionlight`, `scorpiondark`; M12a sprint 4, [ADR-0051](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0051-theme-stylesheet-route.md)).
 Each of the 20 daisyUI tokens is optional per theme; an unset token keeps the built-in colour of `apps/web/src/app.css`.
 
 - **Values are data.** The schema accepts `#rrggbb` and the token names only (a strict object): `red;}body{…}`, `</style>`, a
@@ -329,7 +330,7 @@ Each of the 20 daisyUI tokens is optional per theme; an unset token keeps the bu
 | `settings.preference.changed@1` | `{ userId, key, removed }`             | A user set or removed a preference                                                                       |
 | `settings.vocabulary.changed@1` | `{ vocabulary, key, change, actorId }` | A term was created, updated, activated, deactivated or deleted                                           |
 
-None carries a value, a secret, a key or a label. `actorId` was added in M4 sprint 4 (additive) for the audit trail. `core.blob` and `core.notifications` subscribe to `settings.changed@1`; `core.audit` records the changes, secret and vocabulary changes (not the preferences) ([ADR-0021](../../docs/adr/0021-audit-sink-redaction-and-append-only.md)).
+None carries a value, a secret, a key or a label. `actorId` was added in M4 sprint 4 (additive) for the audit trail. `core.blob` and `core.notifications` subscribe to `settings.changed@1`; `core.audit` records the changes, secret and vocabulary changes (not the preferences) ([ADR-0021](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0021-audit-sink-redaction-and-append-only.md)).
 
 ## Tables
 

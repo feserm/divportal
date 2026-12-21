@@ -1,5 +1,7 @@
 # @scorpion/testing
 
+> Copied from Scorpion at `d6ad9e3` and adapted ([DivPortal ADR-0002](../../docs/adr/0002-copy-kernel-and-core-modules.md)). A bare ADR number here means Scorpion's ADR, and milestone or sprint names (M3, M12a, …) are Scorpion's.
+
 Test helpers shared by all packages and modules.
 
 - `startPostgres()` starts a PostgreSQL 16 Testcontainer and returns `{ url, createDatabase, stop }`. `createDatabase()` makes an empty database next to the default one and returns its URL, so tests that share a container do not see each other's tables. Needs a running Docker daemon.

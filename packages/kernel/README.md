@@ -1,5 +1,7 @@
 # @scorpion/kernel
 
+> Copied from Scorpion at `d6ad9e3` and adapted ([DivPortal ADR-0002](../../docs/adr/0002-copy-kernel-and-core-modules.md)). A bare ADR number here means Scorpion's ADR, and milestone or sprint names (M3, M12a, …) are Scorpion's.
+
 The kernel turns a list of modules into a running server: it reads their manifests, checks how they
 fit together, migrates their tables, builds their services and wires their routes, events and
 jobs. This guide is for people who write modules. Nothing in the kernel is specific to a feature;
@@ -26,8 +28,8 @@ what a module does is up to the module.
 
 1. **Resolve the profile.** The profile lists module ids. Each module's dependencies are derived from
    its `package.json`. The kernel puts the modules in dependency order and refuses to go on for a
-   missing dependency or a cycle, naming the path: `kpi.ingestion → kpi.framework (not in profile
-"core-only")`.
+   missing dependency or a cycle, naming the path: `brapi.germplasm → brapi.core (not in profile
+"explore")`.
 2. **Migrate.** Each module's Drizzle migrations run in dependency order, under one Postgres advisory
    lock, and the table-prefix rule is checked.
 3. **Register** permissions, settings schemas, event schemas and registries.
@@ -267,38 +269,38 @@ To put the module in a deployment, list its id in a profile (`profiles/full.ts`)
 Every field is optional except `id` and `version`. The manifest is validated with Zod when the server
 starts; a wrong field is reported with its name.
 
-| Field            | What it is                                                                                                                                                                                                                    |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`             | Dotted id in lower-case kebab case: `kpi.ingestion`, `core.ui-shell`, `maturity`. The package is `@scorpion/<id with dots as dashes>`; the loader checks the two match.                                                       |
-| `version`        | Semantic version of the module.                                                                                                                                                                                               |
-| `tablePrefix`    | Prefix of the module's tables, ending in `_`. Default: the id with dots and dashes as underscores plus `_` (`kpi.ingestion` → `kpi_ingestion_`). No prefix may start with another module's prefix, and `kernel_` is reserved. |
-| `permissions`    | `{ [id]: { scope?, description } }`. Each id starts with the module's id and a dot: `example.notes.read`. Ids are unique across the profile, and an id that carries another module's id as its prefix is rejected.            |
-| `settings`       | A Zod schema for the module's settings JSON. The kernel stores it and checks it at load; the settings store itself arrives with `core.settings` (M3).                                                                         |
-| `schema`         | `() => import('./db/schema.ts')`: the Drizzle tables.                                                                                                                                                                         |
-| `migrations`     | The folder with the Drizzle migrations: `new URL('./migrations', import.meta.url)` (or an absolute path).                                                                                                                     |
-| `services(ctx)`  | Builds the module's service object (sync or async). Other modules get it as `ctx.deps['<id>']`.                                                                                                                               |
-| `routes(r, ctx)` | Registers routes: `r.internal(route, handler)`, `r.public('v1', route, handler)`, and `r.service<T>()` for the module's own service.                                                                                          |
-| `jobs`           | `{ name, schedule?, data?, handler, retry, timeoutSeconds }[]`. Names start with the module id.                                                                                                                               |
-| `commands`       | `{ name, description, usage?, run(args, io, ctx) }[]`: commands of the `scorpion` CLI. See [CLI commands](#cli-commands).                                                                                                     |
-| `events`         | `{ emits: { 'name@1': ZodSchema }, on: { 'name@1': handler, 'system.ready': handler } }`.                                                                                                                                     |
-| `registries`     | `{ [name]: ZodSchema }`: registries this module declares (the schema of one entry).                                                                                                                                           |
-| `contributes`    | `{ [registry name]: entries[] }`: entries for registries of this module or of a dependency.                                                                                                                                   |
-| `ui`             | `() => import('./ui')`. Stored only; the web shell uses it from M5.                                                                                                                                                           |
+| Field            | What it is                                                                                                                                                                                                                        |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`             | Dotted id in lower-case kebab case: `brapi.germplasm`, `core.ui-shell`, `maturity`. The package is `@scorpion/<id with dots as dashes>`; the loader checks the two match.                                                         |
+| `version`        | Semantic version of the module.                                                                                                                                                                                                   |
+| `tablePrefix`    | Prefix of the module's tables, ending in `_`. Default: the id with dots and dashes as underscores plus `_` (`brapi.germplasm` → `brapi_germplasm_`). No prefix may start with another module's prefix, and `kernel_` is reserved. |
+| `permissions`    | `{ [id]: { scope?, description } }`. Each id starts with the module's id and a dot: `example.notes.read`. Ids are unique across the profile, and an id that carries another module's id as its prefix is rejected.                |
+| `settings`       | A Zod schema for the module's settings JSON. The kernel stores it and checks it at load; the settings store itself arrives with `core.settings` (M3).                                                                             |
+| `schema`         | `() => import('./db/schema.ts')`: the Drizzle tables.                                                                                                                                                                             |
+| `migrations`     | The folder with the Drizzle migrations: `new URL('./migrations', import.meta.url)` (or an absolute path).                                                                                                                         |
+| `services(ctx)`  | Builds the module's service object (sync or async). Other modules get it as `ctx.deps['<id>']`.                                                                                                                                   |
+| `routes(r, ctx)` | Registers routes: `r.internal(route, handler)`, `r.public('v1', route, handler)`, and `r.service<T>()` for the module's own service.                                                                                              |
+| `jobs`           | `{ name, schedule?, data?, handler, retry, timeoutSeconds }[]`. Names start with the module id.                                                                                                                                   |
+| `commands`       | `{ name, description, usage?, run(args, io, ctx) }[]`: commands of the `scorpion` CLI. See [CLI commands](#cli-commands).                                                                                                         |
+| `events`         | `{ emits: { 'name@1': ZodSchema }, on: { 'name@1': handler, 'system.ready': handler } }`.                                                                                                                                         |
+| `registries`     | `{ [name]: ZodSchema }`: registries this module declares (the schema of one entry).                                                                                                                                               |
+| `contributes`    | `{ [registry name]: entries[] }`: entries for registries of this module or of a dependency.                                                                                                                                       |
+| `ui`             | `() => import('./ui')`. Stored only; the web shell uses it from M5.                                                                                                                                                               |
 
 There is no `dependsOn` field; see the next section.
 
 ## Dependencies come from package.json
 
-A module has **one** list of dependencies, the one in its `package.json` ([ADR-0002](../../docs/adr/0002-dependencies-from-package-json.md)):
+A module has **one** list of dependencies, the one in its `package.json` ([ADR-0002](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0002-dependencies-from-package-json.md)):
 
 - **Required:** the `@scorpion/*` _module_ packages (those under `modules/`) in `dependencies`.
 - **Optional:** module packages in `peerDependencies` that `peerDependenciesMeta` marks
   `"optional": true`.
 
 ```json
-"dependencies": { "@scorpion/kpi-framework": "workspace:*" },
-"peerDependencies": { "@scorpion/kpi-impact": "workspace:*" },
-"peerDependenciesMeta": { "@scorpion/kpi-impact": { "optional": true } }
+"dependencies": { "@scorpion/brapi-core": "workspace:*" },
+"peerDependencies": { "@scorpion/brapi-phenotyping": "workspace:*" },
+"peerDependenciesMeta": { "@scorpion/brapi-phenotyping": { "optional": true } }
 ```
 
 The loader computes `dependsOn` and `optionalDependsOn` from these lists. The ESLint boundaries
@@ -307,7 +309,7 @@ what the loader wires. Consequences:
 
 - You may import another module only as `@scorpion/<name>/public`, and only if it is declared.
 - The profile must list every module its modules need. The loader does not add dependencies.
-- An optional dependency that is not in the profile is simply absent: `ctx.deps['kpi.impact']` is
+- An optional dependency that is not in the profile is simply absent: `ctx.deps['brapi.phenotyping']` is
   `undefined`, and contributions or subscriptions that may belong to it are skipped, not errors.
 - `devDependencies` do not count. A module that needs another one at run time declares it.
 
@@ -315,12 +317,12 @@ To type `ctx.deps`, name the dependencies as type arguments; their `public.ts` f
 `ModuleServices`:
 
 ```ts
-export default defineModule<MyService, 'kpi.framework', 'kpi.impact'>({
-  id: 'kpi.ingestion',
+export default defineModule<MyService, 'brapi.core', 'brapi.phenotyping'>({
+  id: 'brapi.germplasm',
   version: '1.0.0',
   services: (ctx) => {
-    ctx.deps['kpi.framework']; // KpiFrameworkService
-    ctx.deps['kpi.impact']; // ImpactService | undefined
+    ctx.deps['brapi.core']; // BrapiCoreService
+    ctx.deps['brapi.phenotyping']; // PhenotypingService | undefined
     return {};
   },
 });
@@ -364,7 +366,7 @@ await ctx.db.tx(async (tx) => {
 ## Settings
 
 A module declares a Zod schema in its manifest (`settings`) and reads its own validated, defaulted settings with
-`ctx.settings.get()` ([ADR-0017](../../docs/adr/0017-settings-port.md)). Type it with the fourth argument of
+`ctx.settings.get()` ([ADR-0017](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0017-settings-port.md)). Type it with the fourth argument of
 `defineModule`:
 
 ```ts
@@ -399,7 +401,7 @@ export default defineModule<Service, 'core.settings', never, z.output<typeof set
 ## Database and migrations
 
 - Each module has its own migration folder and its own journal table, `kernel_migrations_<id>`
-  ([ADR-0004](../../docs/adr/0004-migration-journal-and-locking.md)). Write `db/schema.ts`, then run
+  ([ADR-0004](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0004-migration-journal-and-locking.md)). Write `db/schema.ts`, then run
   `pnpm db:generate --filter @scorpion/<package>`; commit the generated folder.
 - Migrations run in dependency order at every start, under one advisory lock, so two processes
   starting together migrate once. `scorpion migrate` runs them and exits.
@@ -422,7 +424,7 @@ export default defineModule<Service, 'core.settings', never, z.output<typeof set
 - Subscribe with `events.on`. A module may subscribe to its own events and to events of its
   dependencies, nothing else. `system.ready` is a special name: the kernel calls it once, in process,
   after the services are built.
-- Delivery is **at least once, per subscriber** ([ADR-0003](../../docs/adr/0003-transactional-outbox-and-dispatcher.md)).
+- Delivery is **at least once, per subscriber** ([ADR-0003](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0003-transactional-outbox-and-dispatcher.md)).
   A handler that throws is retried with backoff (5 s doubling, up to 15 min, 8 attempts), and then the
   delivery is `dead`. The other subscribers are not called again. So a handler must be **idempotent**
   and must not depend on the order of events.
@@ -430,7 +432,7 @@ export default defineModule<Service, 'core.settings', never, z.output<typeof set
 - Dead deliveries: `listDeadDeliveries(db)`; lag and counts: `outboxStats(db)`. Maintenance: `deleteDeliveredEvents(db, { olderThan, limit })`
   removes events whose deliveries are all `delivered` (or that have none) and never one with a `pending` or `dead` delivery;
   `requeueDelivery(db, deliveryId)` puts a `dead` delivery back (`undefined` for anything else). `core.audit` hosts the jobs and routes
-  that call them ([ADR-0024](../../docs/adr/0024-kernel-maintenance-job-results-and-export.md)); the admin screens are M5.
+  that call them ([ADR-0024](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0024-kernel-maintenance-job-results-and-export.md)); the admin screens are M5.
 
 ## Jobs
 
@@ -473,7 +475,7 @@ registry entries, not `if` branches in the owner.
 
 ## CLI commands
 
-A module can add a command to the `scorpion` CLI ([ADR-0009](../../docs/adr/0009-module-cli-commands.md)):
+A module can add a command to the `scorpion` CLI ([ADR-0009](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0009-module-cli-commands.md)):
 
 ```ts
 commands: [
@@ -500,19 +502,12 @@ commands: [
   history keep it. Never print one either; a command that has to is the exception to explain in its README.
 - A command is an entry point like a route: it calls the module's service and holds no logic of its own.
 
-### Documentation data: `env`, `displayName` and the export
+### Documentation data: `env` and `displayName`
 
-`scorpion docs:export` ([ADR-0047](../../docs/adr/0047-docs-export.md)) reads the manifests and publishes them as JSON. Besides what a manifest already declares, two fields exist for it:
-`displayName` (the name for people) and `env`, `{ NAME: { description, secret?, required? } }`, the environment variables a module reads beyond the kernel's own
+Besides what a manifest already declares, two fields describe a module for people (Scorpion's `docs:export`, ADR-0047, published them; DivPortal
+left the export out, DivPortal ADR-0002): `displayName` (the name for people, shown on the About page) and `env`, `{ NAME: { description, secret?, required? } }`, the environment variables a module reads beyond the kernel's own
 (`core.settings` declares `SECRETS_KEY` and `SECRETS_KEY_NEXT`). The kernel's variables are the Zod `envSchema` of `config.ts`, whose `.describe()` texts are
 the descriptions; `ENV_SECRETS` names the ones that hold a secret.
-
-### Demo data: `demoSeed`
-
-A manifest may have `demoSeed(ctx, demo)`: fictional, non-personal data written through the module's own services for `scorpion seed --demo`
-([ADR-0046](../../docs/adr/0046-demo-seed.md)). `kernel.runDemoSeed(options, io)` migrates, builds the services and runs the hooks once each, dependencies first, with one
-`DemoSeedContext`: `actors` (a `Map` of named `UserActor`s; `core.identity` registers `admin` and `user` first), `password`, `allowProduction` and `out`. A hook is idempotent, uses
-reserved domains, returns counts and throws `DemoSeedRefused` when it must not run. `seed` is a reserved command name; the command itself lives in `apps/server/src/seed.ts`.
 
 ## Routes
 
@@ -547,10 +542,10 @@ error mapper.
   session cookie or a token into an `Actor` (`@scorpion/contracts`). With no credentials the actor is
   `anonymous`, which a `public: true` route accepts. Bad credentials are a 401 on any other route; on a
   public route they only mean "not signed in". Read the actor in a handler with `c.get('actor')`
-  ([ADR-0006](../../docs/adr/0006-actor-authenticator-interim-authorisation.md)).
+  ([ADR-0006](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0006-actor-authenticator-interim-authorisation.md)).
 - The authorisation hook is the registry `kernel.authorizer`; until `core.authz` contributes to it (M3)
   every route that is not public answers 403
-  ([ADR-0005](../../docs/adr/0005-deny-by-default-before-authz.md)). It receives the actor too. Tests that
+  ([ADR-0005](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0005-deny-by-default-before-authz.md)). It receives the actor too. Tests that
   need to get through use `testAuthorizer()` from `@scorpion/testing`.
 
 In the service layer, check resource-scoped permissions again (`ctx.authz.require`, M3).
@@ -567,7 +562,7 @@ write is logged by request id and error code and never changes the response.
 rolls back with the change, and a failure rejects the call. Put ids and names in `payload`, never a secret.
 
 Both go to the registry `kernel.auditSink`, which `core.audit` fills; without it they do nothing, so a profile without `core.audit`
-works ([ADR-0021](../../docs/adr/0021-audit-sink-redaction-and-append-only.md)).
+works ([ADR-0021](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0021-audit-sink-redaction-and-append-only.md)).
 
 ## Profiles
 
@@ -577,8 +572,8 @@ works ([ADR-0021](../../docs/adr/0021-audit-sink-redaction-and-append-only.md)).
 import { defineProfile } from '@scorpion/kernel';
 
 export default defineProfile({
-  name: 'core-only',
-  modules: ['core.identity', 'registry.services', 'kpi.framework', 'kpi.ingestion'],
+  name: 'explore',
+  modules: ['core.identity', 'brapi.core', 'brapi.germplasm'],
 });
 ```
 

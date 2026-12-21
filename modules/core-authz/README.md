@@ -1,11 +1,13 @@
 # core.authz
 
+> Copied from Scorpion at `d6ad9e3` and adapted ([DivPortal ADR-0002](../../docs/adr/0002-copy-kernel-and-core-modules.md)). A bare ADR number here means Scorpion's ADR, and milestone or sprint names (M3, M12a, …) are Scorpion's.
+
 Roles as data, the permission registry and the authoriser of the request pipeline. It decides who may
 do what and knows nothing about users: it stores an opaque user id with no foreign key and imports
 nothing from `core.identity` (ADR-0014). It has no dependencies, so every other module may depend on it.
 
-Status: M3 sprint 2. The module is in the `full` and `core-only` profiles and `core.identity` depends on it
-([ADR-0015](../../docs/adr/0015-identity-on-authz.md)): identity contributes the permissions of the role `user`, gives
+Status: M3 sprint 2. The module is in the `full` and `explore` profiles and `core.identity` depends on it
+([ADR-0015](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0015-identity-on-authz.md)): identity contributes the permissions of the role `user`, gives
 the role at approval, owns the role routes and asks this module for every decision. An anonymous caller of a
 non-public route gets 401, a signed-in user without a role 403. `core.settings` (sprint 3) depends on it too: it uses
 `ctx.deps['core.authz']` in every service method and contributes the two preference permissions to the role `user`
@@ -14,16 +16,16 @@ no settings (ADR-0014).
 
 ## Manifest
 
-| Part           | Value                                                                                                                                                                                        |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| id             | `core.authz`                                                                                                                                                                                 |
-| table prefix   | `authz_` (set in the manifest; ADR-0004)                                                                                                                                                     |
-| dependencies   | none (ADR-0014)                                                                                                                                                                              |
-| routes         | `PUT /roles/{key}/permissions`, `GET /permissions` and `GET /account/permissions`; listing roles and giving one are `core.identity`'s ([ADR-0015](../../docs/adr/0015-identity-on-authz.md)) |
-| jobs, CLI      | none                                                                                                                                                                                         |
-| events         | emits `authz.role.assigned@1`, `authz.role.removed@1` and `authz.role.permissions.changed@1`, see "Events"                                                                                   |
-| contributes    | `kernel.authorizer`: the one entry of the route authoriser (ADR-0005); `authz.defaultRole`: `core.authz.account.read` for the role `user`                                                    |
-| public service | `ctx.deps['core.authz']`, see "Public API"                                                                                                                                                   |
+| Part           | Value                                                                                                                                                                                                                                                                                |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| id             | `core.authz`                                                                                                                                                                                                                                                                         |
+| table prefix   | `authz_` (set in the manifest; ADR-0004)                                                                                                                                                                                                                                             |
+| dependencies   | none (ADR-0014)                                                                                                                                                                                                                                                                      |
+| routes         | `PUT /roles/{key}/permissions`, `GET /permissions` and `GET /account/permissions`; listing roles and giving one are `core.identity`'s ([ADR-0015](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0015-identity-on-authz.md)) |
+| jobs, CLI      | none                                                                                                                                                                                                                                                                                 |
+| events         | emits `authz.role.assigned@1`, `authz.role.removed@1` and `authz.role.permissions.changed@1`, see "Events"                                                                                                                                                                           |
+| contributes    | `kernel.authorizer`: the one entry of the route authoriser (ADR-0005); `authz.defaultRole`: `core.authz.account.read` for the role `user`                                                                                                                                            |
+| public service | `ctx.deps['core.authz']`, see "Public API"                                                                                                                                                                                                                                           |
 
 ### Permissions
 
@@ -39,10 +41,10 @@ list that has to be kept up to date.
 
 ### Registries
 
-| Registry               | Entry                                                                  | Used for                                                                                    |
-| ---------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `authz.defaultRole`    | `{ role: 'reviewer', permissions: ['kpi.set.review', ...] }`           | A module gives a seeded role its permissions without editing `core.authz`.                  |
-| `authz.resourcePolicy` | `{ resourceType: 'service', allows({ actor, permission, resource }) }` | Access to one resource for callers who lack the permission globally (`service.member`, M7). |
+| Registry               | Entry                                                                     | Used for                                                                                                             |
+| ---------------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `authz.defaultRole`    | `{ role: 'reviewer', permissions: ['collections.review', ...] }`          | A module gives a seeded role its permissions without editing `core.authz`.                                           |
+| `authz.resourcePolicy` | `{ resourceType: 'collection', allows({ actor, permission, resource }) }` | Access to one resource for callers who lack the permission globally (for example the owner of a private collection). |
 
 `authz.defaultRole` entries are applied once per role and permission, recorded in `authz_default_grant`:
 a permission an administrator removes from Reviewer does not come back at the next start, and a permission

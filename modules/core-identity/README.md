@@ -1,21 +1,23 @@
 # core.identity
 
+> Copied from Scorpion at `d6ad9e3` and adapted ([DivPortal ADR-0002](../../docs/adr/0002-copy-kernel-and-core-modules.md)). A bare ADR number here means Scorpion's ADR, and milestone or sprint names (M3, M12a, …) are Scorpion's.
+
 Users, the ways they sign in, sessions, personal access tokens and approval. Package
 `@scorpion/core-identity`, id `core.identity`, table prefix `identity_` (set in the manifest, so the tables
 are `identity_user` and not `core_identity_user`; ADR-0004).
 
-This is the module **as M4 sprint 2 leaves it** ([M2 plan](../../docs/m2-sprint-plan.md), [M4 plan](../../docs/m4-sprint-plan.md)): local accounts,
+This is the module **as M4 sprint 2 leaves it** ([M2 plan](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/m2-sprint-plan.md), [M4 plan](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/m4-sprint-plan.md)): local accounts,
 sessions, approval, personal access tokens, OIDC sign-in, password reset, password change, email verification, the
 profile and an hourly cleanup. People can register with a password or sign in through an OIDC provider, an approver can
 approve or reject new accounts, a signed-in person can create tokens for scripts, link a provider and edit their
 profile, a person who forgot their password gets a link by mail, and a fresh install gets its first administrator
 from `scorpion create-admin` or a one-time first-run token. **Every mail goes through [core.notifications](../core-notifications/README.md)**:
-this module names a template and its data and stores the mail in the transaction that does the work ([ADR-0019](../../docs/adr/0019-module-graph-and-notifications-port.md),
-[ADR-0022](../../docs/adr/0022-templates-locales-and-register-without-revealing.md)).
+this module names a template and its data and stores the mail in the transaction that does the work ([ADR-0019](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0019-module-graph-and-notifications-port.md),
+[ADR-0022](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0022-templates-locales-and-register-without-revealing.md)).
 
-**Authorisation is `core.authz`'s** ([ADR-0005](../../docs/adr/0005-deny-by-default-before-authz.md),
-[ADR-0014](../../docs/adr/0014-authorisation-model-and-dependency-direction.md),
-[ADR-0015](../../docs/adr/0015-identity-on-authz.md)). This module **depends on `core.authz`**: it contributes the
+**Authorisation is `core.authz`'s** ([ADR-0005](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0005-deny-by-default-before-authz.md),
+[ADR-0014](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0014-authorisation-model-and-dependency-direction.md),
+[ADR-0015](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0015-identity-on-authz.md)). This module **depends on `core.authz`**: it contributes the
 permissions of the role `user` ([Roles](#roles-and-permissions)), asks `core.authz` for the roles of the caller and for
 every decision in the service layer, and owns the routes that give and take roles. A signed-in account without a
 role gets 403 on everything that is not public; a freshly approved account holds the role `user` and can use the
@@ -39,7 +41,7 @@ The README changes together with the manifest.
 ### Routes
 
 All are under `/api/internal`. Bodies are JSON only; anything else is refused (415 or 422), which also keeps a
-cross-site HTML form from reaching them ([ADR-0007](../../docs/adr/0007-session-cookie-and-csrf.md)).
+cross-site HTML form from reaching them ([ADR-0007](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0007-session-cookie-and-csrf.md)).
 
 | Route                                          | Access                                               | Notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | ---------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -75,7 +77,7 @@ cross-site HTML form from reaching them ([ADR-0007](../../docs/adr/0007-session-
 | `GET /auth/oidc/providers` | public | list envelope of `{ id, displayName, iconHash? }` in the order of the setting `oidcProviders`; nothing else of a provider (no issuer, client id or scope). `iconHash` is a stored file (`GET /files/{hash}`), uploaded as a logo is. The sign-in page draws one button for each |
 | `POST /auth/oidc/{provider}/start` | public (strict rate limit) | no body → 200 `{ authorizationUrl }` and the `__Host-oidc-login` cookie. 404 unknown provider, 422 malformed id, 502 provider unreachable |
 | `POST /auth/oidc/{provider}/link` | `core.identity.auth-method.link`, session only | as `start`, but the callback adds the identity to the caller's account. Needs a recent authentication (401 `reauthentication-required`). Strict rate limit. 401 anonymous, 403 token caller |
-| `GET /auth/oidc/{provider}/callback` | public (strict rate limit) | `?state&code` (or `?state&error`) → 302 to the application root and the session cookie; **302 to `/login?notice=check-mail` with no cookie when the provider's verified address belongs to an account** (nothing is linked; [below](#linking-a-provider-by-mail-confirmation)). 400 bad state / refused, 401 bad id_token or refused account, 403 pending, 409 already linked, 422 bad query, 502 for a client that does not ask for `text/html`; **a browser gets `302` to `/login?error=<code>` instead** with a code from a fixed list (`account-pending`, `state-invalid`, `provider-denied`, `provider-unavailable`, `verification-failed`, `not-allowed`, `already-linked`), never provider text ([ADR-0029](../../docs/adr/0029-oidc-callback-failures-redirect-browsers.md)) |
+| `GET /auth/oidc/{provider}/callback` | public (strict rate limit) | `?state&code` (or `?state&error`) → 302 to the application root and the session cookie; **302 to `/login?notice=check-mail` with no cookie when the provider's verified address belongs to an account** (nothing is linked; [below](#linking-a-provider-by-mail-confirmation)). 400 bad state / refused, 401 bad id_token or refused account, 403 pending, 409 already linked, 422 bad query, 502 for a client that does not ask for `text/html`; **a browser gets `302` to `/login?error=<code>` instead** with a code from a fixed list (`account-pending`, `state-invalid`, `provider-denied`, `provider-unavailable`, `verification-failed`, `not-allowed`, `already-linked`), never provider text ([ADR-0029](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0029-oidc-callback-failures-redirect-browsers.md)) |
 | `POST /account/oidc-link/confirm` | `core.identity.auth-method.link`, session only | `{ token }` → 200 `{ provider, name }`: the provider is linked to the caller's account. Needs a recent authentication (401 `reauthentication-required`). 400 for a token that is unknown, used, expired or of another account, 409 when the identity is linked already, 403 token caller, 422 bad body. Strict rate limit |
 
 The token routes are described under [Access tokens](#access-tokens), the OIDC routes under [OIDC sign-in](#oidc-sign-in). Every route has a denied-request test, and `apps/server/src/defect-01.privilege-escalation.test.ts` walks the live route
@@ -91,7 +93,7 @@ right password) to wait; signing in does not tell whether a username exists.
 
 ### Access tokens
 
-[ADR-0008](../../docs/adr/0008-personal-access-tokens.md) has the reasoning. In short:
+[ADR-0008](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0008-personal-access-tokens.md) has the reasoning. In short:
 
 - **Format** `scp_<8-character prefix>_<secret>`, 56 characters; the secret is 256 random bits (base64url) and is stored
   only as an argon2id hash. `service/token-format.ts` parses it (anything else is "invalid", never an exception: defect 3).
@@ -101,14 +103,13 @@ right password) to wait; signing in does not tell whether a username exists.
   prefix). On a `public: true` route a bad token means "not signed in".
 - **A request with a token is a token request:** the cookie is ignored (no CSRF check, no session privileges). A bad
   token is a 401 even with a good cookie.
-- **Scopes** are permission ids ([ADR-0015](../../docs/adr/0015-identity-on-authz.md)), for example
+- **Scopes** are permission ids ([ADR-0015](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0015-identity-on-authz.md)), for example
   `core.identity.me.read`: dotted kebab case, at most 20 per token and 100 characters each. A token needs at least one
   (without scopes it could do nothing), and each must be a permission that a loaded module declares (422 otherwise,
-  also for the legacy `read:kpi` shape). **What a token may do is its scopes ∩ the permissions of its owner**, decided by
+  also for a legacy shape such as `read:germplasm`). **What a token may do is its scopes ∩ the permissions of its owner**, decided by
   `core.authz` at every call, for the route and again in the service: a scope the owner does not hold grants nothing, and
   an owner who loses a role takes it away from the token within the cache bound below. A session is not limited by
-  scopes. Scopes of tokens made in 0.3.0 had the shape `read:kpi`; they match no permission and so grant nothing (create
-  a new token).
+  scopes. (Scorpion's tokens made in its 0.3.0 had the shape `read:<resource>`; DivPortal never issued such tokens.)
 - **Managing tokens needs a session.** Create, list, revoke and rotate answer 403 to a caller who used a token, so a
   stolen token cannot mint another. Every query is scoped to the caller; someone else's token id gets the same 404 as an
   unknown one, unless the caller holds `core.identity.token.manage-any`, which revokes any token (it never lists or
@@ -128,12 +129,12 @@ right password) to wait; signing in does not tell whether a username exists.
 
 ### OIDC sign-in
 
-[ADR-0011](../../docs/adr/0011-oidc-login.md) has the reasoning (defect 5). In short:
+[ADR-0011](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0011-oidc-login.md) has the reasoning (defect 5). In short:
 
 - **Providers** are `settings.oidcProviders`, a list of `{ id, displayName, issuer, clientId, scopes }` (`id`: lower-case
   letters, digits and `-`, at most 32, not `local`; `issuer`: https, or http for localhost; `scopes` default
   `openid email profile` and must contain `openid`), with the optional claim mapping of
-  [ADR-0059](../../docs/adr/0059-oidc-claim-mapping-userinfo-and-discovery-redirects.md) ([below](#claim-mapping)). The list
+  [ADR-0059](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0059-oidc-claim-mapping-userinfo-and-discovery-redirects.md) ([below](#claim-mapping)). The list
   is empty by default, which turns OIDC off. `localAccounts` governs the password only; **OIDC has no setting of its own
   and ignores `localAccounts`**.
 - **Issuer** must be exactly the `issuer` of the provider's discovery document, character for character: a trailing `/`
@@ -148,7 +149,7 @@ right password) to wait; signing in does not tell whether a username exists.
   `scorpion set-secret oidc.life-science-aai.client-secret` (the value is asked for or read from standard input), or
   with `PUT /secrets/{name}` as an administrator. A provider without a stored secret is a public client (PKCE only);
   the start-up log names such providers (never a secret). **There is no environment fallback: `OIDC_<ID>_CLIENT_SECRET`
-  is not read** (M3 decision 4, [ADR-0016](../../docs/adr/0016-secrets-store-and-key-rotation.md)), so an instance
+  is not read** (M3 decision 4, [ADR-0016](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0016-secrets-store-and-key-rotation.md)), so an instance
   that upgrades from 0.3.x must store its secrets once. One function, `service/oidc-secret.ts`, asks the store; the
   value goes to the code exchange and is in no setting, log, response, event or error.
 - **Flow.** `POST …/start` creates a login state and returns the provider URL (authorisation code flow, PKCE S256,
@@ -176,7 +177,7 @@ right password) to wait; signing in does not tell whether a username exists.
   to 31, made unique with a hash suffix of the identity (`sam`, `sam-1a2b`, …). The display name comes from
   `displayNameClaims`, once; the person can change it. Claims decide nothing else, and the identity is always
   `(provider, sub)`. A pairwise `sub` is stable for one client only: a new client id at the provider means new identities.
-- **A first sign-in with an address an account holds links nothing** ([below](#linking-a-provider-by-mail-confirmation)), with one exception: an account the legacy migration created, which its owner claims ([below](#claiming-a-migrated-account)). Before 0.6.0 a verified address on both sides linked and signed in; a provider's word for an address is no longer enough to enter that account.
+- **A first sign-in with an address an account holds links nothing** ([below](#linking-a-provider-by-mail-confirmation)); a provider's word for an address is not enough to enter that account. (Scorpion's exception for accounts its legacy migration created, ADR-0053, was removed, DivPortal ADR-0002.)
 - **Linking from the profile**: `POST …/link` needs a session (an access token gets 403). The callback adds the identity to
   that user; a provider the user already has is a 409, and so is an identity that belongs to another account, except a
   duplicate ([below](#taking-an-identity-over-from-a-duplicate-account)).
@@ -194,7 +195,7 @@ right password) to wait; signing in does not tell whether a username exists.
 
 ### Claim mapping
 
-[ADR-0059](../../docs/adr/0059-oidc-claim-mapping-userinfo-and-discovery-redirects.md). Some providers, often proxies in
+[ADR-0059](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0059-oidc-claim-mapping-userinfo-and-discovery-redirects.md). Some providers, often proxies in
 research and education federations, send no `preferred_username`, no `email_verified`, a community identifier instead,
 and some claims only from userinfo. Each provider entry may set, all optional, with today's behaviour as the default:
 
@@ -248,7 +249,7 @@ person has just proved they control the identity, and the duplicate was never ap
 
 ### Linking a provider by mail confirmation
 
-[ADR-0026](../../docs/adr/0026-credential-rules-throttling-and-mail-confirmed-linking.md); ASVS 6.8.1. A provider, or anyone who runs one that is listed, can assert any address as verified. So a first sign-in (an unknown `(provider, sub)`) whose verified address an existing account holds **links nothing and signs nobody in**:
+[ADR-0026](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0026-credential-rules-throttling-and-mail-confirmed-linking.md); ASVS 6.8.1. A provider, or anyone who runs one that is listed, can assert any address as verified. So a first sign-in (an unknown `(provider, sub)`) whose verified address an existing account holds **links nothing and signs nobody in**:
 
 1. The service stores an `oidc-link` mail token (`sol_` and 256 random bits, SHA-256 in `identity_mail_token` with the provider and the subject, **10 minutes**, single use, one outstanding per account) and queues the mail `identity.oidc-link` to the **existing account's own address**, in one transaction with the event `identity.authMethod.linkRequested@1`. The mail names the provider, says nothing was linked and nobody was signed in, and says to ignore it otherwise.
 2. The browser gets **302 to `/login?notice=check-mail`, with no cookie**, whether or not a mail could be sent: the account is rejected or deleted, or the address's mail budget (3 an hour) is spent, send nothing and answer the same. An address that **no account holds** is not this case: the account is created as before (pending under the manual policy).
@@ -257,31 +258,9 @@ person has just proved they control the identity, and the duplicate was never ap
 
 Only an address the provider vouches for starts this, or one from a provider with `trustEmail` ([Claim mapping](#claim-mapping)). Linking from the profile (`POST …/link`) is unchanged: signed in and recently authenticated.
 
-### Claiming a migrated account
-
-[ADR-0053](../../docs/adr/0053-migrated-accounts-are-claimed-at-the-first-sign-in.md). The legacy migration creates each
-user as an active account with **no way to sign in** and a row in `identity_account_claim` (`createClaimableAsSystem`):
-the provider id, the `preferred_username` that provider must send (the legacy username, lower-cased) and an end (90 days
-by default). A first sign-in (an unknown `(provider, sub)`) whose verified address that account holds **claims** it when
-every one of these holds, and otherwise takes the mail path above:
-
-- the provider is the claim's (another listed provider cannot claim it);
-- the provider sent `email_verified: true` and the same address, without case;
-- its `preferred_username` equals the claim's, without case;
-- the claim has not expired;
-- the account is active, not deleted, and has no way to sign in at all.
-
-The claim is locked, the identity added (`identity.authMethod.linked@1`, `via: 'claim'`), the address marked verified and
-the claim deleted in one transaction; then the person is signed in as at any sign-in. Two sign-ins at once claim once. A
-refused claim is logged with its reason (`claim-other-provider`, `claim-expired`, `claim-username-differs`,
-`claim-address-unverified`, `claim-account-unusable`, `claim-account-has-sign-in`), never a value; the browser's answer is
-the same as for any address match. The migration gives these accounts the role `user` only; an administrator grants Admin
-by hand. **What this trusts:** for these accounts only and once, the claim's provider's word for the address and the
-username (ASVS 6.8.1 and 10.5.2 name it). An expired claim never matches and stays until an administrator acts (backlog).
-
 ### Password reset, password change and email verification
 
-Design and reasons: [ADR-0012](../../docs/adr/0012-mail-tokens-and-mail-ordering.md).
+Design and reasons: [ADR-0012](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0012-mail-tokens-and-mail-ordering.md).
 
 | Route                               | Access                                        | Notes                                                                                                                                                                                                                                                  |
 | ----------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -366,7 +345,7 @@ verification request, address change), with a rollback test for each. Adding a t
 
 ### Bootstrap: `create-admin` and the first-run token
 
-[ADR-0010](../../docs/adr/0010-first-run-token-and-bootstrap-admin.md) and [ADR-0009](../../docs/adr/0009-module-cli-commands.md)
+[ADR-0010](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0010-first-run-token-and-bootstrap-admin.md) and [ADR-0009](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0009-module-cli-commands.md)
 have the reasoning. The "first registrant becomes admin" rule is gone (defect 1).
 
 - **`scorpion create-admin --username <name> --email <address>`** creates an _active_ local account and gives it
@@ -405,7 +384,7 @@ Mail does not ride the events (a token cannot travel in one, ADR-0019). `core.au
 | `identity.user.rejected@1`              | `{ userId, username, rejectedBy }`                                         | reject                                                                                                                                                                      |
 | `identity.user.deactivated@1`           | `{ userId, username, deactivatedBy, count }`                               | an administrator deactivated an account; `count` sessions ended                                                                                                             |
 | `identity.admin.created@1`              | `{ userId, username, origin: 'cli' \| 'first-run' }`                       | `create-admin`, the first-run token                                                                                                                                         |
-| `identity.authMethod.linked@1`          | `{ userId, username, provider, via }`                                      | OIDC link (`via` is `email`, `profile` or `claim`)                                                                                                                          |
+| `identity.authMethod.linked@1`          | `{ userId, username, provider, via }`                                      | OIDC link (`via` is `email` or `profile`)                                                                                                                                   |
 | `identity.authMethod.linkRequested@1`   | `{ userId, username, provider }`                                           | a link mail was queued for the account that holds the address                                                                                                               |
 | `identity.token.created@1` `.revoked@1` | `{ userId, tokenId, name }`                                                | access token create, revoke                                                                                                                                                 |
 | `identity.token.rotated@1`              | `{ userId, tokenId, name, previousTokenId }`                               | access token rotate                                                                                                                                                         |
@@ -422,7 +401,7 @@ Mail does not ride the events (a token cannot travel in one, ADR-0019). `core.au
 | `identity.user.purged@1`                | `{ userId, username }`                                                     | the cleanup job, just before the account row is deleted                                                                                                                     |
 
 The purge also removes the account's role assignments (`core.authz`), releases the avatar (`core.blob`) and deletes the account's in-app inbox
-(`removeInboxOfUser` of `core.notifications`), all in the purge transaction ([ADR-0023](../../docs/adr/0023-inbox-preferences-and-delivery-administration.md)).
+(`removeInboxOfUser` of `core.notifications`), all in the purge transaction ([ADR-0023](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0023-inbox-preferences-and-delivery-administration.md)).
 
 Routes with `audit` (the pipeline writes an entry for each call, denied ones too): approve, reject, assigning and removing a role, and creating, revoking and rotating a token. The authenticator now sets `tokenId` on the `UserActor` of a token call, for the trail. Not emitted on purpose: login, logout and the verification mail being sent (high volume or no state change; the audit
 module, later, records those from requests). The module handles only `system.ready`.
@@ -430,7 +409,7 @@ module, later, records those from requests). The module handles only `system.rea
 ### Settings
 
 The manifest declares these keys (`service/settings.ts`). The module reads them through `ctx.settings`
-([ADR-0017](../../docs/adr/0017-settings-port.md)): the values an administrator saved with
+([ADR-0017](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0017-settings-port.md)): the values an administrator saved with
 `PUT /settings/core.identity` (see [core.settings](../core-settings/README.md)), validated by this schema, with its
 defaults. A stored key that the schema rejects falls back to its default and is logged by name. Without core.settings the
 defaults would apply, but this module depends on it. The internal port `IdentitySettings` stays so that tests can inject
@@ -487,7 +466,7 @@ verification, provider link; they are `sensitive`) never do. See "Which mails ea
 
 ## Pages
 
-The screens of this module are in `ui/` and are exported as `./ui` ([ADR-0027](../../docs/adr/0027-web-shell-catch-all-proxy-and-typed-client.md)).
+The screens of this module are in `ui/` and are exported as `./ui` ([ADR-0027](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0027-web-shell-catch-all-proxy-and-typed-client.md)).
 `ui/routes.ts` is the server half (who may open a path), `ui/index.ts` the browser half (what is shown), and `ui/ui.test.ts` checks that they agree. The
 module depends on `core.ui-shell` as an **optional peer**: without it the manifest's `ui.*` contributions are skipped and the API still starts.
 
@@ -520,7 +499,6 @@ so a browser that submits one by itself never puts a password in the address. A 
 | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `identity_user`            | The person: unique `username`, `email` (a verified address is unique, case-insensitively), `display_name`, `bio` (plain text, length-checked), `status`, soft delete, `avatar_blob_id` (nullable; a file of core.blob, [Avatar](#avatar))                                                                                                                                                                                                                                                                                                    |
 | `identity_auth_method`     | One way to sign in: `(provider, subject)` unique; at most one `local` (password) method per user; the argon2id hash for `local`                                                                                                                                                                                                                                                                                                                                                                                                              |
-| `identity_account_claim`   | An account the legacy migration created, waiting for its owner (ADR-0053): `user_id` (primary key), `provider`, the expected `preferred_username` (lower-case), `expires_at`; deleted when the account is claimed                                                                                                                                                                                                                                                                                                                            |
 | `identity_mail_token`      | A mailed single-use token: `purpose` (`password-reset`, `email-verification` or `oidc-link`), the SHA-256 hash, the address a verification confirms, the provider and subject an `oidc-link` token links, `expires_at`, `used_at`                                                                                                                                                                                                                                                                                                            |
 | `identity_session`         | A browser session: SHA-256 of the 256-bit session id, `expires_at` (slides) and `absolute_expires_at` (fixed), `authenticated_at`, `revoked_at`                                                                                                                                                                                                                                                                                                                                                                                              |
 | `identity_login_state`     | An OIDC login in progress: provider id, hashes of `state`, `nonce` and the PKCE challenge, its `purpose` (`login`, `link`, `reauth`), the user id and (for `reauth`) the session id, expiry (10 minutes, single use)                                                                                                                                                                                                                                                                                                                         |
@@ -546,8 +524,8 @@ module.
 
 ## Roles and permissions
 
-Roles are data owned by `core.authz` ([ADR-0014](../../docs/adr/0014-authorisation-model-and-dependency-direction.md),
-[ADR-0015](../../docs/adr/0015-identity-on-authz.md)). This module does three things with them.
+Roles are data owned by `core.authz` ([ADR-0014](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0014-authorisation-model-and-dependency-direction.md),
+[ADR-0015](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0015-identity-on-authz.md)). This module does three things with them.
 
 - **The role `user`.** Identity contributes to `authz.defaultRole` the permissions an approved account needs for its own
   account: `me.read`, `session.manage`, `profile.read`, `profile.update`, `avatar.update`, `password.change`, `email.verify`,
@@ -582,8 +560,8 @@ only when a scope names `core.identity.session.manage`; that is the M2 behaviour
 
 ## Sessions, the cookie and CSRF
 
-[ADR-0007](../../docs/adr/0007-session-cookie-and-csrf.md) and [ADR-0025](../../docs/adr/0025-absolute-session-lifetime-and-recent-authentication.md)
-have the reasoning, and [docs/security/sessions.md](../../docs/security/sessions.md) is the policy (lifetimes with their risk analysis, concurrent
+[ADR-0007](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0007-session-cookie-and-csrf.md) and [ADR-0025](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0025-absolute-session-lifetime-and-recent-authentication.md)
+have the reasoning, and [docs/security/sessions.md](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/security/sessions.md) is the policy (lifetimes with their risk analysis, concurrent
 sessions, the provider's session, recent authentication). In short:
 
 - The session id is 256 random bits (43 base64url characters). Only its SHA-256 is stored. A session has **two ends**: it
@@ -625,17 +603,11 @@ sessions, the provider's session, recent authentication). In short:
 - `findByIds(ids)`: a `Map` of the users found, in one query per 1000 ids; unknown and malformed ids are left out, a repeated id is read once, soft-deleted users are found (M6: lists and fan-outs that would call `findById` per person).
 - `findByUsername(name)` and `findByEmail(address)`: case-insensitive, `undefined` when there is no match,
   soft-deleted users included (the caller refuses their login).
-- `createClaimableAsSystem({ username, email, claim: { provider, username, expiresAt } })`: an active account with no
-  way to sign in, an unverified address and an open claim (below, [Claiming a migrated account](#claiming-a-migrated-account));
-  422 for bad input, 409 for a taken username or address. No event and no role: the caller gives the role. A trusted
-  write (ADR-0015, no permission, no route); the legacy migration creates its accounts with it (M13, ADR-0053).
-- `claimOfAsSystem(userId)`: the open claim `{ provider, username, expiresAt }` of an account (an expired one too), or
-  `undefined` once it was claimed. A trusted read; the migration tool reports by it.
 
 `IdentityService.deactivateAsSystem(userId)` closes an active account with no human caller: the same transaction as
 `POST /users/{id}/deactivate` (sessions end with the status, one event), but **no permission is checked**, no route calls
 it, and the event names no user as the cause, so the audit trail shows the system. The last-Admin rule still applies
-(409). The migration tool ends the life of its own account with it (M13, ADR-0052).
+(409). (Scorpion's legacy migration tool used it, ADR-0052; DivPortal has no caller yet.)
 
 The register, login, session and approval services are internal to the module; the routes call them through
 `r.service()`. Other modules read users and ask `core.authz` about permissions.
@@ -664,14 +636,6 @@ the default is a stub that knows no password and never calls out.
 **The throttle** (`service/login-throttle.ts`, ADR-0026): failed logins are counted per account and network and per account, and a key over its limit answers `429` with `Retry-After` before
 the password is looked at, with doubling delays up to a ceiling and no lockout. Re-authentication and password change count on the account alone. The login route passes the
 client address that the pipeline resolved (`c.get('clientIp')`). The settings are `loginThrottle.*` ([Settings](#settings)); the stance and the numbers are in `docs/security/authentication.md`.
-
-## Demo data (`scorpion seed --demo`)
-
-`demoSeed` creates the two accounts every other module's seed acts as: `demo-admin` (an administrator, through `createAdmin`) and `demo-user` (an active
-account with the role `user`), both on `example.org`, and registers them as `demo.actors` (`admin`, `user`). Its password is `SCORPION_DEMO_PASSWORD`; without it a
-random one (24 characters or more) is made and printed once, when the account is created. **It refuses to run** (`DemoSeedRefused`, before it writes anything) when
-the database holds an account whose name does not start with `demo-`, because that is a real instance; `--allow-production` skips the check. A second run finds the accounts
-and adds nothing. See [ADR-0046](../../docs/adr/0046-demo-seed.md).
 
 ## Testing
 

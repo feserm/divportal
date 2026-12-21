@@ -1,7 +1,31 @@
 # Third-party notices
 
-Scorpion is licensed under the ISC License (see [LICENSE](LICENSE)). The following work is included in the source
+DivPortal is licensed under the ISC License (see [LICENSE](LICENSE)). The following work is included in the source
 of the application and keeps its own licence.
+
+## Scorpion
+
+The workspace and toolchain, `packages/*`, `apps/server`, `apps/web` and the `core-*` modules were copied from
+[Scorpion](https://github.com/scorpion-monitoring/scorpion) at commit `d6ad9e377120f57f70c095a88545b19df53e2320`
+and changed as [DivPortal ADR-0002](docs/adr/0002-copy-kernel-and-core-modules.md) records.
+
+```text
+ISC License
+
+Copyright (c) 2026 feserm
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY
+AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
+LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE
+OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
+PERFORMANCE OF THIS SOFTWARE.
+```
 
 ## Tabler Icons
 

@@ -1,31 +1,33 @@
 # core.notifications
 
+> Copied from Scorpion at `d6ad9e3` and adapted ([DivPortal ADR-0002](../../docs/adr/0002-copy-kernel-and-core-modules.md)). A bare ADR number here means Scorpion's ADR, and milestone or sprint names (M3, M12a, …) are Scorpion's.
+
 Delivery of messages: a message is stored in the transaction of the work that causes it, sent outside any
 transaction, retried when the relay is down and visible to an operator. Email goes through SMTP (Nodemailer); a signed
-webhook mirrors admin-addressed messages. It is user-agnostic like `core.authz` ([ADR-0019](../../docs/adr/0019-module-graph-and-notifications-port.md)):
+webhook mirrors admin-addressed messages. It is user-agnostic like `core.authz` ([ADR-0019](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0019-module-graph-and-notifications-port.md)):
 it stores an opaque `recipient_user_id` with no foreign key and takes the address from the caller. The queue is a table
-([ADR-0020](../../docs/adr/0020-delivery-queue-in-a-table.md)).
+([ADR-0020](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0020-delivery-queue-in-a-table.md)).
 
 Status: M4 sprint 3. Every mail of `core.identity` goes through this module, and the variable `SMTP_URL` is gone: the relay is
 configured in the settings below and its password is a secret. Templates and the two shipped languages (`en`, `de`) are here
 ([Templates](#templates)). Sprint 3 adds the in-app inbox, per-category preferences and the administrator's routes for status,
-deliveries, requeue and a test mail ([ADR-0023](../../docs/adr/0023-inbox-preferences-and-delivery-administration.md)); the screens are M5.
+deliveries, requeue and a test mail ([ADR-0023](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0023-inbox-preferences-and-delivery-administration.md)); the screens are M5.
 
 ## Manifest
 
-| Part           | Value                                                                                                                                                                                                                             |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| id             | `core.notifications`                                                                                                                                                                                                              |
-| table prefix   | `notify_` (set in the manifest; ADR-0004)                                                                                                                                                                                         |
-| dependencies   | `core.authz`, `core.settings` (a module that mails depends on this one, not the other way round)                                                                                                                                  |
-| live count     | `GET /inbox/stream`: a server-sent event stream of the caller's unread count, see "The live inbox count" and [ADR-0028](../../docs/adr/0028-inbox-live-count-by-server-sent-events.md)                                            |
-| ui             | `ui` entry and optional peer `core.ui-shell`: contributes `ui.routes` and `ui.nav` for the page `/admin/notifications` (permission `core.notifications.status.read`), see "Pages"                                                 |
-| routes         | internal API: the caller's inbox, the category list, status, delivery list, requeue and test mail, see "Routes"                                                                                                                   |
-| CLI            | `scorpion seed-dev-mail`, development only, see "Development setup"                                                                                                                                                               |
-| jobs           | `core.notifications.deliver` and `core.notifications.retention`, see "Jobs"                                                                                                                                                       |
-| events         | emits `notifications.delivery.dead@1`, `.requeued@1` and `notifications.settings.tested@1`; subscribes to `settings.changed@1` and `settings.secret.changed@1`, see "Events"                                                      |
-| registries     | declares `notify.transport`, `notify.template` and `notify.recipientAddress`; contributes the preferences `notifications.locale` and `notifications.preferences` to `settings.userPreference`, see "Registries"                   |
-| public service | `ctx.deps['core.notifications']`: `enqueue(tx, message)`, `enqueueTemplate(tx, message)`, `removeInboxOfUser(tx, userId)` and `status(actor)`; `public.ts` also exports `defineTemplate` and the locale helpers, see "Public API" |
+| Part           | Value                                                                                                                                                                                                                                                                          |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| id             | `core.notifications`                                                                                                                                                                                                                                                           |
+| table prefix   | `notify_` (set in the manifest; ADR-0004)                                                                                                                                                                                                                                      |
+| dependencies   | `core.authz`, `core.settings` (a module that mails depends on this one, not the other way round)                                                                                                                                                                               |
+| live count     | `GET /inbox/stream`: a server-sent event stream of the caller's unread count, see "The live inbox count" and [ADR-0028](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0028-inbox-live-count-by-server-sent-events.md) |
+| ui             | `ui` entry and optional peer `core.ui-shell`: contributes `ui.routes` and `ui.nav` for the page `/admin/notifications` (permission `core.notifications.status.read`), see "Pages"                                                                                              |
+| routes         | internal API: the caller's inbox, the category list, status, delivery list, requeue and test mail, see "Routes"                                                                                                                                                                |
+| CLI            | `scorpion seed-dev-mail`, development only, see "Development setup"                                                                                                                                                                                                            |
+| jobs           | `core.notifications.deliver` and `core.notifications.retention`, see "Jobs"                                                                                                                                                                                                    |
+| events         | emits `notifications.delivery.dead@1`, `.requeued@1` and `notifications.settings.tested@1`; subscribes to `settings.changed@1` and `settings.secret.changed@1`, see "Events"                                                                                                   |
+| registries     | declares `notify.transport`, `notify.template` and `notify.recipientAddress`; contributes the preferences `notifications.locale` and `notifications.preferences` to `settings.userPreference`, see "Registries"                                                                |
+| public service | `ctx.deps['core.notifications']`: `enqueue(tx, message)`, `enqueueTemplate(tx, message)`, `removeInboxOfUser(tx, userId)` and `status(actor)`; `public.ts` also exports `defineTemplate` and the locale helpers, see "Public API"                                              |
 
 ### Pages
 
@@ -54,7 +56,7 @@ verification, provider link), which are `sensitive`.
 
 ### The live inbox count
 
-`GET /inbox/stream` ([ADR-0028](../../docs/adr/0028-inbox-live-count-by-server-sent-events.md)): `event: unread` with `{"count": n}` and a `: heartbeat`
+`GET /inbox/stream` ([ADR-0028](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0028-inbox-live-count-by-server-sent-events.md)): `event: unread` with `{"count": n}` and a `: heartbeat`
 comment every 25 s, nothing else. Settings `inboxStream.perUser` (3) and `inboxStream.global` (200) cap the open streams (429, `Retry-After: 30`).
 Every heartbeat re-checks the session or token (passively) and the permission, and the stream ends when either is gone. A change of an inbox calls
 `pg_notify('notify_inbox', <user id>)` in its transaction; each process hears it on the connection it holds for delivery wake-ups.
@@ -199,10 +201,8 @@ export const approved = defineTemplate({
   whatever a name holds, so a hostile name cannot add a header. Tests use `<script>`, a bidi override and a line break in every template and language.
 - **Language** (`enqueueTemplate`): the language the caller names (a user's `notifications.locale`, or one a request carried), checked against the
   shipped list (`de-AT` gives `de`); else `defaultLocale`; else English. An unsupported value never fails a mail.
-- **Shipped here**, registered and tested, for modules that do not exist yet: `onboarding.application-submitted` and
-  `onboarding.application-decided`. `kpi.reporting-reminder` moved to [kpi.ingestion](../kpi-ingestion/README.md) in M10 with the same key (a profile
-  without that module does not register it, and nothing sends it). The membership templates (`registry.membership-requested`,
-  `registry.membership-decided`) moved to [registry.organisations](../registry-organisations/README.md) in M6 with the same keys. The seven identity templates (`identity.welcome`,
+- **Shipped here**: the system templates (`service/templates/system.ts`). Scorpion's onboarding templates and the templates of its
+  domain modules were removed with them (DivPortal ADR-0002); a module that sends mail contributes its own templates. The seven identity templates (`identity.welcome`,
   `.registration-request`, `.approved`, `.rejected`, `.password-reset`, `.email-verification`, `.register-attempt`) belong to
   [core.identity](../core-identity/README.md).
 

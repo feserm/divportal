@@ -1,9 +1,11 @@
 # core.blob
 
+> Copied from Scorpion at `d6ad9e3` and adapted ([DivPortal ADR-0002](../../docs/adr/0002-copy-kernel-and-core-modules.md)). A bare ADR number here means Scorpion's ADR, and milestone or sprint names (M3, M12a, …) are Scorpion's.
+
 The blob store: files that other modules keep (avatars, logos, later attachments), stored in a Postgres table, served by
 the hash of their content, and rewritten on the way in so that what is stored is safe to show. It depends on
 `core.authz` (permissions) and `core.settings` (its limits are settings and the logos are named in the branding settings).
-Decisions are in [ADR-0018](../../docs/adr/0018-vocabularies-blob-store-and-branding.md).
+Decisions are in [ADR-0018](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0018-vocabularies-blob-store-and-branding.md).
 
 Status: M3 sprint 4. The table is the only backend; an S3 backend is in `docs/backlog.md`.
 
@@ -14,7 +16,7 @@ Status: M3 sprint 4. The table is the only backend; an S3 backend is in `docs/ba
 | id             | `core.blob`                                                                                                                    |
 | table prefix   | `blob_` (set in the manifest; ADR-0004)                                                                                        |
 | dependencies   | `core.authz`, `core.settings`; packages `@scorpion/sanitize` and `sharp`                                                       |
-| profiles       | every profile that lists `core.identity` (`full`, `core-only`), between `core.settings` and `core.identity`                    |
+| profiles       | every profile that lists `core.identity` (`full`, `explore`), between `core.settings` and `core.identity`                      |
 | routes         | internal API: `GET /files/{hash}` (public), `POST /files`                                                                      |
 | jobs           | `core.blob.cleanup`, hourly at minute 30 (UTC), 2 retries, 5 minutes                                                           |
 | CLI            | none                                                                                                                           |
