@@ -88,6 +88,9 @@ test.describe('the list of users', () => {
     await expect(page).toHaveURL(/status=pending/);
     await expect(table.getByRole('link')).toHaveText([waiting]);
     await page.getByLabel('Status').selectOption('');
+    // Wait for the cleared filter to reach the address, or the sort click can race the navigation.
+    await expect(page).not.toHaveURL(/status=/);
+    await expect(table.getByRole('link')).toHaveCount(4);
     await table.getByRole('button', { name: /Username/ }).click();
     await expect(page).toHaveURL(/dir=desc/);
     await expect(table.getByRole('columnheader', { name: /Username/ })).toHaveAttribute(

@@ -25,11 +25,9 @@ test.describe('the About page', () => {
     const core = page.getByRole('table', { name: 'Core modules' });
     await expect(core.getByRole('cell', { name: 'core.ui-shell', exact: true })).toBeVisible();
     await expect(core.getByRole('cell', { name: 'core.notifications', exact: true })).toBeVisible();
-    // M0's `full` profile holds only core modules, so the optional section says there are none.
-    await expect(page.getByRole('table', { name: 'Optional modules' })).toHaveCount(0);
-    await expect(
-      page.getByRole('region', { name: 'Optional modules' }).getByRole('status'),
-    ).toBeVisible();
+    // M0's `full` profile holds the core modules and public-api, its only optional module.
+    const optional = page.getByRole('table', { name: 'Optional modules' });
+    await expect(optional.getByRole('cell', { name: 'public-api', exact: true })).toBeVisible();
   });
 
   test('is the same for an Admin, and a visitor who is not signed in is sent to sign in', async ({
