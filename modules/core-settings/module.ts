@@ -21,6 +21,7 @@ import {
   type PreferencesService,
 } from './service/preferences.ts';
 import { createBrandingService, type BrandingService } from './service/branding.ts';
+import { createModuleSwitchService, type ModuleSwitchInternals } from './service/module-switch.ts';
 import { createSecretsService, type Cipher, type SecretsInternals } from './service/secrets.ts';
 import {
   createSettingsService,
@@ -53,6 +54,8 @@ export interface SettingsInternalsBundle extends SettingsService {
   preferences: PreferencesService;
   vocabularies: VocabularyInternals;
   branding: BrandingService;
+  /** The operator's runtime switch of modules (DivPortal ADR-0003). */
+  modules: ModuleSwitchInternals;
 }
 
 export interface SettingsModuleOptions {
@@ -141,6 +144,12 @@ export function createSettingsModule(options: SettingsModuleOptions = {}) {
           removed: z.boolean(),
           actorId: z.string().nullable(),
         }),
+        // The operator switched a module on or off at runtime (DivPortal ADR-0003).
+        'settings.module.switched@1': z.strictObject({
+          module: z.string(),
+          enabled: z.boolean(),
+          actorId: z.string().nullable(),
+        }),
         // Which preference of which user, never what it was set to.
         'settings.preference.changed@1': z.strictObject({
           userId: z.string(),
@@ -170,6 +179,10 @@ export function createSettingsModule(options: SettingsModuleOptions = {}) {
       'kernel.settingsStore': [
         { read: (moduleId: string) => bundleOrThrow().settings.store.read(moduleId) },
       ],
+      // The operator's runtime switch of modules (DivPortal ADR-0003). Before the service exists, every module is on.
+      'kernel.moduleSwitch': [
+        { read: () => current?.modules.read() ?? Promise.resolve(new Map<string, boolean>()) },
+      ],
     },
 
     services: async (ctx) => {
@@ -192,7 +205,9 @@ export function createSettingsModule(options: SettingsModuleOptions = {}) {
       await vocabularies.seed();
       const branding = createBrandingService(settings);
       const preferences = createPreferencesService(ctx, { authz });
+      const modules = createModuleSwitchService(ctx, { authz }, options);
       current = {
+        modules,
         settings,
         secrets,
         preferences,
@@ -214,9 +229,16 @@ export function createSettingsModule(options: SettingsModuleOptions = {}) {
     },
 
     routes: (r) => {
-      const { settings, secrets, preferences, vocabularies, branding } =
+      const { settings, secrets, preferences, vocabularies, branding, modules } =
         r.service<SettingsInternalsBundle>();
-      registerSettingsRoutes(r, { settings, secrets, preferences, vocabularies, branding });
+      registerSettingsRoutes(r, {
+        settings,
+        secrets,
+        preferences,
+        vocabularies,
+        branding,
+        modules,
+      });
     },
   });
 }

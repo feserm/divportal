@@ -142,6 +142,7 @@ export function startServer(options: RuntimeOptions): RunningServer {
     audit: kernel.audit,
     storedRateLimits: storedRateLimits(kernel),
     corsOrigins: corsOriginsOf(kernel),
+    moduleGate: (id: string) => kernel.modules.isOn(id),
   };
 
   let current = createApp({ ...common, routes: [], authorizer: kernel.authorizer, booting: true });

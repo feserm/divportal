@@ -29,7 +29,10 @@ import {
   type SecretStatus,
   type SecretsAdminService,
 } from './service/secrets.ts';
+import type { ModuleSwitchService } from './service/module-switch.ts';
 import type { SettingsAdminService, SettingsView } from './service/settings.ts';
+import { brapiCallSchema } from '@divportal/contracts/brapi';
+import type { ModuleStateView } from '@divportal/kernel';
 import { labelsSchema, termKeySchema } from './service/vocabularies.ts';
 import type { TermView, VocabularyAdminService, VocabularyView } from './service/vocabularies.ts';
 
@@ -39,6 +42,7 @@ export interface SettingsRoutesServices {
   preferences: PreferencesService;
   vocabularies: VocabularyAdminService;
   branding: BrandingService;
+  modules: ModuleSwitchService;
 }
 
 const json = <T extends z.ZodType>(schema: T) => ({
@@ -132,6 +136,61 @@ export const updateSettingsRoute = createRoute({
     404: { description: 'No such module, or it has no settings.' },
     409: { description: 'The settings changed since `version` was read.' },
   },
+});
+
+// ---- the modules and their runtime switch (DivPortal ADR-0003) ----
+
+const moduleStateSchema = z.object({
+  id: z.string(),
+  displayName: z.string(),
+  kind: z.enum(['core', 'optional']),
+  state: z.enum(['on', 'off', 'unavailable']),
+  switchable: z.boolean(),
+  enabled: z.boolean(),
+  switchIgnored: z.boolean(),
+  reasons: z.array(
+    z.discriminatedUnion('kind', [
+      z.object({ kind: z.literal('missing-call'), call: brapiCallSchema }),
+      z.object({ kind: z.literal('capabilities-unknown') }),
+      z.object({
+        kind: z.literal('dependency'),
+        module: z.string(),
+        state: z.enum(['off', 'unavailable']),
+      }),
+    ]),
+  ),
+  missingOptional: z.array(brapiCallSchema),
+});
+const switchInput = z.strictObject({ enabled: z.boolean() });
+
+export const listModulesRoute = createRoute({
+  method: 'get',
+  path: '/admin/modules',
+  permission: PERMISSION_SETTINGS_READ,
+  responses: {
+    200: ok(
+      'Every loaded module with its state (on, off by the operator, unavailable) and the reasons.',
+      z.object({ modules: z.array(moduleStateSchema) }),
+    ),
+  },
+});
+
+export const switchModuleRoute = createRoute({
+  method: 'put',
+  path: '/admin/modules/{module}',
+  permission: PERMISSION_SETTINGS_WRITE,
+  audit: { body: true },
+  request: { params: moduleParam, body: json(switchInput) },
+  responses: {
+    200: ok('The module’s state after the switch.', moduleStateSchema),
+    404: { description: 'No such module is loaded.' },
+    422: { description: 'The module cannot be switched (a core module, or another requires it).' },
+  },
+});
+
+const moduleStateView = (view: ModuleStateView) => ({
+  ...view,
+  reasons: view.reasons.map((reason) => ({ ...reason })),
 });
 
 export const listSecretsRoute = createRoute({
@@ -378,8 +437,22 @@ const preferenceView = (preference: PreferenceView) => ({
 
 export function registerSettingsRoutes(
   r: RouteRegistrar,
-  { settings, secrets, preferences, vocabularies, branding }: SettingsRoutesServices,
+  { settings, secrets, preferences, vocabularies, branding, modules }: SettingsRoutesServices,
 ) {
+  r.internal(listModulesRoute, (async (c) => {
+    const all = await modules.list(c.get('actor'));
+    return c.json({ modules: all.map(moduleStateView) }, 200);
+  }) satisfies RouteHandler<typeof listModulesRoute, AppEnv>);
+
+  r.internal(switchModuleRoute, (async (c) => {
+    const view = await modules.set(
+      c.get('actor'),
+      c.req.valid('param').module,
+      c.req.valid('json').enabled,
+    );
+    return c.json(moduleStateView(view), 200);
+  }) satisfies RouteHandler<typeof switchModuleRoute, AppEnv>);
+
   r.internal(listSettingsRoute, (async (c) => {
     const query = c.req.valid('query');
     const all = await settings.list(c.get('actor'));

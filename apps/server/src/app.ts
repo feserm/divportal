@@ -69,6 +69,12 @@ export interface AppOptions {
    * fails, no origin is allowed: same origin only. `/api/internal` never gets a CORS header.
    */
   corsOrigins?: () => Promise<readonly string[]>;
+  /**
+   * Whether a module is on (`kernel.modules.isOn`, DivPortal ADR-0003). A route of a module that is off or
+   * unavailable answers the same 404 as an unknown path, before the rate limit and authentication. Without
+   * it every module is on.
+   */
+  moduleGate?: (moduleId: string) => Promise<boolean>;
   /** Largest accepted request body. Default 1 MiB. */
   maxBodyBytes?: number;
   /** Called after every request; the metrics use it. */
@@ -89,7 +95,8 @@ export interface AppOptions {
  *  2. security headers     6. input validation     9. error mapper
  *  3. request logging      7. authorisation hook
  *  4. CORS (public API only; a preflight ends here)
- *  5. rate limit and authentication (a route with `audit` has its audit hook in front of both)
+ *  5. rate limit and authentication (a route with `audit` has its audit hook in front of both, and
+ *     the module gate of DivPortal ADR-0003 comes right after that hook)
  *
  * (The numbers in the code comments below are older than the CORS step and are kept as they are.)
  * Steps 1 to 3 and 5 are middleware for every request; step 4 is added per route, because its
@@ -195,6 +202,16 @@ export function createApp(options: AppOptions): Hono<AppEnv> {
             log,
           }),
         );
+      }
+      // Step 2b (DivPortal ADR-0003): a module that is not on has no routes, as far as any caller can tell.
+      const gate = options.moduleGate;
+      if (gate) {
+        const notFound = notFoundHandler();
+        app.on(method, honoPath, async (c, next) => {
+          if (!(await gate(module))) return notFound(c);
+          await next();
+          return undefined;
+        });
       }
       if (options.rateLimiter) {
         app.on(

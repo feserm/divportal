@@ -103,3 +103,16 @@ export const vocabularyTerm = pgTable(
   },
   (table) => [uniqueIndex('settings_vocabulary_term_key_uidx').on(table.vocabularyId, table.key)],
 );
+
+/**
+ * The operator's runtime switch of a module (DivPortal ADR-0003, section 6). No row means "on". Only a
+ * module that can be switched (not core, required by no other loaded module) is ever written; the
+ * kernel reads the rows through the registry `kernel.moduleSwitch`.
+ */
+export const moduleSwitch = pgTable('settings_module_switch', {
+  /** The module: `brapi.germplasm`. */
+  moduleId: text('module_id').primaryKey(),
+  enabled: boolean().notNull(),
+  changedBy: uuid('changed_by'),
+  changedAt: timestamptz('changed_at').notNull().defaultNow(),
+});

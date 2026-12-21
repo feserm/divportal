@@ -197,6 +197,19 @@ const SAMPLES: Record<
       body: { version: 0, values: { localAccounts: false } },
     }),
   },
+  // The module switch (DivPortal ADR-0003): listing and switching are Admin's.
+  'GET /admin/modules': {
+    kind: 'admin',
+    sample: () => ({ method: 'GET', path: '/admin/modules' }),
+  },
+  'PUT /admin/modules/{module}': {
+    kind: 'admin',
+    sample: () => ({
+      method: 'PUT',
+      path: '/admin/modules/public-api',
+      body: { enabled: false },
+    }),
+  },
   'GET /secrets': { kind: 'admin', sample: () => ({ method: 'GET', path: '/secrets' }) },
   'PUT /secrets/{name}': {
     kind: 'admin',

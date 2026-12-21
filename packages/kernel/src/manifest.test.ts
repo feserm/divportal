@@ -139,6 +139,48 @@ describe('validateManifest', () => {
   });
 });
 
+describe('validateManifest: brapi (DivPortal ADR-0003)', () => {
+  const studies = { service: 'studies', method: 'GET' } as const;
+  const seasons = { service: 'seasons', method: 'GET' } as const;
+
+  it('accepts required and optional calls, and a widget that names an optional call', () => {
+    const manifest = {
+      ...valid,
+      brapi: { requires: [studies], optional: [seasons] },
+      contributes: { 'ui.widget': [{ id: 'w', brapi: [seasons] }] },
+    };
+    expect(validateManifest(manifest, 'test')).toEqual(manifest);
+  });
+
+  it.each([
+    ['a leading slash', { requires: [{ service: '/studies', method: 'GET' }] }, 'brapi.requires'],
+    ['a version prefix', { requires: [{ service: 'brapi/v2/studies', method: 'GET' }] }, 'brapi'],
+    ['a lower-case method', { requires: [{ service: 'studies', method: 'get' }] }, 'brapi'],
+  ])('rejects %s', (_name, brapi, expected) => {
+    expect(problemsOf({ ...valid, brapi }).join('\n')).toContain(expected);
+  });
+
+  it('rejects a call listed twice, and one both required and optional', () => {
+    expect(problemsOf({ ...valid, brapi: { requires: [studies, studies] } })).toEqual([
+      'brapi.requires: "GET studies" is listed twice',
+    ]);
+    expect(problemsOf({ ...valid, brapi: { requires: [studies], optional: [studies] } })).toEqual([
+      'brapi: "GET studies" is both required and optional',
+    ]);
+  });
+
+  it('rejects a contribution that names a call the module does not declare as optional', () => {
+    const manifest = {
+      ...valid,
+      brapi: { requires: [studies] },
+      contributes: { 'ui.widget': [{ id: 'w', brapi: [studies] }] },
+    };
+    expect(problemsOf(manifest)).toEqual([
+      `ui.widget entry 0: "GET studies" is not in the module's brapi.optional`,
+    ]);
+  });
+});
+
 describe('defineProfile', () => {
   it('checks module ids against the workspace (an id that is no workspace module is an error)', () => {
     // @ts-expect-error 'brapi.nothing' is not a module in the workspace

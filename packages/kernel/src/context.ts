@@ -1,5 +1,8 @@
 // The context a module receives (`ctx`). See the kernel README for the full API.
 import type { AuditEntry } from './audit.ts';
+import type { CapabilitiesApi } from './capabilities.ts';
+import type { RegistryEntry } from './composition.ts';
+import type { ModulesApi } from './module-state.ts';
 import type { Config } from './config.ts';
 import type { RegisteredPermission } from './composition.ts';
 import type { Db } from './db.ts';
@@ -75,6 +78,21 @@ export interface ModuleContext<
   };
   /** Validated entries of a registry declared by this module or one of its dependencies. */
   registry(name: string): readonly unknown[];
+  /**
+   * The same entries as `registry(name)`, each with the id of the module that contributed it, so the
+   * owner of a registry can hide the entries of a module that is not on (DivPortal ADR-0003).
+   */
+  registryEntries(name: string): readonly RegistryEntry[];
+  /**
+   * The BrAPI calls the server offers, from the latest answer of the capability source (DivPortal
+   * ADR-0003). Before a source has answered, no call is offered.
+   */
+  readonly capabilities: CapabilitiesApi;
+  /**
+   * The state of every loaded module: on, off by the operator's switch, or unavailable, with the
+   * reasons (DivPortal ADR-0003). Read-only and open to any module.
+   */
+  readonly modules: ModulesApi;
   /**
    * Every permission the manifests of the loaded profile declare, in module order. Read-only and
    * open to any module; `core.authz` uses it to know which permissions can exist.

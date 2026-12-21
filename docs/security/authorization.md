@@ -99,6 +99,7 @@ The table is generated from the live route registry. `apps/server/src/authorizat
 | `DELETE /preferences/{key}`                     | core.settings      | `core.settings.preference.write`       | default    | no             |
 | `DELETE /secrets/{name}`                        | core.settings      | `core.settings.secret.write`           | default    | yes            |
 | `DELETE /vocabularies/{vocabulary}/terms/{key}` | core.settings      | `core.settings.vocabulary.write`       | default    | yes            |
+| `GET /admin/modules`                            | core.settings      | `core.settings.read`                   | default    | no             |
 | `GET /branding`                                 | core.settings      | **public**                             | default    | no             |
 | `GET /legal/{page}`                             | core.settings      | **public**                             | default    | no             |
 | `GET /preferences`                              | core.settings      | `core.settings.preference.read`        | default    | no             |
@@ -110,6 +111,7 @@ The table is generated from the live route registry. `apps/server/src/authorizat
 | `GET /vocabularies/{vocabulary}/terms`          | core.settings      | `core.settings.vocabulary.read`        | default    | no             |
 | `PATCH /vocabularies/{vocabulary}/terms/{key}`  | core.settings      | `core.settings.vocabulary.write`       | default    | yes, with body |
 | `POST /vocabularies/{vocabulary}/terms`         | core.settings      | `core.settings.vocabulary.write`       | default    | yes, with body |
+| `PUT /admin/modules/{module}`                   | core.settings      | `core.settings.write`                  | default    | yes, with body |
 | `PUT /preferences/{key}`                        | core.settings      | `core.settings.preference.write`       | default    | no             |
 | `PUT /secrets/{name}`                           | core.settings      | `core.settings.secret.write`           | strict     | yes            |
 | `PUT /settings/{module}`                        | core.settings      | `core.settings.write`                  | default    | yes, with body |

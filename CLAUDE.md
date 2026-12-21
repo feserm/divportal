@@ -28,7 +28,7 @@ Do not add a new runtime dependency without saying why in the PR description. Ne
 ```text
 apps/server            Hono app, kernel bootstrap, request pipeline, CLI (`divportal`), worker
 apps/web               SvelteKit shell; module UIs are mounted through the ui.routes registry
-packages/kernel        defineModule, loader, DI context, events, jobs (capability registry from M1)
+packages/kernel        defineModule, loader, DI context, events, jobs, capability registry and module states (ADR-0003)
 packages/contracts     createRoute helper, envelope/problem schemas, generated API client
 packages/ui-kit        DataTable, Facets, SchemaForm, chart adapter, selection model
 packages/sanitize      the server-side Markdown sanitiser

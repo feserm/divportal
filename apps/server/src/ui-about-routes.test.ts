@@ -10,7 +10,7 @@ const harness = useIdentityApp();
 interface About {
   profile: string;
   version: string;
-  modules: { id: string; displayName: string; version: string; kind: string }[];
+  modules: { id: string; displayName: string; version: string; kind: string; state: string }[];
 }
 
 describe('GET /ui/about', () => {
@@ -30,7 +30,9 @@ describe('GET /ui/about', () => {
     expect(shell).toMatchObject({ id: 'core.ui-shell', displayName: 'Web shell', kind: 'core' });
     expect(shell?.version).toMatch(/^\d+\.\d+\.\d+/);
     for (const module of body.modules) {
-      expect(Object.keys(module).sort()).toEqual(['displayName', 'id', 'kind', 'version']);
+      expect(Object.keys(module).sort()).toEqual(['displayName', 'id', 'kind', 'state', 'version']);
+      // No capability source and no module with BrAPI requirements in this profile: everything is on.
+      expect(module.state).toBe('on');
       expect(module.kind).toBe(module.id.startsWith('core.') ? 'core' : 'optional');
     }
   });

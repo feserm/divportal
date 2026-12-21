@@ -17,6 +17,7 @@ import {
   MAX_PACKED_Y,
   MAX_ROWS,
 } from '../../grid.ts';
+import { contributors, shownNow } from '../gating.ts';
 import type { WidgetEntry } from '../../registries.ts';
 import {
   defaultDashboard,
@@ -89,13 +90,13 @@ export interface Problem {
 }
 
 export function createDashboardService(
-  ctx: Pick<ModuleContext, 'registry'>,
+  ctx: Pick<ModuleContext, 'registryEntries' | 'modules' | 'capabilities'>,
   deps: {
     authz: Pick<AuthzService, 'can' | 'require'>;
     settings: Pick<SettingsService, 'getUserPreference' | 'setUserPreference'>;
   },
 ): DashboardService {
-  const entries = ctx.registry('ui.widget') as WidgetEntry[];
+  const { entries, moduleOf } = contributors<WidgetEntry>(ctx, 'ui.widget');
   const byId = new Map(entries.map((entry) => [entry.id, entry]));
 
   function owner(actor: Actor): UserActor {
@@ -121,9 +122,14 @@ export function createDashboardService(
         if (await deps.authz.can(actor, permission)) granted.add(permission);
       }),
     );
+    // A widget of a module that is not on, or one whose optional BrAPI calls are missing, is treated as one the
+    // caller may not see: left out when read, refused when saved (DivPortal ADR-0003).
+    const shown = await shownNow(ctx);
     return {
       entries,
-      may: (entry: PlaceableWidget) => entry.public === true || granted.has(entry.permission!),
+      may: (entry: PlaceableWidget) =>
+        (entry.public === true || granted.has(entry.permission!)) &&
+        shown(moduleOf(entry as WidgetEntry), (entry as WidgetEntry).brapi),
     };
   }
 

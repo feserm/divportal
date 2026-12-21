@@ -124,6 +124,10 @@ const shellMessages: UiMessages = {
     'about.module': 'Module',
     'about.id': 'Id',
     'about.moduleVersion': 'Version',
+    'about.state': 'State',
+    'about.state.on': 'On',
+    'about.state.off': 'Switched off',
+    'about.state.unavailable': 'Unavailable',
     'docs.more.title': 'More',
     'docs.more.document': 'The description of the API for programs (OpenAPI 3.1) is at',
     'docs.more.cors':
@@ -257,6 +261,10 @@ const shellMessages: UiMessages = {
     'about.module': 'Modul',
     'about.id': 'Kennung',
     'about.moduleVersion': 'Version',
+    'about.state': 'Zustand',
+    'about.state.on': 'Eingeschaltet',
+    'about.state.off': 'Ausgeschaltet',
+    'about.state.unavailable': 'Nicht verfügbar',
     'docs.more.title': 'Weiteres',
     'docs.more.document': 'Die Beschreibung der API für Programme (OpenAPI 3.1) liegt unter',
     'docs.more.cors':

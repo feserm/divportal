@@ -6,6 +6,8 @@ import { AUDIT_SINK_REGISTRY, auditSinkEntrySchema } from './audit.ts';
 import { AUTHENTICATOR_REGISTRY, authenticatorEntrySchema } from './authn.ts';
 import { AUTHORIZER_REGISTRY, authorizerEntrySchema } from './authz.ts';
 import { SETTINGS_STORE_REGISTRY, settingsStoreEntrySchema } from './settings.ts';
+import { CAPABILITY_SOURCE_REGISTRY, capabilitySourceEntrySchema } from './capabilities.ts';
+import { MODULE_SWITCH_REGISTRY, moduleSwitchEntrySchema } from './module-state.ts';
 import { SYSTEM_READY, type PermissionDef } from './manifest.ts';
 import type { ResolvedModule, ResolvedProfile } from './resolve.ts';
 
@@ -178,6 +180,25 @@ export function buildComposition(profile: ResolvedProfile): Composition {
         entries: [],
       },
     ],
+    // DivPortal ADR-0003: the capability source (`brapi.client` from M2) and the operator's module switch (`core.settings`).
+    [
+      CAPABILITY_SOURCE_REGISTRY,
+      {
+        name: CAPABILITY_SOURCE_REGISTRY,
+        owner: KERNEL_OWNER,
+        schema: capabilitySourceEntrySchema,
+        entries: [],
+      },
+    ],
+    [
+      MODULE_SWITCH_REGISTRY,
+      {
+        name: MODULE_SWITCH_REGISTRY,
+        owner: KERNEL_OWNER,
+        schema: moduleSwitchEntrySchema,
+        entries: [],
+      },
+    ],
   ]);
   for (const module of profile.modules) {
     for (const [name, schema] of Object.entries(module.manifest.registries ?? {})) {
@@ -265,11 +286,17 @@ export function buildComposition(profile: ResolvedProfile): Composition {
     );
   }
 
-  const stores = registries.get(SETTINGS_STORE_REGISTRY)!.entries;
-  if (stores.length > 1) {
-    problems.push(
-      `more than one module contributes to "${SETTINGS_STORE_REGISTRY}": ${stores.map((e) => e.module).join(', ')}`,
-    );
+  for (const single of [
+    SETTINGS_STORE_REGISTRY,
+    CAPABILITY_SOURCE_REGISTRY,
+    MODULE_SWITCH_REGISTRY,
+  ]) {
+    const entries = registries.get(single)!.entries;
+    if (entries.length > 1) {
+      problems.push(
+        `more than one module contributes to "${single}": ${entries.map((e) => e.module).join(', ')}`,
+      );
+    }
   }
 
   if (problems.length > 0) {
