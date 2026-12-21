@@ -44,68 +44,62 @@ test.describe('forgotten passwords', () => {
     expect(answers[1]).toBe(answers[0]);
   });
 
-  test('a reset link sets a new password once, and its token is in no address afterwards', async ({
-    page,
-    at,
-    basePath,
-  }) => {
-    const gus = person('gus');
-    await createUser(page.request, at, gus);
-    await ask(page, at, 'gus@example.org');
-    await expect(page.getByRole('status')).toBeVisible();
+  test(
+    'a reset link sets a new password once, and its token is in no address afterwards',
+    { tag: '@base-path' },
+    async ({ page, at, basePath }) => {
+      const gus = person('gus');
+      await createUser(page.request, at, gus);
+      await ask(page, at, 'gus@example.org');
+      await expect(page.getByRole('status')).toBeVisible();
 
-    const link = linkIn(await mailTo(basePath, 'gus@example.org', 'identity.password-reset'));
-    expect(link.path).toBe(at('/reset-password'));
+      const link = linkIn(await mailTo(basePath, 'gus@example.org', 'identity.password-reset'));
+      expect(link.path).toBe(at('/reset-password'));
 
-    const visited: string[] = [];
-    page.on('framenavigated', (frame) => {
-      if (frame === page.mainFrame()) visited.push(frame.url());
-    });
-    await openLink(page, `${at('/reset-password')}#token=${encodeURIComponent(link.token)}`);
-    await expect(page.getByRole('heading', { name: 'Choose a new password' })).toBeVisible();
-    // The page has read the token and replaced the address: it is not in the bar, nor in the history.
-    await expect(page).toHaveURL(new RegExp(`${at('/reset-password')}$`));
-    expect(await page.evaluate(() => window.location.hash)).toBe('');
-    expect(page.url()).not.toContain(link.token);
+      const visited: string[] = [];
+      page.on('framenavigated', (frame) => {
+        if (frame === page.mainFrame()) visited.push(frame.url());
+      });
+      await openLink(page, `${at('/reset-password')}#token=${encodeURIComponent(link.token)}`);
+      await expect(page.getByRole('heading', { name: 'Choose a new password' })).toBeVisible();
+      // The page has read the token and replaced the address: it is not in the bar, nor in the history.
+      await expect(page).toHaveURL(new RegExp(`${at('/reset-password')}$`));
+      expect(await page.evaluate(() => window.location.hash)).toBe('');
+      expect(page.url()).not.toContain(link.token);
 
-    // The server judges the new password; the page shows its words and the form stays usable.
-    await page.getByLabel('New password').fill('short');
-    await page.getByRole('button', { name: 'Set the password' }).click();
-    const field = page.getByLabel('New password');
-    await expect(field).toHaveAttribute('aria-invalid', 'true');
-    await expect(field).toHaveValue('');
+      // The server judges the new password; the page shows its words and the form stays usable.
+      await page.getByLabel('New password').fill('short');
+      await page.getByRole('button', { name: 'Set the password' }).click();
+      const field = page.getByLabel('New password');
+      await expect(field).toHaveAttribute('aria-invalid', 'true');
+      await expect(field).toHaveValue('');
 
-    await field.fill(NEW_PASSWORD);
-    await page.getByRole('button', { name: 'Set the password' }).click();
-    await expect(page.getByRole('status')).toContainText('Your password was changed');
+      await field.fill(NEW_PASSWORD);
+      await page.getByRole('button', { name: 'Set the password' }).click();
+      await expect(page.getByRole('status')).toContainText('Your password was changed');
 
-    // The same link again is spent: the page says to ask for a new one.
-    await openLink(page, `${at('/reset-password')}#token=${encodeURIComponent(link.token)}`);
-    await page.getByLabel('New password').fill(NEW_PASSWORD);
-    await page.getByRole('button', { name: 'Set the password' }).click();
-    await expect(page.getByRole('alert')).toContainText('has expired');
-    await expect(page.getByRole('link', { name: 'Ask for a new link' })).toBeVisible();
+      // The same link again is spent: the page says to ask for a new one.
+      await openLink(page, `${at('/reset-password')}#token=${encodeURIComponent(link.token)}`);
+      await page.getByLabel('New password').fill(NEW_PASSWORD);
+      await page.getByRole('button', { name: 'Set the password' }).click();
+      await expect(page.getByRole('alert')).toContainText('has expired');
+      await expect(page.getByRole('link', { name: 'Ask for a new link' })).toBeVisible();
 
-    // Nothing the person typed or was sent is in an address the page was ever at.
-    for (const address of visited) {
-      expect(address).not.toContain(NEW_PASSWORD);
-      expect(decodeURIComponent(address)).not.toContain(NEW_PASSWORD);
-    }
+      // Nothing the person typed or was sent is in an address the page was ever at.
+      for (const address of visited) {
+        expect(address).not.toContain(NEW_PASSWORD);
+        expect(decodeURIComponent(address)).not.toContain(NEW_PASSWORD);
+      }
 
-    // The old password is gone, the new one works.
-    await page.goto(at('/login'));
-    await page.getByLabel('Username').fill(gus.username);
-    await page.getByLabel('Password', { exact: true }).fill(gus.password);
-    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-    await expect(page.getByRole('alert')).toContainText('The username or password is wrong.');
-    await signInThroughPage(page, at, { username: gus.username, password: NEW_PASSWORD });
-  });
-
-  test('a reset page without a token says to ask for a link', async ({ page, at }) => {
-    await page.goto(at('/reset-password'));
-    await expect(page.getByRole('alert')).toContainText('not valid');
-    await expect(page.getByRole('link', { name: 'Ask for a new link' })).toBeVisible();
-  });
+      // The old password is gone, the new one works.
+      await page.goto(at('/login'));
+      await page.getByLabel('Username').fill(gus.username);
+      await page.getByLabel('Password', { exact: true }).fill(gus.password);
+      await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+      await expect(page.getByRole('alert')).toContainText('The username or password is wrong.');
+      await signInThroughPage(page, at, { username: gus.username, password: NEW_PASSWORD });
+    },
+  );
 });
 
 test.describe('the mail of an email address', () => {

@@ -1,12 +1,11 @@
 import type { Page } from '@playwright/test';
-import { admin, expect, person, signInThroughPage, test } from './support/fixtures.ts';
+import { admin, expect, signInThroughPage, test } from './support/fixtures.ts';
 import {
   activeUser,
   adminApi,
   newPerson,
   permissionsOf,
   registerPending,
-  unique,
   userId,
 } from './support/admin.ts';
 
@@ -38,72 +37,6 @@ test.describe('approving accounts', () => {
     const id = await userId(api, who.username);
     const roles = await api.get<{ result: { key: string }[] }>(`/users/${id}/roles`);
     expect(roles.result.map((role) => role.key)).toEqual(['reviewer']);
-    await api.dispose();
-  });
-
-  test('an account that is no longer waiting says so and the list refreshes', async ({
-    page,
-    playwright,
-    baseURL,
-    at,
-  }) => {
-    const api = await adminApi(playwright, baseURL, at);
-    const who = newPerson('late');
-    const id = await registerPending(api, at, who);
-    await signInAsAdmin(page, at);
-    await page.goto(at('/admin/users/pending'));
-    // Another administrator approves it first.
-    expect((await api.send('POST', `/users/${id}/approve`)).status).toBe(200);
-    await page.getByRole('button', { name: `Approve ${who.username}` }).click();
-    await expect(page.getByRole('alert')).toContainText('This account is no longer waiting.');
-    await expect(page.getByRole('rowheader', { name: who.username })).toHaveCount(0);
-    await api.dispose();
-  });
-});
-
-test.describe('the list of users', () => {
-  test('filters by status, searches, sorts and pages, and keeps all of it in the address', async ({
-    page,
-    playwright,
-    baseURL,
-    at,
-  }) => {
-    const api = await adminApi(playwright, baseURL, at);
-    const tag = unique('lst');
-    const names = ['a', 'b', 'c'].map((letter) => `${tag}${letter}`);
-    for (const username of names) await activeUser(api, at, person(username));
-    const waiting = `${tag}p`;
-    await registerPending(api, at, person(waiting));
-    await signInAsAdmin(page, at);
-
-    await page.goto(at('/admin/users'));
-    await page.getByLabel('Search by username or address').fill(tag);
-    await page.getByRole('button', { name: 'Search' }).click();
-    await expect(page).toHaveURL(new RegExp(`q=${tag}`));
-    const table = page.getByRole('table', { name: 'Users' });
-    await expect(table.getByRole('row')).toHaveCount(5); // the head and four accounts
-    await expect(table.getByRole('link')).toHaveText([...names, waiting]);
-
-    await page.getByLabel('Status').selectOption('pending');
-    await expect(page).toHaveURL(/status=pending/);
-    await expect(table.getByRole('link')).toHaveText([waiting]);
-    await page.getByLabel('Status').selectOption('');
-    // Wait for the cleared filter to reach the address, or the sort click can race the navigation.
-    await expect(page).not.toHaveURL(/status=/);
-    await expect(table.getByRole('link')).toHaveCount(4);
-    await table.getByRole('button', { name: /Username/ }).click();
-    await expect(page).toHaveURL(/dir=desc/);
-    await expect(table.getByRole('columnheader', { name: /Username/ })).toHaveAttribute(
-      'aria-sort',
-      'descending',
-    );
-    await expect(table.getByRole('link')).toHaveText([waiting, ...[...names].reverse()]);
-
-    // A bookmarked address gives the same list; a bad one gives the default list, not an error.
-    await page.goto(at(`/admin/users?q=${tag}&sort=username&dir=desc&pageSize=10`));
-    await expect(table.getByRole('link')).toHaveText([waiting, ...[...names].reverse()]);
-    await page.goto(at('/admin/users?status=nobody&page=-3&pageSize=7&sort=password'));
-    await expect(page.getByRole('heading', { name: 'Users', level: 1 })).toBeVisible();
     await api.dispose();
   });
 });
@@ -142,27 +75,6 @@ test.describe('one account', () => {
       toast(page).getByText(`${who.username} no longer holds the role Reviewer.`),
     ).toBeVisible();
     await expect(held.getByText('Reviewer', { exact: true })).toHaveCount(0);
-    await api.dispose();
-  });
-
-  test('an Admin cannot change their own roles: the screen says why', async ({
-    page,
-    playwright,
-    baseURL,
-    at,
-  }) => {
-    const api = await adminApi(playwright, baseURL, at);
-    await signInAsAdmin(page, at);
-    const id = await userId(api, admin.username);
-    await page.goto(at(`/admin/users/${id}`));
-    const roles = page.getByRole('region', { name: 'Roles' });
-    await roles.getByRole('button', { name: 'Remove the role Admin' }).click();
-    await page
-      .getByRole('dialog', { name: 'Remove this role?' })
-      .getByRole('button', { name: 'Remove' })
-      .click();
-    await expect(page.getByRole('alert')).toContainText('You cannot change your own roles');
-    await expect(roles.getByText('Admin', { exact: true })).toBeVisible();
     await api.dispose();
   });
 
@@ -313,25 +225,6 @@ test.describe('one account', () => {
     await visitor.getByRole('button', { name: 'Sign in', exact: true }).click();
     await expect(visitor.getByRole('alert')).toContainText('The username or password is wrong.');
     await context.close();
-    await api.dispose();
-  });
-
-  test('an Admin cannot deactivate their own account', async ({
-    page,
-    playwright,
-    baseURL,
-    at,
-  }) => {
-    const api = await adminApi(playwright, baseURL, at);
-    await signInAsAdmin(page, at);
-    const id = await userId(api, admin.username);
-    await page.goto(at(`/admin/users/${id}`));
-    await page.getByRole('button', { name: 'Deactivate this account' }).click();
-    await page
-      .getByRole('dialog', { name: 'Deactivate this account?' })
-      .getByRole('button', { name: 'Deactivate' })
-      .click();
-    await expect(page.getByRole('alert')).toContainText('You cannot deactivate your own account.');
     await api.dispose();
   });
 

@@ -23,7 +23,7 @@ interface Group {
 
 export const GROUPS: Group[] = [
   { name: 'root', projects: ['root', 'fresh-root', 'components'] },
-  { name: 'nested', projects: ['nested', 'fresh-nested'] },
+  { name: 'nested', projects: ['nested'] },
 ];
 
 /** The environment and arguments of one run: its own output folders, so two runs never clean each other's files. */

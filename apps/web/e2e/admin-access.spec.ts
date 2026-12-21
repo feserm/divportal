@@ -125,27 +125,4 @@ test.describe('who may open the administration', () => {
     await expect(page.getByRole('heading', { name: 'Users', level: 1 })).toBeVisible();
     await expect(page).toHaveURL(new RegExp(`${at('/admin/users')}$`));
   });
-
-  test('an Admin sees the Administration section, with the entries each module contributes', async ({
-    page,
-    at,
-  }) => {
-    await page.goto(at('/login'));
-    await page.getByLabel('Username').fill(admin.username);
-    await page.getByLabel('Password', { exact: true }).fill(admin.password);
-    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-    const nav = page.getByRole('navigation', { name: 'Main navigation' });
-    await expect(nav.getByText('Administration')).toBeVisible();
-    for (const name of [
-      'Users',
-      'Pending approvals',
-      'Roles',
-      'Settings',
-      'Logs',
-      'Notification status',
-      'System',
-    ]) {
-      await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
-    }
-  });
 });

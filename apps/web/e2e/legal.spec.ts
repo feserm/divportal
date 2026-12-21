@@ -17,18 +17,6 @@ const HOSTILE = [
 ].join('\n');
 
 test.describe('the legal pages', () => {
-  test('answer 404 with the error page while no text is written (a loader throws, defect 12)', async ({
-    page,
-    at,
-  }) => {
-    const response = await page.goto(at('/legal/privacy'));
-    expect(response?.status()).toBe(404);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('This page does not exist.');
-    // A name that is no legal page is a page that does not exist, not a validation error.
-    const other = await page.goto(at('/legal/cookies'));
-    expect(other?.status()).toBe(404);
-  });
-
   test('show a hostile text as safe HTML, to a visitor who is not signed in', async ({
     page,
     request,

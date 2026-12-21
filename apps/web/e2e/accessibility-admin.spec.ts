@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { Locator, Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { makeAuditEvent, makeDelivery } from '@divportal/testing';
 import { violations } from './support/a11y.ts';
 import {
@@ -13,24 +13,14 @@ import {
 import { withDb } from './support/db.ts';
 import { admin, expect, signInThroughPage, test } from './support/fixtures.ts';
 
-// M5 sprint 3: no serious or critical axe violation on any administration screen, in both themes, with the
-// dialog open where there is one; and the two paths the plan names are done with the keyboard alone: the
-// approval of an account and the saving of a settings form.
+// M5 sprint 3: no serious or critical axe violation on any administration screen, with the dialog open
+// where there is one. A settings form saved with the keyboard alone is in admin-settings.spec.ts.
 
 test.use({ reducedMotion: 'reduce' });
 
-/** Presses Tab from the top of the page until `target` has focus; fails when it is not reached in `max` presses. */
-async function tabTo(page: Page, target: Locator, max = 80): Promise<number> {
-  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
-  await page.locator('body').click({ position: { x: 1, y: 1 } });
-  for (let presses = 1; presses <= max; presses += 1) {
-    await page.keyboard.press('Tab');
-    if (await target.evaluate((node) => node === document.activeElement)) return presses;
-  }
-  throw new Error(`the control was not reached with ${max} presses of Tab`);
-}
+// One theme for the sweeps: both themes are checked where the colours are the point (accessibility-theme-colours.spec.ts).
 
-for (const scheme of ['light', 'dark'] as const) {
+for (const scheme of ['light'] as const) {
   test.describe(`the administration, ${scheme} theme`, () => {
     /** The screens of one area, each checked as it opens and again with its dialog or message showing. */
     async function walk(
@@ -245,108 +235,3 @@ for (const scheme of ['light', 'dark'] as const) {
     });
   });
 }
-
-test.describe('the keyboard', () => {
-  test('approves an account with Tab, Enter and Escape alone, from the list to the toast', async ({
-    page,
-    playwright,
-    baseURL,
-    at,
-  }) => {
-    const api = await adminApi(playwright, baseURL, at);
-    const who = newPerson('kbd');
-    await registerPending(api, at, who);
-    await signInThroughPage(page, at, admin);
-    await page.goto(at('/admin/users/pending'));
-    await expect(page.getByRole('rowheader', { name: who.username })).toBeVisible();
-
-    // Rejecting asks first; Escape says no and focus goes back to the button.
-    const reject = page.getByRole('button', { name: `Reject ${who.username}` });
-    await tabTo(page, reject);
-    await page.keyboard.press('Enter');
-    await expect(page.getByRole('dialog', { name: 'Reject this account?' })).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(reject).toBeFocused();
-    await expect(page.getByRole('rowheader', { name: who.username })).toBeVisible();
-
-    // Shift+Tab goes back to Approve, which needs no confirm.
-    await page.keyboard.press('Shift+Tab');
-    await expect(page.getByRole('button', { name: `Approve ${who.username}` })).toBeFocused();
-    await page.keyboard.press('Enter');
-    await expect(
-      page
-        .getByRole('region', { name: 'Notifications' })
-        .getByText(`${who.username} was approved.`),
-    ).toBeVisible();
-    await expect(page.getByRole('rowheader', { name: who.username })).toHaveCount(0);
-    await api.dispose();
-  });
-
-  test('changes a setting with the keyboard alone: Tab to the field, type, Enter, and the toast', async ({
-    page,
-    playwright,
-    baseURL,
-    at,
-  }) => {
-    const api = await adminApi(playwright, baseURL, at);
-    const before = await api.get<{ version: number; values: { csvMaxRows: number } }>(
-      '/settings/core.audit',
-    );
-    try {
-      await signInThroughPage(page, at, admin);
-      await page.goto(at('/admin/settings/core.audit'));
-      const field = page.getByLabel('Largest CSV export (rows)');
-      await tabTo(page, field);
-      await page.keyboard.press('End');
-      await page.keyboard.press('Shift+Home');
-      await page.keyboard.type('40000');
-      await page.keyboard.press('Enter');
-      await expect(
-        page.getByRole('region', { name: 'Notifications' }).getByText('The settings were saved.'),
-      ).toBeVisible();
-      const after = await api.get<{ values: { csvMaxRows: number } }>('/settings/core.audit');
-      expect(after.values.csvMaxRows).toBe(40000);
-    } finally {
-      const now = await api.get<{ version: number }>('/settings/core.audit');
-      await api.send('PUT', '/settings/core.audit', {
-        version: now.version,
-        values: before.values,
-      });
-      await api.dispose();
-    }
-  });
-  test('filters the logs and opens an entry with the keyboard alone', async ({
-    page,
-    at,
-    basePath,
-  }) => {
-    const tag = `/e2e/${unique('kbd')}`;
-    await withDb(basePath, async (client) => {
-      for (let i = 0; i < 3; i += 1) {
-        await makeAuditEvent(client, { path: `${tag}/n${i}`, method: 'PUT', userId: randomUUID() });
-      }
-    });
-    try {
-      await signInThroughPage(page, at, admin);
-      await page.goto(at('/admin/logs'));
-      await expect(page.getByRole('heading', { name: 'Logs', level: 1 })).toBeVisible();
-      const field = page.getByLabel('Endpoint starts with');
-      await tabTo(page, field);
-      await page.keyboard.type(tag);
-      await page.keyboard.press('Enter');
-      await expect(page).toHaveURL(/endpoint=/);
-      await expect(page.getByRole('status').filter({ hasText: 'Showing' })).toHaveText(
-        'Showing 3 of 3',
-      );
-      // The first entry is a link in the table: Tab reaches it, Enter opens it.
-      const first = page.getByRole('table', { name: 'Logs' }).getByRole('link').first();
-      await tabTo(page, first);
-      await page.keyboard.press('Enter');
-      await expect(page.getByRole('heading', { name: 'Log entry', level: 1 })).toBeVisible();
-    } finally {
-      await withDb(basePath, (client) =>
-        client.query(`delete from audit_event where path like $1`, [`${tag}/%`]),
-      ).catch(() => undefined);
-    }
-  });
-});

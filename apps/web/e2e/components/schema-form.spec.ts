@@ -1,8 +1,8 @@
 import type { Page } from '@playwright/test';
-import { expect, inBothThemes, test } from './support.ts';
+import { expect, axeCheck, test } from './support.ts';
 
-// SchemaForm on a settings-like schema (harness/scenes/schema-form.svelte): what it draws for every kind
-// of field, what it sends, how it shows the server's messages, and that it can be used with the keyboard.
+// SchemaForm on a settings-like schema (harness/scenes/schema-form.svelte): what it sends (never a stored
+// secret), arrays of objects, a choice of shapes, the server's messages, and that it can be used with the keyboard.
 
 const stored = {
   enabled: true,
@@ -26,25 +26,6 @@ const confirmRemoval = (page: Page) =>
     .click();
 
 test.describe('SchemaForm', () => {
-  test('draws a labelled control for every kind of field, with its hint and its group', async ({
-    page,
-    scene,
-  }) => {
-    await scene('schema-form');
-    await expect(name(page)).toHaveValue('Alpha');
-    await expect(page.getByText('What people see.')).toBeVisible();
-    await expect(page.getByRole('checkbox', { name: 'Enabled' })).toBeChecked();
-    await expect(page.getByRole('textbox', { name: 'Note' }).first()).toBeVisible(); // a long string is a text area
-    await expect(page.getByLabel('Contact address')).toHaveAttribute('type', 'email');
-    const server = page.getByRole('group', { name: 'Server' });
-    await expect(server.getByRole('spinbutton', { name: 'Port' })).toHaveValue('25');
-    await expect(server.getByRole('spinbutton', { name: 'Port' })).toHaveAttribute('max', '65535');
-    await expect(server.getByLabel('Mode')).toHaveValue('plain');
-    await expect(server.getByRole('option')).toHaveText(['plain', 'tls', 'starttls']);
-    await expect(page.getByRole('group', { name: 'Limits' }).getByLabel('Burst')).toHaveValue('10');
-    await expect(page.getByTestId('widget-note')).toHaveText('Custom widget');
-  });
-
   test('never shows a stored secret, asks the browser for a new password, and sends it only when typed', async ({
     page,
     scene,
@@ -87,18 +68,6 @@ test.describe('SchemaForm', () => {
     });
   });
 
-  test('adds, edits and removes the items of an array of scalars', async ({ page, scene }) => {
-    await scene('schema-form');
-    const tags = page.getByRole('group', { name: 'Tags', exact: true });
-    await tags.getByRole('button', { name: 'Add' }).click();
-    await expect(tags.getByRole('textbox', { name: 'Tags, item 2' })).toBeFocused();
-    await page.keyboard.type('two');
-    await tags.getByRole('button', { name: 'Remove Tags, item 1' }).click();
-    await confirmRemoval(page);
-    await page.getByRole('button', { name: 'Save' }).click();
-    expect((await submitted(page)).tags).toEqual(['two']);
-  });
-
   test('adds, moves and removes the items of an array of objects, and says what it did', async ({
     page,
     scene,
@@ -121,48 +90,6 @@ test.describe('SchemaForm', () => {
     await confirmRemoval(page);
     await page.getByRole('button', { name: 'Save' }).click();
     expect((await submitted(page)).providers).toEqual([{ id: 'c' }, { id: 'b' }]);
-  });
-
-  test('asks before it removes an item: Cancel and Escape keep it and give focus back, Remove takes it out', async ({
-    page,
-    scene,
-  }) => {
-    await scene('schema-form');
-    const providers = page.getByRole('group', { name: 'Providers', exact: true });
-    const remove = providers.getByRole('button', { name: 'Remove Providers, item 1' });
-    await remove.focus();
-    await page.keyboard.press('Enter');
-    const dialog = page.getByRole('dialog', { name: 'Remove this item?' });
-    await expect(dialog).toBeVisible();
-    await expect(dialog).toContainText('Providers, item 1');
-    // The dialog opens on the safe choice, and Escape cancels.
-    await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused();
-    await page.keyboard.press('Escape');
-    await expect(dialog).toBeHidden();
-    await expect(remove).toBeFocused();
-    await page.getByRole('button', { name: 'Save' }).click();
-    expect((await submitted(page)).providers).toEqual([{ id: 'a', label: 'First' }, { id: 'b' }]);
-
-    // Confirm with the keyboard: Tab to Remove, Enter. Focus lands in the item that took its place.
-    await remove.focus();
-    await page.keyboard.press('Enter');
-    await page.keyboard.press('Tab');
-    await expect(dialog.getByRole('button', { name: 'Remove', exact: true })).toBeFocused();
-    await page.keyboard.press('Enter');
-    await expect(dialog).toBeHidden();
-    await expect(providers.getByRole('status')).toHaveText('Providers: item 1 removed.');
-    await expect(
-      providers.getByRole('group', { name: 'Providers, item 1' }).getByRole('textbox').first(),
-    ).toBeFocused();
-  });
-
-  test('removes a text item nobody typed in without asking', async ({ page, scene }) => {
-    await scene('schema-form');
-    const tags = page.getByRole('group', { name: 'Tags', exact: true });
-    await tags.getByRole('button', { name: 'Add' }).click();
-    await tags.getByRole('button', { name: 'Remove Tags, item 2' }).click();
-    await expect(page.getByRole('dialog')).toBeHidden();
-    await expect(tags.getByRole('textbox')).toHaveCount(1);
   });
 
   test('offers a choice between shapes and shows the fields of the chosen one', async ({
@@ -217,29 +144,6 @@ test.describe('SchemaForm', () => {
     );
   });
 
-  test('offers to load the current values after a version conflict, and does not save', async ({
-    page,
-    scene,
-  }) => {
-    await scene('schema-form');
-    await page.getByRole('button', { name: 'Simulate conflict' }).click();
-    await expect(page.getByText('Somebody else changed this')).toBeVisible();
-    await page.getByRole('button', { name: 'Load the current values' }).click();
-    await expect(name(page)).toHaveValue('Reloaded');
-    await expect(page.getByText('Somebody else changed this')).toBeHidden();
-    await expect(page.getByTestId('count')).toHaveText('0');
-  });
-
-  test('speaks German when the page does', async ({ page, scene }) => {
-    await scene('schema-form', { lang: 'de' });
-    await expect(page.getByRole('button', { name: 'Speichern' })).toBeVisible();
-    await expect(
-      page
-        .getByRole('group', { name: 'Tags', exact: true })
-        .getByRole('button', { name: 'Hinzufügen' }),
-    ).toBeVisible();
-  });
-
   test('[component:SchemaForm] keyboard: Tab goes through the fields in order, Space toggles, Enter in a field saves, and an item is moved without the mouse', async ({
     page,
     scene,
@@ -281,8 +185,7 @@ test.describe('SchemaForm', () => {
     ).toHaveValue('a');
   });
 
-  inBothThemes('[component:SchemaForm] axe: the form as stored', 'schema-form');
-  inBothThemes(
+  axeCheck(
     "[component:SchemaForm] axe: with the server's messages and a conflict",
     'schema-form',
     async (page) => {

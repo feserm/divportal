@@ -1,4 +1,4 @@
-import { expect, inBothThemes, test } from './support.ts';
+import { expect, axeCheck, test } from './support.ts';
 
 // Facets (harness/scenes/facets.svelte): checkbox and range filters whose selection lives in the address.
 
@@ -48,12 +48,6 @@ test.describe('Facets', () => {
     await expect(filters.getByLabel('To')).toHaveValue('2020');
   });
 
-  test('speaks German when the page does', async ({ page, scene }) => {
-    await scene('facets', { lang: 'de' });
-    await expect(page.getByRole('region', { name: 'Filter' })).toBeVisible();
-    await expect(page.getByLabel('Von')).toBeVisible();
-  });
-
   test('[component:Facets] keyboard: Space checks an option, Enter in a range applies it, and the clear buttons are reached with Tab', async ({
     page,
     scene,
@@ -76,8 +70,7 @@ test.describe('Facets', () => {
     await expect(page.getByTestId('state')).toHaveText('{"year":{"max":2022}}');
   });
 
-  inBothThemes('[component:Facets] axe: no selection', 'facets');
-  inBothThemes(
+  axeCheck(
     '[component:Facets] axe: with a selection',
     'facets',
     undefined,

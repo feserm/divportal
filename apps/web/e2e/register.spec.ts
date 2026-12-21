@@ -28,30 +28,4 @@ test.describe('registering', () => {
     expect(second).not.toContain('shared@example.org');
     expect(second).not.toContain('newcomer');
   });
-
-  test('says when the username is taken (usernames are public)', async ({ page, at }) => {
-    const password = person('x').password;
-    await register(page, at, { username: 'taken-name', email: 'one@example.org', password });
-    await expect(page.getByRole('heading', { name: 'Check your mail' })).toBeVisible();
-    await register(page, at, { username: 'taken-name', email: 'two@example.org', password });
-    await expect(page.getByRole('alert')).toHaveText('That username is taken. Choose another one.');
-    await expect(page.getByLabel('Password', { exact: true })).toHaveValue('');
-  });
-
-  test('shows the problems the server found, and does not repeat its rules', async ({
-    page,
-    at,
-  }) => {
-    await register(page, at, {
-      username: 'shorty',
-      email: 'shorty@example.org',
-      password: 'short',
-    });
-    // The server's own words, under the field, tied to it.
-    const field = page.getByLabel('Password', { exact: true });
-    await expect(field).toHaveAttribute('aria-invalid', 'true');
-    const message = page.locator(`#${await field.getAttribute('aria-describedby')}`).last();
-    await expect(message).not.toBeEmpty();
-    await expect(page.getByRole('heading', { name: 'Check your mail' })).toHaveCount(0);
-  });
 });

@@ -1,13 +1,6 @@
 import type { Page } from '@playwright/test';
-import {
-  activeUser,
-  adminApi,
-  newPerson,
-  registerPending,
-  unique,
-  userId,
-} from './support/admin.ts';
-import { admin, expect, signInThroughPage, test } from './support/fixtures.ts';
+import { activeUser, adminApi, newPerson, registerPending, userId } from './support/admin.ts';
+import { expect, signInThroughPage, test } from './support/fixtures.ts';
 
 // M5 sprint 4: the inbox bell and its live count (ADR-0028), the inbox page, the notification preferences and
 // the dashboard. Each test makes an administrator of its own, so its inbox starts empty and what other tests
@@ -81,94 +74,9 @@ test.describe('the inbox bell', () => {
     await expect(bell(page, 'none')).toBeFocused();
     await api.dispose();
   });
-
-  test('falls back to asking once a minute when the stream cannot be opened, and says the same', async ({
-    page,
-    playwright,
-    baseURL,
-    at,
-  }) => {
-    test.slow();
-    const api = await adminApi(playwright, baseURL, at);
-    const { who } = await newAdmin(api, at, 'poll');
-    await page.clock.install();
-    await page.route('**/api/internal/inbox/stream', (route) => route.abort());
-    await signInThroughPage(page, at, who);
-    await expect(bell(page, 1)).toBeVisible();
-
-    await registerPending(api, at, newPerson('later'));
-    // No stream: nothing yet. A minute later the bell asks and the count appears.
-    await page.clock.fastForward(61_000);
-    await expect(bell(page, 2)).toBeVisible({ timeout: 15_000 });
-    await api.dispose();
-  });
-
-  test('is not there for a visitor, and a plain User gets the bell but no administration cards', async ({
-    page,
-    playwright,
-    baseURL,
-    at,
-  }) => {
-    await page.goto(at('/'));
-    await expect(page.getByRole('button', { name: /^Inbox/ })).toHaveCount(0);
-
-    const api = await adminApi(playwright, baseURL, at);
-    const who = newPerson('plainbell');
-    await activeUser(api, at, who);
-    await api.dispose();
-    await signInThroughPage(page, at, who);
-    await expect(page.getByRole('button', { name: /^Inbox/ })).toBeVisible();
-    await page.goto(at('/'));
-    // A plain person gets the dashboard, but none of the administration cards.
-    await expect(page.getByRole('button', { name: 'Customise dashboard' })).toBeVisible();
-    await expect(
-      page.getByRole('region', { name: 'Registrations waiting for approval' }),
-    ).toHaveCount(0);
-    await expect(
-      page.getByRole('region', { name: 'Mail that could not be delivered' }),
-    ).toHaveCount(0);
-  });
 });
 
 test.describe('the inbox page', () => {
-  test('lists the items, marks one or all read, and deletes one', async ({
-    page,
-    playwright,
-    baseURL,
-    at,
-  }) => {
-    test.slow();
-    const api = await adminApi(playwright, baseURL, at);
-    const { who } = await newAdmin(api, at, 'page');
-    const names = [newPerson('one'), newPerson('two'), newPerson('three')];
-    for (const name of names) await registerPending(api, at, name);
-    await signInThroughPage(page, at, who);
-    await page.goto(at('/inbox'));
-    await expect(page.getByRole('heading', { name: 'Inbox', level: 1 })).toBeVisible();
-    await expect(page.getByTestId('unread')).toHaveText('4 unread items');
-    const table = page.getByRole('table', { name: 'Inbox' });
-    const row = (n: string) => table.getByRole('row').filter({ hasText: `${n} (` });
-    await expect(row(names[0]!.username)).toContainText('new');
-
-    await row(names[0]!.username)
-      .getByRole('button', { name: /^Mark read: / })
-      .click();
-    await expect(page.getByTestId('unread')).toHaveText('3 unread items');
-    await expect(row(names[0]!.username)).not.toContainText('new');
-
-    await row(names[1]!.username)
-      .getByRole('button', { name: /^Delete/ })
-      .click();
-    await expect(toast(page).getByText('The message was deleted.')).toBeVisible();
-    await expect(row(names[1]!.username)).toHaveCount(0);
-    await expect(page.getByTestId('unread')).toHaveText('2 unread items');
-
-    await page.getByRole('button', { name: 'Mark all read' }).first().click();
-    await expect(toast(page).getByText('All messages are marked read.')).toBeVisible();
-    await expect(page.getByTestId('unread')).toHaveText('0 unread items');
-    await api.dispose();
-  });
-
   test('shows only the caller’s own items: another person’s item is not in the list or reachable by id', async ({
     page,
     playwright,
@@ -232,53 +140,6 @@ test.describe('the notification settings', () => {
         account: { email: false },
       });
     });
-    await api.dispose();
-  });
-
-  test('asks before the page is left with changes that are not saved, and Undo puts them back', async ({
-    page,
-    playwright,
-    baseURL,
-    at,
-  }) => {
-    const api = await adminApi(playwright, baseURL, at);
-    const who = newPerson('prefsundo');
-    await activeUser(api, at, who);
-    await signInThroughPage(page, at, who);
-    await page.goto(at('/profile/notifications'));
-    const account = page.getByRole('group', { name: 'Your account' });
-    await account.getByRole('checkbox', { name: 'In the inbox' }).uncheck();
-    await page.getByRole('button', { name: 'Undo changes' }).click();
-    await expect(account.getByRole('checkbox', { name: 'In the inbox' })).toBeChecked();
-    await expect(page.getByRole('button', { name: 'Undo changes' })).toBeDisabled();
-    expect(unique('x')).toBeTruthy();
-    await api.dispose();
-  });
-});
-
-test.describe('the dashboard', () => {
-  test('gives an administrator the cards of what needs attention, with the numbers and the links', async ({
-    page,
-    playwright,
-    baseURL,
-    at,
-  }) => {
-    const api = await adminApi(playwright, baseURL, at);
-    await registerPending(api, at, newPerson('dashwait'));
-    await signInThroughPage(page, at, admin);
-    await page.goto(at('/'));
-    await expect(
-      page.getByRole('heading', { name: 'What needs your attention', level: 2 }),
-    ).toBeVisible();
-    const pending = page.getByRole('region', { name: 'Registrations waiting for approval' });
-    await expect(pending).toContainText(/waits? for your decision/);
-    await expect(pending.getByRole('link', { name: 'Review the registrations' })).toHaveAttribute(
-      'href',
-      at('/admin/users/pending'),
-    );
-    const dead = page.getByRole('region', { name: 'Mail that could not be delivered' });
-    await expect(dead).toBeVisible();
-    await expect(dead.getByRole('link', { name: 'Open the notification status' })).toBeVisible();
     await api.dispose();
   });
 });

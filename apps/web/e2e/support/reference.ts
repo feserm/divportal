@@ -47,65 +47,8 @@ export function expectNoForeignRequest(requests: string[], origin: string): void
   expect(requests.filter((address) => !address.startsWith(`${origin}/`))).toEqual([]);
 }
 
-/** What the page keeps in the browser: web storage and the cookies, as one comparable value. */
-export async function browserState(page: Page): Promise<string> {
-  const storage = await page.evaluate(() =>
-    JSON.stringify({
-      local: Object.entries(localStorage).sort(),
-      session: Object.entries(sessionStorage).sort(),
-    }),
-  );
-  const cookies = (await page.context().cookies()).map((c) => `${c.name}=${c.value}`).sort();
-  return JSON.stringify({ storage, cookies });
-}
-
 /** Opens the reference and waits until Scalar has drawn the document (its title; there is no v1 route yet). */
 export async function openReference(page: Page, at: (path: string) => string): Promise<void> {
   await page.goto(at('/docs/reference'));
   await expect(page.getByRole('heading', { name: 'Public API' }).first()).toBeVisible();
-}
-
-/**
- * Puts the token into Scalar's authentication, opens the call of one route and sends it. Returns the status
- * line and the body that Scalar shows.
- */
-export async function callFromReference(
-  page: Page,
-  route: string,
-  token: string,
-): Promise<{ status: string; body: string }> {
-  await page.getByRole('textbox', { name: 'Token' }).first().fill(token);
-  await page.getByRole('link', { name: route }).first().click();
-  // The route's own section holds its "Test Request" button.
-  await page
-    .locator('section')
-    .filter({ has: page.getByRole('heading', { name: route, level: 3 }) })
-    .getByRole('button', { name: 'Test Request' })
-    .click();
-  const dialog = page.getByRole('dialog');
-  // The dialog keeps its own copy of the token; set it too, so a call never goes out with the one before.
-  const field = dialog.getByRole('textbox', { name: 'Token' }).first();
-  await field.fill(token);
-  await expect(field).toHaveValue(token);
-  // The viewer keeps the answer of the call before until the new one arrives: wait for this call's own response,
-  // then for the panel to show its status.
-  const [response] = await Promise.all([
-    page.waitForResponse(
-      (candidate) =>
-        candidate.request().method() === 'GET' &&
-        candidate.url().includes('/api/v1/') &&
-        !candidate.url().endsWith('/openapi.json'),
-    ),
-    dialog.getByRole('button', { name: /^Send/ }).first().click(),
-  ]);
-  const code = String(response.status());
-  const status = dialog.getByText(`${code} `).first();
-  await expect(status).toBeVisible();
-  const line = await status.innerText();
-  // A JSON answer is drawn in the code viewer; a plain-text one (Turtle) may not be, so fall back to the dialog's text.
-  const viewer = dialog.locator('.cm-content');
-  const body =
-    (await viewer.count()) > 0 ? await viewer.last().innerText() : await dialog.innerText();
-  await page.getByRole('button', { name: 'Close Client' }).click();
-  return { status: line, body };
 }

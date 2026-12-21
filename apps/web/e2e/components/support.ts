@@ -1,6 +1,6 @@
-// What every component spec shares: opening a scene of the harness, and the two checks each of them makes
-// in both themes: no serious axe violation, and no Content-Security-Policy violation (the harness page has
-// the application's policy). A component's spec has a test tagged `[component:<Name>] keyboard` and one tagged
+// What every component spec shares: opening a scene of the harness, and the two checks each of them makes:
+// no serious axe violation (in the light theme, and in both where the colours are the point), and no
+// Content-Security-Policy violation (the harness page has the application's policy). A component's spec has a test tagged `[component:<Name>] keyboard` and one tagged
 // `[component:<Name>] axe`; `coverage.test.ts` fails for a component of ui-kit that lacks either.
 import { expect, test as base, type Page } from '@playwright/test';
 import { themeStylesheet } from '@divportal/contracts/theme-colors';
@@ -49,14 +49,15 @@ export const test = base.extend<{ scene: (name: string, options?: SceneOptions) 
   },
 );
 
-/** Both themes, with the page in the state `prepare` leaves it in. */
-export function inBothThemes(
+/** An axe check of a scene in the state `prepare` leaves it in, in the light theme unless `themes` says otherwise. */
+export function axeCheck(
   title: string,
   name: string,
   prepare: (page: Page) => Promise<void> = () => Promise.resolve(),
   query?: string,
+  themes: readonly ('light' | 'dark')[] = ['light'],
 ) {
-  for (const theme of ['light', 'dark'] as const) {
+  for (const theme of themes) {
     test(`${title}, ${theme} theme`, async ({ page, scene }) => {
       await scene(name, { theme, query });
       await prepare(page);

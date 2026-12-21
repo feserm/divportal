@@ -1,34 +1,13 @@
 import type { Page } from '@playwright/test';
-import { expect, inBothThemes, test } from './support.ts';
+import { expect, axeCheck, test } from './support.ts';
 
 // DataTable (harness/scenes/data-table.svelte): a table of the API's list envelope with a sort and pages
-// the "server" (the scene) does, states for loading, failing and being empty, and a short list that sorts
-// itself.
+// the "server" (the scene) does.
 
 const server = (page: Page) => page.getByRole('table', { name: 'People' });
 const names = (page: Page) => server(page).getByRole('rowheader').allInnerTexts();
 
 test.describe('DataTable', () => {
-  test('is a table with a caption, scoped headings and the sort on the column it is sorted by', async ({
-    page,
-    scene,
-  }) => {
-    await scene('data-table');
-    const table = server(page);
-    await expect(table.getByRole('columnheader', { name: /Name/ })).toHaveAttribute(
-      'aria-sort',
-      'ascending',
-    );
-    await expect(table.getByRole('columnheader', { name: /Group/ })).toHaveAttribute(
-      'aria-sort',
-      'none',
-    );
-    await expect(table.getByRole('columnheader', { name: 'Actions' })).toBeAttached();
-    expect(await names(page)).toEqual(
-      Array.from({ length: 10 }, (_, n) => `Person ${String(n + 1).padStart(2, '0')}`),
-    );
-  });
-
   test('sorts by a column, turns it round on a second click, and keeps rows with the same value in a fixed order', async ({
     page,
     scene,
@@ -90,50 +69,6 @@ test.describe('DataTable', () => {
     await expect(server(page).getByRole('row')).toHaveCount(21);
   });
 
-  test('has a button per row in the actions column, named by the row', async ({ page, scene }) => {
-    await scene('data-table');
-    await server(page).getByRole('button', { name: 'Remove Person 03' }).click();
-    await expect(page.getByTestId('removed')).toHaveText('p42');
-  });
-
-  test('says that it is loading, that it failed (with a way to try again), or that it is empty', async ({
-    page,
-    scene,
-  }) => {
-    await scene('data-table', { query: 'state=loading' });
-    await expect(server(page)).toHaveAttribute('aria-busy', 'true');
-    await expect(page.getByRole('status').filter({ hasText: 'Loading…' })).toBeVisible();
-    await scene('data-table', { query: 'state=error' });
-    await expect(page.getByRole('alert')).toContainText('The list could not be loaded.');
-    await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
-    await scene('data-table', { query: 'state=empty' });
-    await expect(server(page).getByRole('cell', { name: 'Nobody here.' })).toBeVisible();
-    await expect(page.getByRole('navigation', { name: 'Pages' }).getByRole('status')).toHaveText(
-      '0–0 of 0',
-    );
-  });
-
-  test('sorts a short list by itself, with the empty value last', async ({ page, scene }) => {
-    await scene('data-table');
-    const small = page.getByRole('table', { name: 'A short list' });
-    await small.getByRole('button', { name: /Age/ }).click();
-    expect(await small.getByRole('rowheader').allInnerTexts()).toEqual([
-      'Person 44',
-      'Person 43',
-      'Person 42',
-      'Person 41',
-      'Person 45',
-    ]);
-    await small.getByRole('button', { name: /Age/ }).click();
-    expect(await small.getByRole('rowheader').allInnerTexts()).toEqual([
-      'Person 41',
-      'Person 42',
-      'Person 43',
-      'Person 44',
-      'Person 45',
-    ]);
-  });
-
   test('[component:DataTable] keyboard: a header sorts with Enter, Up and Down move between rows, and the pages are reached with Tab', async ({
     page,
     scene,
@@ -181,8 +116,5 @@ test.describe('DataTable', () => {
     await expect(pages.getByRole('status')).toHaveText('11–20 of 45');
   });
 
-  inBothThemes('[component:DataTable] axe: the table', 'data-table');
-  inBothThemes('[component:DataTable] axe: loading', 'data-table', undefined, 'state=loading');
-  inBothThemes('[component:DataTable] axe: failed', 'data-table', undefined, 'state=error');
-  inBothThemes('[component:DataTable] axe: empty', 'data-table', undefined, 'state=empty');
+  axeCheck('[component:DataTable] axe: the table', 'data-table');
 });

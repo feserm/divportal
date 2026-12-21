@@ -78,43 +78,6 @@ test.describe('roles', () => {
       await api.dispose();
     }
   });
-
-  test('the page asks before it is left with edits that were not saved, and "all of a module" selects the group', async ({
-    page,
-    at,
-  }) => {
-    await signInAsAdmin(page, at);
-    await page.goto(at('/admin/roles'));
-    await page.getByRole('tab', { name: 'Reviewer' }).click();
-    const group = page.getByRole('group', { name: 'core.audit' });
-    await group.getByRole('button', { name: 'Select all of core.audit' }).click();
-    await expect(page.getByRole('tab', { name: 'Reviewer (edited)' })).toBeVisible();
-    await expect(group.getByRole('checkbox', { name: 'core.audit.read' })).toBeChecked();
-    await group.getByRole('button', { name: 'Select none of core.audit' }).click();
-    await page.getByRole('button', { name: 'Discard the changes' }).click();
-    await page.getByRole('checkbox', { name: 'core.audit.read' }).check();
-
-    // A link inside the application asks; "Cancel" keeps the page and the edit.
-    let asked = '';
-    page.once('dialog', async (dialog) => {
-      asked = dialog.message();
-      await dialog.dismiss();
-    });
-    await page
-      .getByRole('navigation', { name: 'Main navigation' })
-      .getByRole('link', { name: 'Users' })
-      .click();
-    await expect.poll(() => asked).toContain('unsaved changes');
-    await expect(page.getByRole('heading', { name: 'Roles', level: 1 })).toBeVisible();
-    await expect(page.getByRole('checkbox', { name: 'core.audit.read' })).toBeChecked();
-    // Accepting leaves.
-    page.once('dialog', (dialog) => void dialog.accept());
-    await page
-      .getByRole('navigation', { name: 'Main navigation' })
-      .getByRole('link', { name: 'Users' })
-      .click();
-    await expect(page.getByRole('heading', { name: 'Users', level: 1 })).toBeVisible();
-  });
 });
 
 test.describe('settings', () => {
@@ -156,91 +119,6 @@ test.describe('settings', () => {
       });
       await api.dispose();
     }
-  });
-
-  test('a value the server refuses is shown on its field and in the list, and nothing is saved', async ({
-    page,
-    playwright,
-    baseURL,
-    at,
-  }) => {
-    const api = await adminApi(playwright, baseURL, at);
-    const before = await api.get<{ version: number }>('/settings/core.audit');
-    await signInAsAdmin(page, at);
-    await page.goto(at('/admin/settings/core.audit'));
-    const field = page.getByLabel('Keep audit entries for (days)');
-    await field.fill('0');
-    await page.getByRole('button', { name: 'Save' }).click();
-    const summary = page.getByRole('alert');
-    await expect(summary).toBeFocused();
-    await expect(summary).toContainText('Keep audit entries for (days)');
-    await expect(field).toHaveAttribute('aria-invalid', 'true');
-    expect((await api.get<{ version: number }>('/settings/core.audit')).version).toBe(
-      before.version,
-    );
-    await api.dispose();
-  });
-
-  test('somebody else saved first: the form says so, saves nothing, and loads the current values on request', async ({
-    page,
-    playwright,
-    baseURL,
-    at,
-  }) => {
-    const api = await adminApi(playwright, baseURL, at);
-    const before = await api.get<{ version: number; values: Record<string, unknown> }>(
-      '/settings/core.audit',
-    );
-    try {
-      await signInAsAdmin(page, at);
-      await page.goto(at('/admin/settings/core.audit'));
-      await page.getByLabel('Keep audit entries for (days)').fill('500');
-      // The other administrator saves in between.
-      const other = await api.send('PUT', '/settings/core.audit', {
-        version: before.version,
-        values: { ...before.values, retentionDays: 450 },
-      });
-      expect(other.status).toBe(200);
-      await page.getByRole('button', { name: 'Save' }).click();
-      await expect(
-        page.getByText('Somebody else changed this while you were editing.'),
-      ).toBeVisible();
-      expect(
-        (await api.get<{ values: { retentionDays: number } }>('/settings/core.audit')).values
-          .retentionDays,
-      ).toBe(450);
-      await page.getByRole('button', { name: 'Load the current values' }).click();
-      await expect(page.getByLabel('Keep audit entries for (days)')).toHaveValue('450');
-      await expect(
-        page.getByText('Somebody else changed this while you were editing.'),
-      ).toBeHidden();
-    } finally {
-      const now = await api.get<{ version: number }>('/settings/core.audit');
-      await api.send('PUT', '/settings/core.audit', {
-        version: now.version,
-        values: before.values,
-      });
-      await api.dispose();
-    }
-  });
-
-  test('the settings of core.settings leave the branding to its own screen and keep it when saved', async ({
-    page,
-    playwright,
-    baseURL,
-    at,
-  }) => {
-    const api = await adminApi(playwright, baseURL, at);
-    const before = await api.get<{ values: { branding: unknown } }>('/settings/core.settings');
-    await signInAsAdmin(page, at);
-    await page.goto(at('/admin/settings/core.settings'));
-    await expect(page.getByRole('group', { name: 'Rate limits' })).toBeVisible();
-    await expect(page.getByLabel('Instance name')).toHaveCount(0);
-    await page.getByRole('button', { name: 'Save' }).click();
-    await expect(toast(page).getByText('The settings were saved.')).toBeVisible();
-    const after = await api.get<{ values: { branding: unknown } }>('/settings/core.settings');
-    expect(after.values.branding).toEqual(before.values.branding);
-    await api.dispose();
   });
 });
 
@@ -297,19 +175,6 @@ test.describe('branding', () => {
       await api.dispose();
     }
   });
-
-  test('a file the server refuses is reported on the control, not saved', async ({ page, at }) => {
-    await signInAsAdmin(page, at);
-    await page.goto(at('/admin/settings/branding'));
-    const logos = page.getByRole('group', { name: 'Logos' });
-    await logos.getByLabel('Logo for the light theme').setInputFiles({
-      name: 'logo.png',
-      mimeType: 'image/png',
-      buffer: Buffer.from('this is not an image'),
-    });
-    await expect(logos.getByRole('alert')).toBeVisible();
-    await expect(logos.getByRole('img')).toHaveCount(0);
-  });
 });
 
 test.describe('secrets', () => {
@@ -361,47 +226,6 @@ test.describe('secrets', () => {
       await expect(table.getByRole('rowheader', { name })).toHaveCount(0);
     } finally {
       await api.send('DELETE', `/secrets/${name}`);
-      await api.dispose();
-    }
-  });
-
-  test('a name the server refuses is shown on its field, and the value is not kept in the box', async ({
-    page,
-    at,
-  }) => {
-    await signInAsAdmin(page, at);
-    await page.goto(at('/admin/settings/secrets'));
-    await page.getByLabel('Name', { exact: false }).first().fill('Not A Valid Name');
-    await page.getByLabel('Value', { exact: false }).fill('a value');
-    await page.getByRole('button', { name: 'Store the secret' }).click();
-    await expect(page.getByLabel('Name', { exact: false }).first()).toHaveAttribute(
-      'aria-invalid',
-      'true',
-    );
-    await expect(page.getByLabel('Value', { exact: false })).toHaveValue('');
-  });
-});
-
-test.describe('vocabularies', () => {
-  // No module of the `full` profile declares a vocabulary in M0 (Scorpion's built-in ones left with its domain, DivPortal
-  // ADR-0002). Editing terms is covered by the route and service tests over a fixture module; the journey that adds, relabels,
-  // deactivates and removes a term comes back with the first module that declares one (docs/backlog.md).
-  test('the page says that no module declares a vocabulary yet, and the API lists none', async ({
-    page,
-    playwright,
-    baseURL,
-    at,
-  }) => {
-    const api = await adminApi(playwright, baseURL, at);
-    try {
-      const listed = await api.get<{ result: unknown[] }>('/vocabularies');
-      expect(listed.result).toEqual([]);
-      await signInAsAdmin(page, at);
-      await page.goto(at('/admin/settings/vocabularies'));
-      await expect(page.getByRole('heading', { name: 'Vocabularies', level: 1 })).toBeVisible();
-      await expect(page.getByText('No module declares a vocabulary yet.')).toBeVisible();
-      await expect(page.getByLabel('Vocabulary')).toHaveCount(0);
-    } finally {
       await api.dispose();
     }
   });

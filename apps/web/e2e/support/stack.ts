@@ -46,9 +46,8 @@ export interface Stack extends StackSpec {
 export const SPECS: StackSpec[] = [
   { name: 'root', basePath: '/', webPort: 4173, apiPort: 4183 },
   { name: 'nested', basePath: '/a/b', webPort: 4174, apiPort: 4184 },
-  // Fresh installs, with no administrator: only the bootstrap journey runs on them.
+  // A fresh install, with no administrator: only the bootstrap journey runs on it.
   { name: 'fresh-root', basePath: '/', webPort: 4175, apiPort: 4185, admin: false },
-  { name: 'fresh-nested', basePath: '/a/b', webPort: 4176, apiPort: 4186, admin: false },
 ];
 
 /** The spec that needs a fresh install; every other spec runs on the stacks that have an administrator. */

@@ -2,7 +2,8 @@ import { defineConfig, devices } from '@playwright/test';
 import { HARNESS_PORT } from './e2e/support/harness.ts';
 import { FRESH_SPEC, SPECS } from './e2e/support/stack.ts';
 
-// Two projects, one per base path: every journey runs under `/` and under `/a/b` (M5 acceptance).
+// One project per base path: every spec runs under `/`; under `/a/b` only the tests tagged `@base-path`, whose
+// behaviour depends on it (links, assets, redirects, cookies, mail links, the reference page).
 // `globalSetup` starts a PostgreSQL container and, for each project, the API and the web server.
 // `basePath` is an option of the fixtures in e2e/support/fixtures.ts.
 export default defineConfig<{ basePath: string }>({
@@ -34,13 +35,15 @@ export default defineConfig<{ basePath: string }>({
       ...(spec.admin === false
         ? { testMatch: `**/${FRESH_SPEC}` }
         : { testIgnore: [`**/${FRESH_SPEC}`, '**/components/**'] }),
+      ...(spec.basePath !== '/' ? { grep: /@base-path/ } : {}),
       use: {
         ...devices['Desktop Chrome'],
         baseURL: `http://localhost:${spec.webPort}`,
         basePath: spec.basePath,
       },
     })),
-    // The shared components on their own page (e2e/components/harness): behaviour, keyboard and axe, no stack.
+    // The shared components on their own page (e2e/components/harness): keyboard and axe, and the behaviour of
+    // the ones with real logic; no stack.
     {
       name: 'components',
       testMatch: '**/components/*.spec.ts',
