@@ -1,0 +1,2444 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Public API",
+    "version": "1",
+    "description": "The public API, version 1."
+  },
+  "components": {
+    "schemas": {
+      "Problem": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "A URI reference that identifies the problem type.",
+            "example": "about:blank"
+          },
+          "title": {
+            "type": "string",
+            "example": "Not Found"
+          },
+          "status": {
+            "type": "integer",
+            "minimum": 400,
+            "maximum": 599
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string",
+            "description": "Quote this when you report a problem."
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "in": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "message"
+              ]
+            }
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status"
+        ]
+      }
+    },
+    "parameters": {},
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "A personal access token, made on the profile page, with the scope each route names. Sent as `Authorization: Bearer <token>`."
+      },
+      "APIKeyHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key",
+        "description": "The same token, in the header `X-API-Key`, for a client that cannot set `Authorization`."
+      }
+    }
+  },
+  "paths": {
+    "/providers/{id}": {
+      "get": {
+        "permission": "registry.organisations.v1.read",
+        "audit": true,
+        "summary": "Get one provider",
+        "description": "One provider by id, as it is listed by `GET /providers` (the ids are there). An organisation that is not a provider is 404. The contact point of a provider is never part of this API.\n\nNeeds the scope `registry.organisations.v1.read`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The id of the provider."
+            },
+            "required": true,
+            "description": "The id of the provider.",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The provider.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "0198f3a2-7c1e-7b52-9d3a-4e1f6a2b8c10",
+                  "abbreviation": "EXAMPLE-ORG",
+                  "name": "Example Research Institute",
+                  "description": "An example research institute.",
+                  "website": "https://www.example.org",
+                  "rorId": "02skbsp27",
+                  "sameAs": [
+                    "https://www.wikidata.org/wiki/Q42"
+                  ],
+                  "isMember": true
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "The id of the provider (a UUID)."
+                    },
+                    "abbreviation": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Plain text."
+                    },
+                    "website": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "rorId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The bare ROR id, for example `02skbsp27`."
+                    },
+                    "sameAs": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "isMember": {
+                      "type": "boolean",
+                      "description": "Whether the owner of the token is an approved member of the provider (a manager is a member)."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "abbreviation",
+                    "name",
+                    "description",
+                    "website",
+                    "rorId",
+                    "sameAs",
+                    "isMember"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such provider."
+          },
+          "422": {
+            "description": "The input is not valid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "registry.organisations.v1.read",
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/providers": {
+      "get": {
+        "permission": "registry.organisations.v1.read",
+        "audit": true,
+        "summary": "List the providers",
+        "description": "All providers, or with `is_member` the ones the owner of the token is an approved member of (`true`) or all the others (`false`). Sorted by abbreviation without case, then by id; pages count from 0 and `pageSize` is at most 100 (default 100). `totalCount` is the size of the filtered set. The contact point of a provider is never part of this API.\n\nNeeds the scope `registry.organisations.v1.read`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,9}$",
+              "default": 0,
+              "description": "Page number, counted from 0."
+            },
+            "required": false,
+            "description": "Page number, counted from 0.",
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,9}$",
+              "default": 100,
+              "description": "Items per page, 1 to 100."
+            },
+            "required": false,
+            "description": "Items per page, 1 to 100.",
+            "name": "pageSize",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ],
+              "description": "`true`: the providers the token owner is an approved member of. `false`: all the others. Absent: all providers."
+            },
+            "required": false,
+            "description": "`true`: the providers the token owner is an approved member of. `false`: all the others. Absent: all providers.",
+            "name": "is_member",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of providers.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "metadata": {
+                    "currentPage": 0,
+                    "pageSize": 100,
+                    "totalCount": 1,
+                    "totalPages": 1
+                  },
+                  "result": [
+                    {
+                      "id": "0198f3a2-7c1e-7b52-9d3a-4e1f6a2b8c10",
+                      "abbreviation": "EXAMPLE-ORG",
+                      "name": "Example Research Institute",
+                      "description": "An example research institute.",
+                      "website": "https://www.example.org",
+                      "rorId": "02skbsp27",
+                      "sameAs": [
+                        "https://www.wikidata.org/wiki/Q42"
+                      ],
+                      "isMember": true
+                    }
+                  ]
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "metadata": {
+                      "type": "object",
+                      "properties": {
+                        "currentPage": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "pageSize": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "totalCount": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "totalPages": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "currentPage",
+                        "pageSize",
+                        "totalCount",
+                        "totalPages"
+                      ]
+                    },
+                    "result": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "The id of the provider (a UUID)."
+                          },
+                          "abbreviation": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "Plain text."
+                          },
+                          "website": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "rorId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "The bare ROR id, for example `02skbsp27`."
+                          },
+                          "sameAs": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "isMember": {
+                            "type": "boolean",
+                            "description": "Whether the owner of the token is an approved member of the provider (a manager is a member)."
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "abbreviation",
+                          "name",
+                          "description",
+                          "website",
+                          "rorId",
+                          "sameAs",
+                          "isMember"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "metadata",
+                    "result"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The input is not valid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "registry.organisations.v1.read",
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/services": {
+      "get": {
+        "permission": "registry.services.v1.read",
+        "audit": true,
+        "summary": "List the services",
+        "description": "The services, each once, whatever the number of its consortia (`[]` for none). A service that is not public is listed too, with `public: false`. Filters are combined with AND; a comma-separated list inside one filter is OR, compared without case (at most 50 values); a filter may also be repeated (`provider=A&provider=B`), and then each occurrence is one value as it is, so an abbreviation with a comma is given that way. An abbreviation that names no service or provider, a stage or licence that names nothing and a category that is no KPI set name is 422. Sorted by abbreviation without case, then by id; pages count from 0 and `pageSize` is at most 100 (default 100). `totalCount` is the size of the filtered set. The contact point of a service is never part of this API.\n\nNeeds the scope `registry.services.v1.read`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,9}$",
+              "default": 0,
+              "description": "Page number, counted from 0."
+            },
+            "required": false,
+            "description": "Page number, counted from 0.",
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,9}$",
+              "default": 100,
+              "description": "Items per page, 1 to 100."
+            },
+            "required": false,
+            "description": "Items per page, 1 to 100.",
+            "name": "pageSize",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 3250
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 65
+                  },
+                  "minItems": 1,
+                  "maxItems": 50
+                }
+              ],
+              "description": "Abbreviations of services, comma-separated or repeated."
+            },
+            "required": false,
+            "description": "Abbreviations of services, comma-separated or repeated.",
+            "name": "service",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 3250
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 65
+                  },
+                  "minItems": 1,
+                  "maxItems": 50
+                }
+              ],
+              "description": "Abbreviations of providers, comma-separated or repeated: the services they provide."
+            },
+            "required": false,
+            "description": "Abbreviations of providers, comma-separated or repeated: the services they provide.",
+            "name": "provider",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 3250
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 65
+                  },
+                  "minItems": 1,
+                  "maxItems": 50
+                }
+              ],
+              "description": "Keys of the `stage` vocabulary, comma-separated or repeated."
+            },
+            "required": false,
+            "description": "Keys of the `stage` vocabulary, comma-separated or repeated.",
+            "name": "stage",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 3250
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 65
+                  },
+                  "minItems": 1,
+                  "maxItems": 50
+                }
+              ],
+              "description": "SPDX licence ids, comma-separated or repeated."
+            },
+            "required": false,
+            "description": "SPDX licence ids, comma-separated or repeated.",
+            "name": "license",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 3250
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 65
+                  },
+                  "minItems": 1,
+                  "maxItems": 50
+                }
+              ],
+              "description": "Names of KPI sets, comma-separated or repeated: the services that use one of them."
+            },
+            "required": false,
+            "description": "Names of KPI sets, comma-separated or repeated: the services that use one of them.",
+            "name": "category",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of services.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "metadata": {
+                    "currentPage": 0,
+                    "pageSize": 100,
+                    "totalCount": 1,
+                    "totalPages": 1
+                  },
+                  "result": [
+                    {
+                      "id": "0198f3a5-1d44-7e08-a6b1-93c2d0f47e55",
+                      "abbreviation": "EXAMPLE-SVC",
+                      "name": "Example Data Portal",
+                      "stage": "PROD",
+                      "license": "Apache-2.0",
+                      "public": false,
+                      "provider": "EXAMPLE-ORG",
+                      "providerId": "0198f3a2-7c1e-7b52-9d3a-4e1f6a2b8c10",
+                      "consortia": [
+                        "EXAMPLE-CONS-A",
+                        "EXAMPLE-CONS-B"
+                      ],
+                      "consortiaIds": [
+                        "0198f3a3-02b9-7a14-8c6d-5b7e1f9a3d20",
+                        "0198f3a3-5e87-7c90-b2f4-6a1d8e0c4b31"
+                      ],
+                      "category": "Data resources"
+                    }
+                  ]
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "metadata": {
+                      "type": "object",
+                      "properties": {
+                        "currentPage": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "pageSize": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "totalCount": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "totalPages": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "currentPage",
+                        "pageSize",
+                        "totalCount",
+                        "totalPages"
+                      ]
+                    },
+                    "result": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "The id of the service (a UUID)."
+                          },
+                          "abbreviation": {
+                            "type": "string",
+                            "description": "The current slug of the service."
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "stage": {
+                            "type": "string",
+                            "description": "The key of a term of the `stage` vocabulary."
+                          },
+                          "license": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "An SPDX licence id."
+                          },
+                          "public": {
+                            "type": "boolean",
+                            "description": "Whether anonymous readers may see the service on the public pages."
+                          },
+                          "provider": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "The abbreviation of the provider."
+                          },
+                          "providerId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "The id of the provider, as in `GET /providers`."
+                          },
+                          "consortia": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The abbreviations of the consortia, by name; `[]` for none."
+                          },
+                          "consortiaIds": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "The ids of the consortia, in the order of `consortia`."
+                          },
+                          "category": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "The name of the KPI set of the service (the legacy `category`); `null` for a service without one."
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "abbreviation",
+                          "name",
+                          "stage",
+                          "license",
+                          "public",
+                          "provider",
+                          "providerId",
+                          "consortia",
+                          "consortiaIds",
+                          "category"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "metadata",
+                    "result"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The input is not valid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "registry.services.v1.read",
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/services/{id}": {
+      "get": {
+        "permission": "registry.services.v1.read",
+        "audit": true,
+        "summary": "Get one service",
+        "description": "One service by id: the fields of the list and the description, the address and the `sameAs` links. A service that is not public is returned too, with `public: false`. The contact point is never part of this API.\n\nNeeds the scope `registry.services.v1.read`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The id of the service."
+            },
+            "required": true,
+            "description": "The id of the service.",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The service.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "id": "0198f3a5-1d44-7e08-a6b1-93c2d0f47e55",
+                  "abbreviation": "EXAMPLE-SVC",
+                  "name": "Example Data Portal",
+                  "stage": "PROD",
+                  "license": "Apache-2.0",
+                  "public": false,
+                  "provider": "EXAMPLE-ORG",
+                  "providerId": "0198f3a2-7c1e-7b52-9d3a-4e1f6a2b8c10",
+                  "consortia": [
+                    "EXAMPLE-CONS-A",
+                    "EXAMPLE-CONS-B"
+                  ],
+                  "consortiaIds": [
+                    "0198f3a3-02b9-7a14-8c6d-5b7e1f9a3d20",
+                    "0198f3a3-5e87-7c90-b2f4-6a1d8e0c4b31"
+                  ],
+                  "category": "Data resources",
+                  "description": "A portal for example data.",
+                  "url": "https://portal.example.org",
+                  "sameAs": []
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "The id of the service (a UUID)."
+                    },
+                    "abbreviation": {
+                      "type": "string",
+                      "description": "The current slug of the service."
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "stage": {
+                      "type": "string",
+                      "description": "The key of a term of the `stage` vocabulary."
+                    },
+                    "license": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "An SPDX licence id."
+                    },
+                    "public": {
+                      "type": "boolean",
+                      "description": "Whether anonymous readers may see the service on the public pages."
+                    },
+                    "provider": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The abbreviation of the provider."
+                    },
+                    "providerId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The id of the provider, as in `GET /providers`."
+                    },
+                    "consortia": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The abbreviations of the consortia, by name; `[]` for none."
+                    },
+                    "consortiaIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "The ids of the consortia, in the order of `consortia`."
+                    },
+                    "category": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "The name of the KPI set of the service (the legacy `category`); `null` for a service without one."
+                    },
+                    "description": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Plain text."
+                    },
+                    "url": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "sameAs": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "abbreviation",
+                    "name",
+                    "stage",
+                    "license",
+                    "public",
+                    "provider",
+                    "providerId",
+                    "consortia",
+                    "consortiaIds",
+                    "category",
+                    "description",
+                    "url",
+                    "sameAs"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such service."
+          },
+          "422": {
+            "description": "The input is not valid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "registry.services.v1.read",
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/services/{id}/schema-org": {
+      "get": {
+        "permission": "registry.services.v1.read",
+        "audit": true,
+        "summary": "Get one service as Schema.org",
+        "description": "The service as a Schema.org `Service` (JSON-LD), built as the instance builds it for its own pages: the same properties, no contact point and no stage. A service that is not public is returned too.\n\nNeeds the scope `registry.services.v1.read`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "The id of the service."
+            },
+            "required": true,
+            "description": "The id of the service.",
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The Schema.org profile.",
+            "content": {
+              "application/ld+json": {
+                "example": {
+                  "@context": "https://schema.org",
+                  "@type": "Service",
+                  "@id": "https://registry.example.org/services/0198f3a5-1d44-7e08-a6b1-93c2d0f47e55",
+                  "name": "Example Data Portal",
+                  "alternateName": "EXAMPLE-SVC",
+                  "url": "https://portal.example.org"
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "@context": {
+                      "type": "string",
+                      "enum": [
+                        "https://schema.org"
+                      ]
+                    },
+                    "@type": {
+                      "type": "string",
+                      "enum": [
+                        "Service"
+                      ]
+                    },
+                    "@id": {
+                      "type": "string",
+                      "description": "The absolute URL of the service by id; stable across a rename of the slug."
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "alternateName": {
+                      "type": "string",
+                      "description": "The slug."
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "url": {
+                      "type": "string",
+                      "description": "The service's own address."
+                    },
+                    "sameAs": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "logo": {
+                      "type": "object",
+                      "properties": {
+                        "@type": {
+                          "type": "string",
+                          "enum": [
+                            "ImageObject"
+                          ]
+                        },
+                        "url": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "@type",
+                        "url"
+                      ]
+                    },
+                    "license": {
+                      "type": "string",
+                      "description": "The SPDX licence page, for an id the list knows."
+                    },
+                    "provider": {
+                      "type": "object",
+                      "properties": {
+                        "@type": {
+                          "type": "string"
+                        },
+                        "@id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "@type",
+                        "@id",
+                        "name",
+                        "url"
+                      ]
+                    },
+                    "brand": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "@type": {
+                            "type": "string"
+                          },
+                          "@id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "@type",
+                          "@id",
+                          "name",
+                          "url"
+                        ]
+                      },
+                      "description": "The consortia."
+                    },
+                    "serviceType": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    "category": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    "audience": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    "areaServed": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    "termsOfService": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    "slogan": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    },
+                    "serviceOutput": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "@context",
+                    "@type",
+                    "@id",
+                    "name",
+                    "alternateName"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such service."
+          },
+          "422": {
+            "description": "The input is not valid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "registry.services.v1.read",
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/categories": {
+      "get": {
+        "permission": "kpi.framework.v1.read",
+        "audit": true,
+        "summary": "List the KPI sets",
+        "description": "The KPI sets (the legacy \"categories\"), each once. Sorted by name without case, then by id; pages count from 0 and `pageSize` is at most 100 (default 100). `totalCount` is the number of sets.\n\nNeeds the scope `kpi.framework.v1.read`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,9}$",
+              "default": 0,
+              "description": "Page number, counted from 0."
+            },
+            "required": false,
+            "description": "Page number, counted from 0.",
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,9}$",
+              "default": 100,
+              "description": "Items per page, 1 to 100."
+            },
+            "required": false,
+            "description": "Items per page, 1 to 100.",
+            "name": "pageSize",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of KPI sets.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "metadata": {
+                    "currentPage": 0,
+                    "pageSize": 100,
+                    "totalCount": 1,
+                    "totalPages": 1
+                  },
+                  "result": [
+                    {
+                      "name": "Data resources",
+                      "id": "0198f3a8-5b21-7d40-9c1e-2a7f6b3d9e10",
+                      "iri": "https://registry.example.org/kpi/set/data-resources",
+                      "description": "Services that offer data to researchers.",
+                      "rimoCategory": "http://w3id.org/RIMO#DataResource",
+                      "indicators": 12
+                    }
+                  ]
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "metadata": {
+                      "type": "object",
+                      "properties": {
+                        "currentPage": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "pageSize": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "totalCount": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "totalPages": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "currentPage",
+                        "pageSize",
+                        "totalCount",
+                        "totalPages"
+                      ]
+                    },
+                    "result": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "description": "The name of the KPI set (the legacy category)."
+                          },
+                          "id": {
+                            "type": "string",
+                            "description": "The id of the KPI set (a UUID)."
+                          },
+                          "iri": {
+                            "type": "string",
+                            "description": "The identifier of the set. It identifies; it does not dereference."
+                          },
+                          "description": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "Plain text."
+                          },
+                          "rimoCategory": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "The IRI of the RIMO service category the set maps to, or `null`."
+                          },
+                          "indicators": {
+                            "type": "integer",
+                            "description": "How many indicators the set has."
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "id",
+                          "iri",
+                          "description",
+                          "rimoCategory",
+                          "indicators"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "metadata",
+                    "result"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The input is not valid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "kpi.framework.v1.read",
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/indicators": {
+      "get": {
+        "permission": "kpi.framework.v1.read",
+        "audit": true,
+        "summary": "List the indicators",
+        "description": "The indicators. `category` (the name of a KPI set, without case) keeps the indicators of that set and gives their necessity in it. `service` (the abbreviation of a service, without case) marks the indicators of its effective KPI set with `selected: true` and, without `category`, gives their necessity there; it does not remove the others. A `category` that names no set and a `service` that names no service is 422. Sorted by name without case, then by id; pages count from 0 and `pageSize` is at most 100 (default 100). `totalCount` is the size of the filtered set.\n\nNeeds the scope `kpi.framework.v1.read`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,9}$",
+              "default": 0,
+              "description": "Page number, counted from 0."
+            },
+            "required": false,
+            "description": "Page number, counted from 0.",
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,9}$",
+              "default": 100,
+              "description": "Items per page, 1 to 100."
+            },
+            "required": false,
+            "description": "Items per page, 1 to 100.",
+            "name": "pageSize",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "description": "The name of a KPI set."
+            },
+            "required": false,
+            "description": "The name of a KPI set.",
+            "name": "category",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "description": "The abbreviation of a service."
+            },
+            "required": false,
+            "description": "The abbreviation of a service.",
+            "name": "service",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of indicators.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "metadata": {
+                    "currentPage": 0,
+                    "pageSize": 100,
+                    "totalCount": 1,
+                    "totalPages": 1
+                  },
+                  "result": [
+                    {
+                      "name": "Page views",
+                      "description": "How often the pages of the service were opened.",
+                      "type": "number",
+                      "thematicCategory": "Usage",
+                      "selected": true,
+                      "necessity": "mandatory",
+                      "id": "0198f3a8-9e03-7a52-b4c7-81d05f2e6a47",
+                      "iri": "https://registry.example.org/kpi/indicator/page-views",
+                      "example": "12 450 page views in March",
+                      "valueType": "integer",
+                      "qualitative": false,
+                      "unit": {
+                        "key": "count",
+                        "symbol": null,
+                        "iri": "http://purl.obolibrary.org/obo/UO_0000189"
+                      },
+                      "min": 0,
+                      "max": null,
+                      "measuredBy": [
+                        "web-analytics"
+                      ],
+                      "canBeAutomatedBy": []
+                    }
+                  ]
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "metadata": {
+                      "type": "object",
+                      "properties": {
+                        "currentPage": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "pageSize": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "totalCount": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "totalPages": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "currentPage",
+                        "pageSize",
+                        "totalCount",
+                        "totalPages"
+                      ]
+                    },
+                    "result": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "Plain text."
+                          },
+                          "type": {
+                            "type": "string",
+                            "description": "The legacy name of the value type: `number` for an integer, else the key of `valueType`."
+                          },
+                          "thematicCategory": {
+                            "type": "string",
+                            "description": "A term of the vocabulary `thematic-category` (Bibliographic, Usage, ...)."
+                          },
+                          "selected": {
+                            "type": "boolean",
+                            "description": "Whether the indicator is in the effective KPI set of the service asked for with `service`; always `false` without one."
+                          },
+                          "necessity": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "A term of the vocabulary `necessity`: the necessity in the set asked for with `category`, else in the effective KPI set of the service asked for with `service`, else `null`."
+                          },
+                          "id": {
+                            "type": "string",
+                            "description": "The id of the indicator (a UUID)."
+                          },
+                          "iri": {
+                            "type": "string",
+                            "description": "The identifier of the indicator. It identifies; it does not dereference."
+                          },
+                          "example": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "valueType": {
+                            "type": "string",
+                            "description": "A key of the registry `kpi.valueType`."
+                          },
+                          "qualitative": {
+                            "type": "boolean"
+                          },
+                          "unit": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "key": {
+                                "type": "string"
+                              },
+                              "symbol": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "iri": {
+                                "type": "string",
+                                "description": "The Units Ontology IRI of a seeded unit, else an IRI minted here."
+                              }
+                            },
+                            "required": [
+                              "key",
+                              "symbol",
+                              "iri"
+                            ]
+                          },
+                          "min": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "max": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "measuredBy": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Terms of the vocabulary `kpi.measured-by`."
+                          },
+                          "canBeAutomatedBy": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            },
+                            "description": "Terms of the vocabulary `kpi.automation-tool`."
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "description",
+                          "type",
+                          "thematicCategory",
+                          "selected",
+                          "necessity",
+                          "id",
+                          "iri",
+                          "example",
+                          "valueType",
+                          "qualitative",
+                          "unit",
+                          "min",
+                          "max",
+                          "measuredBy",
+                          "canBeAutomatedBy"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "metadata",
+                    "result"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The input is not valid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "kpi.framework.v1.read",
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/kpi/rimo.ttl": {
+      "get": {
+        "permission": "kpi.framework.v1.read",
+        "audit": true,
+        "summary": "Read the indicators and KPI sets as RDF (Turtle)",
+        "description": "The indicators and KPI sets as RDF (Turtle) following RIMO 0.2.0: each indicator is a `rimo:KPI` with its name, description, example, `rimo:isQualitativeIndicator`, one `rimo:KPIValue` node that carries the unit, `rimo:measuredBy` and `rimo:canBeAutomatedBy`, and `rimo:mandatoryFor`, `rimo:recommendedFor` or `rimo:appliedTo` pointing to the KPI set (a RIMO service category when the set maps to one). Definitions only: no measurement and no service. The identifiers identify; they are not addresses of pages. `Cache-Control: private, no-cache`. The same document without a token is `GET /catalog/kpi/rimo.ttl` and `/catalog/kpi/rimo.jsonld` of the internal surface.\n\nNeeds the scope `kpi.framework.v1.read`.",
+        "responses": {
+          "200": {
+            "description": "The model as Turtle.",
+            "content": {
+              "text/turtle": {
+                "schema": {
+                  "type": "string",
+                  "description": "Turtle (`text/turtle`), UTF-8."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The input is not valid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "kpi.framework.v1.read",
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/kpi/rimo.jsonld": {
+      "get": {
+        "permission": "kpi.framework.v1.read",
+        "audit": true,
+        "summary": "Read the indicators and KPI sets as RDF (JSON-LD)",
+        "description": "The indicators and KPI sets as RDF (JSON-LD) following RIMO 0.2.0: each indicator is a `rimo:KPI` with its name, description, example, `rimo:isQualitativeIndicator`, one `rimo:KPIValue` node that carries the unit, `rimo:measuredBy` and `rimo:canBeAutomatedBy`, and `rimo:mandatoryFor`, `rimo:recommendedFor` or `rimo:appliedTo` pointing to the KPI set (a RIMO service category when the set maps to one). Definitions only: no measurement and no service. The identifiers identify; they are not addresses of pages. `Cache-Control: private, no-cache`. The same document without a token is `GET /catalog/kpi/rimo.ttl` and `/catalog/kpi/rimo.jsonld` of the internal surface.\n\nNeeds the scope `kpi.framework.v1.read`.",
+        "responses": {
+          "200": {
+            "description": "The model as JSON-LD.",
+            "content": {
+              "application/ld+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "@context": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "description": "The prefixes of the document."
+                    },
+                    "@graph": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": {}
+                      },
+                      "description": "The nodes, in a fixed order."
+                    }
+                  },
+                  "required": [
+                    "@context",
+                    "@graph"
+                  ],
+                  "description": "JSON-LD (`application/ld+json`), UTF-8: a flat `@graph` and the `@context` of its prefixes."
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The input is not valid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "kpi.framework.v1.read",
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/measurements": {
+      "get": {
+        "permission": "kpi.ingestion.v1.read",
+        "audit": true,
+        "summary": "List the measurements of a service",
+        "description": "The values reported for one service, one row per indicator and month. `service` is required (the id or the abbreviation of a service; a request for every service is an export, not this list). `indicators` keeps the named indicators (names without case, or ids), `start` and `stop` keep the months from and up to the given one (`YYYY-MM` or `YYYY-MM-DD`; any day of a month means that month). An unknown service or indicator, a bad `start` or `stop`, an unknown parameter and a `start` after `stop` are 422 naming the parameter. Sorted by month, then by indicator name without case, then by id, so the order holds across pages; pages count from 0 and `pageSize` is at most 100 (default 100). `totalCount` is the size of the filtered set. A value of an indicator the service no longer reports is still listed. The list is `result`, not the legacy `data`.\n\nNeeds the scope `kpi.ingestion.v1.read`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,9}$",
+              "default": 0,
+              "description": "Page number, counted from 0."
+            },
+            "required": false,
+            "description": "Page number, counted from 0.",
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,9}$",
+              "default": 100,
+              "description": "Items per page, 1 to 100."
+            },
+            "required": false,
+            "description": "Items per page, 1 to 100.",
+            "name": "pageSize",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "description": "Required. The id or the abbreviation of a service."
+            },
+            "required": true,
+            "description": "Required. The id or the abbreviation of a service.",
+            "name": "service",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 10050,
+              "description": "Indicators of the service, comma-separated: each is the name of the indicator (without case) or its id. A name that contains a comma is given by id."
+            },
+            "required": false,
+            "description": "Indicators of the service, comma-separated: each is the name of the indicator (without case) or its id. A name that contains a comma is given by id.",
+            "name": "indicators",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32,
+              "description": "From this month on: `YYYY-MM` or `YYYY-MM-DD`."
+            },
+            "required": false,
+            "description": "From this month on: `YYYY-MM` or `YYYY-MM-DD`.",
+            "name": "start",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 32,
+              "description": "Up to this month: `YYYY-MM` or `YYYY-MM-DD`."
+            },
+            "required": false,
+            "description": "Up to this month: `YYYY-MM` or `YYYY-MM-DD`.",
+            "name": "stop",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of measurements.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "metadata": {
+                    "currentPage": 0,
+                    "pageSize": 100,
+                    "totalCount": 1,
+                    "totalPages": 1
+                  },
+                  "result": [
+                    {
+                      "kpi": "Page views",
+                      "value": "12450",
+                      "date": "2026-03-31",
+                      "id": "0198f3b1-4c07-7e19-8d52-6a0f93c1b7e4",
+                      "indicatorId": "0198f3a8-9e03-7a52-b4c7-81d05f2e6a47",
+                      "iri": "https://registry.example.org/kpi/indicator/page-views",
+                      "service": "EXAMPLE-SVC",
+                      "period": "2026-03-31",
+                      "valueNumber": 12450
+                    }
+                  ]
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "metadata": {
+                      "type": "object",
+                      "properties": {
+                        "currentPage": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "pageSize": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "totalCount": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "totalPages": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "currentPage",
+                        "pageSize",
+                        "totalCount",
+                        "totalPages"
+                      ]
+                    },
+                    "result": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kpi": {
+                            "type": "string",
+                            "description": "The name of the indicator (the legacy field)."
+                          },
+                          "value": {
+                            "type": "string",
+                            "description": "The value as text, as the legacy API returned it: what the value type of the indicator formats (a duration as `HH-MM-SS`, a number as a decimal, text as written). `valueNumber` has the number."
+                          },
+                          "date": {
+                            "type": "string",
+                            "description": "The last day of the month the value belongs to, `YYYY-MM-DD` (the legacy field)."
+                          },
+                          "id": {
+                            "type": "string",
+                            "description": "The id of the measurement (a UUID)."
+                          },
+                          "indicatorId": {
+                            "type": "string",
+                            "description": "The id of the indicator (a UUID), as in `GET /indicators`."
+                          },
+                          "iri": {
+                            "type": "string",
+                            "description": "The identifier of the indicator. It identifies; it does not dereference."
+                          },
+                          "service": {
+                            "type": "string",
+                            "description": "The abbreviation of the service, as in `GET /services`."
+                          },
+                          "period": {
+                            "type": "string",
+                            "description": "The same day as `date`."
+                          },
+                          "valueNumber": {
+                            "type": [
+                              "number",
+                              "null"
+                            ],
+                            "description": "The value as a number for a numeric type (a duration in seconds), else `null`."
+                          }
+                        },
+                        "required": [
+                          "kpi",
+                          "value",
+                          "date",
+                          "id",
+                          "indicatorId",
+                          "iri",
+                          "service",
+                          "period",
+                          "valueNumber"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "metadata",
+                    "result"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The input is not valid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "kpi.ingestion.v1.read",
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      },
+      "post": {
+        "permission": "kpi.ingestion.v1.write",
+        "audit": true,
+        "maxBodyBytes": 3145728,
+        "summary": "Record the measurements of a service",
+        "description": "Upserts a batch of 1 to 500 values for one service: a month that already has a value for that indicator is updated, never duplicated. The batch is all or nothing: one bad item is a 422 that names every bad path (`[3].kpi`, `[3].value`, `[3].date`) and nothing is stored. Only the KPIs the service has (its KPI set and its extra indicators) are accepted, a value must fit the type and the bounds of its indicator, a month after the current one is refused, and the same indicator and month twice in one batch is refused. `service` is the id or the abbreviation of a service; an unknown one is 422 naming `service`. The token needs the scope `kpi.ingestion.v1.write` (this route; a token that names it is taken to name the permission the service checks, `kpi.ingestion.measurement.submit`, as well), and its owner must be allowed to submit for that service (an approved member of its provider, or an Admin): else 403. A body over 3 MiB is 413. Structural errors of the JSON (a missing field, a wrong type) are named by their position, `0.kpi`.\n\nNeeds the scope `kpi.ingestion.v1.write`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "description": "Required. The id or the abbreviation of a service."
+            },
+            "required": true,
+            "description": "Required. The id or the abbreviation of a service.",
+            "name": "service",
+            "in": "query"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "example": [
+                {
+                  "kpi": "Page views",
+                  "value": 12450,
+                  "date": "2026-03"
+                },
+                {
+                  "kpi": "Uptime",
+                  "value": "720-00-00",
+                  "date": "2026-03-31"
+                }
+              ],
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kpi": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 200,
+                      "description": "The name of an indicator of the service (without case), or its id."
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 4000
+                        },
+                        {
+                          "type": "number"
+                        }
+                      ],
+                      "description": "What the value type of the indicator accepts: a number, or text (a duration as `HH-MM-SS`, a percentage as a number from 0 to 100)."
+                    },
+                    "date": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 32,
+                      "description": "The month: `YYYY-MM`, or any day `YYYY-MM-DD` of it. It is stored as the last day of the month. Not after the current month."
+                    }
+                  },
+                  "required": [
+                    "kpi",
+                    "value",
+                    "date"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1,
+                "maxItems": 500
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The batch was recorded.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "inserted": 1,
+                  "updated": 1,
+                  "unchanged": 0
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "inserted": {
+                      "type": "integer",
+                      "description": "Values stored for a month that had none."
+                    },
+                    "updated": {
+                      "type": "integer",
+                      "description": "Values that replaced a different one."
+                    },
+                    "unchanged": {
+                      "type": "integer",
+                      "description": "Values that were the same as the stored one: not written."
+                    }
+                  },
+                  "required": [
+                    "inserted",
+                    "updated",
+                    "unchanged"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not allowed.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "An indicator was deleted while the batch was written; nothing was recorded, try again."
+          },
+          "413": {
+            "description": "The body is larger than 3 MiB."
+          },
+          "422": {
+            "description": "The input is not valid.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-permission": "kpi.ingestion.v1.write",
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyHeader": []
+          }
+        ]
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "public": true,
+        "publicReason": "The description of the public API (routes, schemas, permission names) is documentation: it is committed to the repository and shown on the public page /docs, and holds no record.",
+        "summary": "The OpenAPI description of this API",
+        "description": "The OpenAPI 3.1 document of the public API (v1) of this instance, built from the routes that are loaded. The server URL is the address this request came to.",
+        "responses": {
+          "200": {
+            "description": "The OpenAPI document.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-public": true
+      }
+    }
+  },
+  "webhooks": {}
+}
