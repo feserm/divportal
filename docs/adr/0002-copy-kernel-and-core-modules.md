@@ -129,7 +129,7 @@ Grouped by area. The commits on `feature/m0-bootstrap` hold the details.
 
 ### ADR numbers in copied code
 
-Copied code and the module READMEs cite Scorpion's ADRs by bare number (`ADR-0015`, `ADR 0027`). They were left as they are, so that copied files stay close to Scorpion and fixes port cleanly. In DivPortal, **a bare ADR number in copied code means Scorpion's ADR**. DivPortal's own ADRs are cited as `DivPortal ADR-NNNN`, here and in new code. Links in READMEs that pointed into Scorpion's `docs/` now point at the pinned commit.
+Copied code and the module READMEs cite Scorpion's ADRs by bare number (`ADR-0015`, `ADR 0027`). They were left as they are, so that copied files stay close to Scorpion and fixes port cleanly. In DivPortal, **a bare ADR number in copied code means Scorpion's ADR**. DivPortal's own ADRs are cited as `DivPortal ADR-NNNN`, here and in new code. Links in READMEs that pointed into Scorpion's `docs/` now point at the pinned commit. The same goes for a path under `docs/` that a copied code comment names and that DivPortal does not have (`docs/architecture.md`, `docs/ui-style-guide.md`, `docs/security/authentication.md`, …): it means Scorpion's document at the pinned commit.
 
 ### Porting fixes from Scorpion
 
