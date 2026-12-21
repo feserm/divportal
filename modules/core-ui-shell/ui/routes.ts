@@ -17,6 +17,8 @@ export const ADMIN_ROUTES: RouteEntry[] = [
   // Reading terms is self-service (forms need them); this page is for changing them.
   { path: '/admin/settings/vocabularies', permission: 'core.settings.vocabulary.write' },
   { path: '/admin/settings/:module', permission: 'core.settings.read' },
+  // The state of every module and the operator's switch (DivPortal ADR-0003).
+  { path: '/admin/modules', permission: 'core.settings.read' },
 ];
 
 export const SHELL_ROUTES: RouteEntry[] = [
@@ -84,6 +86,15 @@ export const SHELL_NAV: NavEntry[] = [
     icon: 'cog',
     section: 'admin',
     order: 40,
+    permission: 'core.settings.read',
+  },
+  {
+    id: 'admin.modules',
+    label: 'nav.admin.modules',
+    path: '/admin/modules',
+    icon: 'cog',
+    section: 'admin',
+    order: 45,
     permission: 'core.settings.read',
   },
 ];

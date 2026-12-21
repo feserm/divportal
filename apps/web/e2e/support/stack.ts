@@ -29,6 +29,11 @@ export interface StackSpec {
   admin?: boolean;
   /** The spec files of the project (default: every spec except those that need a fresh install). */
   testMatch?: string;
+  /**
+   * `true`: the API starts from `apps/server/src/testing/e2e-gating-server.ts`, which adds the fixture modules of
+   * capability gating and a static capability source (DivPortal ADR-0003). Only the gating spec runs on it.
+   */
+  gating?: boolean;
 }
 
 export interface Stack extends StackSpec {
@@ -48,10 +53,14 @@ export const SPECS: StackSpec[] = [
   { name: 'nested', basePath: '/a/b', webPort: 4174, apiPort: 4184 },
   // A fresh install, with no administrator: only the bootstrap journey runs on it.
   { name: 'fresh-root', basePath: '/', webPort: 4175, apiPort: 4185, admin: false },
+  // The full profile plus the fixture modules of capability gating: only the gating spec runs on it.
+  { name: 'gating', basePath: '/', webPort: 4176, apiPort: 4186, gating: true },
 ];
 
 /** The spec that needs a fresh install; every other spec runs on the stacks that have an administrator. */
 export const FRESH_SPEC = 'bootstrap.spec.ts';
+/** The spec that needs the fixture modules of capability gating; it runs on the stack `gating` only. */
+export const GATING_SPEC = 'module-gating.spec.ts';
 
 const prefix = (basePath: string) => (basePath === '/' ? '' : basePath);
 
@@ -159,7 +168,13 @@ export async function startStack(spec: StackSpec, database: StartedPostgres): Pr
     }
     children.push(child);
   };
-  start('api', ['apps/server/src/cli.ts', 'start'], { PORT: String(spec.apiPort) });
+  start(
+    'api',
+    [
+      spec.gating ? 'apps/server/src/testing/e2e-gating-server.ts' : 'apps/server/src/cli.ts',
+    ].concat(spec.gating ? [] : ['start']),
+    { PORT: String(spec.apiPort) },
+  );
   start('web', ['apps/web/src/front/main.ts'], {
     PORT: String(spec.webPort),
     API_ORIGIN: `http://127.0.0.1:${spec.apiPort}`,

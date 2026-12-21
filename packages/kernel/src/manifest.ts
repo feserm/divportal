@@ -1,4 +1,5 @@
 import type { AnyHandler, AppRoute } from '@divportal/contracts';
+import { brapiCallSchema, callKey, formatCall, type BrapiCall } from '@divportal/contracts/brapi';
 import { z } from 'zod';
 import { KernelStartupError } from './errors.ts';
 import type { ModuleContext, ModuleServices } from './context.ts';
@@ -122,6 +123,16 @@ export interface RouteRegistrar {
   service<T = unknown>(): T;
 }
 
+/**
+ * The BrAPI calls a module needs, spelled as `/serverinfo` spells them (DivPortal ADR-0003). A missing
+ * required call makes the module unavailable; a missing optional call hides only the registry entries
+ * (widgets) that name it in their own `brapi` field.
+ */
+export interface BrapiRequirements {
+  requires?: readonly BrapiCall[];
+  optional?: readonly BrapiCall[];
+}
+
 export interface ModuleManifest<Services = unknown, C = ModuleContext> {
   /** Dotted id. The package name is `@divportal/<id with dots as dashes>`. */
   id: string;
@@ -140,6 +151,8 @@ export interface ModuleManifest<Services = unknown, C = ModuleContext> {
   env?: Record<string, EnvDef>;
   /** Permission ids, each starting with `<id>.`. */
   permissions?: Record<string, PermissionDef>;
+  /** The BrAPI calls the module needs (DivPortal ADR-0003). Code may use only calls declared here. */
+  brapi?: BrapiRequirements;
   /** Validates the module's settings JSON. */
   settings?: z.ZodType;
   /** Drizzle tables (lazy import). */
@@ -196,6 +209,12 @@ const manifestSchema = z.strictObject({
       impliedBy: z.array(z.string().min(1)).min(1).optional(),
     }),
   ).optional(),
+  brapi: z
+    .strictObject({
+      requires: z.array(brapiCallSchema).optional(),
+      optional: z.array(brapiCallSchema).optional(),
+    })
+    .optional(),
   settings: zodType.optional(),
   schema: fn.optional(),
   migrations: z.union([z.string().min(1), z.instanceof(URL)]).optional(),
@@ -306,6 +325,51 @@ export function validateManifest(manifest: unknown, source: string): ModuleManif
       problems.push(`subscription "${name}" must be a versioned event name or "${SYSTEM_READY}"`);
     }
   }
+  problems.push(...brapiProblems(value));
   if (problems.length > 0) throw new KernelStartupError(`Invalid module "${value.id}":`, problems);
   return value;
+}
+
+/**
+ * The rules of `brapi` (DivPortal ADR-0003, section 7): no call twice in a list, none both required and
+ * optional, and a contribution that names calls in its own `brapi` field names only optional calls of
+ * its module. The last rule is generic, so any registry may let its entries declare optional calls.
+ */
+function brapiProblems(manifest: ModuleManifest): string[] {
+  const problems: string[] = [];
+  const requires = manifest.brapi?.requires ?? [];
+  const optional = manifest.brapi?.optional ?? [];
+  for (const [list, name] of [
+    [requires, 'requires'],
+    [optional, 'optional'],
+  ] as const) {
+    const keys = list.map(callKey);
+    for (const [index, key] of keys.entries()) {
+      if (keys.indexOf(key) !== index) problems.push(`brapi.${name}: "${key}" is listed twice`);
+    }
+  }
+  const required = new Set(requires.map(callKey));
+  for (const call of optional) {
+    if (required.has(callKey(call)))
+      problems.push(`brapi: "${formatCall(call)}" is both required and optional`);
+  }
+  const declared = new Set(optional.map(callKey));
+  for (const [registry, entries] of Object.entries(manifest.contributes ?? {})) {
+    entries.forEach((entry, index) => {
+      const calls = (entry as { brapi?: unknown } | null)?.brapi;
+      if (calls === undefined) return;
+      const parsed = z.array(brapiCallSchema).safeParse(calls);
+      if (!parsed.success) {
+        problems.push(`${registry} entry ${index}: brapi must be a list of calls`);
+        return;
+      }
+      for (const call of parsed.data) {
+        if (!declared.has(callKey(call)))
+          problems.push(
+            `${registry} entry ${index}: "${formatCall(call)}" is not in the module's brapi.optional`,
+          );
+      }
+    });
+  }
+  return problems;
 }

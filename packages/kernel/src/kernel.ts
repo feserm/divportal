@@ -5,7 +5,19 @@ import type { z } from 'zod';
 import { AUDIT_SINK_REGISTRY, noAuditSink, type AuditSink } from './audit.ts';
 import { anonymousOnly, AUTHENTICATOR_REGISTRY, type Authenticator } from './authn.ts';
 import { AUTHORIZER_REGISTRY, denyByDefault, type Authorizer } from './authz.ts';
+import {
+  CAPABILITY_SOURCE_REGISTRY,
+  createCapabilityRegistry,
+  type CapabilitiesApi,
+  type CapabilitySource,
+} from './capabilities.ts';
 import { buildComposition, KERNEL_OWNER, type Composition } from './composition.ts';
+import {
+  createModuleStates,
+  MODULE_SWITCH_REGISTRY,
+  type ModulesApi,
+  type ModuleSwitchStore,
+} from './module-state.ts';
 import type { Config } from './config.ts';
 import type { InstanceInfo, ModuleContext } from './context.ts';
 import { closePool, createDb, createPool, type Db } from './db.ts';
@@ -74,6 +86,8 @@ export interface KernelOptions {
   onJobRun?: (report: JobRunReport) => void;
   /** An existing pool to use (and not to close). Default: the kernel opens and owns one. */
   pool?: pg.Pool;
+  /** How long one process trusts the capability snapshot it read. Default 5 s; tests shorten it. */
+  capabilityCacheTtlMs?: number;
 }
 
 export interface RegisteredCommand {
@@ -118,6 +132,10 @@ export interface Kernel {
   settingsOf(moduleId: string): SettingsPort;
   /** Public service objects by module id, once `start()` has built them. */
   readonly services: ReadonlyMap<string, unknown>;
+  /** The BrAPI calls the server offers (DivPortal ADR-0003), as `ctx.capabilities`. */
+  readonly capabilities: CapabilitiesApi;
+  /** The state of every loaded module (DivPortal ADR-0003), as `ctx.modules`. The server's module gate asks it. */
+  readonly modules: ModulesApi;
   /** The CLI commands the modules contribute, known without touching the database. */
   readonly commands: readonly RegisteredCommand[];
   /**
@@ -237,6 +255,18 @@ export function createKernel(options: KernelOptions): Kernel {
       ),
     ),
   });
+  const sourceEntry = composition.registries.get(CAPABILITY_SOURCE_REGISTRY)!.entries[0];
+  const capabilities = createCapabilityRegistry({
+    source: () => sourceEntry?.value as CapabilitySource | undefined,
+    log: childLogger(log, { module: 'kernel' }),
+    ttlMs: options.capabilityCacheTtlMs,
+  });
+  const switchEntry = composition.registries.get(MODULE_SWITCH_REGISTRY)!.entries[0];
+  const modules = createModuleStates({
+    modules: profile.modules,
+    capabilities,
+    switches: () => switchEntry?.value as ModuleSwitchStore | undefined,
+  });
   const storeEntry = composition.registries.get(SETTINGS_STORE_REGISTRY)!.entries[0];
   const settingsStore = storeEntry ? (storeEntry.value as SettingsStore) : undefined;
   const allPermissions = Object.freeze(
@@ -289,6 +319,7 @@ export function createKernel(options: KernelOptions): Kernel {
       reachable: new Set([module.id, ...module.dependsOn, ...module.presentOptional]),
     })),
     contextFor: (id) => contextFor(moduleById.get(id)!),
+    stateOf: async (id) => (await modules.state(id)).state,
     onRun: options.onJobRun,
     ...options.jobs,
   });
@@ -324,18 +355,30 @@ export function createKernel(options: KernelOptions): Kernel {
       settings: settingsPortFor(module.id),
       settingsSchemas,
       routes: () => routes,
+      capabilities,
+      modules,
       registry(name) {
-        const registry = composition.registries.get(name);
-        if (!registry)
-          throw new KernelStartupError(`Unknown registry "${name}":`, [`no module declares it`]);
-        if (registry.owner !== KERNEL_OWNER && !reachable.has(registry.owner)) {
-          throw new KernelStartupError(`Module "${module.id}" cannot read registry "${name}":`, [
-            `it belongs to ${registry.owner}, which is not a dependency`,
-          ]);
-        }
-        return Object.freeze(registry.entries.map((entry) => entry.value));
+        return Object.freeze(readableRegistry(name).entries.map((entry) => entry.value));
+      },
+      registryEntries(name) {
+        return Object.freeze(
+          readableRegistry(name).entries.map((entry) =>
+            Object.freeze({ module: entry.module, value: entry.value }),
+          ),
+        );
       },
     };
+    function readableRegistry(name: string) {
+      const registry = composition.registries.get(name);
+      if (!registry)
+        throw new KernelStartupError(`Unknown registry "${name}":`, [`no module declares it`]);
+      if (registry.owner !== KERNEL_OWNER && !reachable.has(registry.owner)) {
+        throw new KernelStartupError(`Module "${module.id}" cannot read registry "${name}":`, [
+          `it belongs to ${registry.owner}, which is not a dependency`,
+        ]);
+      }
+      return registry;
+    }
     contexts.set(module.id, context);
     return context;
   }
@@ -458,6 +501,8 @@ export function createKernel(options: KernelOptions): Kernel {
     db,
     pool,
     services,
+    capabilities,
+    modules,
     migrate,
     pendingMigrations: () => pendingMigrations(pool, targets()),
     start,

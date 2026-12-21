@@ -79,6 +79,11 @@ const aboutSchema = z.object({
         displayName: z.string(),
         version: z.string().describe('The version of the module.'),
         kind: z.enum(['core', 'optional']),
+        state: z
+          .enum(['on', 'off', 'unavailable'])
+          .describe(
+            'The effective state: on, switched off by the operator, or unavailable (ADR-0003 of this product).',
+          ),
       }),
     )
     .describe('The modules of the profile, dependencies first.'),

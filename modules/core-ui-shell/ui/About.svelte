@@ -43,6 +43,7 @@
               <th scope="col">{t('about.module')}</th>
               <th scope="col">{t('about.id')}</th>
               <th scope="col">{t('about.moduleVersion')}</th>
+              <th scope="col">{t('about.state')}</th>
             </tr>
           </thead>
           <tbody>
@@ -51,6 +52,7 @@
                 <td>{module.displayName}</td>
                 <td><code class="num">{module.id}</code></td>
                 <td><code class="num">{module.version}</code></td>
+                <td data-testid={`about-state-${module.id}`}>{t(`about.state.${module.state}`)}</td>
               </tr>
             {/each}
           </tbody>

@@ -284,6 +284,7 @@ export function useIdentityApp(options: { shared?: boolean } = {}) {
           ? async () => limitsFromSettings(await kernel.settingsOf('core.settings').get())
           : undefined,
         corsOrigins: corsOriginsOf(kernel),
+        moduleGate: (id) => kernel.modules.isOn(id),
         probes: {
           readiness: () =>
             Promise.resolve({

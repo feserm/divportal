@@ -68,6 +68,8 @@ export const EVENT_DECISIONS: Readonly<Record<string, EventDecision>> = {
   // core.settings
   'settings.changed@1': log(true, userBy('actorId'), subjectOf('settings', 'module')),
   'settings.secret.changed@1': log(true, userBy('actorId'), subjectOf('secret', 'name')),
+  // DivPortal ADR-0003: the operator switched a module on or off.
+  'settings.module.switched@1': log(true, userBy('actorId'), subjectOf('module', 'module')),
   'settings.vocabulary.changed@1': log(false, userBy('actorId'), (payload): Subject => ({
     type: 'vocabulary',
     id: `${text(payload, 'vocabulary') ?? ''}/${text(payload, 'key') ?? ''}`,

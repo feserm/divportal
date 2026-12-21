@@ -36,9 +36,9 @@ app in its image; a profile without it runs the API alone.
 ## The About page
 
 `/about` (link "About", main section) tells a signed-in person which **profile** the instance was built for, the **DivPortal version** and the **modules** it
-runs, in two tables (core and optional) with each module's display name, id and version. It is the answer to "Which modules does my instance have?". The data is `ctx.instance`
+runs, in two tables (core and optional) with each module's display name, id, version and effective **state** (on, switched off, unavailable; DivPortal ADR-0003, from `ctx.modules`; the reasons are on the operator's page `/admin/modules`). It is the answer to "Which modules does my instance have?". The data is `ctx.instance`
 of the kernel (the profile, the product version read from the root `package.json`, and each manifest's `id`, `displayName` and `version`); the response has exactly
-`profile`, `version` and `modules`, and nothing about settings, the environment or dependencies. A visitor who is not signed in gets 401 from the route
+`profile`, `version` and `modules` (each with its `state`), and nothing about settings, the environment or dependencies. A visitor who is not signed in gets 401 from the route
 and the sign-in page from the shell. Who may see it and why: [ADR-0045](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0045-about-page-and-instance-info.md).
 
 ## How a module adds a page
@@ -109,6 +109,11 @@ Public (a signed-out visitor needs it), and `Cache-Control: no-store` (the answe
 }
 ```
 
+**Capability gating** (DivPortal ADR-0003). Every answer also drops the pages, links and widgets contributed by a module that is not on
+(`ctx.modules`: off by the operator, or unavailable), and a widget whose own `brapi` calls the server does not offer (`ctx.capabilities`).
+The kernel tells which module contributed each entry (`ctx.registryEntries`). The dashboard treats a hidden widget like one the caller may not
+see: its tiles are left out when read and refused when saved.
+
 `routes` is the list of page paths the caller may open. The catch-all route refuses (401 → sign-in page with a checked `returnTo`, 403)
 a known page that is not in it, so the menu and the access check cannot disagree. The client never filters on its own. Sections come in
 the order of their first entry, entries by `order` and then `id`.
@@ -128,17 +133,18 @@ is not on the list of declared public pages.
 
 These pages need a permission, so none of them is in `PUBLIC_PAGES`, and a plain User gets a 403 on each path and finds none in the navigation. They live here, in the shell's
 `ui/admin/`, and not in `core.authz` and `core.settings`: the shell depends on both, and a module that depends on the shell, even as an optional peer, would close a cycle in the
-module graph (`packages/kernel/src/graph.ts` counts optional edges). The navigation entries `Roles` and `Settings` are the shell's for the same reason; `Users` and `Pending approvals`
+module graph (`packages/kernel/src/graph.ts` counts optional edges). The navigation entries `Roles`, `Settings` and `Modules` are the shell's for the same reason; `Users` and `Pending approvals`
 are contributed by `core.identity`.
 
-| Path                           | Permission                       | What                                                                                                                                                                                                                                                                                              |
-| ------------------------------ | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/admin/roles`                 | `core.authz.role.read`           | Each role (a tab) with its permissions grouped by module. Every role but Admin can be edited (`PUT /roles/{key}/permissions`, `core.authz.role.manage`, checked again by the route); edits are kept across tabs and leaving with edits not saved asks first                                       |
-| `/admin/settings`              | `core.settings.read`             | A card for every module that has settings, and for branding, secrets and vocabularies                                                                                                                                                                                                             |
-| `/admin/settings/:module`      | `core.settings.read`             | The settings of one module as a `SchemaForm` from the module's own schema (`GET /settings/{module}/schema`), saved with the version that was read; a 409 offers to load the current values, a 422 shows the server's messages on the fields. `core.settings` leaves its branding to the next page |
-| `/admin/settings/branding`     | `core.settings.read`             | The branding of `core.settings`: names, contact, imprint address, **logos with an upload** (`POST /files`, `core.blob.manage`, the file is re-encoded by the server and only its hash is saved), the **theme colours** (two tabs, light and dark; see below) and the legal texts (Markdown)       |
-| `/admin/settings/secrets`      | `core.settings.read`             | The names and times of the stored secrets, and a form to set or replace one and a button to delete one. **A value is never shown and never sent back**; the box is emptied the moment it is sent. The names of the secrets a module needs are not listed (backlog)                                |
-| `/admin/settings/vocabularies` | `core.settings.vocabulary.write` | Terms of a vocabulary: add, relabel in each language, reorder, deactivate and activate, remove (a declared or used term is deactivated, and the screen says so). Reading terms is self-service, so this page needs the write permission, or it would open to everyone                             |
+| Path                           | Permission                       | What                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ------------------------------ | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/admin/roles`                 | `core.authz.role.read`           | Each role (a tab) with its permissions grouped by module. Every role but Admin can be edited (`PUT /roles/{key}/permissions`, `core.authz.role.manage`, checked again by the route); edits are kept across tabs and leaving with edits not saved asks first                                                                                                                                                                         |
+| `/admin/modules`               | `core.settings.read`             | Every loaded module with its state (on, off, unavailable) and why: the missing calls, "capabilities not known yet", or the module it needs that is not on, plus the optional calls whose widgets are hidden. A switch for each module that can be switched (`PUT /admin/modules/{module}`, `core.settings.write`, checked again by the route); core modules and modules another one needs say why they stay on (DivPortal ADR-0003) |
+| `/admin/settings`              | `core.settings.read`             | A card for every module that has settings, and for branding, secrets, vocabularies and modules                                                                                                                                                                                                                                                                                                                                      |
+| `/admin/settings/:module`      | `core.settings.read`             | The settings of one module as a `SchemaForm` from the module's own schema (`GET /settings/{module}/schema`), saved with the version that was read; a 409 offers to load the current values, a 422 shows the server's messages on the fields. `core.settings` leaves its branding to the next page                                                                                                                                   |
+| `/admin/settings/branding`     | `core.settings.read`             | The branding of `core.settings`: names, contact, imprint address, **logos with an upload** (`POST /files`, `core.blob.manage`, the file is re-encoded by the server and only its hash is saved), the **theme colours** (two tabs, light and dark; see below) and the legal texts (Markdown)                                                                                                                                         |
+| `/admin/settings/secrets`      | `core.settings.read`             | The names and times of the stored secrets, and a form to set or replace one and a button to delete one. **A value is never shown and never sent back**; the box is emptied the moment it is sent. The names of the secrets a module needs are not listed (backlog)                                                                                                                                                                  |
+| `/admin/settings/vocabularies` | `core.settings.vocabulary.write` | Terms of a vocabulary: add, relabel in each language, reorder, deactivate and activate, remove (a declared or used term is deactivated, and the screen says so). Reading terms is self-service, so this page needs the write permission, or it would open to everyone                                                                                                                                                               |
 
 The order of the paths matters only in that a fixed word beats `:module` (`/admin/settings/secrets` is never the settings of a module called `secrets`). The permission of a settings
 form comes from the schemas: a module labels its fields with `.meta({ title, description, group, widget })` (see the `ui-kit` README). A schema with a field `.meta({ widget: 'logo' })`
@@ -154,7 +160,8 @@ attributes, not inline style. Nothing is sent before Save. The web app serves th
 
 ## The widget entry and the dashboard grid
 
-An entry of `ui.widget` is `{ id, slot, component, order, permission | public }` plus, since M11 sprint 1, five **optional** fields. Every entry that existed
+An entry of `ui.widget` is `{ id, slot, component, order, permission | public }` plus, since M11 sprint 1, five **optional** fields, and since DivPortal M1
+`brapi`: the optional BrAPI calls the widget needs (each must be in its module's `brapi.optional`; the widget is hidden while one is not offered, DivPortal ADR-0003). Every entry that existed
 stays valid; an entry of the `dashboard` slot without `grid` is a card of the old kind and is placeable at the default size 4×3. **Only entries of the
 `dashboard` slot are tiles** (a `header` widget such as the inbox bell is not).
 

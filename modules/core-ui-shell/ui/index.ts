@@ -3,6 +3,7 @@
 import type { UiRoute } from '@divportal/contracts';
 import {
   loadBranding,
+  loadModules,
   loadRoles,
   loadSecrets,
   loadSettingsIndex,
@@ -43,6 +44,7 @@ const routes: UiRoute[] = [
     load: loadVocabularies,
     component: () => import('./admin/Vocabularies.svelte'),
   },
+  { path: '/admin/modules', load: loadModules, component: () => import('./admin/Modules.svelte') },
   {
     path: '/admin/settings/:module',
     load: loadSettingsModule,

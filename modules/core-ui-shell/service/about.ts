@@ -7,8 +7,14 @@ export const PERMISSION_ABOUT_READ = 'core.ui-shell.about.read';
 export interface AboutView {
   profile: string;
   version: string;
-  /** In module order, dependencies first. */
-  modules: { id: string; displayName: string; version: string; kind: 'core' | 'optional' }[];
+  /** In module order, dependencies first. `state` is the effective state (DivPortal ADR-0003); the reasons are on the operator's page. */
+  modules: {
+    id: string;
+    displayName: string;
+    version: string;
+    kind: 'core' | 'optional';
+    state: 'on' | 'off' | 'unavailable';
+  }[];
 }
 
 export interface AboutService {
@@ -21,13 +27,14 @@ export interface AboutService {
  * this service: no setting, no environment value, no version of a dependency (ADR-0045).
  */
 export function createAboutService(
-  ctx: Pick<ModuleContext, 'instance'>,
+  ctx: Pick<ModuleContext, 'instance' | 'modules'>,
   authz: Pick<AuthzService, 'require'>,
 ): AboutService {
   const instance: InstanceInfo = ctx.instance;
   return {
     async about(actor) {
       await authz.require(actor, PERMISSION_ABOUT_READ);
+      const states = new Map((await ctx.modules.states()).map((view) => [view.id, view.state]));
       return {
         profile: instance.profile,
         version: instance.version,
@@ -36,6 +43,7 @@ export function createAboutService(
           displayName,
           version,
           kind,
+          state: states.get(id) ?? 'on',
         })),
       };
     },
