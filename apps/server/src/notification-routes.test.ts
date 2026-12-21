@@ -291,32 +291,6 @@ describe('what a mail leaves in the inbox', () => {
     ]);
   });
 
-  it('lists the category reminders when kpi.ingestion is loaded, with the template that module contributes', async () => {
-    const s = await app.start({ kpi: true, ingestion: true });
-    const alice = await s.signedIn('alice');
-    const reply = await s.get('/notifications/preferences/categories', session(alice));
-    expect(reply.status).toBe(200);
-    const byName = Object.fromEntries(
-      (reply.body as Envelope).result.map((c) => [c.category as string, c]),
-    );
-    expect(byName.reminders).toMatchObject({
-      mandatory: false,
-      templates: ['kpi.reporting-reminder'],
-    });
-    expect((byName.reminders!.description as { en: string; de: string }).de).toBeTruthy();
-  });
-
-  it('starts without kpi.ingestion (core-only): the key kpi.reporting-reminder is not registered, and nothing sends it', async () => {
-    const s = await app.start({ organisations: false, services: false });
-    const keys = s.kernel.composition.registries
-      .get('notify.template')!
-      .entries.map((entry) => (entry.value as { key: string }).key);
-    expect(keys).not.toContain('kpi.reporting-reminder');
-    const alice = await s.signedIn('alice');
-    const reply = await s.get('/notifications/preferences/categories', session(alice));
-    expect((reply.body as Envelope).result.map((c) => c.category)).not.toContain('reminders');
-  });
-
   it('stores the preference through core.settings’ own route: a bad shape is 422, a stranger’s category is kept', async () => {
     const s = await app.start();
     const alice = await s.signedIn('alice');

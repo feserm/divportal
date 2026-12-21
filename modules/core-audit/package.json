@@ -25,10 +25,7 @@
   },
   "peerDependencies": {
     "@scorpion/core-notifications": "workspace:*",
-    "@scorpion/core-ui-shell": "workspace:*",
-    "@scorpion/kpi-framework": "workspace:*",
-    "@scorpion/registry-organisations": "workspace:*",
-    "@scorpion/registry-services": "workspace:*"
+    "@scorpion/core-ui-shell": "workspace:*"
   },
   "peerDependenciesMeta": {
     "@scorpion/core-notifications": {
@@ -36,24 +33,12 @@
     },
     "@scorpion/core-ui-shell": {
       "optional": true
-    },
-    "@scorpion/kpi-framework": {
-      "optional": true
-    },
-    "@scorpion/registry-organisations": {
-      "optional": true
-    },
-    "@scorpion/registry-services": {
-      "optional": true
     }
   },
   "devDependencies": {
     "@scorpion/core-blob": "workspace:*",
     "@scorpion/core-notifications": "workspace:*",
     "@scorpion/core-ui-shell": "workspace:*",
-    "@scorpion/kpi-framework": "workspace:*",
-    "@scorpion/registry-organisations": "workspace:*",
-    "@scorpion/registry-services": "workspace:*",
     "@scorpion/testing": "workspace:*",
     "@scorpion/ui-kit": "workspace:*",
     "@types/pg": "^8.23.1",

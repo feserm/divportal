@@ -15,12 +15,6 @@ import { createIdentityModule } from '@scorpion/core-identity/module';
 import identityPackage from '@scorpion/core-identity/package.json' with { type: 'json' };
 import { createNotificationsModule } from '@scorpion/core-notifications/module';
 import notificationsPackage from '@scorpion/core-notifications/package.json' with { type: 'json' };
-import kpiModule from '@scorpion/kpi-framework/module';
-import kpiPackage from '@scorpion/kpi-framework/package.json' with { type: 'json' };
-import orgModule from '@scorpion/registry-organisations/module';
-import orgPackage from '@scorpion/registry-organisations/package.json' with { type: 'json' };
-import servicesModule from '@scorpion/registry-services/module';
-import servicesPackage from '@scorpion/registry-services/package.json' with { type: 'json' };
 import { createSettingsModule, type SettingsInternalsBundle } from '@scorpion/core-settings/module';
 import settingsPackage from '@scorpion/core-settings/package.json' with { type: 'json' };
 import { createKernel, createLogger, loadConfig, type Kernel } from '@scorpion/kernel';
@@ -102,9 +96,6 @@ export function useAudit(): AuditHarness {
           'core.blob',
           'core.notifications',
           'core.identity',
-          'registry.organisations',
-          'registry.services',
-          'kpi.framework',
           ...(withAudit ? ['core.audit'] : []),
         ] as never,
       },
@@ -123,12 +114,6 @@ export function useAudit(): AuditHarness {
           packageJson: notificationsPackage,
         },
         { manifest: createIdentityModule(), packageJson: identityPackage },
-        // An optional peer of core.audit: its three events need a decision (decisions.test.ts).
-        { manifest: orgModule, packageJson: orgPackage },
-        // An optional peer of core.audit too: its event needs a decision.
-        { manifest: servicesModule, packageJson: servicesPackage },
-        // An optional peer of core.audit too: its two events need a decision.
-        { manifest: kpiModule, packageJson: kpiPackage },
         ...(withAudit ? [{ manifest, packageJson }] : []),
       ],
       modulePackages: {
@@ -139,9 +124,6 @@ export function useAudit(): AuditHarness {
         'core.identity': '@scorpion/core-identity',
         // An optional peer of core.identity and core.audit (their pages): known, so that its absence is not a mistake.
         'core.ui-shell': '@scorpion/core-ui-shell',
-        'registry.organisations': '@scorpion/registry-organisations',
-        'registry.services': '@scorpion/registry-services',
-        'kpi.framework': '@scorpion/kpi-framework',
         'core.audit': '@scorpion/core-audit',
       },
       config: loadConfig({

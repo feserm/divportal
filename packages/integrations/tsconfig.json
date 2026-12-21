@@ -4,5 +4,7 @@
     "rootDir": ".",
     "outDir": "dist"
   },
-  "include": ["src", "src/**/*.json", "scripts"]
+  "include": [
+    "src"
+  ]
 }

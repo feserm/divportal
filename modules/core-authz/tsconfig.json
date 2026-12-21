@@ -4,10 +4,22 @@
     "rootDir": ".",
     "outDir": "dist"
   },
-  "include": ["*.ts", "package.json", "db", "service", "test"],
+  "include": [
+    "*.ts",
+    "package.json",
+    "db",
+    "service",
+    "test"
+  ],
   "references": [
-    { "path": "../../packages/kernel" },
-    { "path": "../../packages/contracts" },
-    { "path": "../../packages/testing" }
+    {
+      "path": "../../packages/kernel"
+    },
+    {
+      "path": "../../packages/contracts"
+    },
+    {
+      "path": "../../packages/testing"
+    }
   ]
 }

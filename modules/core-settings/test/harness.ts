@@ -72,7 +72,19 @@ export function widgetsModule(id = 'fix.widgets'): { id: string; manifest: Modul
             ],
             usage: (key: string) => Promise.resolve(termsInUse.has(`${id}.size:${key}`)),
           },
-          // ... and a usage check on a vocabulary core.settings declares (what registry.services does for `stage`).
+          // ... and `stage`, a vocabulary without the module's prefix, the shape Scorpion's built-in vocabularies had
+          // (DivPortal declares none in core.settings; ADR-0002). Two entries of one id are merged: terms from the
+          // first, a usage check from the second.
+          {
+            id: 'stage',
+            description: 'Lifecycle stage of a thing',
+            terms: [
+              { key: 'DEV', labels: { en: 'Development' }, sortOrder: 10 },
+              { key: 'DEMO', labels: { en: 'Demonstrator' }, sortOrder: 20 },
+              { key: 'PROD', labels: { en: 'Production' }, sortOrder: 30 },
+              { key: 'TERM', labels: { en: 'Terminated' }, sortOrder: 40 },
+            ],
+          },
           { id: 'stage', usage: (key: string) => Promise.resolve(termsInUse.has(`stage:${key}`)) },
         ],
         'settings.userPreference': [

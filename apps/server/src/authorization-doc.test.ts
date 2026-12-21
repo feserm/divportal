@@ -17,19 +17,10 @@ const audited = (audit: unknown) =>
 
 describe('docs/security/authorization.md', () => {
   it('lists every route of the live registry with its permission [ASVS-8.1.1]', async () => {
-    const { kernel } = await app.start({
-      publicApi: true,
-      kpi: true,
-      ingestion: true,
-      analytics: true,
-      impact: true,
-      bibliometrics: true,
-      srp: true,
-      osiris: true,
-    });
+    const { kernel } = await app.start();
     const rows = kernel.routes
       .map(({ module, surface, route }) => ({
-        // A v1 route shares its path with an internal one (`GET /services`): the public API is named with its prefix.
+        // A v1 route would share its path with an internal one: the public API is named with its prefix.
         key: `${route.method.toUpperCase()} ${surface === 'v1' ? '/api/v1' : ''}${route.path}`,
         module,
         surface,

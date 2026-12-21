@@ -12,7 +12,6 @@ import type { IdentityService } from './public.ts';
 import { registerIdentityRoutes } from './routes.ts';
 import { createAccountService } from './service/accounts.ts';
 import { createBootstrapService, type BootstrapService } from './service/bootstrap.ts';
-import { createDemoSeed } from './service/demo-seed.ts';
 import { createAdminCommand } from './service/create-admin-command.ts';
 import { createApprovalService } from './service/approval.ts';
 import { createCleanupService, type CleanupService } from './service/cleanup.ts';
@@ -232,15 +231,6 @@ export function createIdentityModule(options: IdentityModuleOptions = {}) {
 
     commands: [createAdminCommand(bootstrapOrThrow)],
 
-    // `scorpion seed --demo`: the demo accounts the other modules' seeds act as (ADR-0046).
-    demoSeed: (ctx, demo) =>
-      createDemoSeed({
-        db: ctx.db,
-        bootstrap: bootstrapOrThrow,
-        users: usersOrThrow,
-        authz: ctx.deps['core.authz'],
-      })(ctx, demo),
-
     jobs: [
       {
         name: 'core.identity.cleanup',
@@ -296,10 +286,10 @@ export function createIdentityModule(options: IdentityModuleOptions = {}) {
           deactivatedBy: z.string(),
           count: z.number().int().min(0),
         }),
-        // `via`: `profile` (signed in), `email` (the mailed link, ADR 0026) or `claim` (a migrated account's first sign-in, ADR 0053).
+        // `via`: `profile` (signed in) or `email` (the mailed link, ADR 0026).
         'identity.authMethod.linked@1': userEvent.extend({
           provider: z.string(),
-          via: z.enum(['email', 'profile', 'claim']),
+          via: z.enum(['email', 'profile']),
         }),
         // A first sign-in at a provider found an account that holds the address; its holder was mailed a link (ADR 0026). Nothing was linked.
         'identity.authMethod.linkRequested@1': userEvent.extend({ provider: z.string() }),

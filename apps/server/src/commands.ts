@@ -1,16 +1,13 @@
 // The commands of the `scorpion` CLI that the server itself has (a module adds its own through `commands` in its manifest).
-// One table feeds the usage text and `scorpion docs:export`, so the two cannot differ.
-import { SEED_USAGE } from './seed.ts';
+// One table feeds the usage text.
 
 export interface ServerCommand {
   name: string;
-  /** The command as it is typed, with its flags: `seed --demo [--profile <name>]`. */
+  /** The command as it is typed, with its flags: `profile:generate <name> [--check]`. */
   usage: string;
   /** What it does, one or two sentences; a line break starts a new line of the usage text. */
   description: string;
 }
-
-export const DOCS_EXPORT_USAGE = 'docs:export [--out <dir>] [--zip <file>] [--screenshots <dir>]';
 
 export const SERVER_COMMANDS: readonly ServerCommand[] = [
   {
@@ -27,18 +24,6 @@ export const SERVER_COMMANDS: readonly ServerCommand[] = [
     name: 'migrate',
     usage: 'migrate',
     description: 'Apply pending migrations of every module and exit.',
-  },
-  {
-    name: 'seed',
-    usage: SEED_USAGE,
-    description:
-      'Fill the modules of this build with fictional demo data. Idempotent; refuses an instance with real accounts.\nDemo passwords: SCORPION_DEMO_PASSWORD, or a random one is shown once.',
-  },
-  {
-    name: 'docs:export',
-    usage: DOCS_EXPORT_USAGE,
-    description:
-      'Build time, in a repository checkout: write the reference data of every module, the env variables, the CLI, the public API and the journeys as JSON (ADR-0047).',
   },
   {
     name: 'profile:generate',

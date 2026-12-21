@@ -11,7 +11,6 @@ import {
 import { terminalIo } from './cli-io.ts';
 import { moduleIds, profileName, sources } from './generated/profile.ts';
 import { SERVER_COMMANDS, usageLines } from './commands.ts';
-import { seedCommand } from './seed.ts';
 import { generateProfile } from './profile-generate.ts';
 import {
   migrate,
@@ -140,21 +139,6 @@ async function main(argv: string[]): Promise<number> {
           : applied.map(([module, count]) => `${module}: ${count} migration(s) applied`).join('\n'),
       );
       return 0;
-    }
-    case 'docs:export': {
-      // A build-time tool of a repository checkout: it reads every module of the workspace, the profile files and the journey specs, none
-      // of which an image holds, so the code is loaded only here.
-      const { docsExportCommand } = await import('./docs-export/run.ts');
-      return docsExportCommand(args, process.cwd());
-    }
-    case 'seed': {
-      const options = runtimeOptions();
-      const io = terminalIo({
-        stdin: process.stdin,
-        stdout: process.stdout,
-        stderr: process.stderr,
-      });
-      return seedCommand({ options, args, io });
     }
     default: {
       // A command a module of this build contributes, if there is one by that name.

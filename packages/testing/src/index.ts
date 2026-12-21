@@ -22,40 +22,6 @@ export {
   type Mailbox,
   type QueuedMail,
 } from './notifications.ts';
-export { makeMembership, type MakeMembership, type MembershipRow } from './memberships.ts';
-export { makeOrganisation, type MakeOrganisation, type OrganisationRow } from './organisations.ts';
-export { makeService, type MakeService, type ServiceRow } from './services.ts';
-export {
-  makeOsirisHeldRemoval,
-  makeOsirisImport,
-  makeOsirisRun,
-  type MakeOsirisHeldRemoval,
-  type MakeOsirisImport,
-  type MakeOsirisRun,
-  type OsirisImportRow,
-} from './osiris.ts';
-export {
-  makeIndicator,
-  makeKpiSet,
-  makeServiceKpiHistory,
-  makeServiceKpis,
-  type IndicatorRow,
-  type KpiSetRow,
-  type MakeIndicator,
-  type MakeKpiSet,
-  type MakeServiceKpiHistory,
-  type MakeServiceKpis,
-} from './kpi.ts';
-export { makeMeasurement, type MakeMeasurement, type MeasurementRow } from './measurements.ts';
-export {
-  makeCitationSnapshot,
-  makeDoiMetadata,
-  makePublication,
-  type MakeCitationSnapshot,
-  type MakeDoiMetadata,
-  type MakePublication,
-  type PublicationRow,
-} from './publications.ts';
 export {
   makePreference,
   makeSecret,
@@ -101,23 +67,3 @@ export {
 } from './mailpit.ts';
 export { startSmtpServer, type ReceivedMail, type TestSmtpServer } from './smtp-server.ts';
 export { tableCounts, tablesContaining } from './grep.ts';
-export {
-  expectEnvelope,
-  expectReplyMatchesRoute,
-  expectStableOrder,
-  findContractTestFiles,
-  pathOf,
-  v1ContractTests,
-  v1RoutesWithoutContractTest,
-  type Envelope,
-  type V1ContractContext,
-  type V1Reply,
-  type V1Request,
-} from './v1-contract.ts';
-export {
-  JOURNEY_FILE,
-  parseJourney,
-  readJourneys,
-  stepTitleProblem,
-  type Journey,
-} from './journeys.ts';

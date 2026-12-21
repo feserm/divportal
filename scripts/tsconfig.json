@@ -4,6 +4,12 @@
     "rootDir": ".",
     "outDir": "../node_modules/.cache/tsc/scripts"
   },
-  "include": ["*.ts"],
-  "references": [{ "path": "../packages/kernel" }]
+  "include": [
+    "*.ts"
+  ],
+  "references": [
+    {
+      "path": "../packages/kernel"
+    }
+  ]
 }

@@ -15,32 +15,10 @@ import module5 from '@scorpion/core-audit/module';
 import package5 from '@scorpion/core-audit/package.json' with { type: 'json' };
 import module6 from '@scorpion/core-ui-shell/module';
 import package6 from '@scorpion/core-ui-shell/package.json' with { type: 'json' };
-import module7 from '@scorpion/registry-organisations/module';
-import package7 from '@scorpion/registry-organisations/package.json' with { type: 'json' };
-import module8 from '@scorpion/registry-services/module';
-import package8 from '@scorpion/registry-services/package.json' with { type: 'json' };
-import module9 from '@scorpion/kpi-framework/module';
-import package9 from '@scorpion/kpi-framework/package.json' with { type: 'json' };
-import module10 from '@scorpion/kpi-ingestion/module';
-import package10 from '@scorpion/kpi-ingestion/package.json' with { type: 'json' };
-import module11 from '@scorpion/kpi-analytics/module';
-import package11 from '@scorpion/kpi-analytics/package.json' with { type: 'json' };
-import module12 from '@scorpion/kpi-impact/module';
-import package12 from '@scorpion/kpi-impact/package.json' with { type: 'json' };
-import module13 from '@scorpion/bibliometrics/module';
-import package13 from '@scorpion/bibliometrics/package.json' with { type: 'json' };
-import module14 from '@scorpion/public-api/module';
-import package14 from '@scorpion/public-api/package.json' with { type: 'json' };
-import module15 from '@scorpion/matomo/module';
-import package15 from '@scorpion/matomo/package.json' with { type: 'json' };
-import module16 from '@scorpion/denbi-srp/module';
-import package16 from '@scorpion/denbi-srp/package.json' with { type: 'json' };
-import module17 from '@scorpion/osiris/module';
-import package17 from '@scorpion/osiris/package.json' with { type: 'json' };
 
 export const profileName = "full";
 
-export const moduleIds = ["core.authz","core.settings","core.blob","core.notifications","core.identity","core.audit","core.ui-shell","registry.organisations","registry.services","kpi.framework","kpi.ingestion","kpi.analytics","kpi.impact","bibliometrics","public-api","matomo","denbi.srp","osiris"] as const;
+export const moduleIds = ["core.authz","core.settings","core.blob","core.notifications","core.identity","core.audit","core.ui-shell"] as const;
 
 export const sources: ModuleSource[] = [
   { manifest: module0, packageJson: package0 },
@@ -50,15 +28,4 @@ export const sources: ModuleSource[] = [
   { manifest: module4, packageJson: package4 },
   { manifest: module5, packageJson: package5 },
   { manifest: module6, packageJson: package6 },
-  { manifest: module7, packageJson: package7 },
-  { manifest: module8, packageJson: package8 },
-  { manifest: module9, packageJson: package9 },
-  { manifest: module10, packageJson: package10 },
-  { manifest: module11, packageJson: package11 },
-  { manifest: module12, packageJson: package12 },
-  { manifest: module13, packageJson: package13 },
-  { manifest: module14, packageJson: package14 },
-  { manifest: module15, packageJson: package15 },
-  { manifest: module16, packageJson: package16 },
-  { manifest: module17, packageJson: package17 },
 ];

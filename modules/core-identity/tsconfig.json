@@ -3,9 +3,20 @@
   "compilerOptions": {
     "rootDir": ".",
     "outDir": "dist",
-    "lib": ["ES2024", "DOM", "DOM.Iterable"]
+    "lib": [
+      "ES2024",
+      "DOM",
+      "DOM.Iterable"
+    ]
   },
-  "include": ["*.ts", "package.json", "db", "service", "test", "ui"],
+  "include": [
+    "*.ts",
+    "package.json",
+    "db",
+    "service",
+    "test",
+    "ui"
+  ],
   "references": [
     {
       "path": "../../packages/kernel"

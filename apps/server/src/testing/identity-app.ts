@@ -29,31 +29,6 @@ import {
   type SettingsModuleOptions,
 } from '@scorpion/core-settings/module';
 import settingsPackage from '@scorpion/core-settings/package.json' with { type: 'json' };
-import {
-  createBibliometricsModule,
-  type BibliometricsOptions,
-} from '@scorpion/bibliometrics/module';
-import bibliometricsPackage from '@scorpion/bibliometrics/package.json' with { type: 'json' };
-import { createSrpModule, type SrpOptions } from '@scorpion/denbi-srp/module';
-import srpPackage from '@scorpion/denbi-srp/package.json' with { type: 'json' };
-import { createOsirisModule, type OsirisOptions } from '@scorpion/osiris/module';
-import osirisPackage from '@scorpion/osiris/package.json' with { type: 'json' };
-import matomoModule from '@scorpion/matomo/module';
-import matomoPackage from '@scorpion/matomo/package.json' with { type: 'json' };
-import publicApiModule from '@scorpion/public-api/module';
-import publicApiPackage from '@scorpion/public-api/package.json' with { type: 'json' };
-import organisationsModule from '@scorpion/registry-organisations/module';
-import organisationsPackage from '@scorpion/registry-organisations/package.json' with { type: 'json' };
-import kpiFrameworkModule from '@scorpion/kpi-framework/module';
-import kpiFrameworkPackage from '@scorpion/kpi-framework/package.json' with { type: 'json' };
-import { createKpiIngestionModule } from '@scorpion/kpi-ingestion/module';
-import kpiIngestionPackage from '@scorpion/kpi-ingestion/package.json' with { type: 'json' };
-import { createKpiAnalyticsModule } from '@scorpion/kpi-analytics/module';
-import kpiImpactModule from '@scorpion/kpi-impact/module';
-import kpiImpactPackage from '@scorpion/kpi-impact/package.json' with { type: 'json' };
-import kpiAnalyticsPackage from '@scorpion/kpi-analytics/package.json' with { type: 'json' };
-import servicesModule from '@scorpion/registry-services/module';
-import servicesPackage from '@scorpion/registry-services/package.json' with { type: 'json' };
 import uiShellModule from '@scorpion/core-ui-shell/module';
 import uiShellPackage from '@scorpion/core-ui-shell/package.json' with { type: 'json' };
 import {
@@ -108,17 +83,6 @@ export interface AppOptionsForTest extends IdentityModuleOptions {
   secretsKeyNext?: string;
   /** Start over a database that another app already uses (a second server process). */
   databaseUrl?: string;
-  /** Loads kpi.framework (needs the registry modules, which are on by default). */
-  kpi?: boolean;
-  /**
-   * Loads kpi.ingestion (needs `kpi`). `clock` is the module's "now" for the current month a period may not pass; the default is
-   * the real date, so a test that writes uses periods well in the past.
-   */
-  ingestion?: boolean | { clock?: () => Date };
-  /** Loads kpi.analytics (needs `kpi` and `ingestion`). `clock` is the "now" its windows end with. */
-  analytics?: boolean | { clock?: () => Date };
-  /** Loads kpi.impact and the three modules it depends on (needs the registry modules, which are on by default). */
-  impact?: boolean;
   /** Fixture modules that depend on core.settings, for example one that registers user preferences. */
   extraModules?: {
     id: string;
@@ -144,30 +108,6 @@ export interface AppOptionsForTest extends IdentityModuleOptions {
   startWorkers?: boolean;
   /** false: the profile has no core.audit, so the sink is a no-op (default: it is there). */
   audit?: boolean;
-  /** false: the profile has no registry.organisations (default: it is there, as in `full`). */
-  organisations?: boolean;
-  /** false: the profile has no registry.services (default: it is there, as in `full`; it needs the organisations). */
-  services?: boolean;
-  /** true: the profile has public-api (the CORS allow-list, the runtime spec); default: it has not. */
-  publicApi?: boolean;
-  /** true: the profile has matomo (the usage tracker's route and widget, ADR-0054); default: it has not. */
-  matomo?: boolean;
-  /**
-   * Loads bibliometrics (needs the registry modules, which are on by default) with kpi.framework and kpi.ingestion, which it
-   * depends on; an object passes the module's options (its DOI resolver).
-   */
-  bibliometrics?: boolean | BibliometricsOptions;
-  /**
-   * Loads denbi.srp, the SRP sync of the `denbi` and `full` profiles, with kpi.framework (needs the registry modules, which are on by default); an object passes
-   * the module's options (its SRP adapter). Its adapter is the stub under `NODE_ENV=test`, so the network is never reached.
-   */
-  srp?: boolean | SrpOptions;
-  /**
-   * Loads osiris, the OSIRIS import of the `denbi` and `full` profiles (needs the registry modules, which are on by default); an
-   * object passes the module's options (its OSIRIS adapter). Its adapter is the stub under `NODE_ENV=test`, so the network is
-   * never reached.
-   */
-  osiris?: boolean | OsirisOptions;
   /** Job tuning: how often workers poll and the cron schedule is checked. */
   jobs?: { pollingIntervalSeconds?: number; cronIntervalSeconds?: number };
 }
@@ -218,21 +158,7 @@ export function useIdentityApp(options: { shared?: boolean } = {}) {
 
   return {
     async start(given: AppOptionsForTest = {}) {
-      // kpi.impact reads the evaluation, the measurements and the aggregates, so it brings the three modules it depends on;
-      // bibliometrics writes its KPI through kpi.ingestion (M16 sprint 3), so it brings kpi.framework and kpi.ingestion.
-      const options: AppOptionsForTest = given.impact
-        ? {
-            ...given,
-            kpi: true,
-            ingestion: given.ingestion ?? true,
-            analytics: given.analytics ?? true,
-          }
-        : given.bibliometrics
-          ? { ...given, kpi: true, ingestion: given.ingestion ?? true }
-          : given.srp
-            ? // denbi.srp writes the KPI set and extras of a synced service through kpi.framework (sprint 3 of the SRP plan).
-              { ...given, kpi: true }
-            : given;
+      const options = given;
       const lines: string[] = [];
       const secretsKey = options.secretsKey ?? makeSecretsKey();
       const databaseUrl = options.databaseUrl ?? (await server.createDatabase());
@@ -256,19 +182,6 @@ export function useIdentityApp(options: { shared?: boolean } = {}) {
             'core.identity',
             ...(options.audit === false ? [] : ['core.audit']),
             ...(options.uiShell === false ? [] : ['core.ui-shell']),
-            ...(options.organisations === false ? [] : ['registry.organisations']),
-            ...(options.organisations === false || options.services === false
-              ? []
-              : ['registry.services']),
-            ...(options.kpi ? ['kpi.framework'] : []),
-            ...(options.kpi && options.ingestion ? ['kpi.ingestion'] : []),
-            ...(options.kpi && options.ingestion && options.analytics ? ['kpi.analytics'] : []),
-            ...(options.impact ? ['kpi.impact'] : []),
-            ...(options.publicApi ? ['public-api'] : []),
-            ...(options.matomo ? ['matomo'] : []),
-            ...(options.bibliometrics ? ['bibliometrics'] : []),
-            ...(options.srp ? ['denbi.srp'] : []),
-            ...(options.osiris ? ['osiris'] : []),
             ...(options.extraModules ?? []).map((extra) => extra.id),
           ] as never,
         },
@@ -296,68 +209,6 @@ export function useIdentityApp(options: { shared?: boolean } = {}) {
           ...(options.uiShell === false
             ? []
             : [{ manifest: uiShellModule, packageJson: uiShellPackage }]),
-          ...(options.organisations === false
-            ? []
-            : [{ manifest: organisationsModule, packageJson: organisationsPackage }]),
-          ...(options.organisations === false || options.services === false
-            ? []
-            : [{ manifest: servicesModule, packageJson: servicesPackage }]),
-          ...(options.kpi
-            ? [{ manifest: kpiFrameworkModule, packageJson: kpiFrameworkPackage }]
-            : []),
-          ...(options.kpi && options.ingestion
-            ? [
-                {
-                  manifest: createKpiIngestionModule(
-                    typeof options.ingestion === 'object' ? options.ingestion : {},
-                  ),
-                  packageJson: kpiIngestionPackage,
-                },
-              ]
-            : []),
-          ...(options.kpi && options.ingestion && options.analytics
-            ? [
-                {
-                  manifest: createKpiAnalyticsModule(
-                    typeof options.analytics === 'object' ? options.analytics : {},
-                  ),
-                  packageJson: kpiAnalyticsPackage,
-                },
-              ]
-            : []),
-          ...(options.impact ? [{ manifest: kpiImpactModule, packageJson: kpiImpactPackage }] : []),
-          ...(options.publicApi
-            ? [{ manifest: publicApiModule, packageJson: publicApiPackage }]
-            : []),
-          ...(options.matomo ? [{ manifest: matomoModule, packageJson: matomoPackage }] : []),
-          ...(options.bibliometrics
-            ? [
-                {
-                  manifest: createBibliometricsModule(
-                    typeof options.bibliometrics === 'object' ? options.bibliometrics : {},
-                  ),
-                  packageJson: bibliometricsPackage,
-                },
-              ]
-            : []),
-          ...(options.srp
-            ? [
-                {
-                  manifest: createSrpModule(typeof options.srp === 'object' ? options.srp : {}),
-                  packageJson: srpPackage,
-                },
-              ]
-            : []),
-          ...(options.osiris
-            ? [
-                {
-                  manifest: createOsirisModule(
-                    typeof options.osiris === 'object' ? options.osiris : {},
-                  ),
-                  packageJson: osirisPackage,
-                },
-              ]
-            : []),
           ...(options.extraModules ?? []).map((extra) => ({
             manifest: extra.manifest,
             packageJson: {
@@ -377,17 +228,6 @@ export function useIdentityApp(options: { shared?: boolean } = {}) {
           'core.identity': '@scorpion/core-identity',
           'core.audit': '@scorpion/core-audit',
           'core.ui-shell': '@scorpion/core-ui-shell',
-          'registry.organisations': '@scorpion/registry-organisations',
-          'registry.services': '@scorpion/registry-services',
-          'kpi.framework': '@scorpion/kpi-framework',
-          'kpi.ingestion': '@scorpion/kpi-ingestion',
-          'kpi.analytics': '@scorpion/kpi-analytics',
-          'kpi.impact': '@scorpion/kpi-impact',
-          'public-api': '@scorpion/public-api',
-          matomo: '@scorpion/matomo',
-          bibliometrics: '@scorpion/bibliometrics',
-          'denbi.srp': '@scorpion/denbi-srp',
-          osiris: '@scorpion/osiris',
           ...Object.fromEntries(
             (options.extraModules ?? []).map((extra) => [
               extra.id,

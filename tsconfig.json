@@ -8,9 +8,6 @@
       "path": "./packages/kernel"
     },
     {
-      "path": "./modules/bibliometrics"
-    },
-    {
       "path": "./modules/core-audit"
     },
     {
@@ -30,36 +27,6 @@
     },
     {
       "path": "./modules/core-ui-shell"
-    },
-    {
-      "path": "./modules/denbi-srp"
-    },
-    {
-      "path": "./modules/kpi-analytics"
-    },
-    {
-      "path": "./modules/kpi-framework"
-    },
-    {
-      "path": "./modules/kpi-impact"
-    },
-    {
-      "path": "./modules/kpi-ingestion"
-    },
-    {
-      "path": "./modules/matomo"
-    },
-    {
-      "path": "./modules/osiris"
-    },
-    {
-      "path": "./modules/public-api"
-    },
-    {
-      "path": "./modules/registry-organisations"
-    },
-    {
-      "path": "./modules/registry-services"
     },
     {
       "path": "./packages/contracts"
@@ -83,13 +50,7 @@
       "path": "./scripts"
     },
     {
-      "path": "./tools/asvs-report"
-    },
-    {
       "path": "./tools/eslint-plugin"
-    },
-    {
-      "path": "./tools/migrate-legacy"
     },
     {
       "path": "./tsconfig.config.json"

@@ -4,12 +4,28 @@
     "rootDir": ".",
     "outDir": "dist"
   },
-  "include": ["*.ts", "package.json", "db", "service", "test"],
+  "include": [
+    "*.ts",
+    "package.json",
+    "db",
+    "service",
+    "test"
+  ],
   "references": [
-    { "path": "../../packages/kernel" },
-    { "path": "../../packages/contracts" },
-    { "path": "../../packages/sanitize" },
-    { "path": "../../packages/testing" },
-    { "path": "../core-authz" }
+    {
+      "path": "../../packages/kernel"
+    },
+    {
+      "path": "../../packages/contracts"
+    },
+    {
+      "path": "../../packages/sanitize"
+    },
+    {
+      "path": "../../packages/testing"
+    },
+    {
+      "path": "../core-authz"
+    }
   ]
 }

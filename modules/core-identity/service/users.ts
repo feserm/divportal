@@ -2,9 +2,9 @@ import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import { Conflict, Invalid } from '@scorpion/contracts';
 import { ids, type DbTx, type ModuleContext } from '@scorpion/kernel';
 import type { ZodError } from 'zod';
-import { accountClaim, authMethod, user } from '../db/schema.ts';
+import { authMethod, user } from '../db/schema.ts';
 import type { CreateUserInput } from '../validation.ts';
-import { createClaimableUserInput, createUserInput } from '../validation.ts';
+import { createUserInput } from '../validation.ts';
 import { hashPassword } from './password.ts';
 import type { User, UserService } from '../public.ts';
 
@@ -178,48 +178,6 @@ export function createUserService(
         for (const row of rows) found.set(row.id, await withAvatar(row));
       }
       return found;
-    },
-
-    async createClaimableAsSystem(input) {
-      const parsed = createClaimableUserInput.safeParse(input);
-      if (!parsed.success) throw invalid(parsed.error);
-      const { username, email, claim } = parsed.data;
-      try {
-        return await ctx.db.tx(async (tx) => {
-          await assertFree(tx, username, email);
-          const id = ids.uuidv7();
-          // Unverified: the address is confirmed when a provider vouches for it at the claim.
-          const [created] = await tx
-            .insert(user)
-            .values({ id, username, email, emailVerifiedAt: null, status: 'active' })
-            .returning(publicColumns);
-          await tx.insert(accountClaim).values({
-            userId: id,
-            provider: claim.provider,
-            username: claim.username.toLowerCase(),
-            expiresAt: claim.expiresAt,
-          });
-          return toUser(created!, null);
-        });
-      } catch (error) {
-        if (isUniqueViolation(error))
-          throw new Conflict('The username or email address is already in use.');
-        throw error;
-      }
-    },
-
-    async claimOfAsSystem(userId) {
-      if (!UUID.test(userId)) return undefined;
-      const [row] = await ctx.db
-        .select({
-          provider: accountClaim.provider,
-          username: accountClaim.username,
-          expiresAt: accountClaim.expiresAt,
-        })
-        .from(accountClaim)
-        .where(eq(accountClaim.userId, userId))
-        .limit(1);
-      return row;
     },
 
     async findByEmail(email) {

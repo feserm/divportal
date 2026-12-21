@@ -145,67 +145,6 @@ export const EVENT_DECISIONS: Readonly<Record<string, EventDecision>> = {
     subjectOf('delivery', 'deliveryId'),
   ),
 
-  // registry.organisations (present only in profiles that have it; see the module's optional peer).
-  // Creating and deleting is an Admin's act and follows `channels.admin`. An edit is critical when a manager
-  // made it (`by: manager`, Decision 19 of the M6 plan: the administrators see every manager edit; cheap to
-  // relax), and follows `channels.admin` when an Admin did. The payload names fields and ids, never text.
-  'registry.organisation.created@1': log(
-    false,
-    userBy('actorId'),
-    subjectOf('organisation', 'organisationId'),
-  ),
-  'registry.organisation.updated@1': log(
-    (payload) => payload.by === 'manager',
-    userBy('actorId'),
-    subjectOf('organisation', 'organisationId'),
-  ),
-  'registry.organisation.deleted@1': log(
-    false,
-    userBy('actorId'),
-    subjectOf('organisation', 'organisationId'),
-  ),
-  // registry.services (present only in profiles that have it; see the module's optional peer). A service is
-  // created by an Admin or a member of its provider, and updated by either, a manager or a member: both follow
-  // `channels.admin` (the payload names `by` and, for an update, the field keys, so the trail shows who used
-  // which group; never a value, an address or a URL). A new slug changes an address that others link to, and
-  // publishing or unpublishing changes who can read the service at all, so those three are critical.
-  'registry.service.created@1': log(false, userBy('actorId'), subjectOf('service', 'serviceId')),
-  'registry.service.updated@1': log(false, userBy('actorId'), subjectOf('service', 'serviceId')),
-  'registry.service.slugChanged@1': log(true, userBy('actorId'), subjectOf('service', 'serviceId')),
-  'registry.service.published@1': log(true, userBy('actorId'), subjectOf('service', 'serviceId')),
-  'registry.service.unpublished@1': log(true, userBy('actorId'), subjectOf('service', 'serviceId')),
-  // kpi.framework (present only in profiles that have it; see the module's optional peer). An indicator or a KPI
-  // set is changed by an Admin, so both follow `channels.admin`; the payload names the id, the kind of change and
-  // the changed field names, never a name, a description or a value. The KPIs of a service are changed by an Admin
-  // or a member of its provider (also `channels.admin`); the payload names the service, the set's id and the
-  // changed parts (`set`, `extras`), never the indicators.
-  'kpi.indicator.changed@1': log(false, userBy('actorId'), subjectOf('indicator', 'indicatorId')),
-  'kpi.set.changed@1': log(false, userBy('actorId'), subjectOf('kpi-set', 'setId')),
-  'kpi.serviceSet.changed@1': log(false, userBy('actorId'), subjectOf('service', 'serviceId')),
-  // Membership (M6 sprint 3). An approval or a role change is a permission-relevant act, like an approved
-  // account and a role assignment, so `decided` and `roleChanged` are critical; so is a membership that an
-  // Admin or a manager ended (`by`), while a person who leaves or withdraws follows `channels.admin`. A purge
-  // (`by: system`) is the identity module's act, already logged. The payloads hold ids, states and roles.
-  'registry.membership.requested@1': log(
-    false,
-    userBy('userId'),
-    subjectOf('membership', 'membershipId'),
-  ),
-  'registry.membership.decided@1': log(
-    true,
-    userBy('actorId'),
-    subjectOf('membership', 'membershipId'),
-  ),
-  'registry.membership.left@1': log(
-    (payload) => payload.by === 'admin' || payload.by === 'manager',
-    userBy('actorId'),
-    subjectOf('membership', 'membershipId'),
-  ),
-  'registry.membership.roleChanged@1': log(
-    true,
-    userBy('actorId'),
-    subjectOf('membership', 'membershipId'),
-  ),
 };
 
 /**

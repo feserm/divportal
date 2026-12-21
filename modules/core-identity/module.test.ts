@@ -129,7 +129,6 @@ describe('the module', () => {
         where table_schema = 'public' and table_name like 'identity\\_%' order by 1`,
     );
     expect(rows.map((r) => r.table_name)).toEqual([
-      'identity_account_claim',
       'identity_auth_method',
       'identity_first_run_token',
       'identity_login_failure',

@@ -14,7 +14,6 @@ import { childLogger, createLogger, type Logger } from './logger.ts';
 import {
   SYSTEM_READY,
   type CommandIo,
-  type DemoSeedContext,
   type DomainEvent,
   type JobResult,
 } from './manifest.ts';
@@ -132,17 +131,7 @@ export interface Kernel {
    */
   runCommand(name: string, args: readonly string[], io: CommandIo): Promise<number>;
   /**
-   * `scorpion seed --demo` (ADR-0046): applies pending migrations, builds the services, then runs the `demoSeed` hook of
-   * every module that has one, dependencies first, with one shared `DemoSeedContext`. A hook that throws
-   * `DemoSeedRefused` stops the run with its message; the modules before it have already written (each is idempotent).
-   * Returns what each hook reported, by module id.
-   */
-  runDemoSeed(
-    options: { password?: string; allowProduction?: boolean },
-    io: Pick<CommandIo, 'out'>,
-  ): Promise<Record<string, JobResult>>;
-  /**
-   * Loader step 5 alone, for a trusted tool that writes through the services (`tools/migrate-legacy`, ADR-0052): builds
+   * Loader step 5 alone, for a trusted tool that writes through the services: builds
    * every module's services and nothing else. It never migrates (it throws `KernelStartupError` naming the modules when
    * a migration is pending), mounts no routes, announces no `system.ready` (whose handlers may write) and starts no
    * workers. Read the services from `services` afterwards.
@@ -403,25 +392,6 @@ export function createKernel(options: KernelOptions): Kernel {
     (module.manifest.commands ?? []).map((command) => ({ module, command })),
   );
 
-  async function runDemoSeed(
-    seedOptions: { password?: string; allowProduction?: boolean },
-    io: Pick<CommandIo, 'out'>,
-  ): Promise<Record<string, JobResult>> {
-    await build();
-    const demo: DemoSeedContext = {
-      actors: new Map(),
-      password: seedOptions.password,
-      allowProduction: seedOptions.allowProduction === true,
-      out: (text) => io.out(text),
-    };
-    const reported: Record<string, JobResult> = {};
-    for (const module of profile.modules) {
-      if (!module.manifest.demoSeed) continue;
-      reported[module.id] = (await module.manifest.demoSeed(contextFor(module), demo)) ?? {};
-    }
-    return reported;
-  }
-
   async function runCommand(name: string, args: readonly string[], io: CommandIo): Promise<number> {
     const found = commands.find((entry) => entry.command.name === name);
     if (!found) throw new KernelStartupError(`Unknown command "${name}":`, ['no module has it']);
@@ -480,7 +450,6 @@ export function createKernel(options: KernelOptions): Kernel {
       usage: command.usage,
     })),
     runCommand,
-    runDemoSeed,
     buildServices,
     rateLimiter: createRateLimiter(db),
     settingsOf(moduleId) {

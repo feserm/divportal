@@ -1,13 +1,12 @@
 // Adds an identity at a provider to an account: the one write that every way of linking uses, the
-// profile (signed in, after a recent authentication), the confirmation of the mail (ADR 0026) and the
-// claim of a migrated account (ADR 0053). The profile may also take an identity over from a
+// profile (signed in, after a recent authentication) and the confirmation of the mail (ADR 0026). The profile may also take an identity over from a
 // duplicate account that a first sign-in created and nobody approved (ADR 0059).
 import { and, eq, ne, sql } from 'drizzle-orm';
 import { Conflict } from '@scorpion/contracts';
 import { ids, type DbTx, type ModuleContext } from '@scorpion/kernel';
 import { authMethod, mailToken, user } from '../db/schema.ts';
 
-export type LinkedVia = 'email' | 'profile' | 'claim';
+export type LinkedVia = 'email' | 'profile';
 
 /**
  * Inserts the auth method and emits `identity.authMethod.linked@1`, in the caller's transaction. 409
