@@ -165,3 +165,12 @@ export async function loadVocabularies({ api, url }: UiLoadContext): Promise<Voc
     })),
   };
 }
+
+/** One module with its state and the reasons (DivPortal ADR-0003), as `GET /admin/modules` answers. */
+export type ModuleRow = Awaited<ReturnType<typeof loadModules>>['modules'][number];
+export type ModulesData = Awaited<ReturnType<typeof loadModules>>;
+
+/** Every loaded module with its state, its reasons and whether the operator can switch it. */
+export async function loadModules({ api }: UiLoadContext) {
+  return unwrap(api.GET('/admin/modules'));
+}

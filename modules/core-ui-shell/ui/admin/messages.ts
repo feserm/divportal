@@ -7,6 +7,31 @@ export const adminMessages: UiMessages = {
     'nav.section.admin': 'Administration',
     'nav.admin.roles': 'Roles',
     'nav.admin.settings': 'Settings',
+    'nav.admin.modules': 'Modules',
+    'admin.settings.area.modules': 'Modules',
+    'admin.settings.area.modules.lead':
+      'Which modules are on, which are off, and which the BrAPI server does not support.',
+    'admin.modules.title': 'Modules',
+    'admin.modules.lead':
+      'Every module of this instance and its state. A module is unavailable when the BrAPI server does not offer a call it needs, or when a module it needs is not on. Optional modules can be switched off; a change takes effect at once.',
+    'admin.modules.module': 'Module',
+    'admin.modules.state': 'State',
+    'admin.modules.reasons': 'Why',
+    'admin.modules.switch': 'On',
+    'admin.modules.state.on': 'On',
+    'admin.modules.state.off': 'Off',
+    'admin.modules.state.unavailable': 'Unavailable',
+    'admin.modules.reason.missingCall': 'The server does not offer {call}',
+    'admin.modules.reason.unknown': 'The server’s capabilities are not known yet',
+    'admin.modules.reason.dependency': 'Needs {module}, which is {state}',
+    'admin.modules.missingOptional': 'Hidden widgets need {calls}',
+    'admin.modules.switchIgnored':
+      'It was switched off before, but it cannot be switched now: the setting is ignored.',
+    'admin.modules.fixed.core': 'A core module is always on.',
+    'admin.modules.fixed.required': 'Another module needs it, so it stays on.',
+    'admin.modules.switchNamed': 'Switch {module} on or off',
+    'admin.modules.switchedOn': '{module} is switched on.',
+    'admin.modules.switchedOff': '{module} is switched off.',
     'admin.roles.title': 'Roles',
     'admin.roles.lead':
       'A role is a set of permissions. People get permissions through their roles. A change takes effect at once and is recorded in the audit trail.',
@@ -25,7 +50,7 @@ export const adminMessages: UiMessages = {
     'admin.settings.title': 'Settings',
     'admin.settings.lead':
       'The settings of every module, and the screens for branding, secrets and vocabularies. A form is drawn from the module’s own description of its settings.',
-    'admin.settings.areas': 'Branding, secrets and vocabularies',
+    'admin.settings.areas': 'Branding, secrets, vocabularies and modules',
     'admin.settings.modules': 'Settings of the modules',
     'admin.settings.area.branding': 'Branding',
     'admin.settings.area.branding.lead':
@@ -173,6 +198,31 @@ export const adminMessages: UiMessages = {
     'nav.section.admin': 'Administration',
     'nav.admin.roles': 'Rollen',
     'nav.admin.settings': 'Einstellungen',
+    'nav.admin.modules': 'Module',
+    'admin.settings.area.modules': 'Module',
+    'admin.settings.area.modules.lead':
+      'Welche Module eingeschaltet sind, welche ausgeschaltet sind und welche der BrAPI-Server nicht unterstützt.',
+    'admin.modules.title': 'Module',
+    'admin.modules.lead':
+      'Alle Module dieser Instanz und ihr Zustand. Ein Modul ist nicht verfügbar, wenn der BrAPI-Server einen Aufruf nicht anbietet, den es braucht, oder wenn ein Modul, das es braucht, nicht eingeschaltet ist. Optionale Module lassen sich ausschalten; eine Änderung wirkt sofort.',
+    'admin.modules.module': 'Modul',
+    'admin.modules.state': 'Zustand',
+    'admin.modules.reasons': 'Grund',
+    'admin.modules.switch': 'Ein',
+    'admin.modules.state.on': 'Eingeschaltet',
+    'admin.modules.state.off': 'Ausgeschaltet',
+    'admin.modules.state.unavailable': 'Nicht verfügbar',
+    'admin.modules.reason.missingCall': 'Der Server bietet {call} nicht an',
+    'admin.modules.reason.unknown': 'Die Fähigkeiten des Servers sind noch nicht bekannt',
+    'admin.modules.reason.dependency': 'Braucht {module}, das {state} ist',
+    'admin.modules.missingOptional': 'Ausgeblendete Widgets brauchen {calls}',
+    'admin.modules.switchIgnored':
+      'Es war ausgeschaltet, lässt sich jetzt aber nicht schalten: Die Einstellung wird ignoriert.',
+    'admin.modules.fixed.core': 'Ein Kernmodul ist immer eingeschaltet.',
+    'admin.modules.fixed.required': 'Ein anderes Modul braucht es, daher bleibt es eingeschaltet.',
+    'admin.modules.switchNamed': '{module} ein- oder ausschalten',
+    'admin.modules.switchedOn': '{module} ist eingeschaltet.',
+    'admin.modules.switchedOff': '{module} ist ausgeschaltet.',
     'admin.roles.title': 'Rollen',
     'admin.roles.lead':
       'Eine Rolle ist eine Menge von Berechtigungen. Personen erhalten Berechtigungen über ihre Rollen. Eine Änderung gilt sofort und wird im Audit-Protokoll festgehalten.',
@@ -192,7 +242,7 @@ export const adminMessages: UiMessages = {
     'admin.settings.title': 'Einstellungen',
     'admin.settings.lead':
       'Die Einstellungen jedes Moduls und die Seiten für Erscheinungsbild, Geheimnisse und Vokabulare. Das Formular wird aus der Beschreibung der Einstellungen des Moduls erzeugt.',
-    'admin.settings.areas': 'Erscheinungsbild, Geheimnisse und Vokabulare',
+    'admin.settings.areas': 'Erscheinungsbild, Geheimnisse, Vokabulare und Module',
     'admin.settings.modules': 'Einstellungen der Module',
     'admin.settings.area.branding': 'Erscheinungsbild',
     'admin.settings.area.branding.lead':

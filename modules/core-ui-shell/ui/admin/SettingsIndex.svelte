@@ -25,8 +25,8 @@
 
   <section aria-labelledby="areas-title" class="flex flex-col gap-3">
     <h2 id="areas-title" class="text-xl font-semibold">{t('admin.settings.areas')}</h2>
-    <ul class="grid gap-3 sm:grid-cols-3">
-      {#each [{ path: '/admin/settings/branding', name: 'branding' }, { path: '/admin/settings/secrets', name: 'secrets' }, { path: '/admin/settings/vocabularies', name: 'vocabularies' }] as area (area.name)}
+    <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {#each [{ path: '/admin/settings/branding', name: 'branding' }, { path: '/admin/settings/secrets', name: 'secrets' }, { path: '/admin/settings/vocabularies', name: 'vocabularies' }, { path: '/admin/modules', name: 'modules' }] as area (area.name)}
         <li class="card bg-base-100 border-base-300 border">
           <div class="card-body gap-1">
             <h3 class="card-title text-base">

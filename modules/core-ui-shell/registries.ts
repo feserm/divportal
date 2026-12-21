@@ -1,6 +1,7 @@
 // The four registries the shell declares (ADR-0027). The entries are data: what the server needs to
 // decide who may see a page or a link. The code of a page (its component and `load`) is the module's
 // `ui` entry, which only the web app imports.
+import { brapiCallSchema } from '@divportal/contracts/brapi';
 import { iconShapes } from '@divportal/contracts/icons';
 import { z } from 'zod';
 import { COLUMNS, MAX_ROWS, MAX_Y } from './grid.ts';
@@ -151,6 +152,11 @@ export const widgetEntrySchema = z
     configSchema: z
       .custom<z.ZodType>((value) => value instanceof z.ZodType, 'expected a Zod schema')
       .optional(),
+    /**
+     * Optional BrAPI calls the widget needs (DivPortal ADR-0003). Each must be in its module's
+     * `brapi.optional` (the kernel checks); the widget is hidden while the server does not offer one.
+     */
+    brapi: z.array(brapiCallSchema).min(1).optional(),
   })
   .refine(linkAccessIsComplete, LINK_ACCESS_MESSAGE);
 

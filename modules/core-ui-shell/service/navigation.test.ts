@@ -24,7 +24,11 @@ function service(entries: Entries, declared: string[], authz = holders()) {
   return createNavigationService(
     {
       registry: (name) => parsed[name] ?? [],
+      registryEntries: (name) => (parsed[name] ?? []).map((value) => ({ module: 'm', value })),
       permissions: declared.map((id) => ({ id, module: 'm', description: id })),
+      // Gating has its own test over a real kernel (module-gating-routes.test.ts): here every module is on.
+      modules: { states: () => Promise.resolve([{ id: 'm', state: 'on' }]) } as never,
+      capabilities: { snapshot: () => Promise.resolve(undefined) } as never,
     },
     authz,
   );

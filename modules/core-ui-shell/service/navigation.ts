@@ -3,6 +3,7 @@ import type { AuthzService } from '@divportal/core-authz/public';
 import { KernelStartupError, type ModuleContext } from '@divportal/kernel';
 import { z } from 'zod';
 import type { NavEntry, RouteEntry, ThemeEntry, WidgetEntry } from '../registries.ts';
+import { contributors, shownNow } from './gating.ts';
 
 export interface NavigationItem {
   id: string;
@@ -54,14 +55,23 @@ const byOrder = <T extends { order: number; id: string }>(a: T, b: T) =>
  * Builds the service from the registries. A page or link that names a permission no loaded module
  * declares, a path declared twice, or a link to a page nobody registered stops the start: the
  * navigation must not silently hide (or show) something because of a typo.
+ *
+ * Every answer also drops the pages, links and widgets of a module that is not on, and the widgets whose
+ * optional BrAPI calls the server does not offer (DivPortal ADR-0003).
  */
 export function createNavigationService(
-  ctx: Pick<ModuleContext, 'registry' | 'permissions'>,
+  ctx: Pick<
+    ModuleContext,
+    'registry' | 'registryEntries' | 'permissions' | 'modules' | 'capabilities'
+  >,
   authz: Pick<AuthzService, 'can'>,
 ): NavigationService {
-  const routes = ctx.registry('ui.routes') as RouteEntry[];
-  const nav = ctx.registry('ui.nav') as NavEntry[];
-  const widgets = ctx.registry('ui.widget') as WidgetEntry[];
+  const pages = contributors<RouteEntry>(ctx, 'ui.routes');
+  const links = contributors<NavEntry>(ctx, 'ui.nav');
+  const cards = contributors<WidgetEntry>(ctx, 'ui.widget');
+  const routes = pages.entries;
+  const nav = links.entries;
+  const widgets = cards.entries;
   const themes = ctx.registry('ui.theme') as ThemeEntry[];
 
   const declared = new Set(ctx.permissions.map((permission) => permission.id));
@@ -132,14 +142,23 @@ export function createNavigationService(
       );
       const allowed = (entry: Gated): boolean =>
         entry.public === true || granted.has(entry.permission!);
+      const shown = await shownNow(ctx);
 
-      const openPaths = new Set(routes.filter(allowed).map((route) => route.path));
-      const items: NavEntry[] = nav.filter((entry) => openPaths.has(entry.path) && allowed(entry));
+      const openPaths = new Set(
+        routes
+          .filter((route) => allowed(route) && shown(pages.moduleOf(route)))
+          .map((route) => route.path),
+      );
+      const items: NavEntry[] = nav.filter(
+        (entry) => openPaths.has(entry.path) && allowed(entry) && shown(links.moduleOf(entry)),
+      );
       const sectionRank = new Map<string, number>();
       for (const entry of [...items].sort(byOrder)) {
         if (!sectionRank.has(entry.section)) sectionRank.set(entry.section, sectionRank.size);
       }
-      const visibleWidgets: WidgetEntry[] = widgets.filter(allowed);
+      const visibleWidgets: WidgetEntry[] = widgets.filter(
+        (entry) => allowed(entry) && shown(cards.moduleOf(entry), entry.brapi),
+      );
 
       return {
         nav: items
