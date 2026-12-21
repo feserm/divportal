@@ -265,6 +265,220 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/modules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Every loaded module with its state (on, off by the operator, unavailable) and the reasons. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            modules: {
+                                id: string;
+                                displayName: string;
+                                /** @enum {string} */
+                                kind: "core" | "optional";
+                                /** @enum {string} */
+                                state: "on" | "off" | "unavailable";
+                                switchable: boolean;
+                                enabled: boolean;
+                                switchIgnored: boolean;
+                                reasons: ({
+                                    /** @enum {string} */
+                                    kind: "missing-call";
+                                    call: {
+                                        service: string;
+                                        /** @enum {string} */
+                                        method: "GET" | "POST" | "PUT" | "DELETE";
+                                    };
+                                } | {
+                                    /** @enum {string} */
+                                    kind: "capabilities-unknown";
+                                } | {
+                                    /** @enum {string} */
+                                    kind: "dependency";
+                                    module: string;
+                                    /** @enum {string} */
+                                    state: "off" | "unavailable";
+                                })[];
+                                missingOptional: {
+                                    service: string;
+                                    /** @enum {string} */
+                                    method: "GET" | "POST" | "PUT" | "DELETE";
+                                }[];
+                            }[];
+                        };
+                    };
+                };
+                /** @description Not authenticated. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Not allowed. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Unexpected error. */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/modules/{module}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    module: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        enabled: boolean;
+                    };
+                };
+            };
+            responses: {
+                /** @description The module’s state after the switch. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            displayName: string;
+                            /** @enum {string} */
+                            kind: "core" | "optional";
+                            /** @enum {string} */
+                            state: "on" | "off" | "unavailable";
+                            switchable: boolean;
+                            enabled: boolean;
+                            switchIgnored: boolean;
+                            reasons: ({
+                                /** @enum {string} */
+                                kind: "missing-call";
+                                call: {
+                                    service: string;
+                                    /** @enum {string} */
+                                    method: "GET" | "POST" | "PUT" | "DELETE";
+                                };
+                            } | {
+                                /** @enum {string} */
+                                kind: "capabilities-unknown";
+                            } | {
+                                /** @enum {string} */
+                                kind: "dependency";
+                                module: string;
+                                /** @enum {string} */
+                                state: "off" | "unavailable";
+                            })[];
+                            missingOptional: {
+                                service: string;
+                                /** @enum {string} */
+                                method: "GET" | "POST" | "PUT" | "DELETE";
+                            }[];
+                        };
+                    };
+                };
+                /** @description Not authenticated. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Not allowed. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description No such module is loaded. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The module cannot be switched (a core module, or another requires it). */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unexpected error. */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/settings": {
         parameters: {
             query?: never;
@@ -6879,6 +7093,11 @@ export interface paths {
                                 version: string;
                                 /** @enum {string} */
                                 kind: "core" | "optional";
+                                /**
+                                 * @description The effective state: on, switched off by the operator, or unavailable (ADR-0003 of this product).
+                                 * @enum {string}
+                                 */
+                                state: "on" | "off" | "unavailable";
                             }[];
                         };
                     };
