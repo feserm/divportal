@@ -20,8 +20,8 @@ for (let i = 0; i < input.length; i++) {
   }
 }
 
-// One JUnit file for every project: `pnpm security:asvs` reads it as evidence that a test tagged
-// `[ASVS-x.y.z]` passed in this run. A reporter the caller names itself replaces ours.
+// One JUnit file for every project, kept as an artifact of the CI run (a test tagged `[ASVS-x.y.z]`
+// names the requirement it proves). A reporter the caller names itself replaces ours.
 const reporters = args.some((arg) => arg === '--reporter' || arg.startsWith('--reporter='))
   ? []
   : [

@@ -88,7 +88,7 @@ function main() {
       console.log(`[${group.name}] exit ${code}`);
       if (code !== 0) failed += 1;
       if (--open > 0) return;
-      // `pnpm security:asvs` reads one file; CI joins its shards' files the same way.
+      // One JUnit file for the whole run, as CI joins its shards' files.
       const joined = GROUPS.map((entry) => {
         try {
           return readFileSync(resolve(repo, `reports/playwright-junit-${entry.name}.xml`), 'utf8');
