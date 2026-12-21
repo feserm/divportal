@@ -1,0 +1,229 @@
+[
+  {
+    "observationVariableDbId": "1655b258-5e32-5fb6-8b81-f4874b3fc89e",
+    "observationVariableName": "Growth.Stage",
+    "observationVariablePUI": null,
+    "commonCropName": null,
+    "contextOfUse": null,
+    "defaultValue": null,
+    "documentationURL": null,
+    "growthStage": null,
+    "institution": null,
+    "language": null,
+    "scientist": null,
+    "status": null,
+    "submissionTimestamp": null,
+    "synonyms": [
+      "leaf number"
+    ],
+    "trait": {
+      "traitDbId": "d444f4bc-68e2-5696-90d9-51c53e002544",
+      "traitName": "leaf number",
+      "traitPUI": "https://bioregistry.io/TO:0000241",
+      "traitDescription": null,
+      "traitClass": null,
+      "attribute": null,
+      "attributePUI": null,
+      "entity": null,
+      "entityPUI": null,
+      "mainAbbreviation": null,
+      "alternativeAbbreviations": [],
+      "status": null,
+      "synonyms": [],
+      "externalReferences": []
+    },
+    "method": {
+      "methodDbId": "71f509e1-384b-5504-b141-519af2f1b7ff",
+      "methodName": "Not described",
+      "methodPUI": null,
+      "methodClass": null,
+      "description": "The ARC's datamap does not describe how this variable was measured.",
+      "formula": null,
+      "bibliographicalReference": null,
+      "externalReferences": []
+    },
+    "scale": {
+      "scaleDbId": "da9e13f9-3496-5ebe-8a82-a7e6b257a2d4",
+      "scaleName": "number",
+      "scalePUI": null,
+      "dataType": "Numerical",
+      "decimalPlaces": null,
+      "units": null,
+      "validValues": null,
+      "externalReferences": []
+    },
+    "externalReferences": []
+  },
+  {
+    "observationVariableDbId": "60ec59a9-37ff-5081-b0b9-69146b105183",
+    "observationVariableName": "V_Stage",
+    "observationVariablePUI": null,
+    "commonCropName": null,
+    "contextOfUse": null,
+    "defaultValue": null,
+    "documentationURL": null,
+    "growthStage": null,
+    "institution": null,
+    "language": null,
+    "scientist": null,
+    "status": null,
+    "submissionTimestamp": null,
+    "synonyms": [
+      "adult leaf"
+    ],
+    "trait": {
+      "traitDbId": "a8428800-99b7-5f6c-9326-8f884884fff9",
+      "traitName": "adult leaf",
+      "traitPUI": null,
+      "traitDescription": null,
+      "traitClass": null,
+      "attribute": null,
+      "attributePUI": null,
+      "entity": null,
+      "entityPUI": null,
+      "mainAbbreviation": null,
+      "alternativeAbbreviations": [],
+      "status": null,
+      "synonyms": [],
+      "externalReferences": []
+    },
+    "method": {
+      "methodDbId": "71f509e1-384b-5504-b141-519af2f1b7ff",
+      "methodName": "Not described",
+      "methodPUI": null,
+      "methodClass": null,
+      "description": "The ARC's datamap does not describe how this variable was measured.",
+      "formula": null,
+      "bibliographicalReference": null,
+      "externalReferences": []
+    },
+    "scale": {
+      "scaleDbId": "279a97ac-4be7-5554-ad60-ab87ee086b33",
+      "scaleName": "number",
+      "scalePUI": null,
+      "dataType": "Numerical",
+      "decimalPlaces": 0,
+      "units": null,
+      "validValues": null,
+      "externalReferences": []
+    },
+    "externalReferences": []
+  },
+  {
+    "observationVariableDbId": "7da1073e-1376-55ea-918b-e984f137499a",
+    "observationVariableName": "Plant_Height",
+    "observationVariablePUI": null,
+    "commonCropName": null,
+    "contextOfUse": null,
+    "defaultValue": null,
+    "documentationURL": null,
+    "growthStage": null,
+    "institution": null,
+    "language": null,
+    "scientist": null,
+    "status": null,
+    "submissionTimestamp": null,
+    "synonyms": [
+      "plant height"
+    ],
+    "trait": {
+      "traitDbId": "79f76dcc-e9ff-5e8e-8ea3-b368cf223352",
+      "traitName": "plant height",
+      "traitPUI": "https://bioregistry.io/TO:0000207",
+      "traitDescription": null,
+      "traitClass": null,
+      "attribute": null,
+      "attributePUI": null,
+      "entity": null,
+      "entityPUI": null,
+      "mainAbbreviation": null,
+      "alternativeAbbreviations": [],
+      "status": null,
+      "synonyms": [],
+      "externalReferences": []
+    },
+    "method": {
+      "methodDbId": "71f509e1-384b-5504-b141-519af2f1b7ff",
+      "methodName": "Not described",
+      "methodPUI": null,
+      "methodClass": null,
+      "description": "The ARC's datamap does not describe how this variable was measured.",
+      "formula": null,
+      "bibliographicalReference": null,
+      "externalReferences": []
+    },
+    "scale": {
+      "scaleDbId": "9a9c83aa-1688-5848-9cfc-d5cd7dc11530",
+      "scaleName": "centimeter",
+      "scalePUI": "https://bioregistry.io/UO:0000015",
+      "dataType": "Numerical",
+      "decimalPlaces": null,
+      "units": "centimeter",
+      "validValues": null,
+      "externalReferences": []
+    },
+    "externalReferences": []
+  },
+  {
+    "observationVariableDbId": "baa09857-0b8f-5f35-9dda-1db3fea55d38",
+    "observationVariableName": "Tassel",
+    "observationVariablePUI": null,
+    "commonCropName": null,
+    "contextOfUse": null,
+    "defaultValue": null,
+    "documentationURL": null,
+    "growthStage": null,
+    "institution": null,
+    "language": null,
+    "scientist": null,
+    "status": null,
+    "submissionTimestamp": null,
+    "synonyms": [
+      "tassel"
+    ],
+    "trait": {
+      "traitDbId": "1363392c-e5da-5733-8d8c-21718ba74627",
+      "traitName": "tassel",
+      "traitPUI": null,
+      "traitDescription": null,
+      "traitClass": null,
+      "attribute": null,
+      "attributePUI": null,
+      "entity": null,
+      "entityPUI": null,
+      "mainAbbreviation": null,
+      "alternativeAbbreviations": [],
+      "status": null,
+      "synonyms": [],
+      "externalReferences": []
+    },
+    "method": {
+      "methodDbId": "71f509e1-384b-5504-b141-519af2f1b7ff",
+      "methodName": "Not described",
+      "methodPUI": null,
+      "methodClass": null,
+      "description": "The ARC's datamap does not describe how this variable was measured.",
+      "formula": null,
+      "bibliographicalReference": null,
+      "externalReferences": []
+    },
+    "scale": {
+      "scaleDbId": "c9316567-6a96-5e03-8a5e-99627b724269",
+      "scaleName": "tassel",
+      "scalePUI": null,
+      "dataType": "Nominal",
+      "decimalPlaces": null,
+      "units": null,
+      "validValues": {
+        "categories": [
+          {
+            "label": "tassel",
+            "value": "tassel"
+          }
+        ]
+      },
+      "externalReferences": []
+    },
+    "externalReferences": []
+  }
+]
