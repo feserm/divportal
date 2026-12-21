@@ -1,0 +1,42 @@
+{
+  "name": "@divportal/core-notifications",
+  "version": "0.0.0",
+  "license": "ISC",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./module": "./module.ts",
+    "./public": "./public.ts",
+    "./ui": "./ui/index.ts",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@divportal/contracts": "workspace:*",
+    "@divportal/core-authz": "workspace:*",
+    "@divportal/core-settings": "workspace:*",
+    "@divportal/integrations": "workspace:*",
+    "@divportal/kernel": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "nodemailer": "^10.6.1",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@divportal/core-ui-shell": "workspace:*",
+    "@divportal/testing": "workspace:*",
+    "@divportal/ui-kit": "workspace:*",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1"
+  },
+  "peerDependencies": {
+    "@divportal/core-ui-shell": "workspace:*"
+  },
+  "peerDependenciesMeta": {
+    "@divportal/core-ui-shell": {
+      "optional": true
+    }
+  }
+}

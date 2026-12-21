@@ -1,0 +1,23 @@
+{
+  "name": "@divportal/testing",
+  "version": "0.0.0",
+  "license": "ISC",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@divportal/contracts": "workspace:*",
+    "@testcontainers/postgresql": "^12.2.2",
+    "jose": "^6.2.18",
+    "pg": "^8.23.1",
+    "testcontainers": "^12.2.2"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1"
+  }
+}

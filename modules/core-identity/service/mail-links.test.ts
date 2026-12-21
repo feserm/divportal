@@ -1,0 +1,21 @@
+import { describe, expect, it } from 'vitest';
+import { createMailLinks } from './mail-links.ts';
+
+// Defect 11 (FEATURES §5): the legacy app assumed a one-segment base path. A link in a mail is
+// `<ORIGIN><BASE_PATH><page>` for any number of segments, and the token stays in the fragment.
+describe.each([
+  ['/', ''],
+  ['/a', '/a'],
+  ['/a/b', '/a/b'],
+  ['/a/b/c', '/a/b/c'],
+])('the links of a mail under BASE_PATH %s', (BASE_PATH, prefix) => {
+  const links = createMailLinks({ ORIGIN: 'https://divportal.example.org', BASE_PATH });
+  const origin = `https://divportal.example.org${prefix}`;
+
+  it('carry a token in the fragment, never in the query', () => {
+    expect(links.reset('a b+c')).toBe(`${origin}/reset-password#token=a%20b%2Bc`);
+    expect(links.verify('t')).toBe(`${origin}/verify-email#token=t`);
+    expect(links.oidcLink('t')).toBe(`${origin}/link-sign-in#token=t`);
+    expect(new URL(links.reset('secret')).search).toBe('');
+  });
+});

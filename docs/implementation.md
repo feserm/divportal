@@ -55,7 +55,7 @@ M3 and M4 don't depend on each other. M8 depends only on G1, so a second develop
 
 - Copy from Scorpion: the pnpm workspace layout, toolchain (TypeScript strict, ESLint with the boundaries rule, Prettier, Vitest, Testcontainers, Playwright), Docker build with a `PROFILE` argument, CI workflows, changesets, branch policy.
 - Copy `packages/kernel`, `packages/contracts`, `packages/ui-kit`, `packages/testing`, `packages/sanitize`.
-- Copy `core.identity`, `core.authz`, `core.settings`, `core.audit` and `core.ui-shell`. Leave out `core.notifications` and `core.blob` unless a later milestone needs them.
+- Copy `core.identity`, `core.authz`, `core.settings`, `core.audit` and `core.ui-shell`, plus `core.notifications`, `core.blob` and the breached-password check of `packages/integrations`, which `core.identity` depends on (mail, avatars and logos, ASVS 6.2.12), and `public-api`, the generic shell of `/api/v1` (its document and CORS settings; ADR-0002).
 - Remove every registry, KPI and bibliometrics module, and every Scorpion-specific vocabulary, seed and test.
 - Rename the CLI (`divportal`), packages (`@divportal/*`), environment variables and default branding.
 - Profiles: `full` (everything) and `explore` (no analysis modules).
