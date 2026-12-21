@@ -3,13 +3,13 @@
 import type { Plugin } from 'vite';
 import { createFront } from './front.ts';
 
-export function scorpionFront(options: {
+export function divportalFront(options: {
   basePath: string;
   apiOrigin: string;
   apiTimeoutMs?: number;
 }): Plugin {
   return {
-    name: 'scorpion-front',
+    name: 'divportal-front',
     configureServer(server) {
       // Added first, so it runs before Vite's own handling: Vite then sees paths without the base.
       server.middlewares.use((request, response, next) => {

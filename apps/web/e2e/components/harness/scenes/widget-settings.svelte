@@ -2,7 +2,7 @@
   // The settings form of a dashboard widget (`WidgetSettings`). The JSON Schema is what `z.toJSONSchema` writes for a widget with a
   // range, a toggle, a choice and a list it keeps for itself. `?bad` opens it on a configuration that breaks the schema. What "Apply" gives
   // the widget is shown as JSON.
-  import { WidgetSettings } from '@scorpion/ui-kit';
+  import { WidgetSettings } from '@divportal/ui-kit';
 
   const schema = {
     type: 'object',

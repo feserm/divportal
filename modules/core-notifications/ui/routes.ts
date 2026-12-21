@@ -1,7 +1,7 @@
 // The server half of the pages and widgets of core.notifications: who may open them. Plain data, so the
 // manifest can use it without loading Svelte. The browser half (`./index.ts`, `./widgets.ts`) lists the same
 // paths and names with their components, and `ui.test.ts` checks that the two agree.
-import type { NavEntry, RouteEntry, WidgetEntry } from '@scorpion/core-ui-shell/public';
+import type { NavEntry, RouteEntry, WidgetEntry } from '@divportal/core-ui-shell/public';
 
 export const NOTIFICATION_ROUTES: RouteEntry[] = [
   { path: '/inbox', permission: 'core.notifications.inbox.read' },

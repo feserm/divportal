@@ -1,8 +1,8 @@
 // The two halves of the pages of core.notifications must agree: `routes.ts` says who may open a path (the server),
 // `index.ts` says what is shown there (the web app). The pages need a permission the module declares, and
 // every text exists in every shipped language.
-import { ApiError } from '@scorpion/contracts/client';
-import { catalogueProblems } from '@scorpion/ui-kit/i18n';
+import { ApiError } from '@divportal/contracts/client';
+import { catalogueProblems } from '@divportal/ui-kit/i18n';
 import { describe, expect, it } from 'vitest';
 import manifest from '../module.ts';
 import routes, { messages, widgets } from './index.ts';

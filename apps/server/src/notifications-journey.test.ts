@@ -8,7 +8,7 @@ import {
   startSmtpServer,
   tablesContaining,
   type StartedMailpit,
-} from '@scorpion/testing';
+} from '@divportal/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PASSWORD, useIdentityApp } from './testing/identity-app.ts';
 

@@ -1,5 +1,5 @@
 {
-  "name": "@scorpion/fixture-cycle-x",
+  "name": "@divportal/fixture-cycle-x",
   "version": "0.0.0",
   "license": "ISC",
   "private": true,
@@ -10,7 +10,7 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@scorpion/fixture-cycle-y": "workspace:*",
-    "@scorpion/kernel": "workspace:*"
+    "@divportal/fixture-cycle-y": "workspace:*",
+    "@divportal/kernel": "workspace:*"
   }
 }

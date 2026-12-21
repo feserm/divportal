@@ -1,6 +1,6 @@
 // Helpers for tests of the OIDC routes: the settings that point at a stub provider, and a "browser"
 // that walks the three steps (start, provider, callback) and lets a test change any one of them.
-import { startStubIdp, type StubIdp } from '@scorpion/testing';
+import { startStubIdp, type StubIdp } from '@divportal/testing';
 import { afterAll, beforeAll } from 'vitest';
 import {
   API,

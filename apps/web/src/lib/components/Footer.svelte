@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { getShell } from '@scorpion/ui-kit';
-  import type { Branding } from '@scorpion/contracts/client';
+  import { getShell } from '@divportal/ui-kit';
+  import type { Branding } from '@divportal/contracts/client';
   import { SOFTWARE } from '../software.ts';
 
   let { branding }: { branding: Branding } = $props();

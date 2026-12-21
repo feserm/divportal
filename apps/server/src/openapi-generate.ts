@@ -12,8 +12,8 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { generateOpenApiDocument, generateV1Document } from '@scorpion/contracts';
-import { WORKSPACE_MODULES, type ModuleManifest, type Profile } from '@scorpion/kernel';
+import { generateOpenApiDocument, generateV1Document } from '@divportal/contracts';
+import { WORKSPACE_MODULES, type ModuleManifest, type Profile } from '@divportal/kernel';
 import { collectRoutes } from './collect-routes.ts';
 import { moduleIds, profileName, sources } from './generated/profile.ts';
 

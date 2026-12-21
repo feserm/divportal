@@ -1,6 +1,6 @@
-import type { Actor } from '@scorpion/contracts';
-import type { AuthzService } from '@scorpion/core-authz/public';
-import { KernelStartupError, type ModuleContext } from '@scorpion/kernel';
+import type { Actor } from '@divportal/contracts';
+import type { AuthzService } from '@divportal/core-authz/public';
+import { KernelStartupError, type ModuleContext } from '@divportal/kernel';
 import { z } from 'zod';
 import type { NavEntry, RouteEntry, ThemeEntry, WidgetEntry } from '../registries.ts';
 

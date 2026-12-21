@@ -1,8 +1,8 @@
 <script lang="ts">
   import { page } from '$app/state';
-  import { url } from '@scorpion/contracts';
+  import { url } from '@divportal/contracts';
   import { shellMessages } from '#lib/messages.ts';
-  import { createTranslator } from '@scorpion/ui-kit';
+  import { createTranslator } from '@divportal/ui-kit';
 
   // The error page can be shown when the layout itself failed, so it holds no context and reads its
   // own few texts. The path of "go home" is the page's own origin plus the base the browser is under.

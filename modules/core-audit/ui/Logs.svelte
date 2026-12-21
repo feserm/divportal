@@ -14,8 +14,8 @@
     Time,
     type Column,
     UserAvatar,
-  } from '@scorpion/ui-kit';
-  import { unwrap } from '@scorpion/contracts/client';
+  } from '@divportal/ui-kit';
+  import { unwrap } from '@divportal/contracts/client';
   import type { LogEntry, LogsData } from './loaders.ts';
   import {
     isFiltered,

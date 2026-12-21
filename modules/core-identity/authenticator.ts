@@ -7,8 +7,8 @@
 // cookie is not looked at, so it cannot lend the request session privileges, add a CSRF check
 // the caller could not satisfy, or turn a good token into a 401 because a stale cookie came
 // along (ADR 0008). Presenting a token and getting it wrong is a 401 even if the cookie is good.
-import { Unauthorized, type Actor } from '@scorpion/contracts';
-import type { Authenticator } from '@scorpion/kernel';
+import { Unauthorized, type Actor } from '@divportal/contracts';
+import type { Authenticator } from '@divportal/kernel';
 import type { Context } from 'hono';
 import { CSRF_HEADER, isSafeMethod, readSessionCookie, writeSessionCookie } from './cookie.ts';
 import { csrfTokenMatches } from './service/session-id.ts';

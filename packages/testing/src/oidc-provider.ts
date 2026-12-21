@@ -119,7 +119,7 @@ async function readForm(request: IncomingMessage): Promise<URLSearchParams> {
 export async function startStubIdp(
   options: { clientId?: string; clientSecret?: string } = {},
 ): Promise<StubIdp> {
-  const clientId = options.clientId ?? 'scorpion-test';
+  const clientId = options.clientId ?? 'divportal-test';
   const clientSecret = options.clientSecret ?? randomBytes(16).toString('hex');
   const codes = new Map<string, CodeRecord>();
   let key = await generateKeyPair('RS256', { extractable: true });

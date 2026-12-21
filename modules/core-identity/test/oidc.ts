@@ -1,8 +1,8 @@
 // Shared by the OIDC service tests: one stub provider per test file, a kernel over Postgres that
 // knows it, and a few helpers to walk a login.
-import { startStubIdp, type StubIdp, type StubLogin } from '@scorpion/testing';
+import { startStubIdp, type StubIdp, type StubLogin } from '@divportal/testing';
 import { afterAll, beforeAll } from 'vitest';
-import type { Actor } from '@scorpion/contracts';
+import type { Actor } from '@divportal/contracts';
 import type { IdentityInternals } from '../module.ts';
 import type { CompleteInput } from '../service/oidc.ts';
 import { settingsSchema, type IdentitySettings } from '../service/settings.ts';

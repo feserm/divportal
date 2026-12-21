@@ -1,7 +1,7 @@
 // `preflightCors`: the preflight answer names the methods of the path asked about, not those of the whole v1 surface (M10 sprint 2; the
 // backlog item "The preflight answer lists the methods v1 has overall"). On a bare Hono app: no database.
 import { Hono } from 'hono';
-import { createLogger } from '@scorpion/kernel';
+import { createLogger } from '@divportal/kernel';
 import { describe, expect, it } from 'vitest';
 import { methodsForPath, preflightCors, type PreflightRoute } from './preflight.ts';
 

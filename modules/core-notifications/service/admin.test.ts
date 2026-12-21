@@ -1,8 +1,8 @@
 // What an administrator does with deliveries, on real Postgres: the list (metadata only), the requeue
 // of a dead delivery and the events around it, the test mail and its budget, and the retention job.
 // Two kernels for the file: one with the default settings, one whose relay is down.
-import { Conflict, Forbidden, Invalid, NotFound } from '@scorpion/contracts';
-import { makeDelivery, makeInboxItem } from '@scorpion/testing';
+import { Conflict, Forbidden, Invalid, NotFound } from '@divportal/contracts';
+import { makeDelivery, makeInboxItem } from '@divportal/testing';
 import { randomUUID } from 'node:crypto';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { useNotifications, type Started } from '../test/harness.ts';

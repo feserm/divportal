@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { render } from 'svelte/server';
 import { describe, expect, it } from 'vitest';
-import type { Branding } from '@scorpion/contracts/client';
+import type { Branding } from '@divportal/contracts/client';
 import { shellMessages } from './lib/messages.ts';
 import { SOFTWARE } from './lib/software.ts';
 import FooterPage from './test/FooterPage.svelte';
@@ -44,7 +44,7 @@ describe('the footer', () => {
   });
 
   it('always carries the attribution with the version and a link to the licence, whatever the branding says', () => {
-    for (const name of ['Scorpion', 'Some Other Name', '']) {
+    for (const name of ['DivPortal', 'Some Other Name', '']) {
       const html = draw(name);
       expect(html, name).toContain('data-testid="software-attribution"');
       expect(html, name).toContain('Powered by');

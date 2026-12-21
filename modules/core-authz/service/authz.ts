@@ -14,8 +14,8 @@ import {
   Unauthorized,
   type Actor,
   type UserActor,
-} from '@scorpion/contracts';
-import { ids, type DbTx, type ModuleContext } from '@scorpion/kernel';
+} from '@divportal/contracts';
+import { ids, type DbTx, type ModuleContext } from '@divportal/kernel';
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import { defaultGrant, role, roleAssignment, rolePermission } from '../db/schema.ts';
 import type { AuthzService, PermissionInfo, RoleInfo } from '../public.ts';

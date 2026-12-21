@@ -1,8 +1,8 @@
 // The audit of sign-ins on real Postgres (ASVS 6.3.1; ADR 0026, M12a): a success is an event in the transaction that makes the session,
 // and the failures of one name are counted per window, never one row per attempt, and become one event when the window closes. There is no
 // lockout (the throttle tests keep that). The table holds no name and no address; the event holds a count, a window and a key, never a name.
-import { Unauthorized } from '@scorpion/contracts';
-import { makeAuthMethod, makeUser } from '@scorpion/testing';
+import { Unauthorized } from '@divportal/contracts';
+import { makeAuthMethod, makeUser } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { useIdentity } from '../test/harness.ts';
 import { failOutbox } from '../test/mail.ts';

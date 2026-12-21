@@ -8,9 +8,9 @@
 // refused), and its data stays. It is not a soft delete, so the purge job leaves it alone.
 import type { AvatarHashOf } from './users.ts';
 import { and, asc, count, desc, eq, ilike, isNull, ne, or, sql, type SQL } from 'drizzle-orm';
-import { Conflict, Forbidden, NotFound, type Actor } from '@scorpion/contracts';
-import type { AuthzService } from '@scorpion/core-authz/public';
-import type { DbTx, ModuleContext } from '@scorpion/kernel';
+import { Conflict, Forbidden, NotFound, type Actor } from '@divportal/contracts';
+import type { AuthzService } from '@divportal/core-authz/public';
+import type { DbTx, ModuleContext } from '@divportal/kernel';
 import { user } from '../db/schema.ts';
 import type { UserStatus } from '../public.ts';
 import { requireUser } from './require-user.ts';

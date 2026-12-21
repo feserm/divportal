@@ -1,7 +1,7 @@
 // What the administration pages of roles and settings need before they render. They run on the server, after
 // the permission check, and **throw** when they cannot get their data (defect 12).
-import type { UiLoadContext } from '@scorpion/contracts';
-import { ApiError, unwrap } from '@scorpion/contracts/client';
+import type { UiLoadContext } from '@divportal/contracts';
+import { ApiError, unwrap } from '@divportal/contracts/client';
 import type { PermissionInfo } from './groups.ts';
 
 /** The API's largest page: every list here is short enough to read whole. */

@@ -1,6 +1,6 @@
-import { Forbidden, Invalid, Unauthorized, type FieldProblem } from '@scorpion/contracts';
-import { themeStylesheet } from '@scorpion/contracts/theme-colors';
-import { makeSetting } from '@scorpion/testing';
+import { Forbidden, Invalid, Unauthorized, type FieldProblem } from '@divportal/contracts';
+import { themeStylesheet } from '@divportal/contracts/theme-colors';
+import { makeSetting } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { breakOutbox, useSettings } from '../test/harness.ts';
 

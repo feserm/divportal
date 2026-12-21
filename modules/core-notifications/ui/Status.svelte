@@ -13,8 +13,8 @@
     getShell,
     Time,
     type Column,
-  } from '@scorpion/ui-kit';
-  import { unwrap } from '@scorpion/contracts/client';
+  } from '@divportal/ui-kit';
+  import { unwrap } from '@divportal/contracts/client';
   import type { Delivery, StatusData } from './loaders.ts';
   import {
     changeDeliveriesQuery,

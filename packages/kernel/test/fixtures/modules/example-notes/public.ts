@@ -14,7 +14,7 @@ export interface NotesService {
 }
 
 // Lets `ctx.deps['example.notes']` be typed in modules that depend on this one.
-declare module '@scorpion/kernel' {
+declare module '@divportal/kernel' {
   interface ModuleServices {
     'example.notes': NotesService;
   }

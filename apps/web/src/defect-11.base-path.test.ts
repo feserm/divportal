@@ -5,8 +5,8 @@
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { serve } from '@hono/node-server';
-import { isLocalPath, url } from '@scorpion/contracts';
-import { createLogger } from '@scorpion/kernel';
+import { isLocalPath, url } from '@divportal/contracts';
+import { createLogger } from '@divportal/kernel';
 import { isRedirect } from '@sveltejs/kit';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../server/src/app.ts';

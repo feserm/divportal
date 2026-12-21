@@ -31,7 +31,7 @@ export function runOf(group: Group, report: string, extra: string[]) {
   return {
     args: [
       '--filter',
-      '@scorpion/web',
+      '@divportal/web',
       'exec',
       'playwright',
       'test',
@@ -64,14 +64,14 @@ function prefixed(label: string, stream: NodeJS.ReadableStream) {
 function main() {
   const extra = process.argv.slice(2);
   const started = Date.now();
-  const build = spawnSync('pnpm', ['--filter', '@scorpion/web', 'exec', 'vite', 'build'], {
+  const build = spawnSync('pnpm', ['--filter', '@divportal/web', 'exec', 'vite', 'build'], {
     cwd: repo,
     stdio: 'inherit',
   });
   if (build.status !== 0) process.exit(build.status ?? 1);
 
   // The HTML reports are for a failure someone wants to open; they stay out of the repository.
-  const report = mkdtempSync(resolve(tmpdir(), 'scorpion-e2e-report-'));
+  const report = mkdtempSync(resolve(tmpdir(), 'divportal-e2e-report-'));
   mkdirSync(resolve(repo, 'reports'), { recursive: true });
   let failed = 0;
   let open = GROUPS.length;

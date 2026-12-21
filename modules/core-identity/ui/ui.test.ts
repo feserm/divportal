@@ -1,10 +1,10 @@
 // The two halves of the pages of core.identity must agree: `routes.ts` says who may open a path (the
 // server), `index.ts` says what is shown there (the web app). The pages are public or need a permission
 // that the module declares, and every text exists in every shipped language.
-import { MAX_UPLOAD_BYTES } from '@scorpion/core-blob/public';
-import { PUBLIC_PAGES } from '@scorpion/core-ui-shell/public';
-import { ApiError } from '@scorpion/contracts/client';
-import { catalogueProblems } from '@scorpion/ui-kit/i18n';
+import { MAX_UPLOAD_BYTES } from '@divportal/core-blob/public';
+import { PUBLIC_PAGES } from '@divportal/core-ui-shell/public';
+import { ApiError } from '@divportal/contracts/client';
+import { catalogueProblems } from '@divportal/ui-kit/i18n';
 import { describe, expect, it } from 'vitest';
 import manifest from '../module.ts';
 import { MAX_AVATAR_BYTES } from './limits.ts';

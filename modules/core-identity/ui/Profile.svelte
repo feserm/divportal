@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { getShell } from '@scorpion/ui-kit';
+  import { getShell } from '@divportal/ui-kit';
   import type { ProfileData } from './loaders.ts';
   import Avatar from './profile/Avatar.svelte';
   import Details from './profile/Details.svelte';

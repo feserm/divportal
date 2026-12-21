@@ -1,7 +1,7 @@
 // Password reset, password change and email verification through the whole pipeline, on real
 // Postgres with the in-memory mail: the same answer for every address, the denied requests, the
 // bad input, and what the log may not hold.
-import { startSmtpServer, tablesContaining } from '@scorpion/testing';
+import { startSmtpServer, tablesContaining } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { ALL_USER_SCOPES, PASSWORD, settingsWith, useIdentityApp } from './testing/identity-app.ts';
 

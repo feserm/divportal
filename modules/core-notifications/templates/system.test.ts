@@ -1,6 +1,6 @@
 // The module's own template (the test mail) and the rules every shipped template follows for the
 // preferences and the inbox: a category description in both languages, and an inbox form.
-import { templateProblems } from '@scorpion/testing';
+import { templateProblems } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { BRANDING } from '../test/template-fixtures.ts';
 import { SYSTEM_TEMPLATES, testMail } from './system.ts';

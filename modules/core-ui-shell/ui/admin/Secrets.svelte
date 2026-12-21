@@ -16,8 +16,8 @@
     Time,
     type Column,
     type FormFailure,
-  } from '@scorpion/ui-kit';
-  import { unwrap } from '@scorpion/contracts/client';
+  } from '@divportal/ui-kit';
+  import { unwrap } from '@divportal/contracts/client';
   import type { SecretRow, SecretsData } from './loaders.ts';
 
   let { data }: { data: SecretsData } = $props();

@@ -14,8 +14,8 @@
     type Column,
     type Sort,
     UserAvatar,
-  } from '@scorpion/ui-kit';
-  import { unwrap } from '@scorpion/contracts/client';
+  } from '@divportal/ui-kit';
+  import { unwrap } from '@divportal/contracts/client';
   import type { AdminUser, UsersData } from './loaders.ts';
   import { changeQuery, USER_STATUSES, usersQueryString, type UsersQuery } from './query.ts';
 

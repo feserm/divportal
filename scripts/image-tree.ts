@@ -6,13 +6,13 @@
 // (symlinks are kept as they are, and stay valid because the layout is the same). Nothing else is
 // copied, so a module that is not in the profile is not in the image.
 //
-// The closure follows `dependencies` from apps/server, which `scorpion profile:generate` set to the
+// The closure follows `dependencies` from apps/server, which `divportal profile:generate` set to the
 // profile's modules; it ignores dev dependencies and optional peer dependencies, which is how
 // the loader sees a module's dependencies too (ADR 0002).
 //
 // A profile with `core.ui-shell` also has the web app (`apps/web/build`, made by `vite build`): its build
 // output, the small front that wraps it (`apps/web/src/front`) and the links to the packages the front
-// needs (`@scorpion/contracts`) are copied too, and so is `scripts/image-run.ts`, which starts both
+// needs (`@divportal/contracts`) are copied too, and so is `scripts/image-run.ts`, which starts both
 // processes (ADR-0027). Nothing else of the web app is: the source of its pages is in the build.
 //
 // Workspace packages stay real directories with symlinks to them rather than being copied into
@@ -102,13 +102,13 @@ export function copyWeb(root: string, out: string): void {
   cpSync(join(root, 'scripts/image-run.ts'), join(out, 'scripts/image-run.ts'));
 }
 
-/** Removes `node_modules/@scorpion/<name>` links to projects that are not in the image. */
+/** Removes `node_modules/@divportal/<name>` links to projects that are not in the image. */
 function dropForeignLinks(dir: string, allowed: ReadonlySet<string>): void {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
-    if (entry.name === '@scorpion' && dir.endsWith(`${sep}node_modules`)) {
+    if (entry.name === '@divportal' && dir.endsWith(`${sep}node_modules`)) {
       for (const link of readdirSync(path)) {
-        if (!allowed.has(`@scorpion/${link}`))
+        if (!allowed.has(`@divportal/${link}`))
           rmSync(join(path, link), { recursive: true, force: true });
       }
     } else if (entry.isDirectory() && !lstatSync(path).isSymbolicLink() && entry.name !== '.pnpm') {
@@ -129,7 +129,7 @@ if (import.meta.main) {
   const out = resolve(process.argv[2]);
   mkdirSync(out, { recursive: true });
 
-  const closure = closureOf('@scorpion/server', workspaceProjects(root));
+  const closure = closureOf('@divportal/server', workspaceProjects(root));
   cpSync(join(root, 'package.json'), join(out, 'package.json'));
   cpSync(join(root, 'node_modules'), join(out, 'node_modules'), {
     recursive: true,
@@ -146,8 +146,8 @@ if (import.meta.main) {
   const allowed = new Set(closure.map((project) => project.name));
   if (hasWebBuild(root)) {
     copyWeb(root, out);
-    allowed.add('@scorpion/web');
-    console.log('image: @scorpion/web → apps/web (build and front)');
+    allowed.add('@divportal/web');
+    console.log('image: @divportal/web → apps/web (build and front)');
   } else {
     // Nothing starts the API through image-run.ts without a web app, but the CMD is the same.
     mkdirSync(join(out, 'scripts'), { recursive: true });

@@ -12,9 +12,9 @@
 //    a revoked session, an expired one or a lost role closes it within one heartbeat;
 //  - no event ids and no `Last-Event-ID` replay: a client that reconnects starts from the current count;
 //  - a change made in another process reaches it through `pg_notify` (the channel carries a user id).
-import { DomainError, Unauthorized, type Actor } from '@scorpion/contracts';
-import type { AuthzService } from '@scorpion/core-authz/public';
-import type { Db, Logger } from '@scorpion/kernel';
+import { DomainError, Unauthorized, type Actor } from '@divportal/contracts';
+import type { AuthzService } from '@divportal/core-authz/public';
+import type { Db, Logger } from '@divportal/kernel';
 import { and, count, eq, isNull } from 'drizzle-orm';
 import { inboxItem } from '../db/schema.ts';
 import { PERMISSION_INBOX_READ } from './inbox.ts';

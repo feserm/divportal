@@ -4,8 +4,8 @@
   // minute when it is not (`feed.ts`); the list is fetched through the ordinary route when the menu opens and
   // whenever the count changes while it is open, so the stream itself carries no content.
   import { onMount } from 'svelte';
-  import { getShell, Icon } from '@scorpion/ui-kit';
-  import { unwrap } from '@scorpion/contracts/client';
+  import { getShell, Icon } from '@divportal/ui-kit';
+  import { unwrap } from '@divportal/contracts/client';
   import { createInboxFeed } from './feed.ts';
   import { linkOf } from './prefs.ts';
 

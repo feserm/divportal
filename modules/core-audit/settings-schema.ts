@@ -1,5 +1,5 @@
 // The settings of core.audit. Nothing secret lives here.
-import { z } from '@scorpion/contracts';
+import { z } from '@divportal/contracts';
 
 export const DEFAULT_RETENTION_DAYS = 365;
 export const DEFAULT_API_RETENTION_DAYS = 90;

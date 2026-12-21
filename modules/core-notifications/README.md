@@ -23,7 +23,7 @@ deliveries, requeue and a test mail ([ADR-0023](https://github.com/scorpion-moni
 | live count     | `GET /inbox/stream`: a server-sent event stream of the caller's unread count, see "The live inbox count" and [ADR-0028](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0028-inbox-live-count-by-server-sent-events.md) |
 | ui             | `ui` entry and optional peer `core.ui-shell`: contributes `ui.routes` and `ui.nav` for the page `/admin/notifications` (permission `core.notifications.status.read`), see "Pages"                                                                                              |
 | routes         | internal API: the caller's inbox, the category list, status, delivery list, requeue and test mail, see "Routes"                                                                                                                                                                |
-| CLI            | `scorpion seed-dev-mail`, development only, see "Development setup"                                                                                                                                                                                                            |
+| CLI            | `divportal seed-dev-mail`, development only, see "Development setup"                                                                                                                                                                                                           |
 | jobs           | `core.notifications.deliver` and `core.notifications.retention`, see "Jobs"                                                                                                                                                                                                    |
 | events         | emits `notifications.delivery.dead@1`, `.requeued@1` and `notifications.settings.tested@1`; subscribes to `settings.changed@1` and `settings.secret.changed@1`, see "Events"                                                                                                   |
 | registries     | declares `notify.transport`, `notify.template` and `notify.recipientAddress`; contributes the preferences `notifications.locale` and `notifications.preferences` to `settings.userPreference`, see "Registries"                                                                |
@@ -104,7 +104,7 @@ The sender address and the instance name come from the branding settings of `cor
 
 ### Secrets
 
-Set with `scorpion set-secret <name>` (value from the prompt or standard input), stored encrypted (ADR-0016), never in a
+Set with `divportal set-secret <name>` (value from the prompt or standard input), stored encrypted (ADR-0016), never in a
 setting, an event, a log line or an API response.
 
 | Secret name                    | Used for                                          |
@@ -116,7 +116,7 @@ A transport that needs a secret that is not stored fails with the code `not-conf
 
 **Moving from `SMTP_URL`** (0.4.x): the variable is no longer read and there is no fallback. Put the relay in the settings of
 `core.notifications` (`emailTransport: smtp`, `smtp.host`, `smtp.port`, `smtp.tls`, `smtp.user`) through `PUT /settings/core.notifications`,
-and the password with `scorpion set-secret notifications.smtp.password`. A server that starts with `SMTP_URL` set ignores it.
+and the password with `divportal set-secret notifications.smtp.password`. A server that starts with `SMTP_URL` set ignores it.
 
 ### Registries
 
@@ -171,7 +171,7 @@ A mail is a **template**: a typed TypeScript function, no template engine and no
 registry `notify.template`, built with `defineTemplate` and contributed by the module that owns the event:
 
 ```ts
-import { defineTemplate } from '@scorpion/core-notifications/public';
+import { defineTemplate } from '@divportal/core-notifications/public';
 
 export const approved = defineTemplate({
   key: 'identity.approved', // lower-case segments joined by dots
@@ -193,7 +193,7 @@ export const approved = defineTemplate({
 
 - **Both catalogues are required.** An entry without an `en` and a `de` catalogue, with an empty one, a bad key or a render that is not a
   function fails the start with the entry named; two modules contributing one key fail it too. A message missing in `de` falls back to English at
-  run time, logs `{ template, key, locale }` (never a value) and fails the template's test (`templateProblems` in `@scorpion/testing`).
+  run time, logs `{ template, key, locale }` (never a value) and fails the template's test (`templateProblems` in `@divportal/testing`).
 - **The layout is shared.** A template returns `{ subject, heading?, blocks }` (`text`, `list`, `action`, `note`); the module turns the same blocks into
   the plain-text part and the HTML part, with the instance name, logo, contact address and imprint link from the branding settings (rule 9).
 - **Escaping is by construction.** Every value put in with `t('key', { name })` is cut to one line and stripped of line breaks, control characters
@@ -228,8 +228,8 @@ export const approved = defineTemplate({
 ### The webhook
 
 A JSON body `{ id, template, locale, subject, text, createdAt }` is posted to the configured URL with
-`X-Scorpion-Signature: sha256=<hex>` (HMAC-SHA256 over `<timestamp>.<body>` with `notifications.webhook.secret`), `X-Scorpion-Timestamp`
-and `X-Scorpion-Delivery`. A 2xx is delivered; anything else is a failure. The recipient address and the HTML part are never sent.
+`X-DivPortal-Signature: sha256=<hex>` (HMAC-SHA256 over `<timestamp>.<body>` with `notifications.webhook.secret`), `X-DivPortal-Timestamp`
+and `X-DivPortal-Delivery`. A 2xx is delivered; anything else is a failure. The recipient address and the HTML part are never sent.
 Because an administrator types the URL, the call is built against SSRF:
 
 - the host is resolved **once** and every address must be public: loopback, private, link-local, unique-local, shared (CGNAT), multicast,
@@ -323,27 +323,27 @@ and `transportIsNone`, so an operator notices an instance that sends nothing; `G
 
 - A fresh instance has `emailTransport = none`: messages are recorded and dropped, and `status().transportIsNone` is true. The log says so **once**, at
   start-up (a warning), not once per message; `status().sentWithoutTransport` and the `dropped` count in the delivery job's log line are the counter.
-- To use a relay: set `emailTransport`, `smtp.*` in the settings, and `scorpion set-secret notifications.smtp.password` if it needs a sign-in.
+- To use a relay: set `emailTransport`, `smtp.*` in the settings, and `divportal set-secret notifications.smtp.password` if it needs a sign-in.
   A change reaches every server process within 5 seconds.
 - The module opens one extra Postgres connection per process for `LISTEN`. Without it, delivery still happens within a minute.
 - Upgrade note: `SMTP_URL` is **not** read by anything any more ([Secrets](#secrets) says where the relay settings go).
 
 ### Development setup
 
-`pnpm dev` starts Postgres and Mailpit (`docker-compose.dev.yml`) and then runs **`scorpion seed-dev-mail`**, which stores `emailTransport: smtp` with
+`pnpm dev` starts Postgres and Mailpit (`docker-compose.dev.yml`) and then runs **`divportal seed-dev-mail`**, which stores `emailTransport: smtp` with
 `localhost:1025` (no TLS) as this module's settings **only if none are stored**. Mail then shows up in the Mailpit UI at http://localhost:8025. The command
 refuses to run when `NODE_ENV=production` (every image sets it), so a production instance never gets a relay it did not configure, and it never overwrites
 settings an administrator saved. `--host` and `--port` serve a compose network (`--host mailpit`).
 
 ## Tests
 
-`pnpm test --filter @scorpion/core-notifications` (needs Docker): table-driven tests for the backoff schedule, the webhook's target
+`pnpm test --filter @divportal/core-notifications` (needs Docker): table-driven tests for the backoff schedule, the webhook's target
 check (DNS rebinding, `http://` downgrade; the address ranges themselves, IPv4, IPv6 and the mapped forms, are tested in
 `packages/integrations`, which holds the table since the SRP sync's logo fetch uses it too) and the settings; integration tests for rollback, exactly-once delivery with
 racing workers, a relay that is down (growing attempts, dead, recovery), the sensitive-body scrub, leases, the job path, a transport change
 reaching a second kernel within the TTL, the webhook, denied permissions, and a grep of the log stream for secrets. Sprint 2 adds: table-driven tests of
 the escaping helpers, the locale choice and the translator; a snapshot per shipped template and language and the rules every template must keep
-(`templateProblems` of `@scorpion/testing`: same keys in both languages, no English fallback, hostile names); `enqueueTemplate` against Postgres (rollback,
+(`templateProblems` of `@divportal/testing`: same keys in both languages, no English fallback, hostile names); `enqueueTemplate` against Postgres (rollback,
 outside a transaction, locale choice, branding, header injection through a real relay); the start-up refusals of the registry; the seed command; and the quiet log.
 Sprint 3 adds: `service/preferences.test.ts` (table-driven resolution), `templates/inapp.test.ts` and `templates/system.test.ts` (the inbox form, hostile text, category
 descriptions), `service/inbox.test.ts` (an item in the mail's transaction or alone, preferences, `mandatory`, the sensitive grep, own-only access with the

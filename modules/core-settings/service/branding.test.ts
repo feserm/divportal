@@ -1,4 +1,4 @@
-import { Invalid } from '@scorpion/contracts';
+import { Invalid } from '@divportal/contracts';
 import { describe, expect, it } from 'vitest';
 import { useSettings } from '../test/harness.ts';
 
@@ -23,8 +23,8 @@ describe('the effective branding', () => {
   it('has the product name for the instance, a placeholder sender and nothing else by default', async () => {
     const { settings } = await setup();
     expect(await settings.getBranding()).toEqual({
-      productName: 'Scorpion',
-      instanceName: 'Scorpion',
+      productName: 'DivPortal',
+      instanceName: 'DivPortal',
       mailFrom: 'no-reply@localhost',
       contactEmail: null,
       imprintUrl: null,
@@ -124,7 +124,7 @@ describe('the effective branding', () => {
         }),
       ],
     );
-    expect(await settings.getBranding()).toMatchObject({ instanceName: 'Scorpion' });
+    expect(await settings.getBranding()).toMatchObject({ instanceName: 'DivPortal' });
   });
 });
 
@@ -137,10 +137,10 @@ describe('two processes', () => {
       now: () => now,
       cacheTtlMs: 5_000,
     });
-    expect((await second.settings.getBranding()).instanceName).toBe('Scorpion'); // now it is cached
+    expect((await second.settings.getBranding()).instanceName).toBe('DivPortal'); // now it is cached
     await first.save({ instanceName: 'Renamed' });
     expect((await first.settings.getBranding()).instanceName).toBe('Renamed'); // the writer at once
-    expect((await second.settings.getBranding()).instanceName).toBe('Scorpion');
+    expect((await second.settings.getBranding()).instanceName).toBe('DivPortal');
     expect((await second.settings.getBranding({ fresh: true })).instanceName).toBe('Renamed');
     now += 5_001;
     expect((await second.settings.getBranding()).instanceName).toBe('Renamed');

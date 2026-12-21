@@ -1,7 +1,7 @@
 <script lang="ts">
   // A stand-in page that draws one field of a `SchemaForm` with its value, for a server-side test of how a field is drawn (a form
   // draws its fields only in the browser).
-  import { describeRoot, type JsonSchema } from '@scorpion/ui-kit';
+  import { describeRoot, type JsonSchema } from '@divportal/ui-kit';
   import SchemaField from '../../../../packages/ui-kit/src/SchemaField.svelte';
 
   let { data }: { data: { schema: JsonSchema; value: unknown } } = $props();

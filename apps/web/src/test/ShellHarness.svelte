@@ -9,7 +9,7 @@
     mergeBundles,
     setShell,
     uiKitMessages,
-  } from '@scorpion/ui-kit';
+  } from '@divportal/ui-kit';
 
   let {
     page: Page,

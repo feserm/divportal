@@ -1,6 +1,6 @@
 // The kernel sink as core.audit implements it: what is stored of an entry, and what is not.
 import { describe, expect, it } from 'vitest';
-import { makeAuditEvent } from '@scorpion/testing';
+import { makeAuditEvent } from '@divportal/testing';
 import { useAudit } from '../test/harness.ts';
 
 const audit = useAudit();

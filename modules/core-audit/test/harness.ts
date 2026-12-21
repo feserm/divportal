@@ -4,20 +4,23 @@
 // and keys), `start` gives a test an empty database of its own.
 import { randomUUID } from 'node:crypto';
 import { Writable } from 'node:stream';
-import type { UserActor } from '@scorpion/contracts';
-import authzModule from '@scorpion/core-authz/module';
-import authzPackage from '@scorpion/core-authz/package.json' with { type: 'json' };
-import type { AuthzService } from '@scorpion/core-authz/public';
-import blobModule from '@scorpion/core-blob/module';
-import blobPackage from '@scorpion/core-blob/package.json' with { type: 'json' };
-import type { IdentityInternals } from '@scorpion/core-identity/module';
-import { createIdentityModule } from '@scorpion/core-identity/module';
-import identityPackage from '@scorpion/core-identity/package.json' with { type: 'json' };
-import { createNotificationsModule } from '@scorpion/core-notifications/module';
-import notificationsPackage from '@scorpion/core-notifications/package.json' with { type: 'json' };
-import { createSettingsModule, type SettingsInternalsBundle } from '@scorpion/core-settings/module';
-import settingsPackage from '@scorpion/core-settings/package.json' with { type: 'json' };
-import { createKernel, createLogger, loadConfig, type Kernel } from '@scorpion/kernel';
+import type { UserActor } from '@divportal/contracts';
+import authzModule from '@divportal/core-authz/module';
+import authzPackage from '@divportal/core-authz/package.json' with { type: 'json' };
+import type { AuthzService } from '@divportal/core-authz/public';
+import blobModule from '@divportal/core-blob/module';
+import blobPackage from '@divportal/core-blob/package.json' with { type: 'json' };
+import type { IdentityInternals } from '@divportal/core-identity/module';
+import { createIdentityModule } from '@divportal/core-identity/module';
+import identityPackage from '@divportal/core-identity/package.json' with { type: 'json' };
+import { createNotificationsModule } from '@divportal/core-notifications/module';
+import notificationsPackage from '@divportal/core-notifications/package.json' with { type: 'json' };
+import {
+  createSettingsModule,
+  type SettingsInternalsBundle,
+} from '@divportal/core-settings/module';
+import settingsPackage from '@divportal/core-settings/package.json' with { type: 'json' };
+import { createKernel, createLogger, loadConfig, type Kernel } from '@divportal/kernel';
 import {
   makeRoleAssignment,
   makeSecretsKey,
@@ -26,7 +29,7 @@ import {
   startPostgres,
   type AuditEventRow,
   type StartedPostgres,
-} from '@scorpion/testing';
+} from '@divportal/testing';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { createAuditModule, type AuditInternals } from '../module.ts';
 import packageJson from '../package.json' with { type: 'json' };
@@ -117,14 +120,14 @@ export function useAudit(): AuditHarness {
         ...(withAudit ? [{ manifest, packageJson }] : []),
       ],
       modulePackages: {
-        'core.authz': '@scorpion/core-authz',
-        'core.settings': '@scorpion/core-settings',
-        'core.blob': '@scorpion/core-blob',
-        'core.notifications': '@scorpion/core-notifications',
-        'core.identity': '@scorpion/core-identity',
+        'core.authz': '@divportal/core-authz',
+        'core.settings': '@divportal/core-settings',
+        'core.blob': '@divportal/core-blob',
+        'core.notifications': '@divportal/core-notifications',
+        'core.identity': '@divportal/core-identity',
         // An optional peer of core.identity and core.audit (their pages): known, so that its absence is not a mistake.
-        'core.ui-shell': '@scorpion/core-ui-shell',
-        'core.audit': '@scorpion/core-audit',
+        'core.ui-shell': '@divportal/core-ui-shell',
+        'core.audit': '@divportal/core-audit',
       },
       config: loadConfig({
         DATABASE_URL: await server.createDatabase(),

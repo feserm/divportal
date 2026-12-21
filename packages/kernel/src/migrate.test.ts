@@ -1,4 +1,4 @@
-import { startPostgres, type StartedPostgres } from '@scorpion/testing';
+import { startPostgres, type StartedPostgres } from '@divportal/testing';
 import { readFileSync } from 'node:fs';
 import pg from 'pg';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';

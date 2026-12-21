@@ -1,8 +1,8 @@
 // The in-app inbox on real Postgres: how an item comes to be (same transaction as the mail, or alone),
 // what the preferences do to it, what a sensitive template leaves out, and the service that serves the
 // caller's own items and nobody else's. One kernel for the file: each test uses its own users.
-import { Forbidden, Invalid } from '@scorpion/contracts';
-import { makeInboxItem, makePreference, tablesContaining } from '@scorpion/testing';
+import { Forbidden, Invalid } from '@divportal/contracts';
+import { makeInboxItem, makePreference, tablesContaining } from '@divportal/testing';
 import { randomUUID } from 'node:crypto';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { mail, useNotifications, type Started } from '../test/harness.ts';

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { getShell } from '@scorpion/ui-kit';
+  import { getShell } from '@divportal/ui-kit';
   import { applyTheme, readTheme, storeTheme, type ThemeChoice } from '#lib/theme.ts';
   import Icon from './Icon.svelte';
 

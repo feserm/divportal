@@ -48,7 +48,7 @@ const isToken = (name: string): name is ColorToken =>
   (COLOR_TOKENS as readonly string[]).includes(name);
 
 /**
- * The built-in themes `scorpionlight` and `scorpiondark` of `apps/web/src/app.css`, which stay the source of what the page shows;
+ * The built-in themes `divportallight` and `divportaldark` of `apps/web/src/app.css`, which stay the source of what the page shows;
  * these copies are what the contrast check measures an unset token by. `apps/web/src/theme-colors-drift.test.ts` fails when one drifts.
  */
 export const BUILT_IN_THEME_COLORS: Readonly<
@@ -283,11 +283,11 @@ const SELECTORS: Readonly<Record<ThemeMode, readonly ((declarations: string) => 
   light: [
     (body) =>
       `@media not all and (prefers-color-scheme: dark) { :root:not([data-theme]) { ${body} } }`,
-    (body) => `[data-theme='scorpionlight'] { ${body} }`,
+    (body) => `[data-theme='divportallight'] { ${body} }`,
   ],
   dark: [
     (body) => `@media (prefers-color-scheme: dark) { :root:not([data-theme]) { ${body} } }`,
-    (body) => `[data-theme='scorpiondark'] { ${body} }`,
+    (body) => `[data-theme='divportaldark'] { ${body} }`,
   ],
 };
 

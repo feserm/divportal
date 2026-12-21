@@ -4,8 +4,8 @@ import {
   type Actor,
   type AppEnv,
   type AppRoute,
-} from '@scorpion/contracts';
-import type { Authenticator, Logger, RateLimit, RateLimiter } from '@scorpion/kernel';
+} from '@divportal/contracts';
+import type { Authenticator, Logger, RateLimit, RateLimiter } from '@divportal/kernel';
 import type { MiddlewareHandler } from 'hono';
 import type { ClientIpResolver } from './client-ip.ts';
 import { tooManyRequests } from './rate-limit.ts';

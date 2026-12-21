@@ -1,7 +1,7 @@
 // Re-authentication at an OIDC provider through the routes (ADR 0025): an account that has no
 // password cannot confirm anything with one, so it signs in at its provider again. The request asks
 // for a login now, and the callback refuses an `auth_time` that is older than the request.
-import { makeAuthMethod, makeRoleAssignment, makeUser } from '@scorpion/testing';
+import { makeAuthMethod, makeRoleAssignment, makeUser } from '@divportal/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import { PROVIDER, isProblem, useOidcApp } from './testing/oidc-flow.ts';
 

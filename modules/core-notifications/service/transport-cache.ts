@@ -6,7 +6,7 @@
 // that bound), (2) it is older than the TTL (5 s: a secret changed by another process has no other
 // way to be noticed), or (3) `invalidate()` was called, which the handlers of `settings.changed@1`
 // and `settings.secret.changed@1` do at once in the process that hears the event.
-import type { Logger } from '@scorpion/kernel';
+import type { Logger } from '@divportal/kernel';
 import type { NotificationSettings } from '../settings-schema.ts';
 import { TransportError, type Transport, type TransportEntry } from './transports/types.ts';
 

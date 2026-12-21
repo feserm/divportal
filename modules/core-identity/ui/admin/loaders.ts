@@ -1,8 +1,8 @@
 // What the administration pages of users need before they render. They run on the server, after the
 // permission check, and **throw** when they cannot get their data (defect 12). A part of the detail page
 // that the caller's role does not allow (the roles, the tokens) is left out; any other failure fails the page.
-import type { UiLoadContext } from '@scorpion/contracts';
-import { unwrap } from '@scorpion/contracts/client';
+import type { UiLoadContext } from '@divportal/contracts';
+import { unwrap } from '@divportal/contracts/client';
 import { PAGE_SIZE } from '../limits.ts';
 import { allowed } from '../loaders.ts';
 import { parseUsersQuery, usersApiQuery, type UserStatus, type UsersQuery } from './query.ts';

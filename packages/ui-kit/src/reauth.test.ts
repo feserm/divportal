@@ -1,4 +1,4 @@
-import { ApiError, createApiClient } from '@scorpion/contracts/client';
+import { ApiError, createApiClient } from '@divportal/contracts/client';
 import { describe, expect, it, vi } from 'vitest';
 import {
   createReauthController,

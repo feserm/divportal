@@ -1,8 +1,8 @@
 // The routes a set of module manifests register, without a database: each module's `routes()` runs with a
 // registrar that only collects the route definitions and with stand-ins for the services, which never run.
 // For `pnpm openapi:generate` and for the tests that walk the routes of a profile.
-import type { AppRoute } from '@scorpion/contracts';
-import type { ModuleManifest } from '@scorpion/kernel';
+import type { AppRoute } from '@divportal/contracts';
+import type { ModuleManifest } from '@divportal/kernel';
 
 /** Something that can be called, indexed and awaited without doing anything: a service that never runs. */
 function standIn(): unknown {

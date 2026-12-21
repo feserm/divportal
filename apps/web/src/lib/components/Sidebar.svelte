@@ -1,6 +1,6 @@
 <script lang="ts">
   import { page } from '$app/state';
-  import { getShell } from '@scorpion/ui-kit';
+  import { getShell } from '@divportal/ui-kit';
   import Icon from './Icon.svelte';
   import { currentId, rowsOf } from '../nav-tree.ts';
 

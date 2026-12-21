@@ -6,7 +6,7 @@
 // what other modules ask of it at run time: a secret, the instance's branding and the terms of a
 // vocabulary. None of these methods checks a permission, except `setUserPreference`, which acts as
 // the caller; they are for trusted code (ADR 0015).
-import type { Actor } from '@scorpion/contracts';
+import type { Actor } from '@divportal/contracts';
 
 // The registry `settings.check`: a rule of a module's settings that needs another module's data, asked on every save (M16 sprint 3).
 export {
@@ -134,7 +134,7 @@ export interface SettingsService {
 }
 
 // Lets `ctx.deps['core.settings']` be typed in modules that depend on this one.
-declare module '@scorpion/kernel' {
+declare module '@divportal/kernel' {
   interface ModuleServices {
     'core.settings': SettingsService;
   }

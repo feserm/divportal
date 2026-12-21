@@ -2,7 +2,7 @@
 // never read from the command line, where the process list and the shell history keep it.
 import { createInterface } from 'node:readline';
 import type { Readable, Writable } from 'node:stream';
-import type { CommandIo } from '@scorpion/kernel';
+import type { CommandIo } from '@divportal/kernel';
 
 export interface TerminalStreams {
   stdin: Readable & { isTTY?: boolean; setRawMode?: (raw: boolean) => unknown };

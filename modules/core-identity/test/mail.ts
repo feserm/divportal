@@ -1,11 +1,11 @@
 // Helpers for tests that read the mail core.identity queued and break the outbox on purpose.
 //
 // core.notifications is real in these tests and no worker runs, so a mail stays `queued` and its
-// rendered body is still in its table. `mailbox` (in @scorpion/testing, with the other factories of
+// rendered body is still in its table. `mailbox` (in @divportal/testing, with the other factories of
 // that table, so no module names another module's table) reads it.
-import type { QueuedMail } from '@scorpion/testing';
+import type { QueuedMail } from '@divportal/testing';
 
-export { mailbox, type Mailbox, type QueuedMail } from '@scorpion/testing';
+export { mailbox, type Mailbox, type QueuedMail } from '@divportal/testing';
 
 /** The token in the link of a mail (it is in the fragment, `#token=…`). */
 export function tokenFrom(mail: Pick<QueuedMail, 'text'> | undefined): string {

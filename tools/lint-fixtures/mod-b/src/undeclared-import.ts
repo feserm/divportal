@@ -1,3 +1,3 @@
-import { a } from '@scorpion/mod-a/public';
+import { a } from '@divportal/mod-a/public';
 
 export const usesUndeclared = a;

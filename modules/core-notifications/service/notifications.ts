@@ -1,9 +1,9 @@
 // The notifications service: `enqueue` for trusted callers, `status` for administrators, and the
 // delivery pass that the job `core.notifications.deliver` runs (ADR 0019, 0020).
-import type { Actor } from '@scorpion/contracts';
-import type { AuthzService } from '@scorpion/core-authz/public';
-import type { SettingsService } from '@scorpion/core-settings/public';
-import { Invalid } from '@scorpion/contracts';
+import type { Actor } from '@divportal/contracts';
+import type { AuthzService } from '@divportal/core-authz/public';
+import type { SettingsService } from '@divportal/core-settings/public';
+import { Invalid } from '@divportal/contracts';
 import {
   activeTransaction,
   createRateLimiter,
@@ -11,7 +11,7 @@ import {
   mountPath,
   type DbTx,
   type ModuleContext,
-} from '@scorpion/kernel';
+} from '@divportal/kernel';
 import { desc, max, sql } from 'drizzle-orm';
 import { delivery } from '../db/schema.ts';
 import type { NotificationStatus, NotificationsService, TemplateMessage } from '../public.ts';

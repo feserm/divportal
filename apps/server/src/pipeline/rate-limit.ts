@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { MiddlewareHandler } from 'hono';
-import { problemResponse, type AppEnv, type RateLimitGroup } from '@scorpion/contracts';
-import type { Logger, RateLimit, RateLimiter } from '@scorpion/kernel';
+import { problemResponse, type AppEnv, type RateLimitGroup } from '@divportal/contracts';
+import type { Logger, RateLimit, RateLimiter } from '@divportal/kernel';
 import { z } from 'zod';
 import type { ClientIpResolver } from './client-ip.ts';
 
@@ -86,7 +86,7 @@ export function tooManyRequests(requestId: string | undefined, retryAfter: numbe
 
 /** An opaque bucket id for a session: a hash of the session row's id, never the cookie's value and never written to a log. */
 export const sessionBucketId = (sessionId: string): string =>
-  createHash('sha256').update(`scorpion:rate:session:v1:${sessionId}`).digest('hex').slice(0, 32);
+  createHash('sha256').update(`divportal:rate:session:v1:${sessionId}`).digest('hex').slice(0, 32);
 
 const sessionBucket = (group: RateLimitGroup, sessionId: string) => ({
   key: `session:${group}:${sessionBucketId(sessionId)}`,

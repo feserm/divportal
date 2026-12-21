@@ -97,10 +97,10 @@ describe('describe', () => {
 });
 
 describe('linkOf', () => {
-  const origin = 'https://scorpion.example.org';
+  const origin = 'https://divportal.example.org';
   it.each([
     [
-      'https://scorpion.example.org/a/b/admin/users/pending?x=1#y',
+      'https://divportal.example.org/a/b/admin/users/pending?x=1#y',
       { href: '/a/b/admin/users/pending?x=1#y', external: false },
     ],
     ['/admin/users/pending', { href: '/admin/users/pending', external: false }],
@@ -108,7 +108,7 @@ describe('linkOf', () => {
       'https://elsewhere.example.net/page',
       { href: 'https://elsewhere.example.net/page', external: true },
     ],
-    ['http://scorpion.example.org/x', { href: 'http://scorpion.example.org/x', external: true }],
+    ['http://divportal.example.org/x', { href: 'http://divportal.example.org/x', external: true }],
   ])('turns %s into a link', (input, expected) => expect(linkOf(input, origin)).toEqual(expected));
 
   it.each([

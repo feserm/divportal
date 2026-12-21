@@ -1,7 +1,7 @@
 // The service of core.audit: one object that the module's sink, subscriber, jobs and routes use.
-import type { AuthzService } from '@scorpion/core-authz/public';
-import type { IdentityService } from '@scorpion/core-identity/public';
-import type { ModuleContext } from '@scorpion/kernel';
+import type { AuthzService } from '@divportal/core-authz/public';
+import type { IdentityService } from '@divportal/core-identity/public';
+import type { ModuleContext } from '@divportal/kernel';
 import type { AuditSettings } from '../settings-schema.ts';
 import { createRetention, type RetentionService } from './retention.ts';
 import { createStore, type Store } from './store.ts';

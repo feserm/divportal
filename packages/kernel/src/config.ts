@@ -19,7 +19,7 @@ const origin = z.url().refine((value) => {
   } catch {
     return false;
   }
-}, 'must be an origin such as "https://scorpion.example.org" (scheme, host, optional port; no path or trailing slash)');
+}, 'must be an origin such as "https://divportal.example.org" (scheme, host, optional port; no path or trailing slash)');
 
 const databaseUrl = z
   .string()
@@ -66,7 +66,7 @@ const trustedProxies = z
 
 /**
  * The environment variables the kernel reads. Everything else is configuration in settings. The descriptions are what
- * `scorpion docs:export` publishes (ADR-0047), so each says what the variable does in one sentence.
+ * `divportal docs:export` publishes (ADR-0047), so each says what the variable does in one sentence.
  */
 export const envSchema = z.object({
   DATABASE_URL: databaseUrl.describe(
@@ -83,14 +83,14 @@ export const envSchema = z.object({
   BASE_PATH: basePath
     .default('/')
     .describe(
-      'The URL path the application is served under, for example /scorpion (no trailing slash).',
+      'The URL path the application is served under, for example /divportal (no trailing slash).',
     ),
   LOG_LEVEL: z.enum(LOG_LEVELS).default('info').describe('How much the server logs.'),
   WORKER_MODE: z
     .enum(['inline', 'separate'])
     .default('inline')
     .describe(
-      'Whether jobs and events run in the web process (inline) or in `scorpion worker` (separate).',
+      'Whether jobs and events run in the web process (inline) or in `divportal worker` (separate).',
     ),
   ORIGIN: origin
     .optional()

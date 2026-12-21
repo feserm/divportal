@@ -1,5 +1,5 @@
 // `pnpm build [--profile <name>]`: builds the container image for one deployment profile
-// (default `full`) and tags it `scorpion:dev-<name>`.
+// (default `full`) and tags it `divportal:dev-<name>`.
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { parseArgs } from 'node:util';
@@ -21,7 +21,7 @@ if (!existsSync(profileFile)) {
   process.exit(2);
 }
 
-const tag = values.tag ?? `scorpion:dev-${profile}`;
+const tag = values.tag ?? `divportal:dev-${profile}`;
 const args = [
   'build',
   '-f',

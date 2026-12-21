@@ -7,8 +7,8 @@
     SubmitButton,
     TextField,
     type FormFailure,
-  } from '@scorpion/ui-kit';
-  import { unwrap } from '@scorpion/contracts/client';
+  } from '@divportal/ui-kit';
+  import { unwrap } from '@divportal/contracts/client';
   import { LOCAL_ACCOUNTS_OFF } from '../problem-types.ts';
   import { tokenFromFragment } from './fragment.ts';
 

@@ -1,6 +1,6 @@
 // The settings of core.blob: what an upload may be. An administrator changes them in the settings
 // UI like those of any module; a change reaches every process within the settings cache time.
-import { z } from '@scorpion/contracts';
+import { z } from '@divportal/contracts';
 
 /**
  * The hard ceiling for an upload, and the body limit of the upload routes. A setting can lower the

@@ -1,4 +1,4 @@
-import type { Profile } from '@scorpion/kernel';
+import type { Profile } from '@divportal/kernel';
 
 // Fixture profile: A module with routes of every kind.
 const profile: Profile = {

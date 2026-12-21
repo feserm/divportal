@@ -2,19 +2,19 @@
 // with the real core.authz and core.settings it depends on and a fixture module `fix.mailer` that
 // plays "another module": it enqueues messages inside its own transaction, as core.identity will.
 // Settings and secrets can be stored before the kernel starts, so a test begins configured.
-import type { UserActor } from '@scorpion/contracts';
-import authzModule from '@scorpion/core-authz/module';
-import authzPackage from '@scorpion/core-authz/package.json' with { type: 'json' };
-import type { AuthzService } from '@scorpion/core-authz/public';
-import { createSettingsModule, type SettingsModuleOptions } from '@scorpion/core-settings/module';
-import settingsPackage from '@scorpion/core-settings/package.json' with { type: 'json' };
+import type { UserActor } from '@divportal/contracts';
+import authzModule from '@divportal/core-authz/module';
+import authzPackage from '@divportal/core-authz/package.json' with { type: 'json' };
+import type { AuthzService } from '@divportal/core-authz/public';
+import { createSettingsModule, type SettingsModuleOptions } from '@divportal/core-settings/module';
+import settingsPackage from '@divportal/core-settings/package.json' with { type: 'json' };
 import {
   createKernel,
   createLogger,
   defineModule,
   loadConfig,
   type Kernel,
-} from '@scorpion/kernel';
+} from '@divportal/kernel';
 import {
   makeRoleAssignment,
   makeSecret,
@@ -23,11 +23,11 @@ import {
   startPostgres,
   type DeliveryRow,
   type StartedPostgres,
-} from '@scorpion/testing';
+} from '@divportal/testing';
 import { randomUUID } from 'node:crypto';
 import { Writable } from 'node:stream';
 import { afterAll, afterEach, beforeAll } from 'vitest';
-import { z } from '@scorpion/contracts';
+import { z } from '@divportal/contracts';
 import {
   createNotificationsModule,
   type NotificationsInternals,
@@ -287,18 +287,18 @@ export function useNotifications(): NotificationsHarness {
           {
             manifest: mailer.manifest,
             packageJson: {
-              name: '@scorpion/fix-mailer',
-              dependencies: { '@scorpion/core-notifications': 'workspace:*' },
+              name: '@divportal/fix-mailer',
+              dependencies: { '@divportal/core-notifications': 'workspace:*' },
             },
           },
         ],
         modulePackages: {
-          'core.authz': '@scorpion/core-authz',
-          'core.settings': '@scorpion/core-settings',
-          'core.notifications': '@scorpion/core-notifications',
+          'core.authz': '@divportal/core-authz',
+          'core.settings': '@divportal/core-settings',
+          'core.notifications': '@divportal/core-notifications',
           // An optional peer (its pages): known, so that its absence is not a mistake.
-          'core.ui-shell': '@scorpion/core-ui-shell',
-          'fix.mailer': '@scorpion/fix-mailer',
+          'core.ui-shell': '@divportal/core-ui-shell',
+          'fix.mailer': '@divportal/fix-mailer',
         },
         config: loadConfig({
           DATABASE_URL: databaseUrl,
@@ -403,17 +403,17 @@ export async function startKernelWithTemplates(
       {
         manifest: fixture,
         packageJson: {
-          name: '@scorpion/fix-templates',
-          dependencies: { '@scorpion/core-notifications': 'workspace:*' },
+          name: '@divportal/fix-templates',
+          dependencies: { '@divportal/core-notifications': 'workspace:*' },
         },
       },
     ],
     modulePackages: {
-      'core.authz': '@scorpion/core-authz',
-      'core.settings': '@scorpion/core-settings',
-      'core.notifications': '@scorpion/core-notifications',
-      'core.ui-shell': '@scorpion/core-ui-shell',
-      'fix.templates': '@scorpion/fix-templates',
+      'core.authz': '@divportal/core-authz',
+      'core.settings': '@divportal/core-settings',
+      'core.notifications': '@divportal/core-notifications',
+      'core.ui-shell': '@divportal/core-ui-shell',
+      'fix.templates': '@divportal/fix-templates',
     },
     config: loadConfig({
       DATABASE_URL: await server.createDatabase(),

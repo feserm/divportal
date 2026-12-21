@@ -3,10 +3,10 @@
 // nothing to authorise. One run is one transaction, so a failure (a subscriber's rule, a database
 // error) leaves everything as it was and the next run does it again.
 import { and, inArray, isNotNull, isNull, lt, or } from 'drizzle-orm';
-import type { AuthzService } from '@scorpion/core-authz/public';
-import type { BlobService } from '@scorpion/core-blob/public';
-import type { NotificationsService } from '@scorpion/core-notifications/public';
-import type { ModuleContext } from '@scorpion/kernel';
+import type { AuthzService } from '@divportal/core-authz/public';
+import type { BlobService } from '@divportal/core-blob/public';
+import type { NotificationsService } from '@divportal/core-notifications/public';
+import type { ModuleContext } from '@divportal/kernel';
 import { firstRunToken, loginState, loginThrottle, session, token, user } from '../db/schema.ts';
 import { avatarReference } from './avatar-reference.ts';
 import { deleteSpentMailTokens } from './mail-tokens.ts';

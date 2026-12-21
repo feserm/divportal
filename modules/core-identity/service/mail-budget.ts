@@ -3,7 +3,7 @@
 // says nothing about whether an account exists. Used by the reset request, the verification mail and
 // registration (both of its paths).
 import { createHash } from 'node:crypto';
-import { createRateLimiter, type ModuleContext } from '@scorpion/kernel';
+import { createRateLimiter, type ModuleContext } from '@divportal/kernel';
 import { budgetLimit, type IdentitySettings } from './settings.ts';
 
 const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');

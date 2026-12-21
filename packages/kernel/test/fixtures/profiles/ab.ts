@@ -1,4 +1,4 @@
-import type { Profile } from '@scorpion/kernel';
+import type { Profile } from '@divportal/kernel';
 
 // Fixture profile: a depends on b; opt is not included.
 const profile: Profile = {

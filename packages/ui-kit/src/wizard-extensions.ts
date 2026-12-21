@@ -66,7 +66,7 @@ export interface WizardFieldContext {
   field: (pointer: string) => WizardFieldInfo | undefined;
 }
 
-const FIELD_KEY = Symbol('scorpion.wizard.field');
+const FIELD_KEY = Symbol('divportal.wizard.field');
 
 export function setWizardFieldContext(context: WizardFieldContext): void {
   setContext(FIELD_KEY, context);

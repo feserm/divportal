@@ -1,5 +1,5 @@
 import { test as base, expect, type APIRequestContext, type Page } from '@playwright/test';
-import { url } from '@scorpion/contracts';
+import { url } from '@divportal/contracts';
 import { ADMIN } from './stack.ts';
 
 export { expect };

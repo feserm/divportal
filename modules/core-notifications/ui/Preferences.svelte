@@ -11,8 +11,8 @@
     failureOf,
     getShell,
     SubmitButton,
-  } from '@scorpion/ui-kit';
-  import { unwrap } from '@scorpion/contracts/client';
+  } from '@divportal/ui-kit';
+  import { unwrap } from '@divportal/contracts/client';
   import type { PreferencesData } from './loaders.ts';
   import { describe, rowsOf, sameRows, valueOf, type Row } from './prefs.ts';
 

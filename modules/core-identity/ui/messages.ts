@@ -1,5 +1,5 @@
-import type { UiMessages } from '@scorpion/contracts';
-import { mergeBundles } from '@scorpion/ui-kit/i18n';
+import type { UiMessages } from '@divportal/contracts';
+import { mergeBundles } from '@divportal/ui-kit/i18n';
 import { adminMessages } from './admin/messages.ts';
 
 // The texts of the sign-in, registration, recovery and profile pages. Keys are prefixed with the page.

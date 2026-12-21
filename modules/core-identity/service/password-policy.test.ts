@@ -1,9 +1,9 @@
 // The rules of a new password (ASVS 6.1.2, 6.2.4, 6.2.11, 6.2.12) at every place a password is set:
 // register, reset, change, first-run token and create-admin. The breach service is a stub that
 // knows the passwords a test gives it; only the adapter's own tests speak HTTP.
-import { Invalid } from '@scorpion/contracts';
-import { createStubPwnedPasswords, pwnedPasswordFailures } from '@scorpion/integrations';
-import { makeAuthMethod, makeSetting, makeUser } from '@scorpion/testing';
+import { Invalid } from '@divportal/contracts';
+import { createStubPwnedPasswords, pwnedPasswordFailures } from '@divportal/integrations';
+import { makeAuthMethod, makeSetting, makeUser } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { createAdminCommand } from './create-admin-command.ts';
 import { useIdentity } from '../test/harness.ts';
@@ -115,7 +115,7 @@ describe('a breached password', () => {
     ).resolves.toMatchObject({ username: 'root' });
   });
 
-  it('is refused by `scorpion create-admin`, which names the field and not the password', async () => {
+  it('is refused by `divportal create-admin`, which names the field and not the password', async () => {
     const { identity: id, kernel } = await start();
     const out: string[] = [];
     const code = await createAdminCommand(() => id.bootstrap).run(

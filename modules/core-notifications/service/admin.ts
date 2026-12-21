@@ -11,9 +11,9 @@ import {
   z,
   type Actor,
   type UserActor,
-} from '@scorpion/contracts';
-import type { AuthzService } from '@scorpion/core-authz/public';
-import type { Db, DbTx, ModuleContext, RateLimiter } from '@scorpion/kernel';
+} from '@divportal/contracts';
+import type { AuthzService } from '@divportal/core-authz/public';
+import type { Db, DbTx, ModuleContext, RateLimiter } from '@divportal/kernel';
 import { and, desc, eq, gte, inArray, lte, sql, type SQL } from 'drizzle-orm';
 import { delivery } from '../db/schema.ts';
 import type { NotificationSettings } from '../settings-schema.ts';

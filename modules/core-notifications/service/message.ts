@@ -1,6 +1,6 @@
 // What a caller hands to `enqueue` (ADR 0019), validated with limits. Nothing in an error message
 // repeats the address, the subject or a body.
-import { Invalid, z } from '@scorpion/contracts';
+import { Invalid, z } from '@divportal/contracts';
 import { LOCALE } from '../settings-schema.ts';
 import { INAPP_LINK_MAX, INAPP_TEXT_MAX, INAPP_TITLE_MAX } from './templates/layout.ts';
 

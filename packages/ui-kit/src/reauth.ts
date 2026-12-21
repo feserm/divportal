@@ -5,10 +5,10 @@
 // with no return path, so the intended action is kept in `sessionStorage` (a path and a small intent,
 // never a secret) and `takeReturn()` hands it back after the return; the path is checked as a `returnTo`
 // is, and the entry is removed when it is read.
-import { ApiError, unwrap, type ApiClient } from '@scorpion/contracts/client';
-import { REAUTHENTICATION_REQUIRED } from '@scorpion/contracts';
+import { ApiError, unwrap, type ApiClient } from '@divportal/contracts/client';
+import { REAUTHENTICATION_REQUIRED } from '@divportal/contracts';
 
-export const REAUTH_KEY = 'scorpion.reauth';
+export const REAUTH_KEY = 'divportal.reauth';
 
 /** What to do again after the person came back from the provider: an id the page knows, and its data. */
 export interface Intent {

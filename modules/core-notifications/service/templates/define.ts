@@ -1,7 +1,7 @@
 // A mail template (registry `notify.template`, M4 plan §5): a typed TypeScript function with the
 // Zod schema of its data, flags the preferences need (sprint 3) and an `en` and a `de` catalogue.
 // The module that owns the event contributes its templates; `defineTemplate` builds the entry.
-import { z } from '@scorpion/contracts';
+import { z } from '@divportal/contracts';
 import { createTranslator, type Catalogue, type Translate } from './i18n.ts';
 import {
   inAppFromContent,

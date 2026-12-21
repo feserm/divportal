@@ -1,5 +1,5 @@
 // The tables of core.blob. Every name starts with `blob_` (the manifest's `tablePrefix`, ADR 0004).
-// Create a migration after a change: `pnpm db:generate --filter @scorpion/core-blob`.
+// Create a migration after a change: `pnpm db:generate --filter @divportal/core-blob`.
 //
 // Like core.authz and core.settings the module is user-agnostic (ADR 0014): a reference names its
 // owner with an opaque text key, never a foreign key into another module.

@@ -1,4 +1,4 @@
-import { defineProfile, type ModuleId } from '@scorpion/kernel';
+import { defineProfile, type ModuleId } from '@divportal/kernel';
 import full from './full.ts';
 
 /**

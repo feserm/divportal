@@ -6,7 +6,7 @@ import {
   type AppEnv,
   type AppRoute,
   type RateLimitGroup,
-} from '@scorpion/contracts';
+} from '@divportal/contracts';
 import {
   anonymousOnly,
   mountPath,
@@ -19,7 +19,7 @@ import {
   type RateLimit,
   type RateLimiter,
   type RegisteredRoute,
-} from '@scorpion/kernel';
+} from '@divportal/kernel';
 import { auditRequest } from './pipeline/audit.ts';
 import { authenticate } from './pipeline/authenticate.ts';
 import { withAuthorization } from './pipeline/authorize.ts';

@@ -2,9 +2,9 @@
 // and `core.audit.export` and nothing else (the permission is checked in the route and again here).
 // Nothing in a row is a secret: bodies were redacted and capped when they were written.
 import { Readable } from 'node:stream';
-import { NotFound, z, type Actor } from '@scorpion/contracts';
-import type { AuthzService } from '@scorpion/core-authz/public';
-import type { Db } from '@scorpion/kernel';
+import { NotFound, z, type Actor } from '@divportal/contracts';
+import type { AuthzService } from '@divportal/core-authz/public';
+import type { Db } from '@divportal/kernel';
 import { and, desc, eq, gte, like, lte, sql, type SQL } from 'drizzle-orm';
 import { auditEvent } from '../db/schema.ts';
 import type { AuditSettings } from '../settings-schema.ts';

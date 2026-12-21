@@ -4,7 +4,7 @@
 // nothing), single use, short-lived. A new token for the same user and purpose ends the older one.
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { and, eq, gt, isNull, lt, ne, or, sql } from 'drizzle-orm';
-import { ids, type DbTx } from '@scorpion/kernel';
+import { ids, type DbTx } from '@divportal/kernel';
 import { mailToken, type MailTokenPurpose } from '../db/schema.ts';
 
 /** A reset link authenticates, so it is an out-of-band request with the 10 minutes of ASVS 6.5.5 (ADR 0026). */

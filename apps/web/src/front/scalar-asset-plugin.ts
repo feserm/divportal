@@ -35,7 +35,7 @@ export function scalarAsset(options: { root: string }): Plugin {
   const content = scalarBundle(readFileSync(scalarBundlePath(options.root), 'utf8'));
   const address = scalarAssetPath(content);
   return {
-    name: 'scorpion-scalar-asset',
+    name: 'divportal-scalar-asset',
     config: () => ({ define: { __SCALAR_ASSET__: JSON.stringify(address) } }),
     // The client build of SvelteKit writes this file next to its own assets, where adapter-node serves
     // `_app/immutable/` with a one-year `immutable` cache.

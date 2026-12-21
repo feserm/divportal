@@ -1,4 +1,4 @@
-import { defineModule, ids } from '@scorpion/kernel';
+import { defineModule, ids } from '@divportal/kernel';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { thing } from './db/schema.ts';

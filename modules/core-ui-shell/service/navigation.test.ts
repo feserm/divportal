@@ -1,6 +1,6 @@
-import type { Actor } from '@scorpion/contracts';
-import { ANONYMOUS } from '@scorpion/contracts';
-import { KernelStartupError } from '@scorpion/kernel';
+import type { Actor } from '@divportal/contracts';
+import { ANONYMOUS } from '@divportal/contracts';
+import { KernelStartupError } from '@divportal/kernel';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { REGISTRIES } from '../registries.ts';
@@ -133,7 +133,7 @@ describe('navigation(actor)', () => {
   it('gives the themes and the cards the caller may see', async () => {
     const result = await service(
       {
-        'ui.theme': [{ id: 'scorpionlight', label: 'theme.light', colorScheme: 'light' }],
+        'ui.theme': [{ id: 'divportallight', label: 'theme.light', colorScheme: 'light' }],
         'ui.widget': [
           { id: 'open', slot: 'dashboard', component: 'Open', public: true },
           { id: 'closed', slot: 'dashboard', component: 'Closed', permission: 'm.user.manage' },
@@ -142,7 +142,7 @@ describe('navigation(actor)', () => {
       declared,
     ).navigation(user);
     expect(result.themes).toEqual([
-      { id: 'scorpionlight', label: 'theme.light', colorScheme: 'light' },
+      { id: 'divportallight', label: 'theme.light', colorScheme: 'light' },
     ]);
     expect(result.widgets.map((widget) => widget.id)).toEqual(['open']);
   });

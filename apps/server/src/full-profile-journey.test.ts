@@ -1,12 +1,12 @@
 // The first end-to-end release candidate (M3 sprint 2): a fresh instance of the generated `full`
 // profile, with the real authoriser of core.authz and no test authoriser anywhere. The first
-// administrator comes from the bootstrap service (what `scorpion create-admin` calls), a second
+// administrator comes from the bootstrap service (what `divportal create-admin` calls), a second
 // person registers, is approved with a role, uses the account, and a personal access token with a
 // limited scope works through the real pipeline, limited to its scopes and its owner's permissions.
 /* eslint-disable @typescript-eslint/no-explicit-any --
    the bodies of the responses are read as plain JSON */
-import { createKernel, createLogger, loadConfig, type Kernel } from '@scorpion/kernel';
-import { makePng, makeSecretsKey, startPostgres, type StartedPostgres } from '@scorpion/testing';
+import { createKernel, createLogger, loadConfig, type Kernel } from '@divportal/kernel';
+import { makePng, makeSecretsKey, startPostgres, type StartedPostgres } from '@divportal/testing';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { createApp, SURFACE_PREFIX } from './app.ts';
 import { moduleIds, profileName, sources } from './generated/profile.ts';
@@ -132,7 +132,7 @@ describe('a fresh full-profile instance, end to end, on the real authoriser', ()
       'core.ui-shell',
     ]);
 
-    // 1. The first administrator, as `scorpion create-admin` makes it: Admin, given by the system.
+    // 1. The first administrator, as `divportal create-admin` makes it: Admin, given by the system.
     const created = await bootstrap.createAdmin({
       username: 'root',
       email: 'root@example.org',

@@ -1,7 +1,7 @@
 // The user preference `notifications.preferences` (sprint 3): per template category, whether mail
 // and the in-app inbox are wanted. Stored through core.settings' own preference routes; read here
 // with the trusted `getUserPreference`, so the arrow stays notifications → settings (ADR 0023).
-import { z } from '@scorpion/contracts';
+import { z } from '@divportal/contracts';
 
 export const PREFERENCES_KEY = 'notifications.preferences';
 

@@ -1,4 +1,4 @@
-import { DomainError } from '@scorpion/contracts';
+import { DomainError } from '@divportal/contracts';
 
 /**
  * 429 from a service: a per-user limit (not the pipeline's per-client bucket) is used up. Only for

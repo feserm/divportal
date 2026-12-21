@@ -2,7 +2,7 @@
 // error mapping), where no module or database is involved. A test of what a route or a service
 // allows uses the real `core.authz` and roles in the database instead (ADR 0015). It must never be
 // contributed by a module that ships.
-import { Forbidden, Unauthorized, type Actor } from '@scorpion/contracts';
+import { Forbidden, Unauthorized, type Actor } from '@divportal/contracts';
 
 /** What the pipeline hands an authoriser; this one reads only the actor and the permission. */
 export interface TestAuthorizationRequest {

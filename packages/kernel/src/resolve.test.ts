@@ -101,9 +101,9 @@ describe('resolveProfile problems', () => {
   });
 
   it('rejects a package whose name does not match the module id', () => {
-    const renamed = { ...b, packageJson: { ...b.packageJson, name: '@scorpion/other' } };
+    const renamed = { ...b, packageJson: { ...b.packageJson, name: '@divportal/other' } };
     expect(() => resolve({ sources: [renamed] })).toThrowError(
-      /fixture.b: package is named "@scorpion\/other", expected "@scorpion\/fixture-b"/,
+      /fixture.b: package is named "@divportal\/other", expected "@divportal\/fixture-b"/,
     );
   });
 

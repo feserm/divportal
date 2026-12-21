@@ -2,8 +2,8 @@
 //
 // `enqueue` is for trusted code (ADR 0019): it checks no permission, like the system methods of
 // core.authz (ADR 0015). The trust boundary is the profile's module list.
-import type { Actor } from '@scorpion/contracts';
-import type { DbTx } from '@scorpion/kernel';
+import type { Actor } from '@divportal/contracts';
+import type { DbTx } from '@divportal/kernel';
 import type { NotificationMessage } from './service/message.ts';
 
 export type { NotificationMessage };
@@ -102,7 +102,7 @@ export interface NotificationsService {
 }
 
 // Lets `ctx.deps['core.notifications']` be typed in modules that depend on this one.
-declare module '@scorpion/kernel' {
+declare module '@divportal/kernel' {
   interface ModuleServices {
     'core.notifications': NotificationsService;
   }

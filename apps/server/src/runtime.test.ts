@@ -1,4 +1,4 @@
-import { createRoute, z } from '@scorpion/contracts';
+import { createRoute, z } from '@divportal/contracts';
 import {
   createLogger,
   defineModule,
@@ -6,7 +6,7 @@ import {
   MIGRATION_LOCK,
   type ModuleSource,
   type Profile,
-} from '@scorpion/kernel';
+} from '@divportal/kernel';
 import pg from 'pg';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -94,7 +94,7 @@ describe('/readyz', () => {
 
   it('is 503 with the database unavailable, while /healthz stays 200 and never touches the database', async () => {
     const server = startServer(
-      await options('b-only', {}, 'postgres://scorpion:pw-secret@127.0.0.1:1/none'),
+      await options('b-only', {}, 'postgres://divportal:pw-secret@127.0.0.1:1/none'),
     );
     running.push(server);
     await expect(server.ready).rejects.toThrow();
@@ -166,7 +166,7 @@ describe('/metrics', () => {
       async () => {
         const text = await (await get(server.port, '/metrics')).text();
         expect(text).toMatch(
-          /scorpion_job_duration_seconds_count\{job="fixture\.a\.ping",status="succeeded"\} 1/,
+          /divportal_job_duration_seconds_count\{job="fixture\.a\.ping",status="succeeded"\} 1/,
         );
       },
       { timeout: 15_000, interval: 250 },
@@ -179,15 +179,15 @@ describe('/metrics', () => {
     expect(text).toContain('process_cpu_user_seconds_total');
     expect(text).toContain('nodejs_eventloop_lag_seconds');
     expect(text).toMatch(
-      /scorpion_http_request_duration_seconds_count\{method="GET",route="\/healthz",status="200"\} [1-9]/,
+      /divportal_http_request_duration_seconds_count\{method="GET",route="\/healthz",status="200"\} [1-9]/,
     );
     expect(text).toMatch(
-      /scorpion_http_request_duration_seconds_count\{method="GET",route="unmatched",status="404"\} 1/,
+      /divportal_http_request_duration_seconds_count\{method="GET",route="unmatched",status="404"\} 1/,
     );
-    expect(text).toMatch(/scorpion_outbox_lag_seconds \d/);
-    expect(text).toMatch(/scorpion_outbox_pending_deliveries \d/);
-    expect(text).toMatch(/scorpion_outbox_dead_deliveries 0/);
-    expect(text).toContain('scorpion_job_duration_seconds_bucket');
+    expect(text).toMatch(/divportal_outbox_lag_seconds \d/);
+    expect(text).toMatch(/divportal_outbox_pending_deliveries \d/);
+    expect(text).toMatch(/divportal_outbox_dead_deliveries 0/);
+    expect(text).toContain('divportal_job_duration_seconds_bucket');
   }, 30_000);
 
   it('labels requests with the route pattern, not the concrete path', async () => {
@@ -212,20 +212,20 @@ describe('/metrics', () => {
     await b.createThing('waits');
     await new Promise((resolve) => setTimeout(resolve, 1200));
     const text = await (await get(server.port, '/metrics')).text();
-    const lag = Number(/scorpion_outbox_lag_seconds ([\d.]+)/.exec(text)?.[1]);
+    const lag = Number(/divportal_outbox_lag_seconds ([\d.]+)/.exec(text)?.[1]);
     expect(lag).toBeGreaterThan(1);
-    expect(text).toMatch(/scorpion_outbox_pending_deliveries 1/);
+    expect(text).toMatch(/divportal_outbox_pending_deliveries 1/);
   });
 
   it('keeps answering when the database is down', async () => {
     const server = startServer(
-      await options('b-only', {}, 'postgres://scorpion:pw@127.0.0.1:1/none'),
+      await options('b-only', {}, 'postgres://divportal:pw@127.0.0.1:1/none'),
     );
     running.push(server);
     await server.ready.catch(() => undefined);
     const response = await get(server.port, '/metrics');
     expect(response.status).toBe(200);
-    expect(await response.text()).toContain('scorpion_outbox_lag_seconds 0');
+    expect(await response.text()).toContain('divportal_outbox_lag_seconds 0');
   });
 });
 
@@ -288,7 +288,7 @@ describe('graceful shutdown', () => {
     },
   });
   const slowModule: ModuleSource = {
-    packageJson: { name: '@scorpion/slow' },
+    packageJson: { name: '@divportal/slow' },
     manifest: defineModule({
       id: 'slow',
       version: '1.0.0',
@@ -307,7 +307,7 @@ describe('graceful shutdown', () => {
       ...(await options('b-only')),
       profile,
       sources: [slowModule],
-      modulePackages: { slow: '@scorpion/slow' },
+      modulePackages: { slow: '@divportal/slow' },
       config: loadConfig({ DATABASE_URL: await kernels.newDatabase(), LOG_LEVEL: 'silent' }),
     });
     await server.ready;
@@ -334,7 +334,7 @@ describe('graceful shutdown', () => {
 
   it('stops a server whose start-up failed', async () => {
     const server = startServer(
-      await options('b-only', {}, 'postgres://scorpion:pw@127.0.0.1:1/none'),
+      await options('b-only', {}, 'postgres://divportal:pw@127.0.0.1:1/none'),
     );
     await server.ready.catch(() => undefined);
     await expect(server.stop()).resolves.toBeUndefined();

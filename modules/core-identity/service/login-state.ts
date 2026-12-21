@@ -4,7 +4,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { and, eq, gt, sql } from 'drizzle-orm';
 import { generateCodeVerifier, generateState } from 'arctic';
-import { ids, type ModuleContext } from '@scorpion/kernel';
+import { ids, type ModuleContext } from '@divportal/kernel';
 import { loginState } from '../db/schema.ts';
 
 export const LOGIN_STATE_TTL_MS = 10 * 60 * 1000;

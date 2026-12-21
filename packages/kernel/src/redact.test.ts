@@ -5,7 +5,7 @@ import { childLogger, createLogger } from './logger.ts';
 import { maskSecrets } from './redact.ts';
 
 const PASSWORD = 's3cret-pw';
-const URL = `postgres://scorpion:${PASSWORD}@db.internal:5432/scorpion`;
+const URL = `postgres://divportal:${PASSWORD}@db.internal:5432/divportal`;
 const PAT = 'scp_abcd1234_verysecretpart-XYZ';
 
 function capture() {

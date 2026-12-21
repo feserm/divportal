@@ -5,7 +5,7 @@
 //   2. The server is generated for PROFILE (default `full`); if that changed which modules it
 //      depends on, `pnpm install` links them.
 //   3. Postgres and Mailpit start (docker compose). A profile with core.notifications gets its mail
-//      settings pointed at that Mailpit (`scorpion seed-dev-mail`, development only, never over
+//      settings pointed at that Mailpit (`divportal seed-dev-mail`, development only, never over
 //      settings that are already stored).
 //   4. The server and the web app run, as in an image (ADR-0027): the web app is the public origin on PORT
 //      and proxies `/api`, `/healthz` and `/readyz` to the API, which listens on API_PORT (default PORT + 1)
@@ -73,7 +73,7 @@ const port = process.env.PORT ?? fromEnvFile('PORT') ?? '3000';
 const apiPort = process.env.API_PORT ?? String(Number(port) + 1);
 const dev = spawn(
   'pnpm',
-  ['--parallel', '--filter', '@scorpion/server', '--filter', '@scorpion/web', 'dev'],
+  ['--parallel', '--filter', '@divportal/server', '--filter', '@divportal/web', 'dev'],
   {
     cwd: root,
     stdio: 'inherit',

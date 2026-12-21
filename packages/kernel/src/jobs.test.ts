@@ -378,10 +378,10 @@ describe('failures and retries', () => {
       sources: [
         {
           manifest: jobModule([{ name: 'ok' }]),
-          packageJson: { name: '@scorpion/worker' },
+          packageJson: { name: '@divportal/worker' },
         },
       ],
-      modulePackages: { worker: '@scorpion/worker' },
+      modulePackages: { worker: '@divportal/worker' },
       config: loadConfig({ DATABASE_URL: url }),
       log: createLogger({ level: 'silent' }),
       onJobRun: (report) => reports.push(report),
@@ -552,7 +552,7 @@ describe('stopping while the send-only instance is still starting', () => {
         async () => {
           const { rows } = await probe.query<{ application_name: string }>(
             `select application_name from pg_stat_activity
-              where datname = current_database() and application_name like 'scorpion-jobs-%'`,
+              where datname = current_database() and application_name like 'divportal-jobs-%'`,
           );
           expect(rows).toEqual([]);
         },

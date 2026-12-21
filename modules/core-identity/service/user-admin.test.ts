@@ -1,8 +1,8 @@
 // The administrator's view of accounts on real Postgres, with the real core.authz: the list with its
 // filters, search and stable sort, one account, and deactivation (sessions end in the same
 // transaction, ASVS 7.4.2). Every method is refused to a plain user and to an anonymous caller.
-import { ANONYMOUS, Conflict, Forbidden, NotFound, Unauthorized } from '@scorpion/contracts';
-import { makeRole, makeRoleAssignment, makeSession, makeUser } from '@scorpion/testing';
+import { ANONYMOUS, Conflict, Forbidden, NotFound, Unauthorized } from '@divportal/contracts';
+import { makeRole, makeRoleAssignment, makeSession, makeUser } from '@divportal/testing';
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { makeMember, useIdentity } from '../test/harness.ts';

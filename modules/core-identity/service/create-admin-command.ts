@@ -1,9 +1,9 @@
-// `scorpion create-admin`: the administrator of a fresh install, from a shell. The password comes
+// `divportal create-admin`: the administrator of a fresh install, from a shell. The password comes
 // from the terminal prompt or from standard input, never from the command line, and appears in no
 // output.
 import { parseArgs } from 'node:util';
-import { Conflict, Invalid } from '@scorpion/contracts';
-import type { CommandDef, CommandIo } from '@scorpion/kernel';
+import { Conflict, Invalid } from '@divportal/contracts';
+import type { CommandDef, CommandIo } from '@divportal/kernel';
 import type { BootstrapService } from './bootstrap.ts';
 
 const USAGE = 'create-admin --username <name> --email <address>';
@@ -29,11 +29,11 @@ export function createAdminCommand(bootstrap: () => BootstrapService): CommandDe
           strict: true,
         }));
       } catch (error) {
-        io.err(`${(error as Error).message}\nUsage: scorpion ${USAGE}`);
+        io.err(`${(error as Error).message}\nUsage: divportal ${USAGE}`);
         return 2;
       }
       if (!values.username || !values.email) {
-        io.err(`Usage: scorpion ${USAGE}`);
+        io.err(`Usage: divportal ${USAGE}`);
         return 2;
       }
 

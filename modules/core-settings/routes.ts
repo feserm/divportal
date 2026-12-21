@@ -10,9 +10,9 @@ import {
   z,
   type AppEnv,
   type RouteHandler,
-} from '@scorpion/contracts';
-import type { RouteRegistrar } from '@scorpion/kernel';
-import { NotFound } from '@scorpion/contracts';
+} from '@divportal/contracts';
+import type { RouteRegistrar } from '@divportal/kernel';
+import { NotFound } from '@divportal/contracts';
 import { LEGAL_PAGES, type BrandingService } from './service/branding.ts';
 import type { PreferencesService, PreferenceView } from './service/preferences.ts';
 import {

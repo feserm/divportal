@@ -3,7 +3,7 @@
   // colour picker and a `#rrggbb` field each, the contrast pairs that would be refused (the same check the server runs on save), a reset
   // to the built-in colours, and a preview. The preview is an SVG whose colours are `fill` attributes, not inline style, so the page's
   // policy (no 'unsafe-inline') is untouched. Nothing here is sent until the form is saved.
-  import { getShell, type WidgetProps } from '@scorpion/ui-kit';
+  import { getShell, type WidgetProps } from '@divportal/ui-kit';
   import {
     COLOR_TOKENS,
     cleanThemeColors,
@@ -13,7 +13,7 @@
     resolveTheme,
     type ColorToken,
     type ThemeMode,
-  } from '@scorpion/contracts/theme-colors';
+  } from '@divportal/contracts/theme-colors';
 
   // The server's messages are not repeated here: the live list below runs the same check and stays current while the person edits,
   // and the form's summary at the top keeps what the server said.

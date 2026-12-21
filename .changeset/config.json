@@ -5,5 +5,5 @@
   "baseBranch": "dev",
   "privatePackages": { "version": true, "tag": true },
   "updateInternalDependencies": "patch",
-  "ignore": ["@scorpion/*"]
+  "ignore": ["@divportal/*"]
 }

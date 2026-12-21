@@ -1,4 +1,4 @@
-// `scorpion profile:generate <name>`: writes apps/server/src/generated/profile.ts and makes the
+// `divportal profile:generate <name>`: writes apps/server/src/generated/profile.ts and makes the
 // server's module dependencies match the profile (ADR 0002). Runs at build time only.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { mkdirSync } from 'node:fs';
@@ -11,7 +11,7 @@ import {
   renderUiModule,
   scanModulePackages,
   type Profile,
-} from '@scorpion/kernel';
+} from '@divportal/kernel';
 
 export interface GenerateOptions {
   profileName: string;

@@ -1,7 +1,7 @@
 // The server half of the pages of core.audit: who may open them. Plain data, so the manifest can use it
 // without loading Svelte. The browser half (`./index.ts`) lists the same paths with their components, and
 // `ui.test.ts` checks that the two agree. A page needs the permission of the routes it calls first.
-import type { NavEntry, RouteEntry } from '@scorpion/core-ui-shell/public';
+import type { NavEntry, RouteEntry } from '@divportal/core-ui-shell/public';
 
 export const AUDIT_ROUTES: RouteEntry[] = [
   { path: '/admin/logs', permission: 'core.audit.read' },

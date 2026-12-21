@@ -139,7 +139,7 @@ test.describe('the sign-in providers', () => {
       id: 'campus',
       displayName: 'Campus Login',
       issuer: 'https://idp.example.invalid',
-      clientId: 'scorpion',
+      clientId: 'divportal',
     };
     await saveSettings(request, at, csrf, 'core.identity', (values) => ({
       ...values,

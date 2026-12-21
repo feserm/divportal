@@ -150,7 +150,7 @@ test.describe('a sign-in at a provider', () => {
     expect(asked.get('code_challenge_method')).toBe('S256');
     expect(asked.get('nonce')).toBeTruthy();
     // What was kept for the way back is gone.
-    expect(await page.evaluate(() => window.sessionStorage.getItem('scorpion.reauth'))).toBeNull();
+    expect(await page.evaluate(() => window.sessionStorage.getItem('divportal.reauth'))).toBeNull();
   });
 
   test('starts linking a provider from the profile, after the identity is confirmed', async ({

@@ -1,6 +1,6 @@
 // New accounts and linked identities through the OIDC routes: the first login of a new person,
 // an address that belongs to a password account (mail confirmation, ADR 0026), and linking from the profile.
-import { makeAuthMethod, makeUser } from '@scorpion/testing';
+import { makeAuthMethod, makeUser } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { ALL_USER_SCOPES, PASSWORD } from './testing/identity-app.ts';
 import { PROVIDER, isProblem, person, useOidcApp } from './testing/oidc-flow.ts';
@@ -11,7 +11,7 @@ const count = async (
   table: string,
 ) => Number((await kernel.pool.query(`select count(*) from ${table}`)).rows[0]!.count);
 
-describe('GET /auth/oidc/{provider}/callback for people Scorpion does not know yet', () => {
+describe('GET /auth/oidc/{provider}/callback for people DivPortal does not know yet', () => {
   it('answers 403 for a pending account (the first login of a new person) and sets no session cookie', async () => {
     const { kernel, web } = await startApp();
     const { reply } = await web.login(person());

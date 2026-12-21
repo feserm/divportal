@@ -4,11 +4,11 @@ import { GenericContainer, Wait, type StartedTestContainer } from 'testcontainer
 
 /** Pinned: a moving tag would change the provider under the test. */
 export const KEYCLOAK_IMAGE = 'quay.io/keycloak/keycloak:26.0.8';
-export const KEYCLOAK_REALM = 'scorpion';
-export const KEYCLOAK_CLIENT_ID = 'scorpion';
+export const KEYCLOAK_REALM = 'divportal';
+export const KEYCLOAK_CLIENT_ID = 'divportal';
 export const KEYCLOAK_CLIENT_SECRET = 'keycloak-test-client-secret';
 /** A client whose id_tokens name another audience: what a token meant for someone else looks like. */
-export const KEYCLOAK_WRONG_AUDIENCE_CLIENT_ID = 'scorpion-wrong-audience';
+export const KEYCLOAK_WRONG_AUDIENCE_CLIENT_ID = 'divportal-wrong-audience';
 
 export interface KeycloakUser {
   username: string;

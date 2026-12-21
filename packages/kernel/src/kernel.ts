@@ -51,7 +51,7 @@ export interface KernelOptions {
   sources: readonly ModuleSource[];
   config: Config;
   log?: Logger;
-  /** The Scorpion product version `ctx.instance` reports. Default `unknown`. */
+  /** The DivPortal product version `ctx.instance` reports. Default `unknown`. */
   version?: string;
   /** Module id → package name. Default: the workspace's modules. */
   modulePackages?: Readonly<Record<string, string>>;
@@ -142,7 +142,7 @@ export interface Kernel {
   readonly dispatcher: Dispatcher;
   /**
    * Starts the background work: the outbox dispatcher, the job workers and the cron schedules.
-   * `WORKER_MODE=inline` runs it in the web process; `scorpion worker` runs it alone.
+   * `WORKER_MODE=inline` runs it in the web process; `divportal worker` runs it alone.
    */
   startWorkers(): Promise<void>;
   /**
@@ -376,7 +376,7 @@ export function createKernel(options: KernelOptions): Kernel {
     const pending = await pendingMigrations(pool, targets());
     if (pending.length > 0) {
       throw new KernelStartupError(
-        'Migrations are pending; apply them first (scorpion migrate):',
+        'Migrations are pending; apply them first (divportal migrate):',
         pending.map(({ module, pending: count }) => `${module}: ${count} migration(s)`),
       );
     }

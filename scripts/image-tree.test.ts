@@ -12,27 +12,29 @@ const project = (name: string, ...dependencies: string[]): Project => ({
 
 describe('closureOf', () => {
   const projects = [
-    project('@scorpion/server', '@scorpion/kernel', '@scorpion/mod-a', 'hono'),
-    project('@scorpion/kernel', '@scorpion/contracts'),
-    project('@scorpion/contracts'),
-    project('@scorpion/mod-a', '@scorpion/mod-b', '@scorpion/kernel'),
-    project('@scorpion/mod-b'),
-    project('@scorpion/mod-c'), // in the workspace, in nobody's dependencies
-    project('@scorpion/testing'),
+    project('@divportal/server', '@divportal/kernel', '@divportal/mod-a', 'hono'),
+    project('@divportal/kernel', '@divportal/contracts'),
+    project('@divportal/contracts'),
+    project('@divportal/mod-a', '@divportal/mod-b', '@divportal/kernel'),
+    project('@divportal/mod-b'),
+    project('@divportal/mod-c'), // in the workspace, in nobody's dependencies
+    project('@divportal/testing'),
   ];
 
   it('follows dependencies from the start, once each, and leaves the rest out', () => {
-    expect(closureOf('@scorpion/server', projects).map((p) => p.name)).toEqual([
-      '@scorpion/server',
-      '@scorpion/kernel',
-      '@scorpion/contracts',
-      '@scorpion/mod-a',
-      '@scorpion/mod-b',
+    expect(closureOf('@divportal/server', projects).map((p) => p.name)).toEqual([
+      '@divportal/server',
+      '@divportal/kernel',
+      '@divportal/contracts',
+      '@divportal/mod-a',
+      '@divportal/mod-b',
     ]);
   });
 
   it('ignores names that are not workspace projects', () => {
-    expect(closureOf('@scorpion/mod-b', projects).map((p) => p.name)).toEqual(['@scorpion/mod-b']);
+    expect(closureOf('@divportal/mod-b', projects).map((p) => p.name)).toEqual([
+      '@divportal/mod-b',
+    ]);
   });
 
   it('survives a cycle', () => {
@@ -66,7 +68,7 @@ describe('copyWeb', () => {
       mkdirSync(dirname(join(root, file)), { recursive: true });
       writeFileSync(join(root, file), text);
     };
-    write('apps/web/package.json', '{"name":"@scorpion/web"}');
+    write('apps/web/package.json', '{"name":"@divportal/web"}');
     write('apps/web/build/handler.js');
     write('apps/web/build/client/_app/x.js');
     write('apps/web/src/front/front.ts');

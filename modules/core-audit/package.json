@@ -1,5 +1,5 @@
 {
-  "name": "@scorpion/core-audit",
+  "name": "@divportal/core-audit",
   "version": "0.0.0",
   "license": "ISC",
   "private": true,
@@ -14,33 +14,33 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@scorpion/contracts": "workspace:*",
-    "@scorpion/core-authz": "workspace:*",
-    "@scorpion/core-identity": "workspace:*",
-    "@scorpion/core-settings": "workspace:*",
-    "@scorpion/kernel": "workspace:*",
+    "@divportal/contracts": "workspace:*",
+    "@divportal/core-authz": "workspace:*",
+    "@divportal/core-identity": "workspace:*",
+    "@divportal/core-settings": "workspace:*",
+    "@divportal/kernel": "workspace:*",
     "drizzle-orm": "^0.45.4",
     "hono": "^4.13.23",
     "zod": "^4.6.7"
   },
   "peerDependencies": {
-    "@scorpion/core-notifications": "workspace:*",
-    "@scorpion/core-ui-shell": "workspace:*"
+    "@divportal/core-notifications": "workspace:*",
+    "@divportal/core-ui-shell": "workspace:*"
   },
   "peerDependenciesMeta": {
-    "@scorpion/core-notifications": {
+    "@divportal/core-notifications": {
       "optional": true
     },
-    "@scorpion/core-ui-shell": {
+    "@divportal/core-ui-shell": {
       "optional": true
     }
   },
   "devDependencies": {
-    "@scorpion/core-blob": "workspace:*",
-    "@scorpion/core-notifications": "workspace:*",
-    "@scorpion/core-ui-shell": "workspace:*",
-    "@scorpion/testing": "workspace:*",
-    "@scorpion/ui-kit": "workspace:*",
+    "@divportal/core-blob": "workspace:*",
+    "@divportal/core-notifications": "workspace:*",
+    "@divportal/core-ui-shell": "workspace:*",
+    "@divportal/testing": "workspace:*",
+    "@divportal/ui-kit": "workspace:*",
     "@types/pg": "^8.23.1",
     "pg": "^8.23.1"
   }

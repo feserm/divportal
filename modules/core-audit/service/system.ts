@@ -1,8 +1,8 @@
 // The kernel's maintenance surface, hosted here (M4 decision 9): the state of the outbox and the
 // repair of a dead delivery. The kernel keeps the queries; this adds the permission checks, the
 // views and the audit entry. Nothing here returns an event payload.
-import { Conflict, NotFound, type Actor } from '@scorpion/contracts';
-import type { AuthzService } from '@scorpion/core-authz/public';
+import { Conflict, NotFound, type Actor } from '@divportal/contracts';
+import type { AuthzService } from '@divportal/core-authz/public';
 import {
   countJobRuns,
   listDeadDeliveries,
@@ -13,7 +13,7 @@ import {
   type Db,
   type JobRunRow,
   type OutboxStats,
-} from '@scorpion/kernel';
+} from '@divportal/kernel';
 import { sql } from 'drizzle-orm';
 import type { Store } from './store.ts';
 

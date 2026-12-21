@@ -1,7 +1,7 @@
 // Creating accounts from OIDC logins and linking identities: provisioning, what a first sign-in does
 // when an account holds the address, linking from the profile, and the rollback of the writes.
-import { ANONYMOUS, Conflict, Forbidden, Unauthorized } from '@scorpion/contracts';
-import { makeAuthMethod, makeRoleAssignment, makeUser } from '@scorpion/testing';
+import { ANONYMOUS, Conflict, Forbidden, Unauthorized } from '@divportal/contracts';
+import { makeAuthMethod, makeRoleAssignment, makeUser } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { makeMember } from '../test/harness.ts';
 import { failOutbox, tokenFrom } from '../test/mail.ts';

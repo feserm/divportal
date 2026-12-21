@@ -3,7 +3,7 @@
 // no module declares, so a new event is a decision somebody made and not a gap nobody noticed.
 //
 // `critical` events are always logged. The rest follow the `channels.admin` setting.
-import type { AuditActor } from '@scorpion/kernel';
+import type { AuditActor } from '@divportal/kernel';
 
 type Payload = Record<string, unknown>;
 export interface Subject {

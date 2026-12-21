@@ -1,5 +1,5 @@
 // The tables of core.notifications. Every name starts with `notify_` (the manifest's `tablePrefix`,
-// ADR 0004). Create a migration after a change: `pnpm db:generate --filter @scorpion/core-notifications`.
+// ADR 0004). Create a migration after a change: `pnpm db:generate --filter @divportal/core-notifications`.
 //
 // The module is user-agnostic like core.authz (ADR 0014, 0019): `recipient_user_id` is an opaque id
 // with no foreign key to the user table of core.identity, so a purge of a user is never blocked.

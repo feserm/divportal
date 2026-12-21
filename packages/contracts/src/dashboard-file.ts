@@ -5,7 +5,7 @@
 // The file carries nothing personal: no instance, user or time inside (the date is only in the file name).
 
 /** What `format` says in every dashboard file. */
-export const DASHBOARD_FILE_FORMAT = 'scorpion.dashboard';
+export const DASHBOARD_FILE_FORMAT = 'divportal.dashboard';
 /** The version of the dashboard document the export writes (the `CURRENT_VERSION` of `core.ui-shell`). */
 export const DASHBOARD_FILE_VERSION = 1;
 /** The largest file the page reads before it sends anything: far more than a dashboard of 8 KiB needs. */
@@ -48,7 +48,7 @@ export type ReadDashboardFile =
 
 /**
  * The first look the page takes at a chosen file, so an obvious mistake is named before anything is sent: too large,
- * not JSON, not a dashboard file, or made by a newer Scorpion. The server checks everything again.
+ * not JSON, not a dashboard file, or made by a newer DivPortal. The server checks everything again.
  */
 export function readDashboardFile(text: string): ReadDashboardFile {
   if (new TextEncoder().encode(text).length > MAX_DASHBOARD_FILE_BYTES) {

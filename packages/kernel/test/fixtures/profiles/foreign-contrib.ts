@@ -1,4 +1,4 @@
-import type { Profile } from '@scorpion/kernel';
+import type { Profile } from '@divportal/kernel';
 
 // Fixture profile: Contributes to a registry without depending on its owner.
 const profile: Profile = {

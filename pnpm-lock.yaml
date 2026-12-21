@@ -18,18 +18,18 @@ importers:
       '@changesets/cli':
         specifier: ^3.1.0
         version: 3.1.0
+      '@divportal/contracts':
+        specifier: workspace:*
+        version: link:packages/contracts
+      '@divportal/eslint-plugin':
+        specifier: workspace:*
+        version: link:tools/eslint-plugin
+      '@divportal/kernel':
+        specifier: workspace:*
+        version: link:packages/kernel
       '@eslint/js':
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.16.0(jiti@2.7.0))
-      '@scorpion/contracts':
-        specifier: workspace:*
-        version: link:packages/contracts
-      '@scorpion/eslint-plugin':
-        specifier: workspace:*
-        version: link:tools/eslint-plugin
-      '@scorpion/kernel':
-        specifier: workspace:*
-        version: link:packages/kernel
       '@tabler/icons':
         specifier: ^3.53.0
         version: 3.53.0
@@ -75,42 +75,42 @@ importers:
 
   apps/server:
     dependencies:
+      '@divportal/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@divportal/core-audit':
+        specifier: workspace:*
+        version: link:../../modules/core-audit
+      '@divportal/core-authz':
+        specifier: workspace:*
+        version: link:../../modules/core-authz
+      '@divportal/core-blob':
+        specifier: workspace:*
+        version: link:../../modules/core-blob
+      '@divportal/core-identity':
+        specifier: workspace:*
+        version: link:../../modules/core-identity
+      '@divportal/core-notifications':
+        specifier: workspace:*
+        version: link:../../modules/core-notifications
+      '@divportal/core-settings':
+        specifier: workspace:*
+        version: link:../../modules/core-settings
+      '@divportal/core-ui-shell':
+        specifier: workspace:*
+        version: link:../../modules/core-ui-shell
+      '@divportal/integrations':
+        specifier: workspace:*
+        version: link:../../packages/integrations
+      '@divportal/kernel':
+        specifier: workspace:*
+        version: link:../../packages/kernel
       '@hono/node-server':
         specifier: ^2.1.11
         version: 2.1.11(hono@4.13.23)
       '@hono/zod-openapi':
         specifier: ^1.6.3
         version: 1.6.3(hono@4.13.23)(zod@4.6.7)
-      '@scorpion/contracts':
-        specifier: workspace:*
-        version: link:../../packages/contracts
-      '@scorpion/core-audit':
-        specifier: workspace:*
-        version: link:../../modules/core-audit
-      '@scorpion/core-authz':
-        specifier: workspace:*
-        version: link:../../modules/core-authz
-      '@scorpion/core-blob':
-        specifier: workspace:*
-        version: link:../../modules/core-blob
-      '@scorpion/core-identity':
-        specifier: workspace:*
-        version: link:../../modules/core-identity
-      '@scorpion/core-notifications':
-        specifier: workspace:*
-        version: link:../../modules/core-notifications
-      '@scorpion/core-settings':
-        specifier: workspace:*
-        version: link:../../modules/core-settings
-      '@scorpion/core-ui-shell':
-        specifier: workspace:*
-        version: link:../../modules/core-ui-shell
-      '@scorpion/integrations':
-        specifier: workspace:*
-        version: link:../../packages/integrations
-      '@scorpion/kernel':
-        specifier: workspace:*
-        version: link:../../packages/kernel
       hono:
         specifier: ^4.13.23
         version: 4.13.23
@@ -121,7 +121,7 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
-      '@scorpion/testing':
+      '@divportal/testing':
         specifier: workspace:*
         version: link:../../packages/testing
       '@types/pg':
@@ -136,13 +136,34 @@ importers:
 
   apps/web:
     dependencies:
-      '@scorpion/contracts':
+      '@divportal/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
     devDependencies:
       '@axe-core/playwright':
         specifier: ^4.14.1
         version: 4.14.1(playwright-core@1.65.1)
+      '@divportal/core-audit':
+        specifier: workspace:*
+        version: link:../../modules/core-audit
+      '@divportal/core-identity':
+        specifier: workspace:*
+        version: link:../../modules/core-identity
+      '@divportal/core-notifications':
+        specifier: workspace:*
+        version: link:../../modules/core-notifications
+      '@divportal/core-ui-shell':
+        specifier: workspace:*
+        version: link:../../modules/core-ui-shell
+      '@divportal/kernel':
+        specifier: workspace:*
+        version: link:../../packages/kernel
+      '@divportal/testing':
+        specifier: workspace:*
+        version: link:../../packages/testing
+      '@divportal/ui-kit':
+        specifier: workspace:*
+        version: link:../../packages/ui-kit
       '@guidepup/guidepup':
         specifier: 0.40.0
         version: 0.40.0
@@ -164,27 +185,6 @@ importers:
       '@scalar/sveltekit':
         specifier: 0.3.43
         version: 0.3.43(@sveltejs/kit@3.4.1(@opentelemetry/api@1.9.1)(@sveltejs/vite-plugin-svelte@7.3.2(svelte@5.59.2(@typescript-eslint/types@8.74.0))(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(svelte@5.59.2(@typescript-eslint/types@8.74.0))(typescript@6.0.3)(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(svelte@5.59.2(@typescript-eslint/types@8.74.0))
-      '@scorpion/core-audit':
-        specifier: workspace:*
-        version: link:../../modules/core-audit
-      '@scorpion/core-identity':
-        specifier: workspace:*
-        version: link:../../modules/core-identity
-      '@scorpion/core-notifications':
-        specifier: workspace:*
-        version: link:../../modules/core-notifications
-      '@scorpion/core-ui-shell':
-        specifier: workspace:*
-        version: link:../../modules/core-ui-shell
-      '@scorpion/kernel':
-        specifier: workspace:*
-        version: link:../../packages/kernel
-      '@scorpion/testing':
-        specifier: workspace:*
-        version: link:../../packages/testing
-      '@scorpion/ui-kit':
-        specifier: workspace:*
-        version: link:../../packages/ui-kit
       '@sveltejs/adapter-node':
         specifier: ^6.0.6
         version: 6.0.6(@sveltejs/kit@3.4.1(@opentelemetry/api@1.9.1)(@sveltejs/vite-plugin-svelte@7.3.2(svelte@5.59.2(@typescript-eslint/types@8.74.0))(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(svelte@5.59.2(@typescript-eslint/types@8.74.0))(typescript@6.0.3)(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.0(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
@@ -227,19 +227,19 @@ importers:
 
   modules/core-audit:
     dependencies:
-      '@scorpion/contracts':
+      '@divportal/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@scorpion/core-authz':
+      '@divportal/core-authz':
         specifier: workspace:*
         version: link:../core-authz
-      '@scorpion/core-identity':
+      '@divportal/core-identity':
         specifier: workspace:*
         version: link:../core-identity
-      '@scorpion/core-settings':
+      '@divportal/core-settings':
         specifier: workspace:*
         version: link:../core-settings
-      '@scorpion/kernel':
+      '@divportal/kernel':
         specifier: workspace:*
         version: link:../../packages/kernel
       drizzle-orm:
@@ -252,19 +252,19 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
-      '@scorpion/core-blob':
+      '@divportal/core-blob':
         specifier: workspace:*
         version: link:../core-blob
-      '@scorpion/core-notifications':
+      '@divportal/core-notifications':
         specifier: workspace:*
         version: link:../core-notifications
-      '@scorpion/core-ui-shell':
+      '@divportal/core-ui-shell':
         specifier: workspace:*
         version: link:../core-ui-shell
-      '@scorpion/testing':
+      '@divportal/testing':
         specifier: workspace:*
         version: link:../../packages/testing
-      '@scorpion/ui-kit':
+      '@divportal/ui-kit':
         specifier: workspace:*
         version: link:../../packages/ui-kit
       '@types/pg':
@@ -276,10 +276,10 @@ importers:
 
   modules/core-authz:
     dependencies:
-      '@scorpion/contracts':
+      '@divportal/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@scorpion/kernel':
+      '@divportal/kernel':
         specifier: workspace:*
         version: link:../../packages/kernel
       drizzle-orm:
@@ -289,25 +289,25 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
-      '@scorpion/testing':
+      '@divportal/testing':
         specifier: workspace:*
         version: link:../../packages/testing
 
   modules/core-blob:
     dependencies:
-      '@scorpion/contracts':
+      '@divportal/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@scorpion/core-authz':
+      '@divportal/core-authz':
         specifier: workspace:*
         version: link:../core-authz
-      '@scorpion/core-settings':
+      '@divportal/core-settings':
         specifier: workspace:*
         version: link:../core-settings
-      '@scorpion/kernel':
+      '@divportal/kernel':
         specifier: workspace:*
         version: link:../../packages/kernel
-      '@scorpion/sanitize':
+      '@divportal/sanitize':
         specifier: workspace:*
         version: link:../../packages/sanitize
       drizzle-orm:
@@ -320,36 +320,36 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
-      '@scorpion/testing':
+      '@divportal/testing':
         specifier: workspace:*
         version: link:../../packages/testing
 
   modules/core-identity:
     dependencies:
+      '@divportal/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@divportal/core-authz':
+        specifier: workspace:*
+        version: link:../core-authz
+      '@divportal/core-blob':
+        specifier: workspace:*
+        version: link:../core-blob
+      '@divportal/core-notifications':
+        specifier: workspace:*
+        version: link:../core-notifications
+      '@divportal/core-settings':
+        specifier: workspace:*
+        version: link:../core-settings
+      '@divportal/integrations':
+        specifier: workspace:*
+        version: link:../../packages/integrations
+      '@divportal/kernel':
+        specifier: workspace:*
+        version: link:../../packages/kernel
       '@node-rs/argon2':
         specifier: ^2.2.2
         version: 2.2.2
-      '@scorpion/contracts':
-        specifier: workspace:*
-        version: link:../../packages/contracts
-      '@scorpion/core-authz':
-        specifier: workspace:*
-        version: link:../core-authz
-      '@scorpion/core-blob':
-        specifier: workspace:*
-        version: link:../core-blob
-      '@scorpion/core-notifications':
-        specifier: workspace:*
-        version: link:../core-notifications
-      '@scorpion/core-settings':
-        specifier: workspace:*
-        version: link:../core-settings
-      '@scorpion/integrations':
-        specifier: workspace:*
-        version: link:../../packages/integrations
-      '@scorpion/kernel':
-        specifier: workspace:*
-        version: link:../../packages/kernel
       arctic:
         specifier: ^3.7.0
         version: 3.7.0
@@ -366,31 +366,31 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
-      '@scorpion/core-ui-shell':
+      '@divportal/core-ui-shell':
         specifier: workspace:*
         version: link:../core-ui-shell
-      '@scorpion/testing':
+      '@divportal/testing':
         specifier: workspace:*
         version: link:../../packages/testing
-      '@scorpion/ui-kit':
+      '@divportal/ui-kit':
         specifier: workspace:*
         version: link:../../packages/ui-kit
 
   modules/core-notifications:
     dependencies:
-      '@scorpion/contracts':
+      '@divportal/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@scorpion/core-authz':
+      '@divportal/core-authz':
         specifier: workspace:*
         version: link:../core-authz
-      '@scorpion/core-settings':
+      '@divportal/core-settings':
         specifier: workspace:*
         version: link:../core-settings
-      '@scorpion/integrations':
+      '@divportal/integrations':
         specifier: workspace:*
         version: link:../../packages/integrations
-      '@scorpion/kernel':
+      '@divportal/kernel':
         specifier: workspace:*
         version: link:../../packages/kernel
       drizzle-orm:
@@ -406,13 +406,13 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
-      '@scorpion/core-ui-shell':
+      '@divportal/core-ui-shell':
         specifier: workspace:*
         version: link:../core-ui-shell
-      '@scorpion/testing':
+      '@divportal/testing':
         specifier: workspace:*
         version: link:../../packages/testing
-      '@scorpion/ui-kit':
+      '@divportal/ui-kit':
         specifier: workspace:*
         version: link:../../packages/ui-kit
       '@types/nodemailer':
@@ -424,16 +424,16 @@ importers:
 
   modules/core-settings:
     dependencies:
-      '@scorpion/contracts':
+      '@divportal/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@scorpion/core-authz':
+      '@divportal/core-authz':
         specifier: workspace:*
         version: link:../core-authz
-      '@scorpion/kernel':
+      '@divportal/kernel':
         specifier: workspace:*
         version: link:../../packages/kernel
-      '@scorpion/sanitize':
+      '@divportal/sanitize':
         specifier: workspace:*
         version: link:../../packages/sanitize
       drizzle-orm:
@@ -443,32 +443,32 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
-      '@scorpion/testing':
+      '@divportal/testing':
         specifier: workspace:*
         version: link:../../packages/testing
 
   modules/core-ui-shell:
     dependencies:
-      '@scorpion/contracts':
+      '@divportal/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
-      '@scorpion/core-authz':
+      '@divportal/core-authz':
         specifier: workspace:*
         version: link:../core-authz
-      '@scorpion/core-settings':
+      '@divportal/core-settings':
         specifier: workspace:*
         version: link:../core-settings
-      '@scorpion/kernel':
+      '@divportal/kernel':
         specifier: workspace:*
         version: link:../../packages/kernel
       zod:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
-      '@scorpion/testing':
+      '@divportal/testing':
         specifier: workspace:*
         version: link:../../packages/testing
-      '@scorpion/ui-kit':
+      '@divportal/ui-kit':
         specifier: workspace:*
         version: link:../../packages/ui-kit
       fast-check:
@@ -498,7 +498,7 @@ importers:
 
   packages/kernel:
     dependencies:
-      '@scorpion/contracts':
+      '@divportal/contracts':
         specifier: workspace:*
         version: link:../contracts
       drizzle-orm:
@@ -520,7 +520,7 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
-      '@scorpion/testing':
+      '@divportal/testing':
         specifier: workspace:*
         version: link:../testing
       '@types/pg':
@@ -529,10 +529,10 @@ importers:
 
   packages/kernel/test/fixtures/modules/example-notes:
     dependencies:
-      '@scorpion/contracts':
+      '@divportal/contracts':
         specifier: workspace:*
         version: link:../../../../../contracts
-      '@scorpion/kernel':
+      '@divportal/kernel':
         specifier: workspace:*
         version: link:../../../..
       drizzle-orm:
@@ -544,10 +544,10 @@ importers:
 
   packages/kernel/test/fixtures/modules/fixture-a:
     dependencies:
-      '@scorpion/fixture-b':
+      '@divportal/fixture-b':
         specifier: workspace:*
         version: link:../fixture-b
-      '@scorpion/kernel':
+      '@divportal/kernel':
         specifier: workspace:*
         version: link:../../../..
       drizzle-orm:
@@ -559,7 +559,7 @@ importers:
 
   packages/kernel/test/fixtures/modules/fixture-b:
     dependencies:
-      '@scorpion/kernel':
+      '@divportal/kernel':
         specifier: workspace:*
         version: link:../../../..
       drizzle-orm:
@@ -571,7 +571,7 @@ importers:
 
   packages/kernel/test/fixtures/modules/fixture-bad-prefix:
     dependencies:
-      '@scorpion/kernel':
+      '@divportal/kernel':
         specifier: workspace:*
         version: link:../../../..
       drizzle-orm:
@@ -580,70 +580,70 @@ importers:
 
   packages/kernel/test/fixtures/modules/fixture-cycle-x:
     dependencies:
-      '@scorpion/fixture-cycle-y':
+      '@divportal/fixture-cycle-y':
         specifier: workspace:*
         version: link:../fixture-cycle-y
-      '@scorpion/kernel':
+      '@divportal/kernel':
         specifier: workspace:*
         version: link:../../../..
 
   packages/kernel/test/fixtures/modules/fixture-cycle-y:
     dependencies:
-      '@scorpion/fixture-cycle-x':
+      '@divportal/fixture-cycle-x':
         specifier: workspace:*
         version: link:../fixture-cycle-x
-      '@scorpion/kernel':
+      '@divportal/kernel':
         specifier: workspace:*
         version: link:../../../..
 
   packages/kernel/test/fixtures/modules/fixture-dup:
     dependencies:
-      '@scorpion/kernel':
+      '@divportal/kernel':
         specifier: workspace:*
         version: link:../../../..
 
   packages/kernel/test/fixtures/modules/fixture-dup-inner:
     dependencies:
-      '@scorpion/kernel':
+      '@divportal/kernel':
         specifier: workspace:*
         version: link:../../../..
 
   packages/kernel/test/fixtures/modules/fixture-foreign-contrib:
     dependencies:
-      '@scorpion/kernel':
+      '@divportal/kernel':
         specifier: workspace:*
         version: link:../../../..
 
   packages/kernel/test/fixtures/modules/fixture-missing:
     dependencies:
-      '@scorpion/fixture-b':
+      '@divportal/fixture-b':
         specifier: workspace:*
         version: link:../fixture-b
-      '@scorpion/kernel':
+      '@divportal/kernel':
         specifier: workspace:*
         version: link:../../../..
 
   packages/kernel/test/fixtures/modules/fixture-no-permission:
     dependencies:
-      '@scorpion/contracts':
+      '@divportal/contracts':
         specifier: workspace:*
         version: link:../../../../../contracts
-      '@scorpion/kernel':
+      '@divportal/kernel':
         specifier: workspace:*
         version: link:../../../..
 
   packages/kernel/test/fixtures/modules/fixture-opt:
     dependencies:
-      '@scorpion/kernel':
+      '@divportal/kernel':
         specifier: workspace:*
         version: link:../../../..
 
   packages/kernel/test/fixtures/modules/fixture-routes:
     dependencies:
-      '@scorpion/contracts':
+      '@divportal/contracts':
         specifier: workspace:*
         version: link:../../../../../contracts
-      '@scorpion/kernel':
+      '@divportal/kernel':
         specifier: workspace:*
         version: link:../../../..
 
@@ -662,7 +662,7 @@ importers:
 
   packages/testing:
     dependencies:
-      '@scorpion/contracts':
+      '@divportal/contracts':
         specifier: workspace:*
         version: link:../contracts
       '@testcontainers/postgresql':
@@ -684,15 +684,15 @@ importers:
 
   packages/ui-kit:
     dependencies:
+      '@divportal/contracts':
+        specifier: workspace:*
+        version: link:../contracts
       '@dnd-kit/dom':
         specifier: 0.5.3
         version: 0.5.3
       '@dnd-kit/svelte':
         specifier: 0.5.3
         version: 0.5.3(svelte@5.59.2(@typescript-eslint/types@8.74.0))
-      '@scorpion/contracts':
-        specifier: workspace:*
-        version: link:../contracts
       '@snapgridjs/svelte':
         specifier: 0.13.0
         version: 0.13.0(@dnd-kit/abstract@0.5.3)(@dnd-kit/collision@0.5.3)(@dnd-kit/dom@0.5.3)(@dnd-kit/svelte@0.5.3(svelte@5.59.2(@typescript-eslint/types@8.74.0)))(svelte@5.59.2(@typescript-eslint/types@8.74.0))
@@ -706,13 +706,13 @@ importers:
 
   profiles:
     dependencies:
-      '@scorpion/kernel':
+      '@divportal/kernel':
         specifier: workspace:*
         version: link:../packages/kernel
 
   tools/eslint-plugin:
     dependencies:
-      '@scorpion/kernel':
+      '@divportal/kernel':
         specifier: workspace:*
         version: link:../../packages/kernel
     devDependencies:

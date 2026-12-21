@@ -6,7 +6,7 @@ DivPortal is a web application for plant genetic resources. Each deployment conn
 - gather interesting germplasm into collections;
 - send collections into analysis workflows (in v1, GWAS with DivAssociate on CloWM).
 
-It is a modular monolith built on the architecture of [Scorpion](https://github.com/scorpion-monitoring/scorpion): one server, one PostgreSQL database and many modules. Deployment profiles choose modules at build time ([DivPortal ADR-0001](docs/adr/0001-adopt-scorpion-architecture.md), [ADR-0002](docs/adr/0002-copy-kernel-and-core-modules.md)).
+It is a modular monolith built on the architecture of [Scorpion](https://github.com/scorpion-monitoring/scorpion): one server, one PostgreSQL database and many modules. Deployment profiles choose modules at build time ([DivPortal ADR-0001](docs/adr/0001-adopt-divportal-architecture.md), [ADR-0002](docs/adr/0002-copy-kernel-and-core-modules.md)).
 
 **Status:** milestone M0 (repository bootstrap). The kernel and the core modules (identity, authorisation, settings, audit, notifications, files, UI shell) run under the DivPortal name. The BrAPI modules arrive from M2 on; see [the implementation plan](docs/implementation.md).
 

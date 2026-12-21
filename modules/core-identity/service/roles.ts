@@ -8,10 +8,10 @@
 // including jobs and other modules). Admin holds both. Nobody changes their own roles and the last
 // Admin stays: those rules live in core.authz and hold for Admin too. Identity adds one: "the last
 // Admin" is the last one who can still sign in, so a deactivated Admin does not count.
-import { Conflict, NotFound, type Actor } from '@scorpion/contracts';
-import type { AuthzService, RoleInfo } from '@scorpion/core-authz/public';
+import { Conflict, NotFound, type Actor } from '@divportal/contracts';
+import type { AuthzService, RoleInfo } from '@divportal/core-authz/public';
 import { and, count, eq, inArray, isNull, sql } from 'drizzle-orm';
-import type { DbTx, ModuleContext } from '@scorpion/kernel';
+import type { DbTx, ModuleContext } from '@divportal/kernel';
 import type { UserService, UserStatus } from '../public.ts';
 import { user } from '../db/schema.ts';
 

@@ -1,4 +1,4 @@
-import type { Profile } from '@scorpion/kernel';
+import type { Profile } from '@divportal/kernel';
 
 // Fixture profile: a module whose migration creates a table without its prefix.
 const profile: Profile = {

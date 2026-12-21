@@ -1,7 +1,7 @@
 // The authentication extension point (ADR 0006), modelled on the authoriser (ADR 0005). The kernel
 // owns the registry `kernel.authenticator`; `core.identity` contributes the one entry. Without an
 // entry every request is anonymous.
-import type { Actor, Context } from '@scorpion/contracts';
+import type { Actor, Context } from '@divportal/contracts';
 import { z } from 'zod';
 
 export const AUTHENTICATOR_REGISTRY = 'kernel.authenticator';

@@ -1,4 +1,4 @@
-import { url } from '@scorpion/contracts';
+import { url } from '@divportal/contracts';
 import { describe, expect, it } from 'vitest';
 import { themeHref } from '../theme-link.ts';
 import { THEME_MAX_AGE_SECONDS, themeSheet } from './theme.ts';
@@ -14,7 +14,7 @@ describe('themeSheet', () => {
   it('is cached for a short while at the current version', () => {
     const sheet = themeSheet(SET, '0123456789abcdef');
     expect(sheet.cacheControl).toBe(`public, max-age=${THEME_MAX_AGE_SECONDS}`);
-    expect(sheet.css).toContain("[data-theme='scorpionlight'] { --color-primary: #0f5c5c;");
+    expect(sheet.css).toContain("[data-theme='divportallight'] { --color-primary: #0f5c5c;");
   });
 
   it.each([

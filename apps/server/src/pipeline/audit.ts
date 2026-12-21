@@ -5,7 +5,7 @@ import {
   type Actor,
   type AppEnv,
   type AppRoute,
-} from '@scorpion/contracts';
+} from '@divportal/contracts';
 import {
   routeAudit,
   type AuditActor,
@@ -13,7 +13,7 @@ import {
   type AuditSink,
   type Logger,
   type RouteAudit,
-} from '@scorpion/kernel';
+} from '@divportal/kernel';
 import type { ClientIpResolver } from './client-ip.ts';
 
 /** A body that is larger than this is not read for the trail; the entry says so instead (the server limit is 1 MiB). */

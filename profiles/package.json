@@ -1,5 +1,5 @@
 {
-  "name": "@scorpion/profiles",
+  "name": "@divportal/profiles",
   "version": "0.0.0",
   "license": "ISC",
   "private": true,
@@ -11,6 +11,6 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@scorpion/kernel": "workspace:*"
+    "@divportal/kernel": "workspace:*"
   }
 }

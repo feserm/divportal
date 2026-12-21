@@ -5,7 +5,7 @@
   // a name this build has no code for, or code that fails to load, draws nothing and calls `onmissing`.
   import type { Component } from 'svelte';
   import { onMount } from 'svelte';
-  import type { UiWidgetProps } from '@scorpion/contracts';
+  import type { UiWidgetProps } from '@divportal/contracts';
   import { widgetLoaders } from '#lib/widgets.ts';
   import { uiModules } from '../../generated/ui.ts';
 

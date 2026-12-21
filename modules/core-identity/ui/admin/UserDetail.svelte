@@ -11,8 +11,8 @@
     getShell,
     Time,
     UserAvatar,
-  } from '@scorpion/ui-kit';
-  import { unwrap } from '@scorpion/contracts/client';
+  } from '@divportal/ui-kit';
+  import { unwrap } from '@divportal/contracts/client';
   import type { UserDetailData, UserToken } from './loaders.ts';
 
   let { data }: { data: UserDetailData } = $props();

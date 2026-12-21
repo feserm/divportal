@@ -5,12 +5,12 @@
   // page sends no request for it and never writes. The first `PUT` happens after a real change, one burst a second.
   // Two tabs: the last save wins; there is no revision.
   import { onDestroy, onMount, tick } from 'svelte';
-  import { unwrap } from '@scorpion/contracts/client';
+  import { unwrap } from '@divportal/contracts/client';
   import {
     dashboardFileName,
     readDashboardFile,
     type DashboardFile,
-  } from '@scorpion/contracts/dashboard-file';
+  } from '@divportal/contracts/dashboard-file';
   import {
     Alert,
     ConfirmDialog,
@@ -23,7 +23,7 @@
     type DashboardGridComponent,
     type DashboardGridExports,
     type GridTile,
-  } from '@scorpion/ui-kit';
+  } from '@divportal/ui-kit';
   import {
     applyTiles,
     canAdd,

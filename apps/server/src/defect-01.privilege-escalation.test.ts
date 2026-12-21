@@ -9,7 +9,7 @@
 //  2. The scenarios: what a plain User, an anonymous caller, a user without roles and a token
 //     with a broader scope than its owner's permissions can and cannot do.
 import { randomUUID } from 'node:crypto';
-import { makeInboxItem, makeRole } from '@scorpion/testing';
+import { makeInboxItem, makeRole } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { ALL_USER_SCOPES, PASSWORD, useIdentityApp, type Reply } from './testing/identity-app.ts';
 
@@ -354,7 +354,7 @@ const SAMPLES: Record<
     sample: () => ({
       method: 'POST',
       path: '/ui/dashboard/import',
-      body: { format: 'scorpion.dashboard', version: 1, items: [] },
+      body: { format: 'divportal.dashboard', version: 1, items: [] },
     }),
   },
 };

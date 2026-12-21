@@ -2,9 +2,9 @@
 // everybody. Both need `core.identity.session.manage-any`, revoke in one transaction with their
 // event (which core.audit records, with the count and who did it), and empty this process's cache
 // at once. Another process's cache follows within its TTL (README, "Sessions").
-import { NotFound, type Actor } from '@scorpion/contracts';
-import type { AuthzService } from '@scorpion/core-authz/public';
-import type { ModuleContext } from '@scorpion/kernel';
+import { NotFound, type Actor } from '@divportal/contracts';
+import type { AuthzService } from '@divportal/core-authz/public';
+import type { ModuleContext } from '@divportal/kernel';
 import type { UserService } from '../public.ts';
 import { requireUser } from './require-user.ts';
 import type { SessionService } from './sessions.ts';

@@ -1,4 +1,4 @@
-import { defineModule } from '@scorpion/kernel';
+import { defineModule } from '@divportal/kernel';
 
 // Broken fixture: see fixture.dup.
 export default defineModule({

@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
-import { createRoute, z, type AppEnv } from '@scorpion/contracts';
-import { createLogger, loadConfig, type RegisteredRoute } from '@scorpion/kernel';
+import { createRoute, z, type AppEnv } from '@divportal/contracts';
+import { createLogger, loadConfig, type RegisteredRoute } from '@divportal/kernel';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../app.ts';
 import { createMetrics } from '../metrics.ts';

@@ -40,7 +40,7 @@ export function parseKey(text: string | undefined): SecretsKey | undefined {
  */
 export function keyId(bytes: Buffer): string {
   return createHash('sha256')
-    .update('scorpion.secrets.key-id.v1\0')
+    .update('divportal.secrets.key-id.v1\0')
     .update(bytes)
     .digest('hex')
     .slice(0, 16);
@@ -57,7 +57,7 @@ export interface Sealed {
  * The secret's name is authenticated with the value (GCM additional data), so a row copied under
  * another name does not decrypt.
  */
-const additionalData = (name: string) => Buffer.from(`scorpion.secret.v1:${name}`, 'utf8');
+const additionalData = (name: string) => Buffer.from(`divportal.secret.v1:${name}`, 'utf8');
 
 export function encrypt(key: SecretsKey, name: string, plaintext: string): Sealed {
   const nonce = randomBytes(NONCE_BYTES); // a new one for every value; never reused with a key

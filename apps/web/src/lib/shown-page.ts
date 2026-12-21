@@ -1,8 +1,8 @@
 // The page on screen as the shell hands it to a widget that follows the pages (`Shell.onNavigated`, ADR-0054): the
 // registered pattern, not the address. Every page of the application is the catch-all route, whose data names the
 // pattern it matched (`[...path]/+page.server.ts`); the error page has none.
-import { stripBase } from '@scorpion/contracts';
-import type { ShownPage } from '@scorpion/ui-kit';
+import { stripBase } from '@divportal/contracts';
+import type { ShownPage } from '@divportal/ui-kit';
 
 export interface PageState {
   data: unknown;

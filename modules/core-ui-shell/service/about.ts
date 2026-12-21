@@ -1,6 +1,6 @@
-import type { Actor } from '@scorpion/contracts';
-import type { AuthzService } from '@scorpion/core-authz/public';
-import type { InstanceInfo, ModuleContext } from '@scorpion/kernel';
+import type { Actor } from '@divportal/contracts';
+import type { AuthzService } from '@divportal/core-authz/public';
+import type { InstanceInfo, ModuleContext } from '@divportal/kernel';
 
 export const PERMISSION_ABOUT_READ = 'core.ui-shell.about.read';
 
@@ -12,7 +12,7 @@ export interface AboutView {
 }
 
 export interface AboutService {
-  /** Which profile this instance runs, its Scorpion version and its modules (ADR-0045). Needs `core.ui-shell.about.read`. */
+  /** Which profile this instance runs, its DivPortal version and its modules (ADR-0045). Needs `core.ui-shell.about.read`. */
   about(actor: Actor): Promise<AboutView>;
 }
 

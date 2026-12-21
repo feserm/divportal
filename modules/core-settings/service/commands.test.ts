@@ -1,5 +1,5 @@
-import type { CommandIo } from '@scorpion/kernel';
-import { makeSecret, makeSecretsKey } from '@scorpion/testing';
+import type { CommandIo } from '@divportal/kernel';
+import { makeSecret, makeSecretsKey } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { useSettings } from '../test/harness.ts';
 import { parseKey } from './crypto.ts';
@@ -22,7 +22,7 @@ function terminal(answer = VALUE) {
   return { io, out, err, asked, all: () => [...out, ...err, ...asked].join('\n') };
 }
 
-describe('scorpion set-secret', () => {
+describe('divportal set-secret', () => {
   it('asks for the value, stores it encrypted and prints only the name', async () => {
     const { kernel, settings } = await harness.start();
     const t = terminal();
@@ -60,7 +60,7 @@ describe('scorpion set-secret', () => {
     const { kernel } = await harness.start();
     const t = terminal();
     expect(await kernel.runCommand('set-secret', args, t.io)).toBe(2);
-    expect(t.err.join('\n')).toMatch(/Usage: scorpion set-secret <name>/);
+    expect(t.err.join('\n')).toMatch(/Usage: divportal set-secret <name>/);
     expect(t.asked).toEqual([]);
     expect(t.all()).not.toContain('hunter2');
   });
@@ -86,7 +86,7 @@ describe('scorpion set-secret', () => {
   });
 });
 
-describe('scorpion rotate-secrets', () => {
+describe('divportal rotate-secrets', () => {
   it('explains what to set when there is no next key', async () => {
     const { kernel } = await harness.start();
     const t = terminal();
@@ -153,6 +153,6 @@ describe('scorpion rotate-secrets', () => {
     const { kernel } = await harness.start();
     const t = terminal();
     expect(await kernel.runCommand('rotate-secrets', args, t.io)).toBe(2);
-    expect(t.err.join('\n')).toMatch(/Usage: scorpion rotate-secrets/);
+    expect(t.err.join('\n')).toMatch(/Usage: divportal rotate-secrets/);
   });
 });

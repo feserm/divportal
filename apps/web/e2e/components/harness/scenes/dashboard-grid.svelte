@@ -9,7 +9,7 @@
     type DashboardGridComponent,
     type DashboardGridExports,
     type GridTile,
-  } from '@scorpion/ui-kit';
+  } from '@divportal/ui-kit';
 
   const names: Record<string, string> = {
     trends: 'Trends',

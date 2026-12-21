@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { makeUser } from '@scorpion/testing';
+import { makeUser } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { useIdentity } from '../test/harness.ts';
 import { challengeOf, constantTimeEqual, isVerifierFormat } from './login-state.ts';

@@ -70,7 +70,7 @@ describe('the rule', () => {
     ['svelte', '<div class="border-base-content/50 outline-primary">x</div>'],
     ['ts', 'color: theme.text,'],
     ['ts', '// a comment that names #ffffff'],
-    ['css', '.x { color: var(--scorpion-muted); outline: 2px solid var(--color-primary); }'],
+    ['css', '.x { color: var(--divportal-muted); outline: 2px solid var(--color-primary); }'],
     ['svelte', '<style>\n  .x { visibility: hidden; opacity: 0; }\n</style>'],
   ] as const)('lets a token through in %s: %s', (kind, source) => {
     expect(hardCodedColours(source, kind)).toEqual([]);

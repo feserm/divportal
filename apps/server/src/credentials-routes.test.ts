@@ -1,6 +1,6 @@
 // The password rules and the login throttle through the whole pipeline (ADR 0026): the status, the
 // problem body, `Retry-After`, the address the throttle keys on, and what the log may not hold.
-import { createStubPwnedPasswords } from '@scorpion/integrations';
+import { createStubPwnedPasswords } from '@divportal/integrations';
 import { describe, expect, it } from 'vitest';
 import { createMetrics } from './metrics.ts';
 import { PASSWORD, settingsWith, useIdentityApp } from './testing/identity-app.ts';
@@ -84,7 +84,7 @@ describe('a breached password', () => {
     });
     expect(accepted.status).toBe(202);
     const text = await createMetrics().render();
-    expect(text).toMatch(/^scorpion_password_breach_check_failures_total [1-9]\d*$/m);
+    expect(text).toMatch(/^divportal_password_breach_check_failures_total [1-9]\d*$/m);
   });
 });
 

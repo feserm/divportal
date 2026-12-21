@@ -1,8 +1,8 @@
 // The authorisation extension point (ADR 0005). The kernel owns the registry `kernel.authorizer`;
 // `core.authz` contributes the one entry in M3. Until an entry exists, every non-public route is
 // denied.
-import type { Actor, Context } from '@scorpion/contracts';
-import { Forbidden } from '@scorpion/contracts';
+import type { Actor, Context } from '@divportal/contracts';
+import { Forbidden } from '@divportal/contracts';
 import { z } from 'zod';
 
 export const AUTHORIZER_REGISTRY = 'kernel.authorizer';

@@ -1,5 +1,5 @@
 {
-  "name": "@scorpion/mod-a",
+  "name": "@divportal/mod-a",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -7,6 +7,6 @@
     "./public": "./public.ts"
   },
   "dependencies": {
-    "@scorpion/mod-b": "workspace:*"
+    "@divportal/mod-b": "workspace:*"
   }
 }

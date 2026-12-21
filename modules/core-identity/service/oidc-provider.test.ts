@@ -17,7 +17,7 @@ const provider: OidcProvider = {
   id: 'corp',
   displayName: 'Corp',
   issuer: ISSUER,
-  clientId: 'scorpion',
+  clientId: 'divportal',
   scopes: ['openid'],
 };
 const document = (over: Record<string, unknown> = {}) => ({

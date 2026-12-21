@@ -1,4 +1,4 @@
-import type { UiLoadContext } from '@scorpion/contracts';
+import type { UiLoadContext } from '@divportal/contracts';
 
 export interface DocsOperation {
   method: string;

@@ -20,7 +20,7 @@ export default async function globalSetup() {
   // `E2E_COMPONENTS_ONLY=1`: only the component specs run (`--project components`), which need no database.
   if (process.env.E2E_COMPONENTS_ONLY) return () => harness?.stop() ?? Promise.resolve();
   const { stacks, stop } = await startAll(only);
-  process.env.SCORPION_E2E_STACKS = JSON.stringify(
+  process.env.DIVPORTAL_E2E_STACKS = JSON.stringify(
     stacks.map(({ name, basePath, origin, apiPort, databaseUrl, secretsKey }) => ({
       name,
       basePath,

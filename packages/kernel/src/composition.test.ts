@@ -39,25 +39,25 @@ function composeInline(
 ) {
   const modulePackages: Record<string, string> = {};
   const inline: ModuleSource[] = manifests.map((manifest) => {
-    const name = `@scorpion/${manifest.id.replaceAll('.', '-')}`;
+    const name = `@divportal/${manifest.id.replaceAll('.', '-')}`;
     modulePackages[manifest.id] = name;
     return {
       manifest,
       packageJson: {
         name,
         dependencies: Object.fromEntries(
-          (requires[manifest.id] ?? []).map((id) => [`@scorpion/${id.replaceAll('.', '-')}`, '*']),
+          (requires[manifest.id] ?? []).map((id) => [`@divportal/${id.replaceAll('.', '-')}`, '*']),
         ),
         ...(optionalAbsent
           ? {
-              peerDependencies: { '@scorpion/ghost': '*' },
-              peerDependenciesMeta: { '@scorpion/ghost': { optional: true } },
+              peerDependencies: { '@divportal/ghost': '*' },
+              peerDependenciesMeta: { '@divportal/ghost': { optional: true } },
             }
           : {}),
       },
     };
   });
-  modulePackages['ghost'] = '@scorpion/ghost';
+  modulePackages['ghost'] = '@divportal/ghost';
   return buildComposition(
     resolveProfile({
       profile: { name: 'inline', modules: manifests.map((m) => m.id) },

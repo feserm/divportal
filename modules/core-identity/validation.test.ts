@@ -59,7 +59,7 @@ describe('password', () => {
 describe('email', () => {
   it.each<[string, string, boolean]>([
     ['a plain address', 'alice@example.org', true],
-    ['a plus tag', 'alice+scorpion@example.org', true],
+    ['a plus tag', 'alice+divportal@example.org', true],
     ['a subdomain', 'alice@mail.ipk.example.org', true],
     ['upper case', 'Alice@Example.ORG', true],
     ['no at sign', 'alice.example.org', false],

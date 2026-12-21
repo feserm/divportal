@@ -21,7 +21,7 @@ async function lint(file: string) {
 }
 
 const violation = (messageId: string) => ({
-  ruleId: '@scorpion/module-boundaries',
+  ruleId: '@divportal/module-boundaries',
   messageId,
   severity: 2,
 });
@@ -37,7 +37,7 @@ describe('module boundaries', () => {
     expect(await lint('mod-c/src/manifest-import.ts')).toEqual([violation('manifest')]);
   });
 
-  it('allows an import through @scorpion/mod-b/public', async () => {
+  it('allows an import through @divportal/mod-b/public', async () => {
     expect(await lint('mod-a/src/public-import.ts')).toEqual([]);
   });
 
@@ -45,7 +45,7 @@ describe('module boundaries', () => {
     expect(await lint('mod-b/public.ts')).toEqual([]);
   });
 
-  it('rejects a deep import (@scorpion/mod-b/src/internal)', async () => {
+  it('rejects a deep import (@divportal/mod-b/src/internal)', async () => {
     expect(await lint('mod-a/src/deep-import.ts')).toEqual([violation('deep')]);
   });
 

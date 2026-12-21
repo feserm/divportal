@@ -1,5 +1,5 @@
 {
-  "name": "@scorpion/ui-kit",
+  "name": "@divportal/ui-kit",
   "version": "0.0.0",
   "license": "ISC",
   "private": true,
@@ -18,7 +18,7 @@
   "dependencies": {
     "@dnd-kit/dom": "0.5.3",
     "@dnd-kit/svelte": "0.5.3",
-    "@scorpion/contracts": "workspace:*",
+    "@divportal/contracts": "workspace:*",
     "@snapgridjs/svelte": "0.13.0",
     "echarts": "^6.1.0"
   },

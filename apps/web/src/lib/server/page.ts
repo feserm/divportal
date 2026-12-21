@@ -2,8 +2,8 @@
 // a table of pages of its own: find the page for the path, let the caller in or turn them away, run the
 // page's `load`, and turn whatever it throws into an HTTP error. It never returns a `Response`.
 import { error, redirect } from '@sveltejs/kit';
-import { url as withBase, type UiRoute } from '@scorpion/contracts';
-import type { ApiClient, Navigation, Session } from '@scorpion/contracts/client';
+import { url as withBase, type UiRoute } from '@divportal/contracts';
+import type { ApiClient, Navigation, Session } from '@divportal/contracts/client';
 import { resolvePath } from '../match.ts';
 import { toHttpError } from './errors.ts';
 

@@ -2,10 +2,10 @@
 // items of the stored document map to each other, what may be added, what a failed save means, and the autosave
 // (one `PUT` a second after the last change, never a loop). The server's repaired document is the only source of
 // what is shown; nothing here decides what a person may see.
-import { newInstanceId, type GridTile } from '@scorpion/ui-kit/dashboard-layout';
-import type { Navigation } from '@scorpion/contracts/client';
-import { dashboardFile } from '@scorpion/contracts/dashboard-file';
-import { failureOf } from '@scorpion/ui-kit/forms';
+import { newInstanceId, type GridTile } from '@divportal/ui-kit/dashboard-layout';
+import type { Navigation } from '@divportal/contracts/client';
+import { dashboardFile } from '@divportal/contracts/dashboard-file';
+import { failureOf } from '@divportal/ui-kit/forms';
 import { DASHBOARD_SLOT, DEFAULT_SIZE, MAX_ITEMS } from '../grid.ts';
 import { defaultDashboard, type PlaceableWidget } from '../service/dashboard/document.ts';
 

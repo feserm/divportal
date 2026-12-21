@@ -4,8 +4,8 @@
   // at once and is recorded in the audit trail. Edits of several roles are kept while the person moves between
   // the tabs, and leaving the page with edits not saved asks first.
   import { onMount } from 'svelte';
-  import { Alert, Breadcrumb, failureMessage, failureOf, getShell, Tabs } from '@scorpion/ui-kit';
-  import { unwrap } from '@scorpion/contracts/client';
+  import { Alert, Breadcrumb, failureMessage, failureOf, getShell, Tabs } from '@divportal/ui-kit';
+  import { unwrap } from '@divportal/contracts/client';
   import { groupPermissions, sameSet, setGroup, togglePermission } from './groups.ts';
   import type { RolesData } from './loaders.ts';
 

@@ -4,9 +4,9 @@
 // Order: the words (local, cheap), then the breach service. The breach check fails open: when the
 // service does not answer, the password is accepted and a warning without any password data is
 // logged; the adapter counts it.
-import { Invalid } from '@scorpion/contracts';
-import type { PwnedPasswords } from '@scorpion/integrations';
-import type { ModuleContext } from '@scorpion/kernel';
+import { Invalid } from '@divportal/contracts';
+import type { PwnedPasswords } from '@divportal/integrations';
+import type { ModuleContext } from '@divportal/kernel';
 import { contextTerms, findContextWord } from './password-words.ts';
 import type { IdentitySettings } from './settings.ts';
 

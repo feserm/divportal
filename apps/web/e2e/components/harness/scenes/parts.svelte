@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Breadcrumb, ConfirmDialog, getShell, Pagination, Tabs } from '@scorpion/ui-kit';
+  import { Breadcrumb, ConfirmDialog, getShell, Pagination, Tabs } from '@divportal/ui-kit';
 
   const { toaster } = getShell();
   let confirming = $state(false);

@@ -1,5 +1,5 @@
 import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
-import { ApiError } from '@scorpion/contracts/client';
+import { ApiError } from '@divportal/contracts/client';
 import {
   clientFor,
   createBootstrapProbe,

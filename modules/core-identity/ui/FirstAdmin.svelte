@@ -6,8 +6,8 @@
     SubmitButton,
     TextField,
     type FormFailure,
-  } from '@scorpion/ui-kit';
-  import { unwrap } from '@scorpion/contracts/client';
+  } from '@divportal/ui-kit';
+  import { unwrap } from '@divportal/contracts/client';
 
   const { t, href, api, branding, goto, refresh } = getShell();
 

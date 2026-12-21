@@ -6,7 +6,7 @@ export interface AService {
   ping(message: string): Promise<string>;
 }
 
-declare module '@scorpion/kernel' {
+declare module '@divportal/kernel' {
   interface ModuleServices {
     'fixture.a': AService;
   }

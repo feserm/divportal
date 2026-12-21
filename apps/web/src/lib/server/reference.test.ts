@@ -129,7 +129,7 @@ describe('renderReference', () => {
     const start = html.indexOf("Scalar.createApiReference('#app'");
     expect(library).toBeLessThan(theme);
     expect(theme).toBeLessThan(start);
-    expect(THEME_SCRIPT).toContain("'scorpion.theme'");
+    expect(THEME_SCRIPT).toContain("'divportal.theme'");
     expect(THEME_SCRIPT).not.toContain('setItem');
   });
 

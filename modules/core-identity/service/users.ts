@@ -1,6 +1,6 @@
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
-import { Conflict, Invalid } from '@scorpion/contracts';
-import { ids, type DbTx, type ModuleContext } from '@scorpion/kernel';
+import { Conflict, Invalid } from '@divportal/contracts';
+import { ids, type DbTx, type ModuleContext } from '@divportal/kernel';
 import type { ZodError } from 'zod';
 import { authMethod, user } from '../db/schema.ts';
 import type { CreateUserInput } from '../validation.ts';

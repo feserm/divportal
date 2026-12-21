@@ -8,8 +8,8 @@ import {
   NotFound,
   ReauthenticationRequired,
   Unauthorized,
-} from '@scorpion/contracts';
-import { makeAuthMethod, makeUser } from '@scorpion/testing';
+} from '@divportal/contracts';
+import { makeAuthMethod, makeUser } from '@divportal/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import { makeMember } from '../test/harness.ts';
 import { failOutbox } from '../test/mail.ts';

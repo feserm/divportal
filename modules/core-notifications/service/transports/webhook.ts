@@ -16,15 +16,15 @@ import http from 'node:http';
 import https from 'node:https';
 import { isIP } from 'node:net';
 import { WEBHOOK_SECRET } from '../../settings-schema.ts';
-import { classifyAddress } from '@scorpion/integrations';
+import { classifyAddress } from '@divportal/integrations';
 import { TransportError, type OutgoingMessage, type TransportEntry } from './types.ts';
 
 export const WEBHOOK_TIMEOUT_MS = 5_000;
 /** Bytes of a response that are read before the connection is dropped. */
 export const WEBHOOK_RESPONSE_CAP = 64 * 1024;
-export const SIGNATURE_HEADER = 'x-scorpion-signature';
-export const TIMESTAMP_HEADER = 'x-scorpion-timestamp';
-export const DELIVERY_HEADER = 'x-scorpion-delivery';
+export const SIGNATURE_HEADER = 'x-divportal-signature';
+export const TIMESTAMP_HEADER = 'x-divportal-timestamp';
+export const DELIVERY_HEADER = 'x-divportal-delivery';
 
 export interface WebhookDeps {
   /** Every address of a name. Default: the system resolver. Tests inject one to play rebinding. */
@@ -188,7 +188,7 @@ export function createWebhookTransport(
         target,
         {
           'content-type': 'application/json',
-          'user-agent': 'scorpion-webhook',
+          'user-agent': 'divportal-webhook',
           [TIMESTAMP_HEADER]: String(timestamp),
           [DELIVERY_HEADER]: message.id,
           [SIGNATURE_HEADER]: signBody(config.secret, timestamp, body),

@@ -1,7 +1,7 @@
 // An administrator ends sessions (ASVS 7.4.5): every session of one user, or of everybody but the
 // caller's own. Both need `core.identity.session.manage-any`, which only Admin holds.
-import { ANONYMOUS, Forbidden, NotFound, Unauthorized, type Actor } from '@scorpion/contracts';
-import { makeRoleAssignment, makeUser } from '@scorpion/testing';
+import { ANONYMOUS, Forbidden, NotFound, Unauthorized, type Actor } from '@divportal/contracts';
+import { makeRoleAssignment, makeUser } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { makeMember, useIdentity } from '../test/harness.ts';
 import { failOutbox } from '../test/mail.ts';

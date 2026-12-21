@@ -1,6 +1,6 @@
-import { Conflict, Forbidden, Invalid, NotFound, Unauthorized } from '@scorpion/contracts';
-import { KernelStartupError } from '@scorpion/kernel';
-import { makeVocabulary } from '@scorpion/testing';
+import { Conflict, Forbidden, Invalid, NotFound, Unauthorized } from '@divportal/contracts';
+import { KernelStartupError } from '@divportal/kernel';
+import { makeVocabulary } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { breakOutbox, termsInUse, useSettings } from '../test/harness.ts';
 import { collectDefinitions } from './vocabularies.ts';

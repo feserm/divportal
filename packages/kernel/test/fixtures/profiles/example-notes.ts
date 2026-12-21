@@ -1,4 +1,4 @@
-import type { Profile } from '@scorpion/kernel';
+import type { Profile } from '@divportal/kernel';
 
 // Fixture profile: the complete example module of the kernel README.
 const profile: Profile = {

@@ -174,16 +174,16 @@ test.describe('the shell', () => {
     const html = page.locator('html');
     await expect(html).not.toHaveAttribute('data-theme', /.+/);
     await page.getByRole('button', { name: 'Dark' }).click();
-    await expect(html).toHaveAttribute('data-theme', 'scorpiondark');
+    await expect(html).toHaveAttribute('data-theme', 'divportaldark');
     await expect(page.getByRole('button', { name: 'Dark' })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
     // The stored choice is applied by the inline script before the page paints.
     await page.reload({ waitUntil: 'commit' });
-    await expect(html).toHaveAttribute('data-theme', 'scorpiondark');
+    await expect(html).toHaveAttribute('data-theme', 'divportaldark');
     await page.getByRole('button', { name: 'Light' }).click();
-    await expect(html).toHaveAttribute('data-theme', 'scorpionlight');
+    await expect(html).toHaveAttribute('data-theme', 'divportallight');
     await page.getByRole('button', { name: 'System' }).click();
     await expect(html).not.toHaveAttribute('data-theme', /.+/);
   });
@@ -192,7 +192,7 @@ test.describe('the shell', () => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await page.goto(at('/'));
     const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    // scorpiondark: base-100 is #070c1e (the style guide).
+    // divportaldark: base-100 is #070c1e (the style guide).
     expect(background).toMatch(/rgb\(7, 12, 30\)|oklch|color\(/);
     await page.emulateMedia({ colorScheme: 'light' });
     await expect(page.locator('html')).not.toHaveAttribute('data-theme', /.+/);

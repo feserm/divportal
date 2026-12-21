@@ -8,7 +8,7 @@ import {
   type Db,
   type DbTx,
   type DomainEvent,
-} from '@scorpion/kernel';
+} from '@divportal/kernel';
 import { auditEvent } from '../db/schema.ts';
 import type { AuditSettings } from '../settings-schema.ts';
 import { EVENT_DECISIONS, PAYLOAD_DROPPED_KEYS } from './decisions.ts';

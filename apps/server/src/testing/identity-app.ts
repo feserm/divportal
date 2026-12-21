@@ -8,29 +8,29 @@ import {
   settingsSchema,
   USER_PERMISSIONS,
   type IdentityInternals,
-} from '@scorpion/core-identity/module';
-import type { IdentityModuleOptions } from '@scorpion/core-identity/module';
-import packageJson from '@scorpion/core-identity/package.json' with { type: 'json' };
-import { createAuditModule, type AuditInternals } from '@scorpion/core-audit/module';
-import auditPackage from '@scorpion/core-audit/package.json' with { type: 'json' };
-import authzModule from '@scorpion/core-authz/module';
-import authzPackage from '@scorpion/core-authz/package.json' with { type: 'json' };
-import blobModule from '@scorpion/core-blob/module';
-import blobPackage from '@scorpion/core-blob/package.json' with { type: 'json' };
+} from '@divportal/core-identity/module';
+import type { IdentityModuleOptions } from '@divportal/core-identity/module';
+import packageJson from '@divportal/core-identity/package.json' with { type: 'json' };
+import { createAuditModule, type AuditInternals } from '@divportal/core-audit/module';
+import auditPackage from '@divportal/core-audit/package.json' with { type: 'json' };
+import authzModule from '@divportal/core-authz/module';
+import authzPackage from '@divportal/core-authz/package.json' with { type: 'json' };
+import blobModule from '@divportal/core-blob/module';
+import blobPackage from '@divportal/core-blob/package.json' with { type: 'json' };
 import {
   createNotificationsModule,
   type NotificationsInternals,
   type NotificationsModuleOptions,
-} from '@scorpion/core-notifications/module';
-import notificationsPackage from '@scorpion/core-notifications/package.json' with { type: 'json' };
+} from '@divportal/core-notifications/module';
+import notificationsPackage from '@divportal/core-notifications/package.json' with { type: 'json' };
 import {
   createSettingsModule,
   type SettingsInternalsBundle,
   type SettingsModuleOptions,
-} from '@scorpion/core-settings/module';
-import settingsPackage from '@scorpion/core-settings/package.json' with { type: 'json' };
-import uiShellModule from '@scorpion/core-ui-shell/module';
-import uiShellPackage from '@scorpion/core-ui-shell/package.json' with { type: 'json' };
+} from '@divportal/core-settings/module';
+import settingsPackage from '@divportal/core-settings/package.json' with { type: 'json' };
+import uiShellModule from '@divportal/core-ui-shell/module';
+import uiShellPackage from '@divportal/core-ui-shell/package.json' with { type: 'json' };
 import {
   createKernel,
   createLogger,
@@ -38,7 +38,7 @@ import {
   mountPath,
   type Kernel,
   type ModuleManifest,
-} from '@scorpion/kernel';
+} from '@divportal/kernel';
 import {
   mailbox,
   makeRole,
@@ -47,7 +47,7 @@ import {
   makeSetting,
   startPostgres,
   type StartedPostgres,
-} from '@scorpion/testing';
+} from '@divportal/testing';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { createApp, SURFACE_PREFIX, type AppOptions } from '../app.ts';
 import { createMetrics } from '../metrics.ts';
@@ -212,26 +212,26 @@ export function useIdentityApp(options: { shared?: boolean } = {}) {
           ...(options.extraModules ?? []).map((extra) => ({
             manifest: extra.manifest,
             packageJson: {
-              name: `@scorpion/${extra.id.replaceAll('.', '-')}`,
+              name: `@divportal/${extra.id.replaceAll('.', '-')}`,
               dependencies: {
-                '@scorpion/core-settings': 'workspace:*',
+                '@divportal/core-settings': 'workspace:*',
                 ...Object.fromEntries((extra.requires ?? []).map((name) => [name, 'workspace:*'])),
               },
             },
           })),
         ],
         modulePackages: {
-          'core.authz': '@scorpion/core-authz',
-          'core.settings': '@scorpion/core-settings',
-          'core.blob': '@scorpion/core-blob',
-          'core.notifications': '@scorpion/core-notifications',
-          'core.identity': '@scorpion/core-identity',
-          'core.audit': '@scorpion/core-audit',
-          'core.ui-shell': '@scorpion/core-ui-shell',
+          'core.authz': '@divportal/core-authz',
+          'core.settings': '@divportal/core-settings',
+          'core.blob': '@divportal/core-blob',
+          'core.notifications': '@divportal/core-notifications',
+          'core.identity': '@divportal/core-identity',
+          'core.audit': '@divportal/core-audit',
+          'core.ui-shell': '@divportal/core-ui-shell',
           ...Object.fromEntries(
             (options.extraModules ?? []).map((extra) => [
               extra.id,
-              `@scorpion/${extra.id.replaceAll('.', '-')}`,
+              `@divportal/${extra.id.replaceAll('.', '-')}`,
             ]),
           ),
         },

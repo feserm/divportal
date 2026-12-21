@@ -1,6 +1,6 @@
 // The channel a change of somebody's inbox is announced on (ADR-0028). Kept apart from the stream so that
 // the inbox service (which announces) and the stream (which listens) do not import each other.
-import type { DbTx } from '@scorpion/kernel';
+import type { DbTx } from '@divportal/kernel';
 import { sql } from 'drizzle-orm';
 
 /** The payload is a user id and nothing else: never a title, a text or a link. */

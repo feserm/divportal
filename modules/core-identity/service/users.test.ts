@@ -1,5 +1,5 @@
-import { Conflict, Invalid } from '@scorpion/contracts';
-import { makeAuthMethod, makeUser } from '@scorpion/testing';
+import { Conflict, Invalid } from '@divportal/contracts';
+import { makeAuthMethod, makeUser } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { useIdentity } from '../test/harness.ts';
 import { verifyPassword } from './password.ts';

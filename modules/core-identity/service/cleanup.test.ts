@@ -1,7 +1,7 @@
 // The hourly cleanup on real Postgres with a controllable clock: what it removes, what it must not
 // touch, what a purge takes with it and what it frees, and the rollback of a failed run.
 import { randomUUID } from 'node:crypto';
-import { defineModule, listJobRuns } from '@scorpion/kernel';
+import { defineModule, listJobRuns } from '@divportal/kernel';
 import {
   makeAuthMethod,
   makeInboxItem,
@@ -10,7 +10,7 @@ import {
   makeToken,
   makeUser,
   type Queryable,
-} from '@scorpion/testing';
+} from '@divportal/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { useIdentity } from '../test/harness.ts';
 import { DEFAULT_RETENTION, daysToMs } from './settings.ts';

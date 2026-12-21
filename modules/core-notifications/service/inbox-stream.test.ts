@@ -1,7 +1,7 @@
 // The live count of the inbox on real Postgres (ADR-0028): what the stream says and to whom, that a change
 // in another process reaches it, the caps, and that it ends when the caller is no longer good. The
 // heartbeat is tuned down so a test does not wait 25 seconds.
-import { Forbidden, Unauthorized } from '@scorpion/contracts';
+import { Forbidden, Unauthorized } from '@divportal/contracts';
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { useNotifications, type Started } from '../test/harness.ts';

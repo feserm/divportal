@@ -1,7 +1,7 @@
 // The widgets of the modules of this profile by the `component` name of their `ui.widget` entries. A name
 // is unique across the modules (a test fails for a duplicate), so the entry the server lists is enough to
 // find the code.
-import type { UiWidgets } from '@scorpion/contracts';
+import type { UiWidgets } from '@divportal/contracts';
 import type { UiModule } from './ui-modules.ts';
 
 export function widgetLoaders(

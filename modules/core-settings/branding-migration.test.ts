@@ -9,7 +9,7 @@ import {
   createPool,
   runMigrations,
   type MigrationTarget,
-} from '@scorpion/kernel';
+} from '@divportal/kernel';
 import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import { useSettings } from './test/harness.ts';
 

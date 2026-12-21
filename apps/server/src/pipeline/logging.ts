@@ -1,6 +1,6 @@
 import type { MiddlewareHandler } from 'hono';
-import type { AppEnv } from '@scorpion/contracts';
-import type { Logger } from '@scorpion/kernel';
+import type { AppEnv } from '@divportal/contracts';
+import type { Logger } from '@divportal/kernel';
 
 export interface RequestInfo {
   method: string;

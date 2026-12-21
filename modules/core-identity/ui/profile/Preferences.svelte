@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { Alert, getShell, SubmitButton } from '@scorpion/ui-kit';
-  import { unwrap } from '@scorpion/contracts/client';
+  import { Alert, getShell, SubmitButton } from '@divportal/ui-kit';
+  import { unwrap } from '@divportal/contracts/client';
   import { LOCALE_PREFERENCE } from '../loaders.ts';
 
   let { locale: stored }: { locale: string | null } = $props();

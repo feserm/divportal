@@ -41,7 +41,7 @@ export function createVisitCache(
     },
     forVisitor(visitor) {
       const id = visitor
-        ? createHash('sha256').update(`scorpion:visit:v1:${visitor}`).digest('hex')
+        ? createHash('sha256').update(`divportal:visit:v1:${visitor}`).digest('hex')
         : undefined;
       return <T>(key: string, load: () => Promise<T>): Promise<T> => {
         if (id === undefined) return load();

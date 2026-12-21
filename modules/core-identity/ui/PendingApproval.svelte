@@ -2,7 +2,7 @@
   // Shown when the sign-in answers that the account waits for approval (the API's answer decides, never
   // the page): the person got the right password, or signed in at a provider (`viaProvider`), and an
   // administrator has not yet looked at the account.
-  import { getShell } from '@scorpion/ui-kit';
+  import { getShell } from '@divportal/ui-kit';
 
   let { viaProvider = false }: { viaProvider?: boolean } = $props();
   const { t, href, branding } = getShell();

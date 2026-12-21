@@ -1,7 +1,7 @@
 // What the pages need before they render. They run on the server, after the permission check, and
 // **throw** when they cannot get their data (defect 12): an `ApiError` becomes the error page.
-import type { UiLoadContext } from '@scorpion/contracts';
-import { ApiError, unwrap, type ApiClient } from '@scorpion/contracts/client';
+import type { UiLoadContext } from '@divportal/contracts';
+import { ApiError, unwrap, type ApiClient } from '@divportal/contracts/client';
 import { LOGIN_ERROR_CODES, type LoginErrorCode } from '../problem-types.ts';
 import { PAGE_SIZE, RETURN_TO_MAX } from './limits.ts';
 

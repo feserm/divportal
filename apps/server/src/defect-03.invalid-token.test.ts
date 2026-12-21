@@ -1,7 +1,7 @@
 // Defect 3 (FEATURES §5): the old app answered a malformed API key with a 500. A token that is
 // malformed, unknown, wrong, expired or revoked is a 401 problem+json, on every route that needs a
 // caller, and never an error of ours. Never weaken this test.
-import { makeToken, makeUser } from '@scorpion/testing';
+import { makeToken, makeUser } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { ALL_USER_SCOPES, PASSWORD, useIdentityApp } from './testing/identity-app.ts';
 

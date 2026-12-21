@@ -4,7 +4,7 @@
 // `pnpm changeset --empty` for one that does not. A release branch (it updates CHANGELOG.md
 // through `changeset version`) is exempt, and so is a pull request that changes only
 // documentation (see `isDocsFile`), and so is a Dependabot pull request that changes only
-// dependency files (see `isDependencyUpdate`). Changesets may name only the root package `scorpion`,
+// dependency files (see `isDependencyUpdate`). Changesets may name only the root package `divportal`,
 // because the internal packages are ignored and would never reach the changelog.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -92,11 +92,11 @@ function main() {
   const wrongPackage = added.flatMap((file) => {
     const frontMatter = /^---\n([\s\S]*?)\n?---/.exec(readFileSync(file, 'utf8'))?.[1] ?? '';
     const names = [...frontMatter.matchAll(/^\s*['"]?([^'":]+)['"]?\s*:/gm)].map((m) => m[1]);
-    return names.filter((name) => name !== 'scorpion').map((name) => `${file}: ${name}`);
+    return names.filter((name) => name !== 'divportal').map((name) => `${file}: ${name}`);
   });
   if (wrongPackage.length > 0) {
     console.error(
-      `Changesets may only name the package 'scorpion':\n  ${wrongPackage.join('\n  ')}`,
+      `Changesets may only name the package 'divportal':\n  ${wrongPackage.join('\n  ')}`,
     );
     process.exit(1);
   }

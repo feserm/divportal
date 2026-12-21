@@ -2,9 +2,9 @@
 // signed-in account. Everything that changes data goes through here.
 import { and, eq, sql } from 'drizzle-orm';
 import { CodeChallengeMethod, OAuth2Client, OAuth2RequestError } from 'arctic';
-import { Conflict, Forbidden, NotFound, Unauthorized, url, type Actor } from '@scorpion/contracts';
-import type { AuthzService } from '@scorpion/core-authz/public';
-import type { ModuleContext } from '@scorpion/kernel';
+import { Conflict, Forbidden, NotFound, Unauthorized, url, type Actor } from '@divportal/contracts';
+import type { AuthzService } from '@divportal/core-authz/public';
+import type { ModuleContext } from '@divportal/kernel';
 import { authMethod } from '../db/schema.ts';
 import { linkFromProfileIn } from './identity-link.ts';
 import type { OidcLinkService } from './oidc-link.ts';

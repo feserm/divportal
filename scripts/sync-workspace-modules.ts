@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { scanModulePackages } from '@scorpion/kernel';
+import { scanModulePackages } from '@divportal/kernel';
 
 const root = resolve(import.meta.dirname, '..');
 const target = join(root, 'packages/kernel/src/workspace-modules.ts');

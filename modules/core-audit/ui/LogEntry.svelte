@@ -1,7 +1,7 @@
 <script lang="ts">
   // Administration, one entry of the trail. The query, the body and the payload are shown as they were
   // stored: secrets were replaced by `[redacted]` and long values cut when the entry was written.
-  import { Breadcrumb, getShell, Time, UserAvatar } from '@scorpion/ui-kit';
+  import { Breadcrumb, getShell, Time, UserAvatar } from '@divportal/ui-kit';
   import type { LogEntry } from './loaders.ts';
 
   let { data }: { data: { entry: LogEntry } } = $props();

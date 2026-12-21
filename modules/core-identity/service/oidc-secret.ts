@@ -3,7 +3,7 @@
 // fallback (M3 decision 4): `OIDC_<ID>_CLIENT_SECRET` is not read. The value is returned to the
 // caller that needs it for the code exchange and is never put in settings, a log line, an error
 // message, a response or an event.
-import type { SettingsService } from '@scorpion/core-settings/public';
+import type { SettingsService } from '@divportal/core-settings/public';
 
 /** `oidc.keycloak.client-secret`. Provider ids are lower-case letters, digits and `-`, so the name is a valid secret name. */
 export const clientSecretName = (providerId: string): string => `oidc.${providerId}.client-secret`;

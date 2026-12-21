@@ -1,6 +1,6 @@
 // The table of pages of this build: the browser halves that the modules of the profile export, found
 // through the generated file. Built once, when the app starts.
-import type { UiRoute } from '@scorpion/contracts';
+import type { UiRoute } from '@divportal/contracts';
 import { uiModules } from '../generated/ui.ts';
 
 export interface Page {

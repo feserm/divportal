@@ -10,8 +10,8 @@
     getShell,
     Time,
     type Column,
-  } from '@scorpion/ui-kit';
-  import { unwrap } from '@scorpion/contracts/client';
+  } from '@divportal/ui-kit';
+  import { unwrap } from '@divportal/contracts/client';
   import type { InboxData, InboxItem } from './loaders.ts';
   import { linkOf } from './prefs.ts';
 

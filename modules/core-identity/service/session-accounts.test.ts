@@ -10,8 +10,8 @@ import {
   ReauthenticationRequired,
   Unauthorized,
   type Actor,
-} from '@scorpion/contracts';
-import { makeAuthMethod, makeUser } from '@scorpion/testing';
+} from '@divportal/contracts';
+import { makeAuthMethod, makeUser } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { makeMember, useIdentity } from '../test/harness.ts';
 import { failOutbox } from '../test/mail.ts';

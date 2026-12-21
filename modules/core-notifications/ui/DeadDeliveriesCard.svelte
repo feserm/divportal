@@ -2,8 +2,8 @@
   // A card of the dashboard for an administrator: how many mails ran out of attempts, with a link to the
   // delivery list filtered to them. It reads the counts through the status route and shows a failure as such.
   import { onMount } from 'svelte';
-  import { getShell } from '@scorpion/ui-kit';
-  import { unwrap } from '@scorpion/contracts/client';
+  import { getShell } from '@divportal/ui-kit';
+  import { unwrap } from '@divportal/contracts/client';
 
   const { t, href, api } = getShell();
   const titleId = $props.id();

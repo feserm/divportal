@@ -2,7 +2,7 @@
 // the avatar, and the headers that make a stored file safe to serve. The denied cases of the
 // non-public routes are in defect-01.privilege-escalation.test.ts.
 import { createHash } from 'node:crypto';
-import { makePng } from '@scorpion/testing';
+import { makePng } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { ALL_USER_SCOPES, useIdentityApp, type Reply } from './testing/identity-app.ts';
 

@@ -1,4 +1,4 @@
-import { unwrap, type ApiClient, type Branding } from '@scorpion/contracts/client';
+import { unwrap, type ApiClient, type Branding } from '@divportal/contracts/client';
 
 /**
  * How the instance presents itself, from the branding settings. The shell depends on `core.settings`,

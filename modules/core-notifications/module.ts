@@ -1,5 +1,5 @@
-import { z } from '@scorpion/contracts';
-import { defineModule } from '@scorpion/kernel';
+import { z } from '@divportal/contracts';
+import { defineModule } from '@divportal/kernel';
 import { createSeedDevMailCommand } from './service/seed-dev-mail-command.ts';
 import { templateEntrySchema, TEMPLATE_REGISTRY } from './service/templates/define.ts';
 import { SUPPORTED_LOCALES } from './service/templates/locale.ts';

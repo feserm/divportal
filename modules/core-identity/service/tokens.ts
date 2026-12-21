@@ -16,10 +16,10 @@
 // there for at most that long (the same bound as a session, ADR 0007). Wrong tokens are never
 // cached, and a malformed one is refused before any hashing.
 import { and, asc, count, eq, isNull, sql } from 'drizzle-orm';
-import { Conflict, Invalid, NotFound, type Actor } from '@scorpion/contracts';
-import type { AuthzService } from '@scorpion/core-authz/public';
-import type { ModuleContext } from '@scorpion/kernel';
-import { ids } from '@scorpion/kernel';
+import { Conflict, Invalid, NotFound, type Actor } from '@divportal/contracts';
+import type { AuthzService } from '@divportal/core-authz/public';
+import type { ModuleContext } from '@divportal/kernel';
+import { ids } from '@divportal/kernel';
 import type { ZodError } from 'zod';
 import { token, user } from '../db/schema.ts';
 import { createTokenInput, rotateTokenInput } from '../validation.ts';
@@ -181,7 +181,7 @@ export function createTokenService(
 
   // Something to verify when there is no row, so that "unknown prefix" costs as much as "wrong secret".
   let decoyHash: Promise<string> | undefined;
-  const decoy = () => (decoyHash ??= hashPassword('scorpion decoy: nobody has this secret'));
+  const decoy = () => (decoyHash ??= hashPassword('divportal decoy: nobody has this secret'));
 
   const forget = (tokenId: string) => {
     generation++;

@@ -1,4 +1,4 @@
-import type { UiMessages } from '@scorpion/contracts';
+import type { UiMessages } from '@divportal/contracts';
 
 // The texts of the administration pages of users: the list, the accounts waiting for approval, and one
 // account. A text that depends on a number has one key per plural form (`.one`, `.other`).

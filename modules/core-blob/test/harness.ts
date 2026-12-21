@@ -4,18 +4,21 @@
 import { randomUUID } from 'node:crypto';
 import { Writable } from 'node:stream';
 import { deflateSync } from 'node:zlib';
-import type { UserActor } from '@scorpion/contracts';
-import authzModule from '@scorpion/core-authz/module';
-import authzPackage from '@scorpion/core-authz/package.json' with { type: 'json' };
-import settingsPackage from '@scorpion/core-settings/package.json' with { type: 'json' };
-import { createSettingsModule, type SettingsInternalsBundle } from '@scorpion/core-settings/module';
-import { createKernel, createLogger, loadConfig, type Kernel } from '@scorpion/kernel';
+import type { UserActor } from '@divportal/contracts';
+import authzModule from '@divportal/core-authz/module';
+import authzPackage from '@divportal/core-authz/package.json' with { type: 'json' };
+import settingsPackage from '@divportal/core-settings/package.json' with { type: 'json' };
+import {
+  createSettingsModule,
+  type SettingsInternalsBundle,
+} from '@divportal/core-settings/module';
+import { createKernel, createLogger, loadConfig, type Kernel } from '@divportal/kernel';
 import {
   makeRoleAssignment,
   makeSecretsKey,
   startPostgres,
   type StartedPostgres,
-} from '@scorpion/testing';
+} from '@divportal/testing';
 import sharp from 'sharp';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { createBlobModule, type BlobInternalsBundle } from '../module.ts';
@@ -76,9 +79,9 @@ export function useBlob() {
           { manifest: createBlobModule(), packageJson },
         ],
         modulePackages: {
-          'core.authz': '@scorpion/core-authz',
-          'core.settings': '@scorpion/core-settings',
-          'core.blob': '@scorpion/core-blob',
+          'core.authz': '@divportal/core-authz',
+          'core.settings': '@divportal/core-settings',
+          'core.blob': '@divportal/core-blob',
         },
         config: loadConfig({ DATABASE_URL: databaseUrl, PROFILE: 'blob-test' }),
         log,

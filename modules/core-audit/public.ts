@@ -3,7 +3,7 @@
 // The module id is declared so that `ctx.deps['core.audit']` is a known key; it is an empty object.
 export type AuditPublic = Record<never, never>;
 
-declare module '@scorpion/kernel' {
+declare module '@divportal/kernel' {
   interface ModuleServices {
     'core.audit': AuditPublic;
   }

@@ -3,8 +3,8 @@
 // logo, the contact address and the escaping come from core.notifications. A template holds no
 // address or token logic: the service passes ready links, and `sensitive` marks the two that carry a
 // credential, so their rendered bodies are deleted once they are sent (ADR 0019).
-import { z } from '@scorpion/contracts';
-import { defineTemplate } from '@scorpion/core-notifications/public';
+import { z } from '@divportal/contracts';
+import { defineTemplate } from '@divportal/core-notifications/public';
 
 const CATEGORY_ACCOUNT = {
   en: 'Messages about your account: welcome, approval and confirmation of your address.',

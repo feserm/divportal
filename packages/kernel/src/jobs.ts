@@ -96,7 +96,7 @@ export function createJobs(options: JobsOptions): Jobs {
   function newBoss(mode: 'sender' | 'worker'): PgBoss {
     const instance = new PgBoss({
       connectionString: options.connectionString,
-      application_name: `scorpion-jobs-${mode}`,
+      application_name: `divportal-jobs-${mode}`,
       max: mode === 'worker' ? 5 : 2,
       supervise: mode === 'worker',
       schedule: mode === 'worker',

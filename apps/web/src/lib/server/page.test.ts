@@ -1,6 +1,6 @@
-import type { UiRoute } from '@scorpion/contracts';
-import { ApiError } from '@scorpion/contracts/client';
-import type { Navigation, Session } from '@scorpion/contracts/client';
+import type { UiRoute } from '@divportal/contracts';
+import { ApiError } from '@divportal/contracts/client';
+import type { Navigation, Session } from '@divportal/contracts/client';
 import { isHttpError, isRedirect } from '@sveltejs/kit';
 import { describe, expect, it } from 'vitest';
 import { loadPage, safeQuery, type PageRequest, type PageTable } from './page.ts';

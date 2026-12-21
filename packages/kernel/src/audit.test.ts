@@ -73,9 +73,9 @@ describe('kernel.auditSink', () => {
           profile,
           sources: [caller('one', sink), caller('two', sink)].map((manifest) => ({
             manifest,
-            packageJson: { name: `@scorpion/${manifest.id}` },
+            packageJson: { name: `@divportal/${manifest.id}` },
           })),
-          modulePackages: { one: '@scorpion/one', two: '@scorpion/two' },
+          modulePackages: { one: '@divportal/one', two: '@divportal/two' },
         }),
       );
     expect(build).toThrow(KernelStartupError);
@@ -91,10 +91,10 @@ describe('kernel.auditSink', () => {
           sources: [
             {
               manifest: caller('bad', { 'kernel.auditSink': [{ record: 'nope' }] }),
-              packageJson: { name: '@scorpion/bad' },
+              packageJson: { name: '@divportal/bad' },
             },
           ],
-          modulePackages: { bad: '@scorpion/bad' },
+          modulePackages: { bad: '@divportal/bad' },
         }),
       ),
     ).toThrow(/registry "kernel.auditSink" entry/);

@@ -7134,7 +7134,7 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
-                        /** @description Always `scorpion.dashboard`. */
+                        /** @description Always `divportal.dashboard`. */
                         format: string;
                         /** @description The version of the dashboard document in the file. */
                         version: number;

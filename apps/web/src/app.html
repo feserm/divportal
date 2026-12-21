@@ -11,9 +11,9 @@
     -->
     <script nonce="%sveltekit.nonce%">
       try {
-        const choice = localStorage.getItem('scorpion.theme');
+        const choice = localStorage.getItem('divportal.theme');
         if (choice === 'light' || choice === 'dark') {
-          document.documentElement.dataset.theme = 'scorpion' + choice;
+          document.documentElement.dataset.theme = 'divportal' + choice;
         }
       } catch {
         // No storage (a private window): the system choice stays.

@@ -1,5 +1,5 @@
 {
-  "name": "@scorpion/core-ui-shell",
+  "name": "@divportal/core-ui-shell",
   "version": "0.0.0",
   "license": "ISC",
   "private": true,
@@ -14,15 +14,15 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@scorpion/contracts": "workspace:*",
-    "@scorpion/core-authz": "workspace:*",
-    "@scorpion/core-settings": "workspace:*",
-    "@scorpion/kernel": "workspace:*",
+    "@divportal/contracts": "workspace:*",
+    "@divportal/core-authz": "workspace:*",
+    "@divportal/core-settings": "workspace:*",
+    "@divportal/kernel": "workspace:*",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@scorpion/testing": "workspace:*",
-    "@scorpion/ui-kit": "workspace:*",
+    "@divportal/testing": "workspace:*",
+    "@divportal/ui-kit": "workspace:*",
     "fast-check": "4.11.0"
   }
 }

@@ -7,8 +7,8 @@ import {
   Invalid,
   ReauthenticationRequired,
   Unauthorized,
-} from '@scorpion/contracts';
-import { mailbox, makeAuthMethod, makeUser } from '@scorpion/testing';
+} from '@divportal/contracts';
+import { mailbox, makeAuthMethod, makeUser } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { makeMember } from '../test/harness.ts';
 import { failOutbox, tokenFrom } from '../test/mail.ts';

@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { MiddlewareHandler } from 'hono';
-import type { AppEnv } from '@scorpion/contracts';
+import type { AppEnv } from '@divportal/contracts';
 
 /** What an incoming `X-Request-Id` may look like to be trusted (and echoed into logs). */
 const VALID_REQUEST_ID = /^[A-Za-z0-9._-]{8,128}$/;

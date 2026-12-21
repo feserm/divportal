@@ -3,27 +3,27 @@
 # `docker compose -f docker-compose.dev.yml --profile app up --build` also builds and runs the server
 # image for PROFILE (default `full`), to try what CI builds: it applies its migrations when it starts.
 #
-# Mail: `pnpm dev` runs `scorpion seed-dev-mail`, which stores the mail settings for the Mailpit below
+# Mail: `pnpm dev` runs `divportal seed-dev-mail`, which stores the mail settings for the Mailpit below
 # (smtp localhost:1025) when none are stored. The image sets NODE_ENV=production and the command refuses
 # there, so a production image never gets a relay it did not configure. To try the mailpit service
 # from the `app` server, set the relay yourself:
 #   docker compose -f docker-compose.dev.yml --profile app exec -e NODE_ENV=development server \
 #     node apps/server/src/cli.ts seed-dev-mail --host mailpit
-name: scorpion-dev
+name: divportal-dev
 
 services:
   postgres:
     image: postgres:16.15-alpine
     environment:
-      POSTGRES_USER: scorpion
-      POSTGRES_PASSWORD: scorpion
-      POSTGRES_DB: scorpion
+      POSTGRES_USER: divportal
+      POSTGRES_PASSWORD: divportal
+      POSTGRES_DB: divportal
     ports:
       - '5432:5432'
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U scorpion -d scorpion']
+      test: ['CMD-SHELL', 'pg_isready -U divportal -d divportal']
       interval: 2s
       timeout: 3s
       retries: 30
@@ -48,7 +48,7 @@ services:
       args:
         PROFILE: ${PROFILE:-full}
     environment:
-      DATABASE_URL: postgres://scorpion:scorpion@postgres:5432/scorpion
+      DATABASE_URL: postgres://divportal:divportal@postgres:5432/divportal
       # From .env (`pnpm dev` generates one). Required by profiles that include core.settings.
       SECRETS_KEY: ${SECRETS_KEY:-}
       PROFILE: ${PROFILE:-full}

@@ -56,8 +56,8 @@ describe('the webhook channel', () => {
     expect(await t.notifications.deliverDue()).toMatchObject({ claimed: 1, sent: 1 });
     expect(seen).toHaveLength(1);
     const request = seen[0]!;
-    const timestamp = Number(request.headers['x-scorpion-timestamp']);
-    expect(request.headers['x-scorpion-signature']).toBe(
+    const timestamp = Number(request.headers['x-divportal-timestamp']);
+    expect(request.headers['x-divportal-signature']).toBe(
       signBody('hook-secret', timestamp, request.body),
     );
     expect(JSON.parse(request.body)).toMatchObject({

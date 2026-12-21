@@ -66,11 +66,11 @@ jobs:
       - name: Set up NVDA
         shell: bash
         run: |
-          pnpm --filter @scorpion/web exec guidepup setup --ci
-          pnpm --filter @scorpion/web exec guidepup install nvda
+          pnpm --filter @divportal/web exec guidepup setup --ci
+          pnpm --filter @divportal/web exec guidepup install nvda
       - name: Install the browser
         shell: bash
-        run: pnpm --filter @scorpion/web exec playwright install chromium
+        run: pnpm --filter @divportal/web exec playwright install chromium
       - name: Run the keyboard path under NVDA
         shell: bash
         working-directory: apps/web
@@ -97,11 +97,11 @@ jobs:
       - name: Set up VoiceOver
         shell: bash
         run: |
-          pnpm --filter @scorpion/web exec guidepup setup --ci
-          pnpm --filter @scorpion/web exec guidepup install voiceover
+          pnpm --filter @divportal/web exec guidepup setup --ci
+          pnpm --filter @divportal/web exec guidepup install voiceover
       - name: Install the browser
         shell: bash
-        run: pnpm --filter @scorpion/web exec playwright install chromium
+        run: pnpm --filter @divportal/web exec playwright install chromium
       - name: Run the keyboard path under VoiceOver
         shell: bash
         working-directory: apps/web

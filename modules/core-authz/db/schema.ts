@@ -1,5 +1,5 @@
 // The tables of core.authz. Every name starts with `authz_` (the manifest's `tablePrefix`, ADR 0004).
-// Create a migration after a change: `pnpm db:generate --filter @scorpion/core-authz`.
+// Create a migration after a change: `pnpm db:generate --filter @divportal/core-authz`.
 //
 // The module is user-agnostic (ADR 0014): `user_id` is an opaque id with no foreign key to the
 // user table of core.identity, so a purge of a user is never blocked by an assignment and authz

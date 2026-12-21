@@ -1,4 +1,4 @@
-# @scorpion/integrations
+# @divportal/integrations
 
 Adapters for external services that the core modules use. Copied from Scorpion (DivPortal ADR-0002), trimmed to what
 DivPortal's core needs; Scorpion's SPDX, DOI, OpenAlex, OSIRIS and SRP adapters were left out.

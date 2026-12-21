@@ -60,7 +60,7 @@ test.describe('Chart', () => {
         .evaluate((node) => getComputedStyle(node).fill);
     await expect(chart.locator('svg text').first()).toBeVisible();
     const light = await textColour();
-    await page.evaluate(() => (document.documentElement.dataset.theme = 'scorpiondark'));
+    await page.evaluate(() => (document.documentElement.dataset.theme = 'divportaldark'));
     await expect.poll(textColour).not.toBe(light);
   });
 

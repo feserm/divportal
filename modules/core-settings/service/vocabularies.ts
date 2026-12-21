@@ -7,9 +7,9 @@
 // the declaration would bring it back at the next start. A term somebody uses (the module that owns
 // the data says so with a `usage` check) is deactivated instead of deleted: it stays valid for what
 // refers to it and cannot be chosen for anything new. Keys never change.
-import { Conflict, Invalid, NotFound, type Actor, type FieldProblem } from '@scorpion/contracts';
-import type { AuthzService } from '@scorpion/core-authz/public';
-import { ids, KernelStartupError, type ModuleContext } from '@scorpion/kernel';
+import { Conflict, Invalid, NotFound, type Actor, type FieldProblem } from '@divportal/contracts';
+import type { AuthzService } from '@divportal/core-authz/public';
+import { ids, KernelStartupError, type ModuleContext } from '@divportal/kernel';
 import { and, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { vocabulary, vocabularyTerm } from '../db/schema.ts';

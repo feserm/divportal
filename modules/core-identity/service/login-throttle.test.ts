@@ -1,8 +1,8 @@
 // The throttle on failed password attempts (ASVS 6.3.1; ADR 0026) on real Postgres, with an injected
 // clock: exponential delay per account and network, a higher limit per account alone, a ceiling, no
 // lockout, the same answers for a name that does not exist, and what a rollback leaves behind.
-import { Forbidden, Unauthorized } from '@scorpion/contracts';
-import { makeAuthMethod, makeUser } from '@scorpion/testing';
+import { Forbidden, Unauthorized } from '@divportal/contracts';
+import { makeAuthMethod, makeUser } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { useIdentity } from '../test/harness.ts';
 import { TooManyRequests } from './errors.ts';

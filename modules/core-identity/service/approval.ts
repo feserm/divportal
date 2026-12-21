@@ -7,9 +7,9 @@
 // rollback sends nothing (core.notifications, ADR 0019).
 import type { AvatarHashOf } from './users.ts';
 import { and, asc, count, eq, inArray, isNotNull, isNull, ne, sql } from 'drizzle-orm';
-import { Conflict, NotFound, type Actor } from '@scorpion/contracts';
-import type { AuthzService } from '@scorpion/core-authz/public';
-import type { ModuleContext } from '@scorpion/kernel';
+import { Conflict, NotFound, type Actor } from '@divportal/contracts';
+import type { AuthzService } from '@divportal/core-authz/public';
+import type { ModuleContext } from '@divportal/kernel';
 import { authMethod, LOCAL_PROVIDER, user } from '../db/schema.ts';
 import { reviewData, type ReviewData } from '../validation.ts';
 import type { User } from '../public.ts';

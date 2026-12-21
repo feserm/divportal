@@ -1,5 +1,5 @@
 // The registries core.authz owns. Modules contribute to them; the owner never branches on a module.
-import type { UserActor } from '@scorpion/contracts';
+import type { UserActor } from '@divportal/contracts';
 import { z } from 'zod';
 import { ROLE_KEY_FORMAT } from './permissions.ts';
 

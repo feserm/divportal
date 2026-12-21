@@ -1,5 +1,5 @@
 // The kernel's own tables. Every name starts with `kernel_` (ADR 0004). Migrations for this file
-// live in packages/kernel/migrations; create one with `pnpm db:generate --filter @scorpion/kernel`.
+// live in packages/kernel/migrations; create one with `pnpm db:generate --filter @divportal/kernel`.
 import {
   boolean,
   check,

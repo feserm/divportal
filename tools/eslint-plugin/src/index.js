@@ -1,8 +1,8 @@
 import { moduleBoundaries } from './module-boundaries.js';
 
-/** Local ESLint rules for the Scorpion repository. */
+/** Local ESLint rules for the DivPortal repository. */
 const plugin = {
-  meta: { name: '@scorpion/eslint-plugin' },
+  meta: { name: '@divportal/eslint-plugin' },
   rules: {
     'module-boundaries': moduleBoundaries,
   },

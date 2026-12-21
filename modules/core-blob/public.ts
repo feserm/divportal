@@ -4,7 +4,7 @@
 // stores the file's id), and shows it as `/files/{hash}`. A file nothing refers to is removed after
 // a grace period (ADR-0018). Neither method of this interface is reachable over HTTP: the routes of
 // the module and of the module that owns the data call them.
-import type { Actor } from '@scorpion/contracts';
+import type { Actor } from '@divportal/contracts';
 
 export { MAX_UPLOAD_BYTES } from './settings-schema.ts';
 
@@ -43,7 +43,7 @@ export interface BlobService {
 }
 
 // Lets `ctx.deps['core.blob']` be typed in modules that depend on this one.
-declare module '@scorpion/kernel' {
+declare module '@divportal/kernel' {
   interface ModuleServices {
     'core.blob': BlobService;
   }

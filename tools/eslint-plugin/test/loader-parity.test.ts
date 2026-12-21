@@ -3,7 +3,7 @@
 // import is exactly what the loader wires as a dependency.
 import { join } from 'node:path';
 import { ESLint } from 'eslint';
-import { KernelStartupError, resolveProfile } from '@scorpion/kernel';
+import { KernelStartupError, resolveProfile } from '@divportal/kernel';
 import { describe, expect, it } from 'vitest';
 import {
   allFixtureSources,
@@ -22,14 +22,14 @@ const eslint = new ESLint({
   overrideConfigFile: true,
   overrideConfig: {
     files: ['**/*.js'],
-    plugins: { '@scorpion': plugin },
-    rules: { '@scorpion/module-boundaries': ['error', { moduleRoots: [MODULES_DIR] }] },
+    plugins: { '@divportal': plugin },
+    rules: { '@divportal/module-boundaries': ['error', { moduleRoots: [MODULES_DIR] }] },
   },
 });
 
 /** The module packages a file inside `directory` may import, according to the lint rule. */
 async function acceptedByLint(directory: string): Promise<string[]> {
-  const importable = packageNames.filter((name) => name !== `@scorpion/${directory}`);
+  const importable = packageNames.filter((name) => name !== `@divportal/${directory}`);
   const text = importable.map((name) => `import '${name}/public';`).join('\n');
   const [result] = await eslint.lintText(text, {
     filePath: join(MODULES_DIR, directory, 'probe.js'),
@@ -44,7 +44,7 @@ async function acceptedByLint(directory: string): Promise<string[]> {
 
 const sources = await allFixtureSources();
 const nameOf = (id: string) => FIXTURE_MODULE_PACKAGES[id]!;
-const directoryOf = (id: string) => nameOf(id).replace('@scorpion/', '');
+const directoryOf = (id: string) => nameOf(id).replace('@divportal/', '');
 
 describe('lint rule and loader agree on dependencies', () => {
   it('for every module of a resolvable profile (required and optional)', async () => {
@@ -73,11 +73,11 @@ describe('lint rule and loader agree on dependencies', () => {
       problems = error.problems;
     }
     expect(problems).toEqual(['fixture.missing → fixture.b (not in profile "fixture-missing")']);
-    expect(await acceptedByLint('fixture-missing')).toEqual(['@scorpion/fixture-b']);
+    expect(await acceptedByLint('fixture-missing')).toEqual(['@divportal/fixture-b']);
   });
 
   it('for the modules of a cycle', async () => {
-    expect(await acceptedByLint('fixture-cycle-x')).toEqual(['@scorpion/fixture-cycle-y']);
-    expect(await acceptedByLint('fixture-cycle-y')).toEqual(['@scorpion/fixture-cycle-x']);
+    expect(await acceptedByLint('fixture-cycle-x')).toEqual(['@divportal/fixture-cycle-y']);
+    expect(await acceptedByLint('fixture-cycle-y')).toEqual(['@divportal/fixture-cycle-x']);
   });
 });

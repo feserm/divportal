@@ -13,8 +13,8 @@
     SchemaForm,
     type FormFailure,
     type JsonSchema,
-  } from '@scorpion/ui-kit';
-  import { unwrap } from '@scorpion/contracts/client';
+  } from '@divportal/ui-kit';
+  import { unwrap } from '@divportal/contracts/client';
   import type { SettingsFormData } from './loaders.ts';
   import LogoWidget from './LogoWidget.svelte';
   import { omit, overlay } from './object.ts';

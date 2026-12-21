@@ -11,8 +11,8 @@ import {
   Unauthorized,
   type AppEnv,
   type RouteHandler,
-} from '@scorpion/contracts';
-import { defineModule } from '@scorpion/kernel';
+} from '@divportal/contracts';
+import { defineModule } from '@divportal/kernel';
 
 // Fixture: a module with routes that end in every kind of result the pipeline must map.
 interface Thing {

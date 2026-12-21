@@ -15,7 +15,7 @@
     type FacetDefinition,
     type FacetLook,
     type FacetState,
-  } from '@scorpion/ui-kit';
+  } from '@divportal/ui-kit';
 
   type Service = { name: string; values: Record<string, string[]>; year: number };
   type Facet = { id: string; label: string; options: { value: string; label: string }[] };

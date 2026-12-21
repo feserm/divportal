@@ -1,5 +1,5 @@
-import { createRoute } from '@scorpion/contracts';
-import { defineModule } from '@scorpion/kernel';
+import { createRoute } from '@divportal/contracts';
+import { defineModule } from '@divportal/kernel';
 
 // Broken fixture: registers a route that names no permission and is not public.
 const unprotected = createRoute(

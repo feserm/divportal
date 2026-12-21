@@ -1,4 +1,4 @@
-import { z } from '@scorpion/contracts';
+import { z } from '@divportal/contracts';
 import { describe, expect, it } from 'vitest';
 import {
   describeField,

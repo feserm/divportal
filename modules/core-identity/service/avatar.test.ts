@@ -1,7 +1,7 @@
 // The avatar on real Postgres with the real core.blob: whose it is, what is stored, what is
 // released, and what a refusal or a rollback leaves behind.
-import { ANONYMOUS, Forbidden, Invalid, Unauthorized, type Actor } from '@scorpion/contracts';
-import { makePng, makeRole, makeRoleAssignment, makeUser } from '@scorpion/testing';
+import { ANONYMOUS, Forbidden, Invalid, Unauthorized, type Actor } from '@divportal/contracts';
+import { makePng, makeRole, makeRoleAssignment, makeUser } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { makeMember, useIdentity } from '../test/harness.ts';
 import { failOutbox } from '../test/mail.ts';

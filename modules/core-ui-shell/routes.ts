@@ -1,7 +1,7 @@
 // The HTTP route of core.ui-shell. One route: what the caller may see (ADR-0027).
-import { createRoute, z, type AppEnv, type Context, type RouteHandler } from '@scorpion/contracts';
-import type { RouteRegistrar } from '@scorpion/kernel';
-import { DASHBOARD_FILE_FORMAT } from '@scorpion/contracts/dashboard-file';
+import { createRoute, z, type AppEnv, type Context, type RouteHandler } from '@divportal/contracts';
+import type { RouteRegistrar } from '@divportal/kernel';
+import { DASHBOARD_FILE_FORMAT } from '@divportal/contracts/dashboard-file';
 import { INSTANCE_ID, MAX_ITEMS, MAX_PACKED_Y } from './grid.ts';
 import { widgetGridSchema } from './registries.ts';
 import type { DashboardItem } from './service/dashboard/document.ts';

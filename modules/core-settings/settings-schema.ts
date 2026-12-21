@@ -3,13 +3,13 @@
 // first; the server reads them through `kernel.settingsOf('core.settings')`. Branding is here because
 // every module that shows or sends something with the instance's name needs it, and this module is
 // the one all of them can depend on (ADR-0018).
-import { z } from '@scorpion/contracts';
+import { z } from '@divportal/contracts';
 import {
   COLOR_TOKENS,
   HEX_COLOR,
   type ColorToken,
   type ThemeMode,
-} from '@scorpion/contracts/theme-colors';
+} from '@divportal/contracts/theme-colors';
 
 /** One token bucket: a burst, then a steady rate per minute. */
 const bucket = z.strictObject({
@@ -26,7 +26,7 @@ export const DEFAULT_RATE_LIMITS = {
 } as const;
 
 /** What the software is called when the instance has not chosen a name. The one place that says it. */
-export const DEFAULT_PRODUCT_NAME = 'Scorpion';
+export const DEFAULT_PRODUCT_NAME = 'DivPortal';
 /** The sender of mails when none is set. */
 export const DEFAULT_MAIL_FROM = 'no-reply@localhost';
 

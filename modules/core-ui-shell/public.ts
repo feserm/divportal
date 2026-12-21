@@ -1,8 +1,8 @@
 // The only file other modules may import. A module that contributes pages, links, cards or themes
 // does not call a service: it lists them under `contributes` in its manifest (`ui.routes`, `ui.nav`,
-// `ui.widget`, `ui.theme`) and names `@scorpion/core-ui-shell` as an optional peer dependency, so that
+// `ui.widget`, `ui.theme`) and names `@divportal/core-ui-shell` as an optional peer dependency, so that
 // it still starts in a profile without the shell. These are the shapes of the entries. The browser half
-// of a page (`UiRoute`) is typed in `@scorpion/contracts`.
+// of a page (`UiRoute`) is typed in `@divportal/contracts`.
 export { REGISTRIES } from './registries.ts';
 export type { NavEntry, RouteEntry, ThemeEntry, WidgetEntry } from './registries.ts';
 export type {
@@ -39,7 +39,7 @@ export const PUBLIC_PAGES: readonly string[] = [
   '/setup',
 ];
 
-declare module '@scorpion/kernel' {
+declare module '@divportal/kernel' {
   interface ModuleServices {
     'core.ui-shell': import('./service/shell.ts').ShellService;
   }

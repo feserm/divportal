@@ -1,4 +1,4 @@
-import type { UiMessages } from '@scorpion/contracts';
+import type { UiMessages } from '@divportal/contracts';
 
 // The texts of the administration pages of the shell: roles and settings (branding, secrets, vocabularies).
 // A text that depends on a number has one key per plural form (`.one`, `.other`).

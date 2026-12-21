@@ -11,8 +11,8 @@
 // absolute end) when its cache entry expires, so with several server processes a revoked session
 // can still be accepted by another process for at most that long. That is the bound.
 import { and, count, desc, eq, gt, isNull, ne, sql } from 'drizzle-orm';
-import { isUser, ReauthenticationRequired, Unauthorized, type Actor } from '@scorpion/contracts';
-import { ids, type DbTx, type ModuleContext } from '@scorpion/kernel';
+import { isUser, ReauthenticationRequired, Unauthorized, type Actor } from '@divportal/contracts';
+import { ids, type DbTx, type ModuleContext } from '@divportal/kernel';
 import { session, user } from '../db/schema.ts';
 import { hashSessionId, isSessionIdFormat, newSessionId } from './session-id.ts';
 import type { IdentitySettings } from './settings.ts';

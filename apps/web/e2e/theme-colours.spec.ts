@@ -56,8 +56,8 @@ test.describe('the theme stylesheet', () => {
       expect(reply.headers()['cache-control']).toBe('public, max-age=300');
       expect(reply.headers()['x-content-type-options']).toBe('nosniff');
       const css = await reply.text();
-      expect(css).toContain("[data-theme='scorpionlight'] { --color-primary: #0f5c5c;");
-      expect(css).toContain("[data-theme='scorpiondark'] { --color-primary: #fbbf24;");
+      expect(css).toContain("[data-theme='divportallight'] { --color-primary: #0f5c5c;");
+      expect(css).toContain("[data-theme='divportaldark'] { --color-primary: #fbbf24;");
       // Any other address is served the current sheet but not kept.
       const stale = await anonymous.get(at('/theme.css?v=0000000000000000'));
       expect(stale.headers()['cache-control']).toBe('no-cache');
@@ -93,9 +93,9 @@ test.describe('the theme stylesheet', () => {
       expect(await variable(page, '--color-primary')).toBe(CUSTOM_COLOURS.dark.primary);
       expect(await variable(page, '--color-info')).toBe('#00e5ff'); // not set: the built-in dark value, not a light one
       await page.emulateMedia({ colorScheme: 'light' });
-      await page.evaluate(() => (document.documentElement.dataset.theme = 'scorpiondark'));
+      await page.evaluate(() => (document.documentElement.dataset.theme = 'divportaldark'));
       expect(await variable(page, '--color-primary')).toBe(CUSTOM_COLOURS.dark.primary);
-      await page.evaluate(() => (document.documentElement.dataset.theme = 'scorpionlight'));
+      await page.evaluate(() => (document.documentElement.dataset.theme = 'divportallight'));
       expect(await variable(page, '--color-primary')).toBe(CUSTOM_COLOURS.light.primary);
       expect(found).toEqual([]);
     } finally {

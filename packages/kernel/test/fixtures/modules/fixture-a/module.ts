@@ -1,4 +1,4 @@
-import { defineModule } from '@scorpion/kernel';
+import { defineModule } from '@divportal/kernel';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { AService } from './public.ts';

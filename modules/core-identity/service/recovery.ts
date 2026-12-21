@@ -10,9 +10,9 @@
 //   stored in the transaction that stores the token (core.notifications, ADR 0019), so a rollback
 //   sends nothing and the request never waits for a relay: it only inserts a row.
 import { and, desc, eq, gt, isNull, ne, sql } from 'drizzle-orm';
-import { Conflict, Forbidden, Invalid, type Actor } from '@scorpion/contracts';
-import type { AuthzService } from '@scorpion/core-authz/public';
-import { createRateLimiter, type DbTx, type ModuleContext } from '@scorpion/kernel';
+import { Conflict, Forbidden, Invalid, type Actor } from '@divportal/contracts';
+import type { AuthzService } from '@divportal/core-authz/public';
+import { createRateLimiter, type DbTx, type ModuleContext } from '@divportal/kernel';
 import type { ZodError } from 'zod';
 import { authMethod, mailToken, user } from '../db/schema.ts';
 import {

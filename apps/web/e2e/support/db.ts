@@ -2,7 +2,7 @@
 // the tokens of a reset, a verification or a link), and an old session. No relay answers, so a
 // mail stays queued and its body is in the table, which is how a person would have read it.
 import { expect } from '@playwright/test';
-import { mailbox, type QueuedMail } from '@scorpion/testing';
+import { mailbox, type QueuedMail } from '@divportal/testing';
 import pg from 'pg';
 
 interface StackInfo {
@@ -14,7 +14,7 @@ interface StackInfo {
 }
 
 export function stackFor(basePath: string, fresh = false): StackInfo {
-  const stacks = JSON.parse(process.env.SCORPION_E2E_STACKS ?? '[]') as StackInfo[];
+  const stacks = JSON.parse(process.env.DIVPORTAL_E2E_STACKS ?? '[]') as StackInfo[];
   const found = stacks.find(
     (stack) => stack.basePath === basePath && stack.name.startsWith('fresh') === fresh,
   );

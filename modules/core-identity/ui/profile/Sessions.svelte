@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Alert, failureOf, getShell, ReauthCancelled, Time } from '@scorpion/ui-kit';
-  import { unwrap } from '@scorpion/contracts/client';
+  import { Alert, failureOf, getShell, ReauthCancelled, Time } from '@divportal/ui-kit';
+  import { unwrap } from '@divportal/contracts/client';
   import type { ProfileData } from '../loaders.ts';
 
   let { sessions }: { sessions: NonNullable<ProfileData['sessions']> } = $props();

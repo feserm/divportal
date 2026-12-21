@@ -9,9 +9,9 @@
 // A needs no change in the pipeline or in `createRoute()` and is what M6 builds. B is the reason the
 // alternative (a `scoped` route flag) is recorded and deferred. This file is a regression test: if the
 // pipeline ever starts to pass B, the ADR is out of date and this test says so.
-import { createRoute, z } from '@scorpion/contracts';
-import { defineModule } from '@scorpion/kernel';
-import type { AuthzService } from '@scorpion/core-authz/public';
+import { createRoute, z } from '@divportal/contracts';
+import { defineModule } from '@divportal/kernel';
+import type { AuthzService } from '@divportal/core-authz/public';
 import { describe, expect, it } from 'vitest';
 import { useIdentityApp } from './testing/identity-app.ts';
 
@@ -47,7 +47,7 @@ type Ctx = {
 
 const fixture = {
   id: 'fix.deleg',
-  requires: ['@scorpion/core-authz'],
+  requires: ['@divportal/core-authz'],
   manifest: defineModule({
     id: 'fix.deleg',
     version: '1.0.0',

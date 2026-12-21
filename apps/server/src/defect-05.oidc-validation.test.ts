@@ -2,7 +2,7 @@
 // validation, crashed on an unknown state, and copied the client secret into its auth_codes table.
 // Every way an OIDC login can be wrong must fail with 400 or 401 and leave no session and no user.
 // Never weaken this test.
-import { makeAuthMethod, makeUser, type TokenFaults } from '@scorpion/testing';
+import { makeAuthMethod, makeUser, type TokenFaults } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { PROVIDER, browser, oidcSettings, useOidcApp } from './testing/oidc-flow.ts';
 
@@ -53,7 +53,7 @@ describe('defect 5: a bad id_token never logs anyone in', () => {
     ['no nonce at all', { nonce: null }],
     ['the wrong audience', { audience: 'another-client' }],
     ['an audience list that does not hold us', { audience: ['a', 'b'] }],
-    ['several audiences without an azp', { audience: ['scorpion-test', 'other'] }],
+    ['several audiences without an azp', { audience: ['divportal-test', 'other'] }],
     ['an azp that is not us', { azp: 'another-client' }],
     ['the wrong issuer', { issuer: 'https://evil.example.org' }],
     ['a signature made with another key', { signWith: 'other-key' }],

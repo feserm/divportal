@@ -6,8 +6,8 @@ import {
   z,
   type AppEnv,
   type RouteHandler,
-} from '@scorpion/contracts';
-import { defineModule, ids } from '@scorpion/kernel';
+} from '@divportal/contracts';
+import { defineModule, ids } from '@divportal/kernel';
 import { count, desc, lt, sql } from 'drizzle-orm';
 import { note } from './db/schema.ts';
 import type { NotesService } from './public.ts';

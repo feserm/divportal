@@ -76,9 +76,9 @@ account is purged).
 | `payload`                           | The event payload (without `username`), or the payload of a `ctx.audit` entry. No secret by design; a test proves the schemas.                                                                                                                               |
 
 **Append-only.** A trigger refuses `UPDATE`, `DELETE` and `TRUNCATE` with SQLSTATE `42501`, except inside the retention job's
-transactions, which switch on the transaction-local flag `scorpion.audit_maintenance` (`set_config(…, true)`, i.e. `SET LOCAL`): then
+transactions, which switch on the transaction-local flag `divportal.audit_maintenance` (`set_config(…, true)`, i.e. `SET LOCAL`): then
 `DELETE` is allowed, and so is an `UPDATE` that changes only `ip`. A database superuser can drop the trigger; the trail is not tamper-evident
-against whoever owns the database. After a change of the table: `pnpm db:generate --filter @scorpion/core-audit`; the trigger is the
+against whoever owns the database. After a change of the table: `pnpm db:generate --filter @divportal/core-audit`; the trigger is the
 hand-written migration `0001_append_only.sql` and must stay when the table changes.
 
 ## What is logged

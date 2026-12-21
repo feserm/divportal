@@ -1,5 +1,5 @@
-import { ANONYMOUS, type AnyHandler, type AppRoute } from '@scorpion/contracts';
-import type { Authorizer } from '@scorpion/kernel';
+import { ANONYMOUS, type AnyHandler, type AppRoute } from '@divportal/contracts';
+import type { Authorizer } from '@divportal/kernel';
 
 /**
  * Step 6: the authorisation hook. Runs after input validation and before the handler. A public

@@ -3,8 +3,8 @@
   // that approves or rejects them. The number is read through the route of that page, so the card shows what the
   // page would, to the same people.
   import { onMount } from 'svelte';
-  import { getShell } from '@scorpion/ui-kit';
-  import { unwrap } from '@scorpion/contracts/client';
+  import { getShell } from '@divportal/ui-kit';
+  import { unwrap } from '@divportal/contracts/client';
 
   const { t, href, api } = getShell();
   const titleId = $props.id();

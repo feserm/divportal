@@ -2,7 +2,7 @@
 // authentication with CSRF, validation, the real authoriser and the error mapper, on real Postgres.
 // The denied cases of every route are in defect-01.privilege-escalation.test.ts; this file is about
 // what the routes do, and above all what they never say: a stored secret is not in any response.
-import { defineModule } from '@scorpion/kernel';
+import { defineModule } from '@divportal/kernel';
 import { z } from 'zod';
 import { describe, expect, it } from 'vitest';
 import { useIdentityApp, type Reply } from './testing/identity-app.ts';

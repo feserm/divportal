@@ -2,7 +2,7 @@
 // core.identity: the caller's own inbox, the category list and the preference that uses it, and the
 // administrator's status, delivery list, requeue and test mail. Also the acceptance row of the plan:
 // a relay that is down shows as `dead` with its error code and no body.
-import { makeInboxItem, tablesContaining } from '@scorpion/testing';
+import { makeInboxItem, tablesContaining } from '@divportal/testing';
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { PASSWORD, useIdentityApp, type Reply } from './testing/identity-app.ts';

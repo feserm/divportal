@@ -57,13 +57,13 @@ describe('the manifest', () => {
     };
     expect(
       Object.keys(pkg.dependencies)
-        .filter((name) => name.startsWith('@scorpion/'))
+        .filter((name) => name.startsWith('@divportal/'))
         .sort(),
     ).toEqual([
-      '@scorpion/contracts',
-      '@scorpion/core-authz',
-      '@scorpion/kernel',
-      '@scorpion/sanitize',
+      '@divportal/contracts',
+      '@divportal/core-authz',
+      '@divportal/kernel',
+      '@divportal/sanitize',
     ]);
   });
 });
@@ -99,7 +99,7 @@ describe('the settings store', () => {
   it('serves the module’s own settings: the rate limits default to today’s numbers, branding to the product name', async () => {
     const { kernel } = await harness.start();
     expect(await kernel.settingsOf('core.settings').get()).toEqual({
-      branding: { productName: 'Scorpion', logos: {}, colors: { light: {}, dark: {} }, legal: {} },
+      branding: { productName: 'DivPortal', logos: {}, colors: { light: {}, dark: {} }, legal: {} },
       rateLimits: {
         default: { burst: 120, perMinute: 120 },
         strict: { burst: 10, perMinute: 10 },

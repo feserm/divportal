@@ -1,8 +1,8 @@
 // What the notification status page needs before it renders. It runs on the server, after the permission
 // check, and **throws** when it cannot get its data (defect 12). The delivery list needs a permission of
 // its own: a caller who may see the counts but not the list gets the counts and no list.
-import type { UiLoadContext } from '@scorpion/contracts';
-import { ApiError, unwrap } from '@scorpion/contracts/client';
+import type { UiLoadContext } from '@divportal/contracts';
+import { ApiError, unwrap } from '@divportal/contracts/client';
 import { storedOf, type Category, type Stored } from './prefs.ts';
 import { deliveriesApiQuery, parseDeliveriesQuery, type DeliveriesQuery } from './query.ts';
 

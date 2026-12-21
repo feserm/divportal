@@ -7,8 +7,8 @@ import {
   Invalid,
   Unauthorized,
   type Actor,
-} from '@scorpion/contracts';
-import { makeAuthMethod } from '@scorpion/testing';
+} from '@divportal/contracts';
+import { makeAuthMethod } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { failOutbox, tokenFrom } from '../test/mail.ts';
 import { makeMember, useIdentity } from '../test/harness.ts';

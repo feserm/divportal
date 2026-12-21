@@ -1,8 +1,8 @@
 // What the pages of core.audit need before they render. They run on the server, after the permission
 // check, and **throw** when they cannot get their data (defect 12). A part of a page that the caller's role
 // does not allow (the retention settings on the system page) is left out; any other failure fails the page.
-import type { UiLoadContext } from '@scorpion/contracts';
-import { ApiError, unwrap } from '@scorpion/contracts/client';
+import type { UiLoadContext } from '@divportal/contracts';
+import { ApiError, unwrap } from '@divportal/contracts/client';
 import { logsApiQuery, LOG_PAGE_SIZE, parseLogsQuery, type LogsQuery } from './query.ts';
 
 export interface LogEntry {

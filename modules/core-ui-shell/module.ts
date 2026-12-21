@@ -1,4 +1,4 @@
-import { defineModule } from '@scorpion/kernel';
+import { defineModule } from '@divportal/kernel';
 import { REGISTRIES } from './registries.ts';
 import { registerShellRoutes } from './routes.ts';
 import { storedDashboardSchema } from './service/dashboard/document.ts';
@@ -49,8 +49,8 @@ export default defineModule<ShellService, 'core.authz' | 'core.settings'>({
     'ui.nav': SHELL_NAV,
     // The two themes the shell ships (DaisyUI themes defined in apps/web).
     'ui.theme': [
-      { id: 'scorpionlight', label: 'theme.light', colorScheme: 'light' },
-      { id: 'scorpiondark', label: 'theme.dark', colorScheme: 'dark' },
+      { id: 'divportallight', label: 'theme.light', colorScheme: 'light' },
+      { id: 'divportaldark', label: 'theme.dark', colorScheme: 'dark' },
     ],
   },
 

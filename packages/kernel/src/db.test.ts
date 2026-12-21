@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { startPostgres, type StartedPostgres } from '@scorpion/testing';
+import { startPostgres, type StartedPostgres } from '@divportal/testing';
 import pg from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { activeTransaction, closePool, createDb, createPool, type Db } from './db.ts';

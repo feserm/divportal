@@ -1,4 +1,4 @@
-import type { AnyHandler, AppRoute } from '@scorpion/contracts';
+import type { AnyHandler, AppRoute } from '@divportal/contracts';
 import { z } from 'zod';
 import { KernelStartupError } from './errors.ts';
 import type { ModuleContext, ModuleServices } from './context.ts';
@@ -97,7 +97,7 @@ export interface CommandIo {
   readSecret(prompt: string): Promise<string>;
 }
 
-/** A command of the `scorpion` CLI that a module contributes (`scorpion <name>`). */
+/** A command of the `divportal` CLI that a module contributes (`divportal <name>`). */
 export interface CommandDef<C = ModuleContext> {
   /** `create-admin`. Unique across the profile and not one of `RESERVED_COMMANDS`. */
   name: string;
@@ -123,7 +123,7 @@ export interface RouteRegistrar {
 }
 
 export interface ModuleManifest<Services = unknown, C = ModuleContext> {
-  /** Dotted id. The package name is `@scorpion/<id with dots as dashes>`. */
+  /** Dotted id. The package name is `@divportal/<id with dots as dashes>`. */
   id: string;
   version: string;
   /** A short name for people ("Germplasm"), shown on the About page. Default: the id. */
@@ -135,7 +135,7 @@ export interface ModuleManifest<Services = unknown, C = ModuleContext> {
   tablePrefix?: string;
   /**
    * The environment variables this module reads, beyond the kernel's (`SECRETS_KEY` of core.settings). Documentation only: the module
-   * still validates them itself. `scorpion docs:export` publishes them (ADR-0047).
+   * still validates them itself. `divportal docs:export` publishes them (ADR-0047).
    */
   env?: Record<string, EnvDef>;
   /** Permission ids, each starting with `<id>.`. */
@@ -149,7 +149,7 @@ export interface ModuleManifest<Services = unknown, C = ModuleContext> {
   services?: (ctx: C) => Services | Promise<Services>;
   routes?: (r: RouteRegistrar, ctx: C) => void;
   jobs?: JobDef<C>[];
-  /** Commands of the `scorpion` CLI. They run with the module's services and no web server. */
+  /** Commands of the `divportal` CLI. They run with the module's services and no web server. */
   commands?: CommandDef<C>[];
   events?: {
     /** Event name → payload schema. */

@@ -1,4 +1,4 @@
-import { defineModule } from '@scorpion/kernel';
+import { defineModule } from '@divportal/kernel';
 
 // Broken fixture: its migration creates a table without the module's prefix.
 export default defineModule({

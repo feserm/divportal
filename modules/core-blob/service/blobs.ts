@@ -6,9 +6,9 @@
 // is what makes the order "upload, then store the id" safe without a transaction that spans the
 // request. Everything that is stored passed `processUpload`.
 import { createHash } from 'node:crypto';
-import { Invalid, type Actor } from '@scorpion/contracts';
-import type { AuthzService } from '@scorpion/core-authz/public';
-import { ids, type ModuleContext } from '@scorpion/kernel';
+import { Invalid, type Actor } from '@divportal/contracts';
+import type { AuthzService } from '@divportal/core-authz/public';
+import { ids, type ModuleContext } from '@divportal/kernel';
 import { and, eq, inArray, isNotNull, lt, notExists, sql } from 'drizzle-orm';
 import { blob, reference } from '../db/schema.ts';
 import type { BlobInfo, BlobService } from '../public.ts';

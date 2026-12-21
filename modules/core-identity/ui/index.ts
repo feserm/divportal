@@ -1,6 +1,6 @@
 // The browser half of the pages of core.identity. Only the web app imports this file (ADR-0027); the
 // server half (who may open them) is `./routes.ts`, and `ui.test.ts` checks that the two agree.
-import type { UiRoute } from '@scorpion/contracts';
+import type { UiRoute } from '@divportal/contracts';
 import { loadUser, loadPending, loadUsers } from './admin/loaders.ts';
 import { loadFirstAdmin, loadLogin, loadProfile } from './loaders.ts';
 

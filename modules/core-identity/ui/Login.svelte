@@ -6,8 +6,8 @@
     SubmitButton,
     TextField,
     type FormFailure,
-  } from '@scorpion/ui-kit';
-  import { unwrap } from '@scorpion/contracts/client';
+  } from '@divportal/ui-kit';
+  import { unwrap } from '@divportal/contracts/client';
   import { ACCOUNT_PENDING, LOCAL_ACCOUNTS_OFF } from '../problem-types.ts';
   import type { LoginData } from './loaders.ts';
   import PendingApproval from './PendingApproval.svelte';

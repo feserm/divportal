@@ -1,4 +1,4 @@
-import { Conflict, DomainError, Forbidden, NotFound, Unauthorized } from '@scorpion/contracts';
+import { Conflict, DomainError, Forbidden, NotFound, Unauthorized } from '@divportal/contracts';
 import { describe, expect, it } from 'vitest';
 import { ACCOUNT_PENDING, LOCAL_ACCOUNTS_OFF } from '../problem-types.ts';
 import {

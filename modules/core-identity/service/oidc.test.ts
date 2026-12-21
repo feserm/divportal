@@ -1,8 +1,8 @@
 // The OIDC service on real Postgres against a stub provider: starting, completing a login for a
 // known identity, the single-use state, and a provider that misbehaves.
 import { createHash } from 'node:crypto';
-import { Forbidden, NotFound, Unauthorized } from '@scorpion/contracts';
-import { makeAuthMethod, makeUser } from '@scorpion/testing';
+import { Forbidden, NotFound, Unauthorized } from '@divportal/contracts';
+import { makeAuthMethod, makeUser } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import type { IdentityInternals } from '../module.ts';
 import { count, flow, fresh, identity, idp, rows, settingsWith, start } from '../test/oidc.ts';
@@ -44,11 +44,11 @@ describe('start', () => {
 
   it('puts ORIGIN and BASE_PATH into the redirect URI and the landing page', async () => {
     const { identity: id } = await start({
-      env: { ORIGIN: 'https://scorpion.example.org', BASE_PATH: '/a/b' },
+      env: { ORIGIN: 'https://divportal.example.org', BASE_PATH: '/a/b' },
     });
     const started = await id.oidc.start('stub');
     expect(new URL(started.authorizationUrl).searchParams.get('redirect_uri')).toBe(
-      'https://scorpion.example.org/a/b/api/internal/auth/oidc/stub/callback',
+      'https://divportal.example.org/a/b/api/internal/auth/oidc/stub/callback',
     );
     expect(id.oidc.landing).toBe('/a/b/');
     expect((await start()).identity.oidc.landing).toBe('/');

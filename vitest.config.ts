@@ -3,7 +3,7 @@ import { join, resolve } from 'node:path';
 import { defineConfig, type TestProjectConfiguration } from 'vitest/config';
 
 // One Vitest run over every workspace package. Each project is named after its package, so
-// `pnpm test --filter @scorpion/<name>` selects it (see scripts/test.ts).
+// `pnpm test --filter @divportal/<name>` selects it (see scripts/test.ts).
 const roots = ['apps', 'packages', 'modules', 'tools'];
 const extraProjects = ['profiles'];
 

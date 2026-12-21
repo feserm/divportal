@@ -2,7 +2,7 @@
 // `IdentitySettings` port, whose default implementation is `ctx.settings` (ADR 0017): the values an
 // administrator saved through core.settings, validated by the schema below, with its defaults. Tests
 // pass their own port.
-import type { RateLimit } from '@scorpion/kernel';
+import type { RateLimit } from '@divportal/kernel';
 import { z } from 'zod';
 import { providerId } from '../validation.ts';
 

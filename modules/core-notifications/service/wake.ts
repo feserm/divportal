@@ -3,7 +3,7 @@
 // (which queues the delivery job). The kernel's own listener is the outbox's and offers modules no
 // hook, so the module holds one connection per process. Missing a wake-up costs at most a minute:
 // the table is the source of truth and a cron sweep covers a lost listener.
-import type { Logger } from '@scorpion/kernel';
+import type { Logger } from '@divportal/kernel';
 import pg from 'pg';
 import { INBOX_CHANNEL } from './inbox-channel.ts';
 
@@ -61,7 +61,7 @@ export function createWakeListener(options: WakeListenerOptions): WakeListener {
     if (stopped) return;
     const next = new pg.Client({
       connectionString: options.connectionString,
-      application_name: 'scorpion-notifications-listener',
+      application_name: 'divportal-notifications-listener',
     });
     // A lost connection is not an error for the module: delivery falls back to the sweep.
     next.on('error', (err) => {

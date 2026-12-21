@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { KernelStartupError } from './errors.ts';
 import { loadConfig, mountPath } from './config.ts';
 
-const base = { DATABASE_URL: 'postgres://scorpion:s3cret-pw@localhost:5432/scorpion' };
+const base = { DATABASE_URL: 'postgres://divportal:s3cret-pw@localhost:5432/divportal' };
 
 function problemsOf(env: Record<string, string | undefined>): readonly string[] {
   try {
@@ -37,7 +37,7 @@ describe('loadConfig', () => {
         BASE_PATH: '/a/b',
         LOG_LEVEL: 'debug',
         WORKER_MODE: 'separate',
-        ORIGIN: 'https://scorpion.example.org',
+        ORIGIN: 'https://divportal.example.org',
         TRUSTED_PROXIES: '10.0.0.0/8',
       }),
     ).toEqual({
@@ -47,7 +47,7 @@ describe('loadConfig', () => {
       BASE_PATH: '/a/b',
       LOG_LEVEL: 'debug',
       WORKER_MODE: 'separate',
-      ORIGIN: 'https://scorpion.example.org',
+      ORIGIN: 'https://divportal.example.org',
       TRUSTED_PROXIES: ['10.0.0.0/8'],
     });
   });
@@ -148,7 +148,7 @@ describe('loadConfig', () => {
 
   it('never echoes a value, so a password in DATABASE_URL cannot leak into the message', () => {
     try {
-      loadConfig({ DATABASE_URL: 'mysql://scorpion:s3cret-pw@localhost/x', PORT: 'oops-secret' });
+      loadConfig({ DATABASE_URL: 'mysql://divportal:s3cret-pw@localhost/x', PORT: 'oops-secret' });
     } catch (error) {
       expect((error as Error).message).not.toContain('s3cret-pw');
       expect((error as Error).message).not.toContain('oops-secret');
@@ -161,7 +161,7 @@ describe('loadConfig', () => {
 describe('mountPath', () => {
   it.each([
     ['/', ''],
-    ['/scorpion', '/scorpion'],
+    ['/divportal', '/divportal'],
     ['/a/b', '/a/b'],
   ])('%s → "%s"', (basePath, expected) => {
     expect(mountPath({ BASE_PATH: basePath })).toBe(expected);

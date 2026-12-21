@@ -1,7 +1,7 @@
 // OIDC client secrets come from the secrets store of core.settings and nowhere else (M3 decision 4,
 // ADR 0016): a stored secret is used for the code exchange, a provider without one is a public
 // client, the start-up log names those providers, and the old environment variable has no effect.
-import { makeSecret, makeSecretsKey } from '@scorpion/testing';
+import { makeSecret, makeSecretsKey } from '@divportal/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import { PROVIDER, person, useOidcApp } from './testing/oidc-flow.ts';
 

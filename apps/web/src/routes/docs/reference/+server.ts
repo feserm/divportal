@@ -1,8 +1,8 @@
 // The API reference (ADR-0038): a document of its own, not a page of a module, so it is a route of the
 // shell outside the registry rule. GET only; everything that matters is in `reference.ts`.
 import type { RequestHandler } from './$types';
-import { url } from '@scorpion/contracts';
-import { createTranslator, negotiateLocale } from '@scorpion/ui-kit';
+import { url } from '@divportal/contracts';
+import { createTranslator, negotiateLocale } from '@divportal/ui-kit';
 import { loadBranding } from '#lib/server/branding.ts';
 import { basePath } from '#lib/server/env.ts';
 import { shellMessages } from '#lib/messages.ts';

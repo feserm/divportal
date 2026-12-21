@@ -4,8 +4,8 @@
 //  - an SVG is parsed and rebuilt by DOMPurify without script, foreignObject, style, animation or
 //    any reference that leaves the file (packages/sanitize).
 // The header of a raster is checked against the pixel limit before anything is decoded.
-import { Invalid } from '@scorpion/contracts';
-import { InvalidSvg, sanitizeSvg } from '@scorpion/sanitize';
+import { Invalid } from '@divportal/contracts';
+import { InvalidSvg, sanitizeSvg } from '@divportal/sanitize';
 import sharp from 'sharp';
 import { MIME_OF, sniff, type Sniffed } from './sniff.ts';
 import type { BlobSettings } from '../settings-schema.ts';

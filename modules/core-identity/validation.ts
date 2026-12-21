@@ -1,6 +1,6 @@
 // Input rules for accounts. The service applies them to every caller (routes, CLI, OIDC
 // provisioning), so no entry point can skip one. Size limits are part of the rules.
-import { paginationQuery } from '@scorpion/contracts';
+import { paginationQuery } from '@divportal/contracts';
 import { z } from 'zod';
 import { SCOPE, SCOPE_MAX_LENGTH, SCOPES_MAX } from './service/token-format.ts';
 

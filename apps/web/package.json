@@ -1,5 +1,5 @@
 {
-  "name": "@scorpion/web",
+  "name": "@divportal/web",
   "version": "0.0.0",
   "license": "ISC",
   "private": true,
@@ -19,10 +19,17 @@
     "start": "node src/front/main.ts"
   },
   "dependencies": {
-    "@scorpion/contracts": "workspace:*"
+    "@divportal/contracts": "workspace:*"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@divportal/core-audit": "workspace:*",
+    "@divportal/core-identity": "workspace:*",
+    "@divportal/core-notifications": "workspace:*",
+    "@divportal/core-ui-shell": "workspace:*",
+    "@divportal/kernel": "workspace:*",
+    "@divportal/testing": "workspace:*",
+    "@divportal/ui-kit": "workspace:*",
     "@guidepup/guidepup": "0.40.0",
     "@guidepup/playwright": "0.21.0",
     "@guidepup/setup": "0.29.3",
@@ -30,13 +37,6 @@
     "@playwright/test": "^1.65.1",
     "@scalar/api-reference": "1.85.0",
     "@scalar/sveltekit": "0.3.43",
-    "@scorpion/core-audit": "workspace:*",
-    "@scorpion/core-identity": "workspace:*",
-    "@scorpion/core-notifications": "workspace:*",
-    "@scorpion/core-ui-shell": "workspace:*",
-    "@scorpion/kernel": "workspace:*",
-    "@scorpion/testing": "workspace:*",
-    "@scorpion/ui-kit": "workspace:*",
     "@sveltejs/adapter-node": "^6.0.6",
     "@sveltejs/kit": "^3.4.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.2",

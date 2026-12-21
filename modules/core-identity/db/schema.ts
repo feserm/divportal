@@ -1,5 +1,5 @@
 // The tables of core.identity. Every name starts with `identity_` (the manifest's `tablePrefix`,
-// ADR 0004). Create a migration after a change: `pnpm db:generate --filter @scorpion/core-identity`.
+// ADR 0004). Create a migration after a change: `pnpm db:generate --filter @divportal/core-identity`.
 //
 // Secrets are never stored in the clear: a session id and a login state are random 256-bit values
 // kept as a SHA-256 hash, a token secret and a password as an argon2id hash.

@@ -2,7 +2,7 @@
   // Administration, settings: the way into every settings screen. One card per module that has settings
   // (their forms are drawn from the module's own schema), and the three screens that are not a plain form:
   // branding (names, logos, legal texts), secrets and vocabularies.
-  import { Breadcrumb, getShell, Time } from '@scorpion/ui-kit';
+  import { Breadcrumb, getShell, Time } from '@divportal/ui-kit';
   import type { SettingsIndexData } from './loaders.ts';
 
   let { data }: { data: SettingsIndexData } = $props();

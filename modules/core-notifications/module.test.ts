@@ -80,15 +80,15 @@ describe('the manifest', () => {
 
   it('is user-agnostic: it depends on authz and settings only (and the address ranges of packages/integrations) and imports nothing from identity', () => {
     const dependencies = Object.keys(packageJson.dependencies).filter((name) =>
-      name.startsWith('@scorpion/'),
+      name.startsWith('@divportal/'),
     );
     expect(dependencies.sort()).toEqual([
-      '@scorpion/contracts',
-      '@scorpion/core-authz',
-      '@scorpion/core-settings',
+      '@divportal/contracts',
+      '@divportal/core-authz',
+      '@divportal/core-settings',
       // The address-range table of the webhook, in packages/integrations.
-      '@scorpion/integrations',
-      '@scorpion/kernel',
+      '@divportal/integrations',
+      '@divportal/kernel',
     ]);
     for (const file of sources().filter((path) => !/\.test\.ts$/.test(path))) {
       expect(readFileSync(file, 'utf8'), relative(dir, file)).not.toMatch(
@@ -108,7 +108,7 @@ describe('the manifest', () => {
   it('adds no runtime dependency beyond what the repository already uses', () => {
     expect(
       Object.keys(packageJson.dependencies)
-        .filter((name) => !name.startsWith('@scorpion/'))
+        .filter((name) => !name.startsWith('@divportal/'))
         .sort(),
     ).toEqual(['drizzle-orm', 'nodemailer', 'pg', 'zod']);
   });

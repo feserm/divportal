@@ -5,7 +5,7 @@ const provider = {
   id: 'keycloak',
   displayName: 'Keycloak',
   issuer: 'https://idp.example.org/realms/main',
-  clientId: 'scorpion',
+  clientId: 'divportal',
 };
 
 describe('oidcProviders', () => {

@@ -1,4 +1,4 @@
-import { ApiError } from '@scorpion/contracts/client';
+import { ApiError } from '@divportal/contracts/client';
 import { describe, expect, it } from 'vitest';
 import { createBootstrapProbe, loadLocale, loadSession, once } from './session.ts';
 

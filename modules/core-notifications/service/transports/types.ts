@@ -1,5 +1,5 @@
 // The shape of a transport (registry `notify.transport`, ADR 0020) and what may be said about a failure.
-import { z } from '@scorpion/contracts';
+import { z } from '@divportal/contracts';
 import type { NotificationSettings } from '../../settings-schema.ts';
 
 export interface OutgoingMessage {

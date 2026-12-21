@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Chart, type ChartSpec } from '@scorpion/ui-kit';
+  import { Chart, type ChartSpec } from '@divportal/ui-kit';
 
   const categories = ['2021', '2022', '2023', '2024'];
   const line: ChartSpec = {

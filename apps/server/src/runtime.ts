@@ -12,11 +12,11 @@ import {
   type MigrationReport,
   type ModuleSource,
   type Profile,
-} from '@scorpion/kernel';
+} from '@divportal/kernel';
 import { createApp } from './app.ts';
 import { corsOriginsOf } from './pipeline/cors.ts';
 import { limitsFromSettings } from './pipeline/rate-limit.ts';
-import { scorpionVersion } from './version.ts';
+import { divportalVersion } from './version.ts';
 import { createMetrics, type Metrics } from './metrics.ts';
 import type { ReadinessResult, SystemProbes } from './system-routes.ts';
 
@@ -56,7 +56,7 @@ function newKernel(options: RuntimeOptions, metrics?: Metrics): Kernel {
     modulePackages: options.modulePackages,
     config: options.config,
     log: options.log,
-    version: scorpionVersion(),
+    version: divportalVersion(),
     onJobRun: metrics?.onJobRun,
     ...options.kernelOptions,
   });
@@ -121,7 +121,7 @@ export interface RunningServer {
 }
 
 /**
- * `scorpion start`. Building the kernel checks the profile (missing dependency, cycle, bad
+ * `divportal start`. Building the kernel checks the profile (missing dependency, cycle, bad
  * manifest), so a broken profile throws here, before anything listens.
  */
 export function startServer(options: RuntimeOptions): RunningServer {
@@ -210,7 +210,7 @@ export interface RunningWorker {
   stop(): Promise<void>;
 }
 
-/** `scorpion worker`: migrations, then jobs and the outbox dispatcher, and no HTTP. */
+/** `divportal worker`: migrations, then jobs and the outbox dispatcher, and no HTTP. */
 export function startWorker(options: RuntimeOptions): RunningWorker {
   const timeout = options.shutdownTimeoutMs ?? 30_000;
   const kernel = newKernel(options);
@@ -234,7 +234,7 @@ export function startWorker(options: RuntimeOptions): RunningWorker {
   };
 }
 
-/** `scorpion migrate`: apply the pending migrations of every module and return. */
+/** `divportal migrate`: apply the pending migrations of every module and return. */
 export async function migrate(options: RuntimeOptions): Promise<MigrationReport> {
   const kernel = newKernel(options);
   try {
@@ -245,7 +245,7 @@ export async function migrate(options: RuntimeOptions): Promise<MigrationReport>
 }
 
 /**
- * `scorpion <command>` for a command a module contributes: migrations, the module's services, the
+ * `divportal <command>` for a command a module contributes: migrations, the module's services, the
  * command, and a clean shutdown. Returns the command's exit code.
  */
 export async function runModuleCommand(

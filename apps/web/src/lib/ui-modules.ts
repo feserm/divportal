@@ -1,5 +1,5 @@
-import type { UiMessages, UiRoute, UiWidgets } from '@scorpion/contracts';
-import type { WizardExtensions } from '@scorpion/ui-kit';
+import type { UiMessages, UiRoute, UiWidgets } from '@divportal/contracts';
+import type { WizardExtensions } from '@divportal/ui-kit';
 
 /** The browser half of one module, as `src/generated/ui.ts` lists it. */
 export interface UiModule {

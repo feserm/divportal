@@ -6,7 +6,7 @@ import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { resolve } from 'node:path';
-import { startPostgres, type StartedPostgres } from '@scorpion/testing';
+import { startPostgres, type StartedPostgres } from '@divportal/testing';
 import pg from 'pg';
 
 const repo = resolve(import.meta.dirname, '../../../..');

@@ -15,7 +15,7 @@ Please include the version or commit, the profile, what you did, what happened, 
 
 ## What to expect
 
-Scorpion has one maintainer, so these times are working days, not a service level:
+DivPortal has one maintainer, so these times are working days, not a service level:
 
 - **Acknowledgement** within 5 days.
 - **A fix or a decision** within 90 days. The decision says whether the report is accepted, and if it is, when a fix will ship. If the fix needs longer, you hear why before the 90 days are over.
@@ -32,7 +32,7 @@ In scope:
 Out of scope:
 
 - Instances that other people or organisations run, including their configuration, hosting and data. Report those to the operator.
-- Vulnerabilities in third-party dependencies. Report them upstream. If Scorpion uses a dependency in a way that makes the flaw reachable, tell us.
+- Vulnerabilities in third-party dependencies. Report them upstream. If DivPortal uses a dependency in a way that makes the flaw reachable, tell us.
 - Social engineering, physical attacks, and denial of service by sending a very large volume of traffic.
 - Reports that need access you already have as an administrator of the instance.
 

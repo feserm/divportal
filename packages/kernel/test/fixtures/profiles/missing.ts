@@ -1,4 +1,4 @@
-import type { Profile } from '@scorpion/kernel';
+import type { Profile } from '@divportal/kernel';
 
 // Fixture profile: A module whose dependency (fixture.b) is left out.
 const profile: Profile = {

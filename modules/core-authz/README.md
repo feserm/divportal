@@ -156,12 +156,12 @@ The system methods above are not reachable from them: a test (`module.test.ts`) 
 ## Tables
 
 `authz_role`, `authz_role_permission`, `authz_default_grant`, `authz_role_assignment`. Create a migration after
-a change with `pnpm db:generate --filter @scorpion/core-authz`. The seed runs when the service is built (every
+a change with `pnpm db:generate --filter @divportal/core-authz`. The seed runs when the service is built (every
 start and every CLI command) and is idempotent, also when two processes start at once.
 
 ## Testing
 
 `test/harness.ts` starts a kernel over Postgres with fixture modules that declare permissions and contribute to
 the registries. Other modules' tests start this module for real (see `core.identity`'s `test/harness.ts`) instead of
-using a stand-in authoriser. The factories `makeRole` and `makeRoleAssignment` are in `@scorpion/testing`. Permission matching
+using a stand-in authoriser. The factories `makeRole` and `makeRoleAssignment` are in `@divportal/testing`. Permission matching
 is a pure function with table-driven tests (`service/permissions.test.ts`).

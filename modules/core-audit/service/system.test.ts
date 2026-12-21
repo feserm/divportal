@@ -175,7 +175,7 @@ describe('requeue of a dead outbox delivery', () => {
   it('is denied to a plain User and to a holder of only system.read, and nothing changes', async () => {
     const s = await audit.startShared();
     const { deliveryId } = await deadDelivery(s);
-    const { makeRole, makeRoleAssignment } = await import('@scorpion/testing');
+    const { makeRole, makeRoleAssignment } = await import('@divportal/testing');
     const reader = await s.actor();
     await makeRoleAssignment(
       s.pool,

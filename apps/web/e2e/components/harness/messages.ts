@@ -1,4 +1,4 @@
-import type { MessageBundles } from '@scorpion/ui-kit';
+import type { MessageBundles } from '@divportal/ui-kit';
 
 // The scenes write their own English text; only the components' texts are translated. The count line of the
 // facet-search scene is the one text a scene hands to a component by key.

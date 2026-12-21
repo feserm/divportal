@@ -2,10 +2,10 @@
 // together with the real core.authz it depends on and a fixture module that has settings of its
 // own and registers user preferences. Permissions are decided by the real authoriser from roles in
 // the database.
-import type { UserActor } from '@scorpion/contracts';
-import authzModule from '@scorpion/core-authz/module';
-import authzPackage from '@scorpion/core-authz/package.json' with { type: 'json' };
-import type { AuthzService } from '@scorpion/core-authz/public';
+import type { UserActor } from '@divportal/contracts';
+import authzModule from '@divportal/core-authz/module';
+import authzPackage from '@divportal/core-authz/package.json' with { type: 'json' };
+import type { AuthzService } from '@divportal/core-authz/public';
 import {
   createKernel,
   createLogger,
@@ -13,13 +13,13 @@ import {
   loadConfig,
   type Kernel,
   type ModuleManifest,
-} from '@scorpion/kernel';
+} from '@divportal/kernel';
 import {
   makeRoleAssignment,
   makeSecretsKey,
   startPostgres,
   type StartedPostgres,
-} from '@scorpion/testing';
+} from '@divportal/testing';
 import { randomUUID } from 'node:crypto';
 import { Writable } from 'node:stream';
 import { z } from 'zod';
@@ -162,7 +162,7 @@ export function useSettings(): SettingsHarness {
       const modules = options.modules ?? [widgetsModule()];
       const secretsKey =
         options.secretsKey === null ? '' : (options.secretsKey ?? makeSecretsKey());
-      const packageOf = (id: string) => `@scorpion/${id.replaceAll('.', '-')}`;
+      const packageOf = (id: string) => `@divportal/${id.replaceAll('.', '-')}`;
       const databaseUrl = options.databaseUrl ?? (await server.createDatabase());
       const kernel = createKernel({
         profile: {
@@ -185,13 +185,13 @@ export function useSettings(): SettingsHarness {
             manifest: m.manifest,
             packageJson: {
               name: packageOf(m.id),
-              dependencies: { '@scorpion/core-settings': 'workspace:*' },
+              dependencies: { '@divportal/core-settings': 'workspace:*' },
             },
           })),
         ],
         modulePackages: {
-          'core.authz': '@scorpion/core-authz',
-          'core.settings': '@scorpion/core-settings',
+          'core.authz': '@divportal/core-authz',
+          'core.settings': '@divportal/core-settings',
           ...Object.fromEntries(modules.map((m) => [m.id, packageOf(m.id)])),
         },
         config: loadConfig({ DATABASE_URL: databaseUrl, PROFILE: 'settings-test' }),

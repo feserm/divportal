@@ -1,9 +1,9 @@
 // The pages of the modules of the real profile (ADR-0027): the entries of the registries that
 // `core.ui-shell` declares. The shell checks them again when it starts; this test makes the rules
 // about public pages and links a failing test, on the committed `full` profile.
-import { PUBLIC_PAGES, REGISTRIES } from '@scorpion/core-ui-shell/public';
+import { PUBLIC_PAGES, REGISTRIES } from '@divportal/core-ui-shell/public';
 import { describe, expect, it } from 'vitest';
-import { iconShapes } from '@scorpion/contracts/icons';
+import { iconShapes } from '@divportal/contracts/icons';
 import { sources } from './generated/profile.ts';
 
 type Entry = { module: string; value: Record<string, unknown> };

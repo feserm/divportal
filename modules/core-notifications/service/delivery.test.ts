@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { makeDelivery, startSmtpServer, type TestSmtpServer } from '@scorpion/testing';
+import { makeDelivery, startSmtpServer, type TestSmtpServer } from '@divportal/testing';
 import { mail, useNotifications, type Started } from '../test/harness.ts';
 import { backoffSeconds } from './backoff.ts';
 import { claimDue, markSent } from './delivery.ts';

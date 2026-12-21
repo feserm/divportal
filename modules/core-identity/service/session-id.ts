@@ -18,7 +18,7 @@ export const hashSessionId = (id: string): string => createHash('sha256').update
  * the HttpOnly cookie.
  */
 export const csrfTokenFor = (id: string): string =>
-  createHash('sha256').update(`scorpion:csrf:v1:${id}`).digest('base64url');
+  createHash('sha256').update(`divportal:csrf:v1:${id}`).digest('base64url');
 
 export function csrfTokenMatches(id: string, presented: string | undefined): boolean {
   if (presented === undefined) return false;

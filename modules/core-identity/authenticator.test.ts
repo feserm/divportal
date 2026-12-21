@@ -1,4 +1,4 @@
-import { Unauthorized, type Actor } from '@scorpion/contracts';
+import { Unauthorized, type Actor } from '@divportal/contracts';
 import type { Context } from 'hono';
 import { Hono } from 'hono';
 import { describe, expect, it, vi } from 'vitest';

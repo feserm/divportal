@@ -1,3 +1,3 @@
-import { internal } from '@scorpion/mod-b/src/internal';
+import { internal } from '@divportal/mod-b/src/internal';
 
 export const usesDeep = internal;

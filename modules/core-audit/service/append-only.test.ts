@@ -1,6 +1,6 @@
 // The table refuses what is not an append (ADR 0021): UPDATE, an ordinary DELETE and TRUNCATE. The two
 // exceptions need the transaction-local flag that only the retention job sets.
-import { makeAuditEvent } from '@scorpion/testing';
+import { makeAuditEvent } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { MAINTENANCE_FLAG } from './retention.ts';
 import { useAudit } from '../test/harness.ts';

@@ -1,5 +1,5 @@
 // Bootstrap: how a fresh install gets its first administrator without the "first registrant" rule
-// (defect 1). Two ways, both through here: `scorpion create-admin` (an operator with a shell) and
+// (defect 1). Two ways, both through here: `divportal create-admin` (an operator with a shell) and
 // the one-time first-run token (an operator with the server's console).
 //
 // The administrator holds the Admin role of `core.authz`, given by the system (no human caller,
@@ -7,9 +7,9 @@
 // yet" means "no user holds the Admin role".
 import { createHash, randomBytes } from 'node:crypto';
 import { and, eq, gt, isNull, sql } from 'drizzle-orm';
-import { Invalid, Unauthorized } from '@scorpion/contracts';
-import type { AuthzService } from '@scorpion/core-authz/public';
-import { ids, type DbTx, type ModuleContext } from '@scorpion/kernel';
+import { Invalid, Unauthorized } from '@divportal/contracts';
+import type { AuthzService } from '@divportal/core-authz/public';
+import { ids, type DbTx, type ModuleContext } from '@divportal/kernel';
 import type { ZodError } from 'zod';
 import { firstRunToken } from '../db/schema.ts';
 import type { User, UserService } from '../public.ts';
@@ -134,7 +134,7 @@ export function createBootstrapService(
           // The secret was shown once and cannot be shown again; say so without a secret.
           ctx.log.info(
             { expiresAt: live.expiresAt },
-            'a first-run token is outstanding; use `scorpion create-admin`, or wait until it expires',
+            'a first-run token is outstanding; use `divportal create-admin`, or wait until it expires',
           );
           return false;
         }
@@ -161,7 +161,7 @@ export function createBootstrapService(
           ' Create the first administrator with it:',
           '   POST /api/internal/bootstrap/first-admin   (below BASE_PATH)',
           '   { "token": "…", "username": "…", "email": "…", "password": "…" }',
-          ' or run `scorpion create-admin` instead. This is shown once and not logged again.',
+          ' or run `divportal create-admin` instead. This is shown once and not logged again.',
           '================================================================================',
           '',
         ].join('\n'),

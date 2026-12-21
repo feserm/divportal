@@ -98,7 +98,7 @@ describe('widgets and themes', () => {
       widgetEntrySchema.safeParse({ id: 'pending', slot: 'dashboard', component: 'P' }).success,
     ).toBe(false);
     expect(
-      themeEntrySchema.safeParse({ id: 'scorpiondark', label: 'theme.dark', colorScheme: 'dark' })
+      themeEntrySchema.safeParse({ id: 'divportaldark', label: 'theme.dark', colorScheme: 'dark' })
         .success,
     ).toBe(true);
     expect(themeEntrySchema.safeParse({ id: 'x', label: 'x', colorScheme: 'sepia' }).success).toBe(

@@ -9,7 +9,7 @@
     setShell,
     Toasts,
     uiKitMessages,
-  } from '@scorpion/ui-kit';
+  } from '@divportal/ui-kit';
   import type { Component } from 'svelte';
   import { harnessMessages } from './messages.ts';
 

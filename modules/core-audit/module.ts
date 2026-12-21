@@ -1,8 +1,13 @@
-import type { AuthzService } from '@scorpion/core-authz/public';
-import type { IdentityService } from '@scorpion/core-identity/public';
-import type { NotificationsService } from '@scorpion/core-notifications/public';
-import type { SettingsService } from '@scorpion/core-settings/public';
-import { defineModule, type AuditEntry, type EventHandler, type JobResult } from '@scorpion/kernel';
+import type { AuthzService } from '@divportal/core-authz/public';
+import type { IdentityService } from '@divportal/core-identity/public';
+import type { NotificationsService } from '@divportal/core-notifications/public';
+import type { SettingsService } from '@divportal/core-settings/public';
+import {
+  defineModule,
+  type AuditEntry,
+  type EventHandler,
+  type JobResult,
+} from '@divportal/kernel';
 import { registerAuditRoutes } from './routes.ts';
 import { createAuditService, type AuditInternals } from './service/audit.ts';
 import { EVENT_DECISIONS } from './service/decisions.ts';

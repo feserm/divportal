@@ -1,4 +1,4 @@
-import { defineModule } from '@scorpion/kernel';
+import { defineModule } from '@divportal/kernel';
 import type { BlobService } from './public.ts';
 import { registerBlobRoutes } from './routes.ts';
 import { createBlobService, type BlobInternals } from './service/blobs.ts';

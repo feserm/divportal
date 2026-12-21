@@ -5,7 +5,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { scanModulePackages } from '@scorpion/kernel';
+import { scanModulePackages } from '@divportal/kernel';
 
 const { values } = parseArgs({
   options: { filter: { type: 'string', short: 'F' }, name: { type: 'string' } },

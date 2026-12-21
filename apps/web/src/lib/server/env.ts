@@ -2,7 +2,7 @@
 // serves any prefix and any API address (ADR-0027). Read from `process.env` (the node adapter is the only
 // target); SvelteKit 3's `$app/env` is for variables that are declared and typed in `src/env.ts`, which
 // two values do not need.
-import { basePrefix } from '@scorpion/contracts';
+import { basePrefix } from '@divportal/contracts';
 import { parseApiTimeout } from '../../front/front.ts';
 
 /** `BASE_PATH` as the API reads it: `/` or `/a/b`. */

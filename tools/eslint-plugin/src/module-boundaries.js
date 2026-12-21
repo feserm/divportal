@@ -1,7 +1,7 @@
 // Enforces the module boundary rule from CLAUDE.md (module rules 1 and 2):
 //
 // - No relative import may reach into another module's directory.
-// - A module is imported only as `@scorpion/<name>/public`; any other subpath is internal. The one
+// - A module is imported only as `@divportal/<name>/public`; any other subpath is internal. The one
 //   exception is the generated profile files (option `manifestImporters`), which import each
 //   module's `/module` manifest, `/ui` entry (the web app's generated file) and `/package.json`.
 // - The importing package must declare the module as a dependency, computed by the kernel's
@@ -13,9 +13,9 @@
 // rules at resolution time; this rule reports them in the editor and in `pnpm check`.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
-import { computeModuleDependencies } from '@scorpion/kernel/package-deps';
+import { computeModuleDependencies } from '@divportal/kernel/package-deps';
 
-const SCOPE = '@scorpion/';
+const SCOPE = '@divportal/';
 const PUBLIC_ENTRY = '/public';
 const MANIFEST_ENTRIES = ['/module', '/ui', '/package.json'];
 

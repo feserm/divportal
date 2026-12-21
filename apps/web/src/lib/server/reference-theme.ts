@@ -1,10 +1,10 @@
-// The colours of the API reference (ADR-0038), taken from the shell's two DaisyUI themes (`scorpionlight`
-// and `scorpiondark` in src/app.css) and handed to Scalar as `--scalar-*` variables. The values are
+// The colours of the API reference (ADR-0038), taken from the shell's two DaisyUI themes (`divportallight`
+// and `divportaldark` in src/app.css) and handed to Scalar as `--scalar-*` variables. The values are
 // written here once; `reference-theme.test.ts` fails when one drifts from app.css.
 
 export type ReferenceMode = 'light' | 'dark';
 
-/** The palette of a theme, by the names app.css gives it (`--color-<name>`; `muted` is `--scorpion-muted`). */
+/** The palette of a theme, by the names app.css gives it (`--color-<name>`; `muted` is `--divportal-muted`). */
 export interface ReferencePalette {
   'base-100': string;
   'base-200': string;
@@ -96,8 +96,8 @@ export function referenceCss(): string {
     block('html body.light-mode', scalarVariables('light')),
     block('html body.dark-mode', scalarVariables('dark')),
     `html { --scalar-custom-header-height: 2.75rem; }`,
-    `.scorpion-bar { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; gap: 1rem; height: 2.75rem; padding: 0 1rem; background: var(--scalar-background-2); color: var(--scalar-color-1); border-bottom: 1px solid var(--scalar-border-color); font-family: system-ui, sans-serif; font-size: 0.875rem; }`,
-    `.scorpion-bar a { color: var(--scalar-color-accent); font-weight: 600; text-decoration: underline; }`,
-    `.scorpion-bar a:focus-visible { outline: 2px solid var(--scalar-color-accent); outline-offset: 2px; }`,
+    `.divportal-bar { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; gap: 1rem; height: 2.75rem; padding: 0 1rem; background: var(--scalar-background-2); color: var(--scalar-color-1); border-bottom: 1px solid var(--scalar-border-color); font-family: system-ui, sans-serif; font-size: 0.875rem; }`,
+    `.divportal-bar a { color: var(--scalar-color-accent); font-weight: 600; text-decoration: underline; }`,
+    `.divportal-bar a:focus-visible { outline: 2px solid var(--scalar-color-accent); outline-offset: 2px; }`,
   ].join('\n');
 }

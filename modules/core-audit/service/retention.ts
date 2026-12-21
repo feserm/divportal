@@ -2,13 +2,13 @@
 // jobs that give the kernel's own tables a retention (M4 decision 9). The audit table is append-only:
 // each batch below runs in its own transaction that switches on the flag the trigger looks for, with
 // `set_config(..., true)`, which is SET LOCAL, so the flag ends with the transaction.
-import type { Db, JobResult } from '@scorpion/kernel';
-import { deleteDeliveredEvents, deleteJobRuns } from '@scorpion/kernel';
+import type { Db, JobResult } from '@divportal/kernel';
+import { deleteDeliveredEvents, deleteJobRuns } from '@divportal/kernel';
 import { sql } from 'drizzle-orm';
 import type { AuditSettings } from '../settings-schema.ts';
 
 /** The flag the trigger of `audit_event` checks (migration 0001). */
-export const MAINTENANCE_FLAG = 'scorpion.audit_maintenance';
+export const MAINTENANCE_FLAG = 'divportal.audit_maintenance';
 export const BATCH = 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const daysAgo = (now: Date, days: number) => new Date(now.getTime() - days * DAY_MS);

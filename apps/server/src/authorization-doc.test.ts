@@ -1,7 +1,7 @@
 // docs/security/authorization.md holds one table of every route with the permission it needs. The
 // table is generated from the LIVE route registry, and this test fails when the document differs
 // from it, so the matrix cannot drift from the code (ASVS 8.1.1). To regenerate after a route
-// change: `UPDATE_AUTHZ_DOC=1 pnpm exec vitest run --project @scorpion/server apps/server/src/authorization-doc.test.ts`
+// change: `UPDATE_AUTHZ_DOC=1 pnpm exec vitest run --project @divportal/server apps/server/src/authorization-doc.test.ts`
 // (Docker needed), then `pnpm exec prettier --write docs/security/authorization.md`.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';

@@ -2,7 +2,7 @@
 // plural forms has both forms in both languages), and the two languages have the same keys.
 import { globSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { catalogueProblems } from '@scorpion/ui-kit/i18n';
+import { catalogueProblems } from '@divportal/ui-kit/i18n';
 import { describe, expect, it } from 'vitest';
 import { adminMessages } from './messages.ts';
 

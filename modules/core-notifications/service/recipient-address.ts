@@ -1,4 +1,4 @@
-import { z } from '@scorpion/contracts';
+import { z } from '@divportal/contracts';
 
 /** The registry through which a module that knows people (core.identity) tells this one an address. */
 export const RECIPIENT_ADDRESS_REGISTRY = 'notify.recipientAddress';

@@ -2,7 +2,7 @@
 // server from the registries and the caller's permissions. A fixture module contributes one page and
 // one link behind a permission and one open page; the same checks run under `/` and under a base path
 // of three segments (defect 11).
-import { defineModule } from '@scorpion/kernel';
+import { defineModule } from '@divportal/kernel';
 import { describe, expect, it } from 'vitest';
 import { useIdentityApp } from './testing/identity-app.ts';
 
@@ -65,7 +65,7 @@ describe.each(['/', '/a/b/c'])('GET /ui/navigation under BASE_PATH %s', (basePat
     harness.start({
       basePath,
       extraModules: [
-        { id: 'fixture.pages', manifest: pages, requires: ['@scorpion/core-ui-shell'] },
+        { id: 'fixture.pages', manifest: pages, requires: ['@divportal/core-ui-shell'] },
       ],
       ...extra,
     });
@@ -78,7 +78,7 @@ describe.each(['/', '/a/b/c'])('GET /ui/navigation under BASE_PATH %s', (basePat
     const body = reply.body as Navigation;
     expect(body.routes).toEqual(sorted(...PUBLIC_PAGES, '/fixture/open'));
     expect(body.nav.map((entry) => entry.id)).toEqual(['home', 'docs', 'fixture.open']);
-    expect(body.themes.map((theme) => theme.id)).toEqual(['scorpionlight', 'scorpiondark']);
+    expect(body.themes.map((theme) => theme.id)).toEqual(['divportallight', 'divportaldark']);
     expect(JSON.stringify(body)).not.toMatch(/admin/i);
   });
 

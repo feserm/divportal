@@ -1,10 +1,10 @@
-import { z } from '@scorpion/contracts';
+import { z } from '@divportal/contracts';
 import {
   createPwnedPasswords,
   createStubPwnedPasswords,
   type PwnedPasswords,
-} from '@scorpion/integrations';
-import { defineModule, type ModuleContext } from '@scorpion/kernel';
+} from '@divportal/integrations';
+import { defineModule, type ModuleContext } from '@divportal/kernel';
 import { SESSION_COOKIE } from './cookie.ts';
 import { createAuthenticator } from './authenticator.ts';
 import { USER_PERMISSIONS } from './permissions.ts';
@@ -170,7 +170,7 @@ export function createIdentityModule(options: IdentityModuleOptions = {}) {
     if (without.length > 0) {
       log.info(
         { providers: without, secrets: without.map(clientSecretName) },
-        'OIDC providers without a stored client secret run as public clients (set one with: scorpion set-secret <secret>)',
+        'OIDC providers without a stored client secret run as public clients (set one with: divportal set-secret <secret>)',
       );
     }
   }
@@ -259,7 +259,7 @@ export function createIdentityModule(options: IdentityModuleOptions = {}) {
 
     events: {
       // A fresh install shows its first-run token once, when it has no active user. It must not
-      // stop the start-up if that fails: `scorpion create-admin` still works.
+      // stop the start-up if that fails: `divportal create-admin` still works.
       on: {
         'system.ready': async (_event, ctx) => {
           try {

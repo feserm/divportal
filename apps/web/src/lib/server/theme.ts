@@ -1,8 +1,8 @@
 // `GET /theme.css` (M12a sprint 4, ADR-0051): the administrator's theme colours as a stylesheet from this origin, the one way they reach
 // the page under its policy (`style-src 'self'`, no 'unsafe-inline'). The text is built by `themeStylesheet` of
-// `@scorpion/contracts/theme-colors`, which writes known tokens with `#rrggbb` values and drops anything else.
-import { themeStylesheet } from '@scorpion/contracts/theme-colors';
-import type { Branding } from '@scorpion/contracts/client';
+// `@divportal/contracts/theme-colors`, which writes known tokens with `#rrggbb` values and drops anything else.
+import { themeStylesheet } from '@divportal/contracts/theme-colors';
+import type { Branding } from '@divportal/contracts/client';
 
 /** How long a browser keeps the sheet at a versioned address. A new set has a new address, so this only bounds a stale copy. */
 export const THEME_MAX_AGE_SECONDS = 300;

@@ -2,7 +2,7 @@
 // Postgres; the inputs are real files (made with sharp) and hand-built attacks. The point of each
 // case is what is stored, or that nothing is.
 import { createHash } from 'node:crypto';
-import { Forbidden, Invalid, Unauthorized } from '@scorpion/contracts';
+import { Forbidden, Invalid, Unauthorized } from '@divportal/contracts';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { bytesOf, image, pngBomb, useBlob } from '../test/harness.ts';

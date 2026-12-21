@@ -1,7 +1,7 @@
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { KernelStartupError } from '@scorpion/kernel';
+import { KernelStartupError } from '@divportal/kernel';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { generateProfile } from './profile-generate.ts';
 
@@ -11,16 +11,16 @@ let root: string;
 
 /** A minimal repository: the server package, a profile file and the fixture modules. */
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), 'scorpion-generate-'));
+  root = mkdtempSync(join(tmpdir(), 'divportal-generate-'));
   mkdirSync(join(root, 'apps/server'), { recursive: true });
   writeFileSync(
     join(root, 'apps/server/package.json'),
-    JSON.stringify({ name: '@scorpion/server', dependencies: { hono: '^4' } }, null, 2),
+    JSON.stringify({ name: '@divportal/server', dependencies: { hono: '^4' } }, null, 2),
   );
   mkdirSync(join(root, 'apps/web'), { recursive: true });
   writeFileSync(
     join(root, 'apps/web/package.json'),
-    JSON.stringify({ name: '@scorpion/web', devDependencies: { vite: '^8' } }, null, 2),
+    JSON.stringify({ name: '@divportal/web', devDependencies: { vite: '^8' } }, null, 2),
   );
   mkdirSync(join(root, 'modules'));
   for (const dir of ['fixture-a', 'fixture-b', 'fixture-opt']) {
@@ -51,14 +51,14 @@ describe('generateProfile', () => {
     profileFile('ab', ['fixture.a', 'fixture.b']);
     const result = await generateProfile({ profileName: 'ab', root });
 
-    expect(result.packageNames).toEqual(['@scorpion/fixture-a', '@scorpion/fixture-b']);
+    expect(result.packageNames).toEqual(['@divportal/fixture-a', '@divportal/fixture-b']);
     const generated = read('apps/server/src/generated/profile.ts');
-    expect(generated).toContain("import module0 from '@scorpion/fixture-a/module';");
-    expect(generated).toContain("import module1 from '@scorpion/fixture-b/module';");
+    expect(generated).toContain("import module0 from '@divportal/fixture-a/module';");
+    expect(generated).toContain("import module1 from '@divportal/fixture-b/module';");
     expect(generated).not.toContain('fixture-opt');
     expect(serverDeps()).toEqual({
-      '@scorpion/fixture-a': 'workspace:*',
-      '@scorpion/fixture-b': 'workspace:*',
+      '@divportal/fixture-a': 'workspace:*',
+      '@divportal/fixture-b': 'workspace:*',
       hono: '^4',
     });
   });
@@ -69,7 +69,7 @@ describe('generateProfile', () => {
     await generateProfile({ profileName: 'ab', root });
     await generateProfile({ profileName: 'b', root });
 
-    expect(serverDeps()).toEqual({ '@scorpion/fixture-b': 'workspace:*', hono: '^4' });
+    expect(serverDeps()).toEqual({ '@divportal/fixture-b': 'workspace:*', hono: '^4' });
     expect(read('apps/server/src/generated/profile.ts')).not.toContain('fixture-a');
   });
 
@@ -93,14 +93,14 @@ describe('generateProfile', () => {
   it('refuses a profile that lacks a required dependency', async () => {
     profileFile('a', ['fixture.a']);
     await expect(generateProfile({ profileName: 'a', root })).rejects.toThrowError(
-      /@scorpion\/fixture-a → @scorpion\/fixture-b \(not in profile "a"\)/,
+      /@divportal\/fixture-a → @divportal\/fixture-b \(not in profile "a"\)/,
     );
   });
 
   it('refuses a module without a package', async () => {
     profileFile('x', ['fixture.nothing']);
     await expect(generateProfile({ profileName: 'x', root })).rejects.toThrowError(
-      /module "fixture.nothing" has no package "@scorpion\/fixture-nothing"/,
+      /module "fixture.nothing" has no package "@divportal\/fixture-nothing"/,
     );
   });
 
@@ -122,16 +122,16 @@ describe('generateProfile', () => {
       profileFile: join(FIXTURES, 'profiles/b-only.ts'),
       moduleRoots: ['modules'],
     });
-    expect(result.packageNames).toEqual(['@scorpion/fixture-b']);
+    expect(result.packageNames).toEqual(['@divportal/fixture-b']);
   });
 
   describe('the web app', () => {
     /** A shell and a module with pages, as packages: only their package.json matters to the generator. */
     const addUiModules = () => {
       for (const [dir, name, ui] of [
-        ['core-ui-shell', '@scorpion/core-ui-shell', true],
-        ['pages', '@scorpion/pages', true],
-        ['plain', '@scorpion/plain', false],
+        ['core-ui-shell', '@divportal/core-ui-shell', true],
+        ['pages', '@divportal/pages', true],
+        ['plain', '@divportal/plain', false],
       ] as const) {
         mkdirSync(join(root, 'modules', dir));
         writeFileSync(
@@ -140,7 +140,7 @@ describe('generateProfile', () => {
             name,
             exports: { './module': './module.ts', ...(ui ? { './ui': './ui/index.ts' } : {}) },
             dependencies:
-              dir === 'core-ui-shell' ? {} : { '@scorpion/core-ui-shell': 'workspace:*' },
+              dir === 'core-ui-shell' ? {} : { '@divportal/core-ui-shell': 'workspace:*' },
           }),
         );
       }
@@ -162,14 +162,14 @@ describe('generateProfile', () => {
       await generateProfile({ profileName: 'web', root });
       const ui = read('apps/web/src/generated/ui.ts');
       expect(ui).toContain('export const hasShell = true;');
-      expect(ui).toContain("import * as ui0 from '@scorpion/core-ui-shell/ui';");
-      expect(ui).toContain("import * as ui1 from '@scorpion/pages/ui';");
+      expect(ui).toContain("import * as ui0 from '@divportal/core-ui-shell/ui';");
+      expect(ui).toContain("import * as ui1 from '@divportal/pages/ui';");
       expect(ui).not.toContain('plain');
       expect(ui).toContain('messages: ui1.messages');
       expect(ui).toContain('widgets: ui1.widgets');
       expect(webDevDeps()).toEqual({
-        '@scorpion/core-ui-shell': 'workspace:*',
-        '@scorpion/pages': 'workspace:*',
+        '@divportal/core-ui-shell': 'workspace:*',
+        '@divportal/pages': 'workspace:*',
         vite: '^8',
       });
     });

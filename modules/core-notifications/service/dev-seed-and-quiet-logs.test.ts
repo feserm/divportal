@@ -1,7 +1,7 @@
 // The two behaviours of an instance with nothing configured: a developer's `seed-dev-mail` points
 // it at Mailpit (never in production, never over a stored choice), and with `emailTransport = none`
 // the log gets one line at start-up and a counter instead of a warning per message.
-import type { CommandIo } from '@scorpion/kernel';
+import type { CommandIo } from '@divportal/kernel';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { mail, useNotifications } from '../test/harness.ts';
 
@@ -25,7 +25,7 @@ const stored = async (t: Awaited<ReturnType<typeof harness.start>>) =>
     )
   ).rows[0]?.value;
 
-describe('scorpion seed-dev-mail', () => {
+describe('divportal seed-dev-mail', () => {
   const previous = process.env.NODE_ENV;
   beforeEach(() => {
     process.env.NODE_ENV = 'development';

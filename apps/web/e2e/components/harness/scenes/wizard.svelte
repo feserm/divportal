@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { TextField, Wizard } from '@scorpion/ui-kit';
+  import { TextField, Wizard } from '@divportal/ui-kit';
 
   let name = $state('');
   let email = $state('');

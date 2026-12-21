@@ -45,7 +45,7 @@ const PARTS_OF: Record<string, string> = {
 const THROUGH_PAGES = [
   'Alert',
   'Dialog',
-  // The icon of the closed table (`@scorpion/contracts/icons`): decorative, `aria-hidden`, drawn inside the buttons and
+  // The icon of the closed table (`@divportal/contracts/icons`): decorative, `aria-hidden`, drawn inside the buttons and
   // links that carry the name. The web app has had its own copy since M5; this one is for the shared components.
   'Icon',
   'ReauthDialog',

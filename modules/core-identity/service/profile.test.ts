@@ -8,8 +8,8 @@ import {
   Unauthorized,
   type Actor,
   type UserActor,
-} from '@scorpion/contracts';
-import { makeAuthMethod } from '@scorpion/testing';
+} from '@divportal/contracts';
+import { makeAuthMethod } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { makeMember, useIdentity } from '../test/harness.ts';
 import { failOutbox, tokenFrom } from '../test/mail.ts';

@@ -1,8 +1,8 @@
 // core.identity reads its settings from core.settings (ADR 0017): the values an administrator saved
 // replace the defaults and nothing else. Each number that used to be a constant is a setting whose
 // default is that constant (README, "Settings").
-import { makeAuthMethod, makeToken, makeUser } from '@scorpion/testing';
-import { Forbidden } from '@scorpion/contracts';
+import { makeAuthMethod, makeToken, makeUser } from '@divportal/testing';
+import { Forbidden } from '@divportal/contracts';
 import { describe, expect, it } from 'vitest';
 import { makeMember, useIdentity } from '../test/harness.ts';
 import { hashPassword } from './password.ts';

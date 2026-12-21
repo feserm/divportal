@@ -1,7 +1,7 @@
-// CLAUDE.md rule 9 and FEATURES §3.3, §4.10: the instance name, product name, sender address and
-// legal texts come from settings, not from code. This greps the source of `apps` and `modules` for
-// the product and operator names the legacy app hard-coded and fails on a new one. Where a name is
-// allowed it is listed below with the reason; the CLI command `scorpion`, package names and
+// CLAUDE.md rule 9: the instance name, product name, sender address and legal texts come from
+// settings, not from code. This greps the source of `apps` and `modules` for the product name (and
+// the name of Scorpion, which the code was copied from, DivPortal ADR-0002) and fails on a new one. Where a name is
+// allowed it is listed below with the reason; the CLI command `divportal`, package names and
 // metric names are lower case and are not what this looks for.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -10,8 +10,8 @@ import { describe, expect, it } from 'vitest';
 const repo = join(import.meta.dirname, '..', '..');
 const SKIP = new Set(['node_modules', 'dist', 'build', '.svelte-kit', 'test-results', 'generated']);
 
-/** The names that must not appear as text in code: the product, and the operators of the legacy deployment. */
-export const FORBIDDEN = /Scorpion|de\.NBI|NFDI|Powered by/;
+/** The names that must not appear as text in code: the product, the project it was copied from, and the badge. */
+export const FORBIDDEN = /DivPortal|Scorpion|Powered by/;
 
 /** Files that may say it, and why. A new entry needs a reason a reviewer accepts. */
 const ALLOWED: Record<string, string> = {
@@ -61,19 +61,18 @@ describe('no hard-coded branding (rule 9)', () => {
   });
 
   it.each([
-    ['the product name', "const name = 'Scorpion';"],
+    ['the product name', "const name = 'DivPortal';"],
     ['the legacy badge', '<span>Powered by</span>'],
-    ['an operator', "subject: 'de.NBI service registry'"],
-    ['the other operator', 'const org = "NFDI4Chem";'],
+    ['the upstream project', "subject: 'Scorpion service registry'"],
   ])('the pattern catches %s', (_name, line) => {
     expect(FORBIDDEN.test(codeOf(line))).toBe(true);
   });
 
   it.each([
-    ['a comment', '// Scorpion is the product'],
-    ['a block comment', '/* de.NBI */ const a = 1;'],
-    ['the lower-case command', "usage: 'scorpion set-secret'"],
-    ['a package name', "import x from '@scorpion/kernel';"],
+    ['a comment', '// DivPortal is the product'],
+    ['a block comment', '/* Scorpion */ const a = 1;'],
+    ['the lower-case command', "usage: 'divportal set-secret'"],
+    ['a package name', "import x from '@divportal/kernel';"],
   ])('the pattern ignores %s', (_name, line) => {
     expect(FORBIDDEN.test(codeOf(line))).toBe(false);
   });

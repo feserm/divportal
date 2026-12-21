@@ -2,7 +2,7 @@
 // stored as the user preference `core.ui-shell.dashboard` and is never trusted: `parseDashboard` turns
 // whatever is stored into a valid dashboard and says what it dropped, and never throws. No clock, no
 // database, no I/O: every function here is a function of its arguments.
-import { pack } from '@scorpion/contracts/dashboard-layout';
+import { pack } from '@divportal/contracts/dashboard-layout';
 import { z } from 'zod';
 import {
   COLUMNS,
@@ -133,7 +133,7 @@ export function migrate(
   return current;
 }
 
-// The packer is shared with the browser (`@scorpion/contracts`), so a layout the grid sends is one the repair leaves alone.
+// The packer is shared with the browser (`@divportal/contracts`), so a layout the grid sends is one the repair leaves alone.
 export { pack };
 
 // ---- one tile ------------------------------------------------------------------------------------------

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { makeAuditEvent, makeUser } from '@scorpion/testing';
+import { makeAuditEvent, makeUser } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { useAudit } from '../test/harness.ts';
 import { escapeLike } from './viewer.ts';
@@ -169,7 +169,7 @@ describe('the list', () => {
     const s = await audit.startShared();
     const exporter = await s.actor();
     const reader = await s.actor();
-    const { makeRole, makeRoleAssignment } = await import('@scorpion/testing');
+    const { makeRole, makeRoleAssignment } = await import('@divportal/testing');
     await makeRoleAssignment(
       s.pool,
       { id: exporter.userId },

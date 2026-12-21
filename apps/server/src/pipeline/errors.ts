@@ -9,8 +9,8 @@ import {
   problemResponse,
   type AppEnv,
   type FieldProblem,
-} from '@scorpion/contracts';
-import type { Logger } from '@scorpion/kernel';
+} from '@divportal/contracts';
+import type { Logger } from '@divportal/kernel';
 
 const STATUS_TITLES: Record<number, string> = {
   400: 'Bad Request',

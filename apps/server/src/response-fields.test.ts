@@ -6,7 +6,7 @@
 // The walker turns every response schema into JSON Schema (`z.toJSONSchema` follows arrays, unions,
 // intersections, optionals, nullables, records, lazy schemas and references) and collects the key of
 // every `properties` map it meets. A schema that is already plain OpenAPI JSON is walked as it is.
-import { z } from '@scorpion/contracts';
+import { z } from '@divportal/contracts';
 import { describe, expect, it } from 'vitest';
 import { useIdentityApp } from './testing/identity-app.ts';
 

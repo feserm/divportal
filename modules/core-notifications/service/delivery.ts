@@ -2,7 +2,7 @@
 // the status machine. Every move is one `UPDATE … WHERE status = <from>`, so two workers cannot
 // both finish a row, and a worker whose lease was taken over (the attempt number moved on) writes
 // nothing. Nothing here logs: the caller logs ids and codes only.
-import type { Db } from '@scorpion/kernel';
+import type { Db } from '@divportal/kernel';
 import { and, eq, sql } from 'drizzle-orm';
 import type { PgUpdateSetSource } from 'drizzle-orm/pg-core';
 import { delivery } from '../db/schema.ts';

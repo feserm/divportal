@@ -6,7 +6,7 @@ import {
   makeSetting,
   startSmtpServer,
   type TestSmtpServer,
-} from '@scorpion/testing';
+} from '@divportal/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import { makeMember, useIdentity } from '../test/harness.ts';
 import { hashPassword } from './password.ts';
@@ -58,7 +58,7 @@ describe('mails and branding', () => {
     const started = await start();
     const mail = await resetMailFor(started);
     expect(mail.from).toBe('no-reply@localhost');
-    expect(mail.data).toContain('Subject: Reset your Scorpion password');
+    expect(mail.data).toContain('Subject: Reset your DivPortal password');
   });
 
   it('use the instance name and sender of the branding settings', async () => {
@@ -67,7 +67,7 @@ describe('mails and branding', () => {
     expect(mail.from).toBe('registry@example.org');
     expect(mail.data).toContain('Subject: Reset your Registry X password');
     expect(mail.data).toContain('Registry X');
-    expect(mail.data).not.toContain('Scorpion');
+    expect(mail.data).not.toContain('DivPortal');
   });
 
   it('keep working for a database that stored the name under core.identity before 0.4.0 (migration 0002 of core.settings moved it)', async () => {

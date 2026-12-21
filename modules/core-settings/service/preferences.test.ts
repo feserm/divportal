@@ -1,6 +1,6 @@
-import { Forbidden, Invalid, NotFound, Unauthorized } from '@scorpion/contracts';
-import { makePreference } from '@scorpion/testing';
-import { defineModule } from '@scorpion/kernel';
+import { Forbidden, Invalid, NotFound, Unauthorized } from '@divportal/contracts';
+import { makePreference } from '@divportal/testing';
+import { defineModule } from '@divportal/kernel';
 import { z } from 'zod';
 import { describe, expect, it } from 'vitest';
 import { breakOutbox, useSettings } from '../test/harness.ts';

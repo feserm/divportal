@@ -7,7 +7,7 @@ export interface ThingService {
   count(): Promise<number>;
 }
 
-declare module '@scorpion/kernel' {
+declare module '@divportal/kernel' {
   interface ModuleServices {
     'fixture.b': ThingService;
   }

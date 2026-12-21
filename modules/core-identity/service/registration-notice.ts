@@ -1,8 +1,8 @@
 // The mail to the administrators that a new account waits for review. Shared by every way an
 // account is created (a password registration and a first OIDC sign-in), so no path forgets it.
 import { and, eq, inArray, isNull } from 'drizzle-orm';
-import type { AuthzService } from '@scorpion/core-authz/public';
-import type { DbTx } from '@scorpion/kernel';
+import type { AuthzService } from '@divportal/core-authz/public';
+import type { DbTx } from '@divportal/kernel';
 import { user } from '../db/schema.ts';
 import type { User } from '../public.ts';
 import type { ReviewData } from '../validation.ts';

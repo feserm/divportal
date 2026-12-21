@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { Page } from '@playwright/test';
-import { makeAuditEvent, makeDelivery } from '@scorpion/testing';
+import { makeAuditEvent, makeDelivery } from '@divportal/testing';
 import { adminApi, unique, userId } from './support/admin.ts';
 import { withDb } from './support/db.ts';
 import { admin, expect, signInThroughPage, test } from './support/fixtures.ts';

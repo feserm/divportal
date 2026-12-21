@@ -13,7 +13,7 @@ import type { z } from 'zod';
 /**
  * Public service objects by module id. Each module's `public.ts` adds its own entry:
  *
- *     declare module '@scorpion/kernel' {
+ *     declare module '@divportal/kernel' {
  *       interface ModuleServices { 'brapi.germplasm': IngestionService }
  *     }
  */
@@ -31,10 +31,10 @@ export interface InstanceModule {
   kind: 'core' | 'optional';
 }
 
-/** What this build is: the profile, the Scorpion version and the modules the profile loaded. Nothing secret. */
+/** What this build is: the profile, the DivPortal version and the modules the profile loaded. Nothing secret. */
 export interface InstanceInfo {
   readonly profile: string;
-  /** The version of the Scorpion product (the root package), `unknown` when the build cannot say. */
+  /** The version of the DivPortal product (the root package), `unknown` when the build cannot say. */
   readonly version: string;
   /** In module order (dependencies first). */
   readonly modules: readonly InstanceModule[];
@@ -62,7 +62,7 @@ export interface ModuleContext<
    * without `core.audit`. Put names and ids in `payload`, never a secret or a mail body.
    */
   readonly audit: (entry: AuditEntry) => Promise<void>;
-  /** The profile, the Scorpion version and the loaded modules. Read-only and open to any module. */
+  /** The profile, the DivPortal version and the loaded modules. Read-only and open to any module. */
   readonly instance: InstanceInfo;
   /** The validated environment configuration. Contains no secrets other than `DATABASE_URL`. */
   readonly config: Config;

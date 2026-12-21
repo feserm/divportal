@@ -7,7 +7,7 @@ describe('basePrefix', () => {
     ['/a', '/a'],
     ['/a/b', '/a/b'],
     ['/a/b/c', '/a/b/c'],
-    ['/scorpion.v2/x_y', '/scorpion.v2/x_y'],
+    ['/divportal.v2/x_y', '/divportal.v2/x_y'],
   ])('%s → %s', (base, expected) => {
     expect(basePrefix(base)).toBe(expected);
   });

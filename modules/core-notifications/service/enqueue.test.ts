@@ -1,4 +1,4 @@
-import { Forbidden, Invalid, Unauthorized } from '@scorpion/contracts';
+import { Forbidden, Invalid, Unauthorized } from '@divportal/contracts';
 import pg from 'pg';
 import { describe, expect, it } from 'vitest';
 import { mail, useNotifications } from '../test/harness.ts';

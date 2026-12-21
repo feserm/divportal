@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { Alert, failureOf, getShell, type FormFailure } from '@scorpion/ui-kit';
-  import { unwrap } from '@scorpion/contracts/client';
+  import { Alert, failureOf, getShell, type FormFailure } from '@divportal/ui-kit';
+  import { unwrap } from '@divportal/contracts/client';
   import { MAX_AVATAR_BYTES } from '../limits.ts';
   import type { ProfileData } from '../loaders.ts';
 

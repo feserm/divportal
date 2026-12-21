@@ -1,6 +1,6 @@
 import { bodyLimit } from 'hono/body-limit';
 import type { MiddlewareHandler } from 'hono';
-import { problemResponse, type AppEnv } from '@scorpion/contracts';
+import { problemResponse, type AppEnv } from '@divportal/contracts';
 
 export const DEFAULT_MAX_BODY_BYTES = 1024 * 1024;
 

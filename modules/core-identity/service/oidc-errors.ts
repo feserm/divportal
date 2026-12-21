@@ -1,7 +1,7 @@
 // The failures of an OIDC login, as domain errors the error mapper turns into problem+json. None of
 // them carries provider text, a token, a code or a secret: what went wrong is a reason code, for
 // the log and for tests.
-import { DomainError, Unauthorized } from '@scorpion/contracts';
+import { DomainError, Unauthorized } from '@divportal/contracts';
 import { ACCOUNT_PENDING, type LoginErrorCode } from '../problem-types.ts';
 
 export { LOGIN_ERROR_CODES, type LoginErrorCode } from '../problem-types.ts';

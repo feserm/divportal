@@ -11,17 +11,17 @@ modules are theirs (the sign-in, registration, recovery and profile pages and th
 
 ## Manifest
 
-| Part           | Value                                                                                                                                                                                                                                                                                        |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| id             | `core.ui-shell`                                                                                                                                                                                                                                                                              |
-| table prefix   | none: the module has no table                                                                                                                                                                                                                                                                |
-| dependencies   | `core.authz` (to decide what a caller may see), `core.settings` (the branding every page shows, and the preference that holds the dashboard). The package also lists `@scorpion/ui-kit` as a development dependency, for its pages, and `fast-check` for the tests of the dashboard document |
-| routes         | internal API: `GET /ui/navigation` (public), `GET /ui/about` ([the About page](#the-about-page)), `GET /ui/dashboard`, `PUT /ui/dashboard` and `POST /ui/dashboard/import` ([the dashboard](#the-dashboard), [export and import](#export-and-import-m13c))                                   |
-| jobs, CLI      | none                                                                                                                                                                                                                                                                                         |
-| events         | emits and subscribes to none (a save emits `settings.preference.changed@1`, which `core.settings` owns)                                                                                                                                                                                      |
-| registries     | declares `ui.routes`, `ui.nav`, `ui.widget` and `ui.theme`; contributes its own pages, two links and the two themes, the user preference `core.ui-shell.dashboard` (`settings.userPreference`) and the two dashboard permissions to the role `user` (`authz.defaultRole`)                    |
-| ui             | package export `./ui`: the browser half of its pages (`ui/index.ts`), imported by the web app only                                                                                                                                                                                           |
-| public service | `ctx.deps['core.ui-shell']`: `navigation(actor)`, `about(actor)` and `dashboard.get(actor)`, `dashboard.save(actor, items)`, `dashboard.importFile(actor, file)`. No other module calls it; the entry types are in `public.ts`                                                               |
+| Part           | Value                                                                                                                                                                                                                                                                                         |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| id             | `core.ui-shell`                                                                                                                                                                                                                                                                               |
+| table prefix   | none: the module has no table                                                                                                                                                                                                                                                                 |
+| dependencies   | `core.authz` (to decide what a caller may see), `core.settings` (the branding every page shows, and the preference that holds the dashboard). The package also lists `@divportal/ui-kit` as a development dependency, for its pages, and `fast-check` for the tests of the dashboard document |
+| routes         | internal API: `GET /ui/navigation` (public), `GET /ui/about` ([the About page](#the-about-page)), `GET /ui/dashboard`, `PUT /ui/dashboard` and `POST /ui/dashboard/import` ([the dashboard](#the-dashboard), [export and import](#export-and-import-m13c))                                    |
+| jobs, CLI      | none                                                                                                                                                                                                                                                                                          |
+| events         | emits and subscribes to none (a save emits `settings.preference.changed@1`, which `core.settings` owns)                                                                                                                                                                                       |
+| registries     | declares `ui.routes`, `ui.nav`, `ui.widget` and `ui.theme`; contributes its own pages, two links and the two themes, the user preference `core.ui-shell.dashboard` (`settings.userPreference`) and the two dashboard permissions to the role `user` (`authz.defaultRole`)                     |
+| ui             | package export `./ui`: the browser half of its pages (`ui/index.ts`), imported by the web app only                                                                                                                                                                                            |
+| public service | `ctx.deps['core.ui-shell']`: `navigation(actor)`, `about(actor)` and `dashboard.get(actor)`, `dashboard.save(actor, items)`, `dashboard.importFile(actor, file)`. No other module calls it; the entry types are in `public.ts`                                                                |
 
 | Permission                      | Allows                                                                                 | Held by     |
 | ------------------------------- | -------------------------------------------------------------------------------------- | ----------- |
@@ -35,7 +35,7 @@ app in its image; a profile without it runs the API alone.
 
 ## The About page
 
-`/about` (link "About", main section) tells a signed-in person which **profile** the instance was built for, the **Scorpion version** and the **modules** it
+`/about` (link "About", main section) tells a signed-in person which **profile** the instance was built for, the **DivPortal version** and the **modules** it
 runs, in two tables (core and optional) with each module's display name, id and version. It is the answer to "Which modules does my instance have?". The data is `ctx.instance`
 of the kernel (the profile, the product version read from the root `package.json`, and each manifest's `id`, `displayName` and `version`); the response has exactly
 `profile`, `version` and `modules`, and nothing about settings, the environment or dependencies. A visitor who is not signed in gets 401 from the route
@@ -64,7 +64,7 @@ A page has two halves that must list the same path. The test `ui/ui.test.ts` of 
 2. **The browser half**, in the module's `ui/` folder and exported as `./ui` in its `package.json`:
 
    ```ts
-   import type { UiRoute } from '@scorpion/contracts';
+   import type { UiRoute } from '@divportal/contracts';
    export { messages } from './messages.ts'; // { en: { 'nav.users': 'Users' } }
    export default [
      { path: '/admin/users/:id', load: loadUser, component: () => import('./User.svelte') },
@@ -73,7 +73,7 @@ A page has two halves that must list the same path. The test `ui/ui.test.ts` of 
 
    `load` runs on the server after the permission check, gets `params`, `url` and the typed `api` of the request, and **throws** when it
    cannot get its data (never a `Response`, defect 12). The component gets `data` and `params`. Build links with `getShell().href()`,
-   call the API with `getShell().api`; ESLint refuses a literal `href="/…"` and a `fetch` with a written URL. `pnpm scorpion profile:generate`
+   call the API with `getShell().api`; ESLint refuses a literal `href="/…"` and a `fetch` with a written URL. `pnpm divportal profile:generate`
    lists the modules of a profile that export `./ui` in `apps/web/src/generated/ui.ts`.
 
 3. **A widget** (the bell in the header, a card of the dashboard) is a third part with the same two halves. The server half is an entry of
@@ -105,7 +105,7 @@ Public (a signed-out visitor needs it), and `Cache-Control: no-store` (the answe
   ],
   "routes": ["/", "/docs", "/legal/:page"],
   "widgets": [],
-  "themes": [{ "id": "scorpionlight", "label": "theme.light", "colorScheme": "light" }]
+  "themes": [{ "id": "divportallight", "label": "theme.light", "colorScheme": "light" }]
 }
 ```
 
@@ -148,7 +148,7 @@ gets the upload control.
 (`ui/admin/ThemeColorsWidget.svelte`): the light and the dark theme are two tabs (`Tabs` of ui-kit), each with a row per token the schema names (a
 colour picker and a `#rrggbb` field; an empty field keeps the built-in colour, or for a text colour, shows the black or white that will be derived),
 a live list of the pairs that would be refused, a reset to the built-in colours and a preview. The live list runs `contrastFailures` of
-`@scorpion/contracts/theme-colors`, the check the server runs on save, so a tab's label counts what it would refuse ("Light theme (3 to fix)"); after a
+`@divportal/contracts/theme-colors`, the check the server runs on save, so a tab's label counts what it would refuse ("Light theme (3 to fix)"); after a
 refused save the tab of the theme the server named is opened and its messages are in the form's summary. The preview is an SVG with `fill`
 attributes, not inline style. Nothing is sent before Save. The web app serves the saved colours as `GET /theme.css`.
 
@@ -163,7 +163,7 @@ stays valid; an entry of the `dashboard` slot without `grid` is a card of the ol
 | `grid`         | `{ w, h, minW?, minH?, maxW?, maxH?, default?: { x, y, w, h }, singleton? }` on a grid of **12 columns**. `w` and `h` are the size when a person adds the widget; `min*` and `max*` bound a resize (at most 12 columns and 50 rows); `default` puts it on the dashboard of a person who has stored none; `singleton` allows one instance |
 | `label`        | A key of the module's message catalogue: the name in the menu that adds a widget                                                                                                                                                                                                                                                         |
 | `description`  | A key of the catalogue: the line under it                                                                                                                                                                                                                                                                                                |
-| `icon`         | A name of the closed icon table (`@scorpion/contracts/icons`)                                                                                                                                                                                                                                                                            |
+| `icon`         | A name of the closed icon table (`@divportal/contracts/icons`)                                                                                                                                                                                                                                                                           |
 | `configSchema` | A Zod schema that validates and defaults the `config` of each placed instance (at most 400 bytes as JSON). Its **JSON Schema** (`z.toJSONSchema`, input side) is listed in `GET /ui/navigation` for the widgets the caller may see, and the settings form of the tile is drawn from it (M11 sprint 4)                                    |
 
 ```ts
@@ -183,7 +183,7 @@ express** (a `z.date()`, a `z.bigint()`, a function: the start is stopped naming
 placement, so a singleton cannot have two. `GET /ui/navigation` lists `grid`, `label`, `description`, `icon` and `configSchema` (a JSON Schema object, without `$schema`) for the widgets the
 caller may see, only on entries that have them.
 
-**What the browser half receives.** A tile's component is rendered with `UiWidgetProps` (`@scorpion/contracts`):
+**What the browser half receives.** A tile's component is rendered with `UiWidgetProps` (`@divportal/contracts`):
 
 | Prop           | Meaning                                                                                                                                                                                                   |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -251,7 +251,7 @@ person may see, and a read never writes (opening the page sends no `PUT`).
 
 Files: `ui/Home.svelte`, `ui/Dashboard.svelte` (the page), `ui/dashboard.ts` (the pure part: tiles and items, what can be added, what a failed save means, the autosave;
 `ui/dashboard.test.ts`), `ui/home.ts` (the loader). The browser imports `defaultDashboard` and the packer from the server's pure functions (`service/dashboard/document.ts`,
-`@scorpion/contracts/dashboard-layout`): there is one implementation.
+`@divportal/contracts/dashboard-layout`): there is one implementation.
 
 ### The dashboard
 
@@ -300,7 +300,7 @@ packed, at most 8 KiB document; `parse(serialise(x))` equals `x`; parsing is ide
 
 A person saves their dashboard to a file and imports it again, on their own account or another's ([ADR-0055](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0055-dashboard-export-file.md)).
 
-- **The file** (`@scorpion/contracts/dashboard-file`): `{ "format": "scorpion.dashboard", "version": 1, "items": [{ id, widget, x, y, w, h, config }] }`, indented,
+- **The file** (`@divportal/contracts/dashboard-file`): `{ "format": "divportal.dashboard", "version": 1, "items": [{ id, widget, x, y, w, h, config }] }`, indented,
   named `dashboard-<YYYY-MM-DD>.json`. Nothing personal: no instance, user or time inside. `version` is the version of the stored document, so the document's
   `migrate` steps read old files.
 - **Export** is done in the browser from the tiles the page holds (with changes not saved yet). No request.

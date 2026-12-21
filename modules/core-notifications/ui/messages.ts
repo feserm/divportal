@@ -1,4 +1,4 @@
-import type { UiMessages } from '@scorpion/contracts';
+import type { UiMessages } from '@divportal/contracts';
 
 // The texts of the pages of core.notifications. A text that depends on a number has one key per plural
 // form (`.one`, `.other`).

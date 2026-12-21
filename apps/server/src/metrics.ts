@@ -1,6 +1,6 @@
 import { collectDefaultMetrics, Counter, Gauge, Histogram, Registry } from 'prom-client';
-import { pwnedPasswordFailures } from '@scorpion/integrations';
-import { outboxStats, type Db, type JobRunReport, type Logger } from '@scorpion/kernel';
+import { pwnedPasswordFailures } from '@divportal/integrations';
+import { outboxStats, type Db, type JobRunReport, type Logger } from '@divportal/kernel';
 import type { RequestInfo } from './pipeline/logging.ts';
 
 export interface Metrics {
@@ -25,14 +25,14 @@ export function createMetrics(): Metrics {
   collectDefaultMetrics({ register: registry });
 
   const http = new Histogram({
-    name: 'scorpion_http_request_duration_seconds',
+    name: 'divportal_http_request_duration_seconds',
     help: 'HTTP request duration in seconds, by method, route pattern and status code.',
     labelNames: ['method', 'route', 'status'] as const,
     buckets: [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10],
     registers: [registry],
   });
   const jobs = new Histogram({
-    name: 'scorpion_job_duration_seconds',
+    name: 'divportal_job_duration_seconds',
     help: 'Job attempt duration in seconds, by job name and status (succeeded or failed).',
     labelNames: ['job', 'status'] as const,
     buckets: [0.1, 0.5, 1, 5, 15, 30, 60, 300, 900, 3600],
@@ -42,7 +42,7 @@ export function createMetrics(): Metrics {
   // The count lives in the adapter (a module cannot reach this registry); a scrape copies it. It is
   // per process, not per server, which only matters to tests that start several servers.
   new Counter({
-    name: 'scorpion_password_breach_check_failures_total',
+    name: 'divportal_password_breach_check_failures_total',
     help: 'Password checks that found the breach service unavailable; the password was accepted.',
     registers: [registry],
     collect() {
@@ -74,7 +74,7 @@ export function createMetrics(): Metrics {
   };
 
   new Gauge({
-    name: 'scorpion_outbox_lag_seconds',
+    name: 'divportal_outbox_lag_seconds',
     help: 'Age in seconds of the oldest event delivery still waiting; 0 when none waits.',
     registers: [registry],
     async collect() {
@@ -83,7 +83,7 @@ export function createMetrics(): Metrics {
     },
   });
   new Gauge({
-    name: 'scorpion_outbox_pending_deliveries',
+    name: 'divportal_outbox_pending_deliveries',
     help: 'Event deliveries waiting to be delivered or retried.',
     registers: [registry],
     async collect() {
@@ -92,7 +92,7 @@ export function createMetrics(): Metrics {
     },
   });
   new Gauge({
-    name: 'scorpion_outbox_dead_deliveries',
+    name: 'divportal_outbox_dead_deliveries',
     help: 'Event deliveries that ran out of attempts.',
     registers: [registry],
     async collect() {

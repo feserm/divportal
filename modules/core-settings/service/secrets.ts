@@ -2,9 +2,9 @@
 // `SECRETS_KEY` / `SECRETS_KEY_NEXT` and are write-only through the API: nothing here returns a
 // value except `getSecret`, which is for trusted code. A value, a key or a key id is never put in
 // a log line, an event, an error message or a response.
-import { Invalid, NotFound, type Actor } from '@scorpion/contracts';
-import type { AuthzService } from '@scorpion/core-authz/public';
-import { ids, type ModuleContext } from '@scorpion/kernel';
+import { Invalid, NotFound, type Actor } from '@divportal/contracts';
+import type { AuthzService } from '@divportal/core-authz/public';
+import { ids, type ModuleContext } from '@divportal/kernel';
 import { asc, eq, ne, sql } from 'drizzle-orm';
 import { secret } from '../db/schema.ts';
 import {
@@ -54,7 +54,7 @@ export interface SecretsInternals extends SecretsAdminService {
   /** The value of a secret, or `undefined` when none is stored. Trusted code only (see public.ts). */
   getSecret(name: string): Promise<string | undefined>;
   /**
-   * For trusted code with no human caller (`scorpion set-secret`): stores a secret without a
+   * For trusted code with no human caller (`divportal set-secret`): stores a secret without a
    * permission check, in a transaction with its event. The CLI is the only caller.
    */
   setAsSystem(name: string, value: string): Promise<SecretStatus>;

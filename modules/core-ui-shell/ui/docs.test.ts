@@ -1,4 +1,4 @@
-import type { UiLoadContext } from '@scorpion/contracts';
+import type { UiLoadContext } from '@divportal/contracts';
 import { describe, expect, it } from 'vitest';
 import { loadDocs } from './docs.ts';
 

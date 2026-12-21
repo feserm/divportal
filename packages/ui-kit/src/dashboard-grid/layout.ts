@@ -1,7 +1,7 @@
 // The pure rules of the dashboard grid: what a button move or resize does, where a new tile goes, the reading
 // order of the stacked layout, instance ids and the texts a screen reader hears. No Svelte, no Snapgrid: the
 // component imports these, and a replacement of the grid library keeps them (M11 sprint 2, ADR-0042).
-import { compactUp, overlaps, pack, type TileBox } from '@scorpion/contracts/dashboard-layout';
+import { compactUp, overlaps, pack, type TileBox } from '@divportal/contracts/dashboard-layout';
 
 /** Columns of the grid (the stored document is one desktop layout of twelve, M11 decision 8). */
 export const GRID_COLUMNS = 12;

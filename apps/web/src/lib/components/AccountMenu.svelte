@@ -1,6 +1,6 @@
 <script lang="ts">
   import { goto, invalidateAll } from '$app/navigation';
-  import { getShell, UserAvatar } from '@scorpion/ui-kit';
+  import { getShell, UserAvatar } from '@divportal/ui-kit';
   import Icon from './Icon.svelte';
 
   const { t, href, api, session } = getShell();

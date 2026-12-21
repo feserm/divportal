@@ -1,5 +1,5 @@
 {
-  "name": "@scorpion/server",
+  "name": "@divportal/server",
   "version": "0.0.0",
   "license": "ISC",
   "private": true,
@@ -10,24 +10,24 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@divportal/contracts": "workspace:*",
+    "@divportal/core-audit": "workspace:*",
+    "@divportal/core-authz": "workspace:*",
+    "@divportal/core-blob": "workspace:*",
+    "@divportal/core-identity": "workspace:*",
+    "@divportal/core-notifications": "workspace:*",
+    "@divportal/core-settings": "workspace:*",
+    "@divportal/core-ui-shell": "workspace:*",
+    "@divportal/integrations": "workspace:*",
+    "@divportal/kernel": "workspace:*",
     "@hono/node-server": "^2.1.11",
     "@hono/zod-openapi": "^1.6.3",
-    "@scorpion/contracts": "workspace:*",
-    "@scorpion/core-audit": "workspace:*",
-    "@scorpion/core-authz": "workspace:*",
-    "@scorpion/core-blob": "workspace:*",
-    "@scorpion/core-identity": "workspace:*",
-    "@scorpion/core-notifications": "workspace:*",
-    "@scorpion/core-settings": "workspace:*",
-    "@scorpion/core-ui-shell": "workspace:*",
-    "@scorpion/integrations": "workspace:*",
-    "@scorpion/kernel": "workspace:*",
     "hono": "^4.13.23",
     "prom-client": "^15.1.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@scorpion/testing": "workspace:*",
+    "@divportal/testing": "workspace:*",
     "@types/pg": "^8.23.1",
     "pg": "^8.23.1",
     "read-excel-file": "9.3.20"

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Facets, parseFacets, type FacetDefinition, type FacetState } from '@scorpion/ui-kit';
+  import { Facets, parseFacets, type FacetDefinition, type FacetState } from '@divportal/ui-kit';
 
   const definitions: FacetDefinition[] = [
     {

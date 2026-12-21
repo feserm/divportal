@@ -5,8 +5,8 @@ import {
   NotFound,
   Unauthorized,
   type Actor,
-} from '@scorpion/contracts';
-import { makeSetting } from '@scorpion/testing';
+} from '@divportal/contracts';
+import { makeSetting } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { breakOutbox, useSettings } from '../test/harness.ts';
 import { changedKeys, type SettingsInternals } from './settings.ts';

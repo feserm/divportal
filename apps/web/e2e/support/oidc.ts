@@ -1,6 +1,6 @@
 // The provider of the OIDC specs: a stub that runs on a local port (no third party is called), registered as the only
 // sign-in provider for each test. `oidc.spec.ts` and the journey `j02-sign-in-with-oidc.spec.ts` share it.
-import { startStubIdp, type StubIdp } from '@scorpion/testing';
+import { startStubIdp, type StubIdp } from '@divportal/testing';
 import type { Page, PlaywrightWorkerArgs } from '@playwright/test';
 import { admin, expect, saveSettings, signIn, test } from './fixtures.ts';
 

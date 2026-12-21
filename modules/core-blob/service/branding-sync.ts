@@ -3,8 +3,8 @@
 // (this one depends on it), so this one listens: when `branding` changes, and once at start, it
 // reads the effective branding and points `core.settings:branding:logo-<slot>` at the file with
 // that hash, or at nothing when the slot is empty or no such file is stored.
-import type { Branding } from '@scorpion/core-settings/public';
-import type { DomainEvent, EventHandler, ModuleContext } from '@scorpion/kernel';
+import type { Branding } from '@divportal/core-settings/public';
+import type { DomainEvent, EventHandler, ModuleContext } from '@divportal/kernel';
 import type { BlobInternals } from './blobs.ts';
 
 const SLOTS = ['light', 'dark'] as const;

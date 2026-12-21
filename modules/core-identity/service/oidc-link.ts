@@ -6,9 +6,9 @@
 // An attacker can make `request` run by asserting somebody's address at a provider they operate. So
 // the mail changes nothing by itself, goes only to the account's own address, is bounded by the
 // address's mail budget, and is useless without the signed-in session of the account.
-import { Invalid, Unauthorized, type Actor } from '@scorpion/contracts';
-import type { AuthzService } from '@scorpion/core-authz/public';
-import type { ModuleContext } from '@scorpion/kernel';
+import { Invalid, Unauthorized, type Actor } from '@divportal/contracts';
+import type { AuthzService } from '@divportal/core-authz/public';
+import type { ModuleContext } from '@divportal/kernel';
 import type { ZodError } from 'zod';
 import type { User, UserService } from '../public.ts';
 import { confirmOidcLinkInput } from '../validation.ts';

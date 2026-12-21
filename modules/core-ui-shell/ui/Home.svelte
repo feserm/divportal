@@ -2,7 +2,7 @@
   // The start page. Signed in: the dashboard, at the full width, with no banner above it. A visitor: an introduction to
   // what the software is and what it offers, with the ways in (sign in, the API documentation).
   // The names come from the branding settings; the words about the software are texts of the catalogue.
-  import { getShell, Icon } from '@scorpion/ui-kit';
+  import { getShell, Icon } from '@divportal/ui-kit';
   import Dashboard from './Dashboard.svelte';
   import type { HomeData } from './home.ts';
 

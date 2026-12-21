@@ -2,8 +2,8 @@
   // A logo or an icon in a form: shows the stored file, uploads a new one (`POST /files`, which needs
   // `core.blob.manage`) and keeps only its hash in the setting. The server checks and re-encodes the file; the
   // hash it answers with is what is saved when the form is.
-  import { failureMessage, failureOf, getShell, type WidgetProps } from '@scorpion/ui-kit';
-  import { unwrap } from '@scorpion/contracts/client';
+  import { failureMessage, failureOf, getShell, type WidgetProps } from '@divportal/ui-kit';
+  import { unwrap } from '@divportal/contracts/client';
 
   let { node, value, onchange, errors, disabled }: WidgetProps = $props();
   const { t, href, api } = getShell();

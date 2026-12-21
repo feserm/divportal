@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { WidgetProps } from '@scorpion/ui-kit';
+  import type { WidgetProps } from '@divportal/ui-kit';
 
   let { node, value, onchange, disabled }: WidgetProps = $props();
 </script>

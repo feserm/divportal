@@ -1,5 +1,5 @@
 // The table of core.audit. The name starts with `audit_` (the manifest's `tablePrefix`, ADR 0004).
-// Create a migration after a change: `pnpm db:generate --filter @scorpion/core-audit`. The migration
+// Create a migration after a change: `pnpm db:generate --filter @divportal/core-audit`. The migration
 // that makes the table append-only (the trigger, ADR 0021) is hand-written SQL beside the generated one.
 //
 // No foreign keys: an actor or subject id is kept as written, also after the account is purged, and

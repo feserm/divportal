@@ -1,7 +1,7 @@
 // The role service of core.identity on real Postgres, with the real core.authz: the two
 // permissions (identity's and authz's), the built-in protections, and what a refusal leaves behind.
-import { ANONYMOUS, Conflict, Forbidden, NotFound, Unauthorized } from '@scorpion/contracts';
-import { makeRole, makeRoleAssignment, makeUser } from '@scorpion/testing';
+import { ANONYMOUS, Conflict, Forbidden, NotFound, Unauthorized } from '@divportal/contracts';
+import { makeRole, makeRoleAssignment, makeUser } from '@divportal/testing';
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { makeMember, useIdentity } from '../test/harness.ts';

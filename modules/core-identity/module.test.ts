@@ -5,7 +5,7 @@ import {
   makeSession,
   makeToken,
   makeUser,
-} from '@scorpion/testing';
+} from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import manifest, { USER_PERMISSIONS } from './module.ts';
 import { useIdentity } from './test/harness.ts';

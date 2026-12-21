@@ -15,11 +15,11 @@ Status: M3 sprint 4 (complete): settings, preferences, secrets, [vocabularies](#
 | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | id             | `core.settings`                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | table prefix   | `settings_` (set in the manifest; ADR-0004)                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| dependencies   | `core.authz` (and the `@scorpion/sanitize` package for legal texts)                                                                                                                                                                                                                                                                                                                                                                                            |
+| dependencies   | `core.authz` (and the `@divportal/sanitize` package for legal texts)                                                                                                                                                                                                                                                                                                                                                                                           |
 | routes         | internal API: [settings](#settings), [secrets](#secrets), [preferences](#user-preferences) and [vocabularies](#vocabularies); public: `GET /branding`, `GET /legal/{page}` ([branding](#branding))                                                                                                                                                                                                                                                             |
 | jobs           | none                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | CLI            | `set-secret <name>`, `rotate-secrets [--batch-size <n>]` ([below](#cli))                                                                                                                                                                                                                                                                                                                                                                                       |
-| env            | `SECRETS_KEY` (required, secret) and `SECRETS_KEY_NEXT` (secret, only while rotating), declared in the manifest's `env` so that `scorpion docs:export` lists them ([ADR-0047](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0047-docs-export.md))                                                                                                                                                     |
+| env            | `SECRETS_KEY` (required, secret) and `SECRETS_KEY_NEXT` (secret, only while rotating), declared in the manifest's `env` so that `divportal docs:export` lists them ([ADR-0047](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0047-docs-export.md))                                                                                                                                                    |
 | events         | emits `settings.changed@1`, `settings.secret.changed@1`, `settings.preference.changed@1`, `settings.vocabulary.changed@1` ([below](#events))                                                                                                                                                                                                                                                                                                                   |
 | registries     | declares `settings.userPreference`, `vocabulary` and `settings.check` ([below](#a-check-that-needs-another-modules-data)); contributes `kernel.settingsStore` (the one entry that backs `ctx.settings`, [ADR-0017](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0017-settings-port.md)) and `authz.defaultRole`                                                                                      |
 | public service | `ctx.deps['core.settings']`, for trusted code (no permission check): `getSecret(name)` ([below](#reading-a-secret-from-code)), `getBranding()` ([below](#branding)), `getUserPreference(userId, key)` and `setUserPreference(actor, key, value)` ([below](#user-preferences)), `seedSettings(moduleId, values)` and `seedSettingKey(moduleId, key, value)` ([below](#seeding-settings-from-code)), `listTerms()` and `validateTerm()` ([below](#vocabularies)) |
@@ -73,11 +73,11 @@ profile `ctx.settings` yields the schema's defaults.
 
 ### Settings of this module
 
-| Key                  | Default                               | Meaning                                                                                                                                                                                      |
-| -------------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `branding`           | product name `Scorpion`, nothing else | Names, sender, contact, logos and legal texts ([Branding](#branding)). Saved with the rest of this module's settings                                                                         |
-| `rateLimits.default` | `{ burst: 120, perMinute: 120 }`      | The server's rate limit for ordinary routes, per client address, per credential and, for a signed-in person, per session: a burst, then a steady rate. Read on every request, from the cache |
-| `rateLimits.strict`  | `{ burst: 10, perMinute: 10 }`        | The same for routes an attacker gains from by repeating them (login, register, token use and creation, secrets)                                                                              |
+| Key                  | Default                                | Meaning                                                                                                                                                                                      |
+| -------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `branding`           | product name `DivPortal`, nothing else | Names, sender, contact, logos and legal texts ([Branding](#branding)). Saved with the rest of this module's settings                                                                         |
+| `rateLimits.default` | `{ burst: 120, perMinute: 120 }`       | The server's rate limit for ordinary routes, per client address, per credential and, for a signed-in person, per session: a burst, then a steady rate. Read on every request, from the cache |
+| `rateLimits.strict`  | `{ burst: 10, perMinute: 10 }`         | The same for routes an attacker gains from by repeating them (login, register, token use and creation, secrets)                                                                              |
 
 The address bucket of a call that carries a token or an API key is separate from the browsers' bucket and ten times larger (`TOKEN_ADDRESS_FACTOR`, [ADR-0037](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0037-public-api.md)); the credential's own bucket is the size above. A request that carries a session cookie is charged to the address bucket of the browsers, ten times larger (`SESSION_ADDRESS_FACTOR`), and, once the session is found good, to a bucket of the session itself, the size above, so people behind one address no longer share a budget ([ADR-0006](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0006-actor-authenticator-interim-authorisation.md), M12a). The `strict` group is not scaled.
 
@@ -146,7 +146,7 @@ The secrets store keeps values the application needs but nobody should read agai
       Generate one with: openssl rand -base64 32
   ```
 
-  `scorpion migrate` does not need it (it builds no services); `start`, `worker` and every module command do. `pnpm dev`
+  `divportal migrate` does not need it (it builds no services); `start`, `worker` and every module command do. `pnpm dev`
   generates one into `.env`. **Back the key up with the database** (a lost key makes the stored secrets unreadable; the
   fix is to set them again).
 
@@ -174,10 +174,10 @@ service and never print a value.
 
 ```bash
 # The value is asked for (no echo) or read from standard input; it is never taken from an argument.
-pnpm scorpion set-secret oidc.keycloak.client-secret
-printf '%s\n' "$VALUE" | docker run -i --rm … scorpion set-secret oidc.keycloak.client-secret
+pnpm divportal set-secret oidc.keycloak.client-secret
+printf '%s\n' "$VALUE" | docker run -i --rm … divportal set-secret oidc.keycloak.client-secret
 
-pnpm scorpion rotate-secrets [--batch-size 100]
+pnpm divportal rotate-secrets [--batch-size 100]
 ```
 
 ### Rotating the key
@@ -190,7 +190,7 @@ rotation is left behind.
 1. Generate the new key: `openssl rand -base64 32`. Back it up.
 2. Set `SECRETS_KEY_NEXT` for every process (web, worker) and restart them. Everything still works: rows are on the old
    key and read with it.
-3. Run `scorpion rotate-secrets`. It re-encrypts the rows that are not on the new key, **one transaction per batch**, and for
+3. Run `divportal rotate-secrets`. It re-encrypts the rows that are not on the new key, **one transaction per batch**, and for
    each row decrypts the new ciphertext and compares it with the plaintext **before the batch commits**. It prints how
    many rows moved and how many remain. It is **resumable**: stop it (or let it fail) and run it again. A row that
    cannot be decrypted with the two keys at hand stops the run with the secret's name; the rows before it stay readable
@@ -234,7 +234,7 @@ Three more methods are for code of another module (no route; ADR-0015). Two chec
   dashboard document with it (M11 sprint 1), so it never touches `settings_user_preference` itself.
 - `seedSettings(moduleId, values)` stores `values` as a module's settings **only when nothing is stored for it**
   (`'seeded'`, else `'kept'`); it never overwrites what an administrator saved. The values are checked by the module's
-  schema (`Invalid`), and a write emits `settings.changed@1` like any other. `scorpion seed-dev-mail` of
+  schema (`Invalid`), and a write emits `settings.changed@1` like any other. `divportal seed-dev-mail` of
   core.notifications is the one user today.
 - `seedSettingKey(moduleId, key, value)` stores **one key** of a module's settings only when the stored value has
   no such key, keeping every other stored key (a row is created when there is none; `'seeded'`, else `'kept'`). It is
@@ -282,7 +282,7 @@ The `branding` group of this module's settings, saved with `PUT /settings/core.s
 
 | Key                                            | Default              | Meaning                                                                                                                         |
 | ---------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `branding.productName`                         | `Scorpion`           | What the software is called ("Powered by …"); the one place in code that says it                                                |
+| `branding.productName`                         | `DivPortal`          | What the software is called ("Powered by …"); the one place in code that says it                                                |
 | `branding.instanceName`                        | the product name     | What this instance calls itself (headers, mails)                                                                                |
 | `branding.mailFrom`                            | `no-reply@localhost` | The `From` address of mails. Was `mailFrom` of `core.identity`                                                                  |
 | `branding.contactEmail`                        | none                 | A public contact address                                                                                                        |
@@ -303,12 +303,12 @@ The `branding` group of this module's settings, saved with `PUT /settings/core.s
 
 ### Theme colours
 
-`branding.colors` holds the colours of the two themes of the web app (`scorpionlight`, `scorpiondark`; M12a sprint 4, [ADR-0051](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0051-theme-stylesheet-route.md)).
+`branding.colors` holds the colours of the two themes of the web app (`divportallight`, `divportaldark`; M12a sprint 4, [ADR-0051](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0051-theme-stylesheet-route.md)).
 Each of the 20 daisyUI tokens is optional per theme; an unset token keeps the built-in colour of `apps/web/src/app.css`.
 
 - **Values are data.** The schema accepts `#rrggbb` and the token names only (a strict object): `red;}body{…}`, `</style>`, a
   `url(…)` or an unknown name is a 422 at save. The maths and the token list are one module shared with the web app and the
-  admin screen, `@scorpion/contracts/theme-colors`.
+  admin screen, `@divportal/contracts/theme-colors`.
 - **Contrast is checked on save** (WCAG AA), per theme, inside the transaction of the save: a set with a failing pair is a 422
   naming the theme and the pair (`In the dark theme, error-content on error is 1.00:1, needs 4.5:1 (WCAG AA).`, at
   `values.branding.colors.dark`) and nothing of the save is written. The pairs are `CONTRAST_PAIRS`: each content colour on its
@@ -343,12 +343,12 @@ None carries a value, a secret, a key or a label. `actorId` was added in M4 spri
 | `settings_vocabulary_term` | `id` (UUIDv7), `vocabulary_id`, `key`, `labels` (jsonb), `sort_order`, `active`, `seeded`, unique `(vocabulary_id, key)` |
 
 Upgrading from 0.3.x adds the first three tables (one migration), the vocabulary tables and the branding move (two more) and loses no data. Nothing is imported: OIDC secrets that were
-in `OIDC_<ID>_CLIENT_SECRET` must be stored once with `scorpion set-secret`.
+in `OIDC_<ID>_CLIENT_SECRET` must be stored once with `divportal set-secret`.
 
 ## Testing
 
 `test/harness.ts` starts the real `core.authz` and this module over Postgres with a fixture module that has settings and
 registers preferences and a vocabulary (with a usage check you control through `termsInUse`). Factories `makeSetting`, `makeSecret`, `makePreference`, `makeVocabulary` and `makeSecretsKey` are in
-`@scorpion/testing` (they know the secret format; a test proves the factory and the module agree). The route tests
+`@divportal/testing` (they know the secret format; a test proves the factory and the module agree). The route tests
 (`apps/server/src/settings-routes.test.ts`), the denied cases (`defect-01.privilege-escalation.test.ts`) and the
 two-process case (`defect-13.local-accounts.test.ts`) go through the whole pipeline.

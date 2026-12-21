@@ -1,5 +1,5 @@
 {
-  "name": "@scorpion/fixture-bad-prefix",
+  "name": "@divportal/fixture-bad-prefix",
   "version": "0.0.0",
   "license": "ISC",
   "private": true,
@@ -10,7 +10,7 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@scorpion/kernel": "workspace:*",
+    "@divportal/kernel": "workspace:*",
     "drizzle-orm": "^0.45.4"
   }
 }

@@ -1,5 +1,5 @@
 {
-  "name": "@scorpion/fixture-no-permission",
+  "name": "@divportal/fixture-no-permission",
   "version": "0.0.0",
   "license": "ISC",
   "private": true,
@@ -10,7 +10,7 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@scorpion/contracts": "workspace:*",
-    "@scorpion/kernel": "workspace:*"
+    "@divportal/contracts": "workspace:*",
+    "@divportal/kernel": "workspace:*"
   }
 }

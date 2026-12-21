@@ -1,5 +1,5 @@
 import type { MiddlewareHandler } from 'hono';
-import type { AppEnv } from '@scorpion/contracts';
+import type { AppEnv } from '@divportal/contracts';
 import { setResponseHeader } from './request-id.ts';
 
 /**

@@ -1,7 +1,7 @@
 // The CLI commands of core.settings (ADR 0009, ADR 0016). Entry points like routes: they call the
 // secrets service and hold no logic of their own. Nothing here prints a secret, a key or a key id.
-import type { CommandDef, CommandIo } from '@scorpion/kernel';
-import { Invalid } from '@scorpion/contracts';
+import type { CommandDef, CommandIo } from '@divportal/kernel';
+import { Invalid } from '@divportal/contracts';
 import { parseArgs } from 'node:util';
 import { MAX_SECRET_LENGTH, SECRET_NAME, type SecretsInternals } from './secrets.ts';
 
@@ -14,7 +14,7 @@ export function createSetSecretCommand(secrets: () => SecretsInternals): Command
     async run(args: readonly string[], io: CommandIo) {
       if (args.length !== 1 || args[0]!.startsWith('-')) {
         io.err(
-          'Usage: scorpion set-secret <name>\nThe value is asked for; it is never taken from the command line.',
+          'Usage: divportal set-secret <name>\nThe value is asked for; it is never taken from the command line.',
         );
         return 2;
       }
@@ -64,7 +64,7 @@ export function createRotateSecretsCommand(secrets: () => SecretsInternals): Com
           batchSize = Number(values['batch-size']);
         }
       } catch {
-        io.err('Usage: scorpion rotate-secrets [--batch-size <whole number, 1 to 999999>]');
+        io.err('Usage: divportal rotate-secrets [--batch-size <whole number, 1 to 999999>]');
         return 2;
       }
       try {

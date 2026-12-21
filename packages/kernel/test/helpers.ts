@@ -1,5 +1,5 @@
 // Shared by the kernel's integration tests.
-import { startPostgres, type StartedPostgres } from '@scorpion/testing';
+import { startPostgres, type StartedPostgres } from '@divportal/testing';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { loadConfig } from '../src/config.ts';
 import { createKernel, type Kernel, type KernelOptions } from '../src/kernel.ts';
@@ -64,7 +64,7 @@ export function useKernels(): TestKernels {
     async inline(manifests, requires = {}, options) {
       const modulePackages: Record<string, string> = {};
       const inlineSources: ModuleSource[] = manifests.map((manifest) => {
-        const name = `@scorpion/${manifest.id.replaceAll('.', '-')}`;
+        const name = `@divportal/${manifest.id.replaceAll('.', '-')}`;
         modulePackages[manifest.id] = name;
         return {
           manifest,
@@ -72,7 +72,7 @@ export function useKernels(): TestKernels {
             name,
             dependencies: Object.fromEntries(
               (requires[manifest.id] ?? []).map((id) => [
-                `@scorpion/${id.replaceAll('.', '-')}`,
+                `@divportal/${id.replaceAll('.', '-')}`,
                 '*',
               ]),
             ),

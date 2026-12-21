@@ -1,12 +1,12 @@
 // The rule the theme colours keep that the schema cannot say (M12a sprint 4): every text and background pair passes WCAG AA in
-// both themes (`CONTRAST_PAIRS` of `@scorpion/contracts/theme-colors`). The settings service runs it inside the transaction of a
+// both themes (`CONTRAST_PAIRS` of `@divportal/contracts/theme-colors`). The settings service runs it inside the transaction of a
 // save, so a set that fails is refused with the pair named and nothing is written.
 //
 // It is not part of the schema on purpose: a stored value the schema refuses is dropped on read with its whole top-level key
 // (`resolveSettings`), and a refinement that measured against the built-in colours could then, after an upgrade that changed them,
 // make the instance lose its name, logos and legal texts with its colours.
-import type { FieldProblem } from '@scorpion/contracts';
-import { contrastFailures, describeFailure, THEME_MODES } from '@scorpion/contracts/theme-colors';
+import type { FieldProblem } from '@divportal/contracts';
+import { contrastFailures, describeFailure, THEME_MODES } from '@divportal/contracts/theme-colors';
 import { isDeepStrictEqual } from 'node:util';
 import type { SettingsCheck } from './settings.ts';
 

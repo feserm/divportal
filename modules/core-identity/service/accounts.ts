@@ -8,9 +8,9 @@ import {
   NotFound,
   Unauthorized,
   type Actor,
-} from '@scorpion/contracts';
-import type { AuthzService } from '@scorpion/core-authz/public';
-import type { ModuleContext } from '@scorpion/kernel';
+} from '@divportal/contracts';
+import type { AuthzService } from '@divportal/core-authz/public';
+import type { ModuleContext } from '@divportal/kernel';
 import type { ZodError } from 'zod';
 import { authMethod } from '../db/schema.ts';
 import type { User, UserService } from '../public.ts';
@@ -139,7 +139,7 @@ export function createAccountService(
   // A hash to check when there is nobody to check against, so that "no such user" takes as long as
   // "wrong password". Made with the same parameters as the real ones, once, on first use.
   let dummyHash: Promise<string> | undefined;
-  const decoy = () => (dummyHash ??= hashPassword('scorpion decoy: nobody has this password'));
+  const decoy = () => (dummyHash ??= hashPassword('divportal decoy: nobody has this password'));
 
   /** The policy named by the setting, from the registry; `undefined` when no module contributes it. */
   function policyFor(id: string): ApprovalPolicyEntry | undefined {

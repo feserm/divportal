@@ -6,7 +6,7 @@ import { InvalidIdToken, type IdTokenFailure } from './oidc-errors.ts';
 import { mergeUserinfo, verifyIdToken, type IdentityClaims } from './oidc-token.ts';
 
 const ISSUER = 'https://idp.example.org/realms/test';
-const CLIENT = 'scorpion';
+const CLIENT = 'divportal';
 const NONCE = 'a-nonce-value';
 const NOW = new Date('2026-10-02T12:00:00Z');
 const now = Math.floor(NOW.getTime() / 1000);

@@ -6,7 +6,7 @@
 // The event holds the count, the window and what was refused, never the name: a user id when the name was an account, else the first
 // sixteen characters of the name's hash (or `overflow`, the names beyond the cap of the window counted together) (so the same unknown name can be told from another in the trail, and not read).
 import { and, asc, sql } from 'drizzle-orm';
-import type { ModuleContext } from '@scorpion/kernel';
+import type { ModuleContext } from '@divportal/kernel';
 import { loginFailure } from '../db/schema.ts';
 
 /** How many closed windows one transaction turns into events (a job takes as many rounds as it needs). */

@@ -1,5 +1,5 @@
 import { error, isHttpError, isRedirect } from '@sveltejs/kit';
-import { ApiError } from '@scorpion/contracts/client';
+import { ApiError } from '@divportal/contracts/client';
 
 /**
  * What a loader throws for a failure: an HTTP error SvelteKit turns into the error page with that

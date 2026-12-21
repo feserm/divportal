@@ -2,7 +2,7 @@
 // workers and a real relay: register, approve with a role, change the permissions of a role and a
 // setting, observe the trail, export it, run retention, find the welcome and administrator mails in
 // Mailpit, then break the relay and watch the retries.
-import { makeAuditEvent, startMailpit, type StartedMailpit } from '@scorpion/testing';
+import { makeAuditEvent, startMailpit, type StartedMailpit } from '@divportal/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PASSWORD, useIdentityApp } from './testing/identity-app.ts';
 

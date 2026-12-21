@@ -1,5 +1,5 @@
 {
-  "name": "@scorpion/mod-c",
+  "name": "@divportal/mod-c",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -7,14 +7,14 @@
     "./public": "./public.ts"
   },
   "peerDependencies": {
-    "@scorpion/mod-b": "workspace:*"
+    "@divportal/mod-b": "workspace:*"
   },
   "peerDependenciesMeta": {
-    "@scorpion/mod-b": {
+    "@divportal/mod-b": {
       "optional": true
     }
   },
   "devDependencies": {
-    "@scorpion/mod-a": "workspace:*"
+    "@divportal/mod-a": "workspace:*"
   }
 }

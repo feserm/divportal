@@ -37,14 +37,14 @@ describe('the manifest', () => {
     };
     expect(
       Object.keys(pkg.dependencies)
-        .filter((name) => name.startsWith('@scorpion/'))
+        .filter((name) => name.startsWith('@divportal/'))
         .sort(),
     ).toEqual([
-      '@scorpion/contracts',
-      '@scorpion/core-authz',
-      '@scorpion/core-settings',
-      '@scorpion/kernel',
-      '@scorpion/sanitize',
+      '@divportal/contracts',
+      '@divportal/core-authz',
+      '@divportal/core-settings',
+      '@divportal/kernel',
+      '@divportal/sanitize',
     ]);
   });
 

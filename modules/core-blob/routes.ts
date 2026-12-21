@@ -1,9 +1,9 @@
 // The HTTP routes of core.blob. `GET /files/{hash}` is public and serves stored files; `POST /files`
 // is the administrator's upload (logos). Both are internal routes (`/api/internal/files...`). The
 // avatar upload belongs to core.identity, which calls `put` itself.
-import { createRoute, NotFound, z, type AppEnv, type Context } from '@scorpion/contracts';
-import type { RouteRegistrar } from '@scorpion/kernel';
-import { Invalid } from '@scorpion/contracts';
+import { createRoute, NotFound, z, type AppEnv, type Context } from '@divportal/contracts';
+import type { RouteRegistrar } from '@divportal/kernel';
+import { Invalid } from '@divportal/contracts';
 import { MAX_UPLOAD_BYTES } from './settings-schema.ts';
 import { PERMISSION_MANAGE } from './service/permissions.ts';
 import { SHA256_HEX, type BlobInternals } from './service/blobs.ts';

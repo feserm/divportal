@@ -1,7 +1,7 @@
 // The four registries the shell declares (ADR-0027). The entries are data: what the server needs to
 // decide who may see a page or a link. The code of a page (its component and `load`) is the module's
 // `ui` entry, which only the web app imports.
-import { iconShapes } from '@scorpion/contracts/icons';
+import { iconShapes } from '@divportal/contracts/icons';
 import { z } from 'zod';
 import { COLUMNS, MAX_ROWS, MAX_Y } from './grid.ts';
 

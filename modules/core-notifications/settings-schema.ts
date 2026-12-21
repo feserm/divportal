@@ -1,7 +1,7 @@
 // The settings of core.notifications. Nothing secret lives here: the SMTP password and the
 // webhook signing secret are in the secrets store (ADR 0016) under `SMTP_PASSWORD_SECRET` and
-// `WEBHOOK_SECRET`, set with `scorpion set-secret`.
-import { z } from '@scorpion/contracts';
+// `WEBHOOK_SECRET`, set with `divportal set-secret`.
+import { z } from '@divportal/contracts';
 
 export const SMTP_PASSWORD_SECRET = 'notifications.smtp.password';
 export const WEBHOOK_SECRET = 'notifications.webhook.secret';

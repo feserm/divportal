@@ -1,7 +1,7 @@
 // The module as the kernel sees it: its manifest, the authoriser it contributes (ADR 0005), and that
 // it needs nothing from identity.
-import { Forbidden, Unauthorized, type UserActor } from '@scorpion/contracts';
-import { makeRole, makeRoleAssignment } from '@scorpion/testing';
+import { Forbidden, Unauthorized, type UserActor } from '@divportal/contracts';
+import { makeRole, makeRoleAssignment } from '@divportal/testing';
 import { randomUUID } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';

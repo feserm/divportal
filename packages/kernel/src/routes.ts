@@ -6,7 +6,7 @@ import {
   describeRoute,
   type AnyHandler,
   type AppRoute,
-} from '@scorpion/contracts';
+} from '@divportal/contracts';
 import type { ModuleContext } from './context.ts';
 import { KernelStartupError } from './errors.ts';
 import type { RouteRegistrar } from './manifest.ts';

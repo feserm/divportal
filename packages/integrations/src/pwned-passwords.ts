@@ -9,7 +9,7 @@ export type BreachResult =
   | 'breached'
   /** The range was read and the password is not in it. */
   | 'clean'
-  /** The service did not answer (timeout, network, status, size). The caller decides; Scorpion accepts the password. */
+  /** The service did not answer (timeout, network, status, size). The caller decides; DivPortal accepts the password. */
   | 'unavailable';
 
 export interface PwnedPasswords {
@@ -68,7 +68,7 @@ export function createPwnedPasswords(options: PwnedPasswordsOptions = {}): Pwned
     if (hit && now() - hit.at < ttl) return hit.suffixes;
     try {
       const response = await doFetch(`${baseUrl}/${prefix}`, {
-        headers: { 'Add-Padding': 'true', 'User-Agent': 'scorpion-password-check' },
+        headers: { 'Add-Padding': 'true', 'User-Agent': 'divportal-password-check' },
         signal: AbortSignal.timeout(timeoutMs),
       });
       if (!response.ok) return undefined;

@@ -1,6 +1,6 @@
 import type { MiddlewareHandler } from 'hono';
-import { problemResponse, z, type AppEnv } from '@scorpion/contracts';
-import type { Kernel, Logger } from '@scorpion/kernel';
+import { problemResponse, z, type AppEnv } from '@divportal/contracts';
+import type { Kernel, Logger } from '@divportal/kernel';
 import { setResponseHeader } from './request-id.ts';
 
 /** What a browser may send with a call of the public API; fixed, never echoed from the request. */

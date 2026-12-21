@@ -3,7 +3,7 @@
 // the application's policy). A component's spec has a test tagged `[component:<Name>] keyboard` and one tagged
 // `[component:<Name>] axe`; `coverage.test.ts` fails for a component of ui-kit that lacks either.
 import { expect, test as base, type Page } from '@playwright/test';
-import { themeStylesheet } from '@scorpion/contracts/theme-colors';
+import { themeStylesheet } from '@divportal/contracts/theme-colors';
 import { violations } from '../support/a11y.ts';
 import { CUSTOM_COLOURS } from '../support/theme.ts';
 

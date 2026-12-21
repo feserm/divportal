@@ -53,11 +53,11 @@ const escapeHtml = (text: string) =>
 
 /**
  * Runs before Scalar starts. Scalar has its own light and dark switch, which we hide; this makes it follow
- * the shell's: the stored choice of `scorpion.theme` (read, never written), else the system's.
+ * the shell's: the stored choice of `divportal.theme` (read, never written), else the system's.
  */
 export const THEME_SCRIPT = `(function () {
   var choice = null;
-  try { choice = window.localStorage.getItem('scorpion.theme'); } catch (e) { choice = null; }
+  try { choice = window.localStorage.getItem('divportal.theme'); } catch (e) { choice = null; }
   if (choice !== 'light' && choice !== 'dark') {
     choice = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
@@ -98,7 +98,7 @@ export async function renderReference(input: ReferenceInput): Promise<string> {
   const html = await response.text();
 
   const nonce = escapeHtml(input.nonce);
-  const bar = `<nav class="scorpion-bar" aria-label="${escapeHtml(input.instanceName)}"><a href="${escapeHtml(input.backUrl)}">${escapeHtml(input.backLabel)}</a><span>${escapeHtml(input.instanceName)}</span></nav>`;
+  const bar = `<nav class="divportal-bar" aria-label="${escapeHtml(input.instanceName)}"><a href="${escapeHtml(input.backUrl)}">${escapeHtml(input.backLabel)}</a><span>${escapeHtml(input.instanceName)}</span></nav>`;
   const script = `<script nonce="${nonce}">${THEME_SCRIPT}</script>\n    `;
   if (!html.includes('<html>') || !html.includes('<body>') || !html.includes(INIT_MARKER)) {
     throw new Error('The shape of the document @scalar/sveltekit writes changed (see ADR-0038).');

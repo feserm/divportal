@@ -3,7 +3,7 @@
 // one `cors()` per distinct list of methods and picks by the path: the methods of the routes whose path matches, else (a path no route has)
 // the methods of the whole surface, as before. It lives beside `app.ts` and changes nothing in `pipeline/`: `cors()` is used as it is.
 import type { MiddlewareHandler } from 'hono';
-import type { AppEnv } from '@scorpion/contracts';
+import type { AppEnv } from '@divportal/contracts';
 import { cors, type CorsOptions } from './pipeline/cors.ts';
 
 /** A route as the preflight needs it: the method and the full path (with the base path and `/api/v1`, `{param}` for a parameter). */

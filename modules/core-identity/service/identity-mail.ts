@@ -1,9 +1,9 @@
 // How core.identity sends mail: through the public service of core.notifications, inside the
 // transaction that does the work (ADR 0019), so a rollback sends nothing and a commit guarantees the
 // mail will be tried. The service never writes a mail itself; it names a template and its data.
-import type { NotificationsService } from '@scorpion/core-notifications/public';
-import type { SettingsService } from '@scorpion/core-settings/public';
-import type { DbTx } from '@scorpion/kernel';
+import type { NotificationsService } from '@divportal/core-notifications/public';
+import type { SettingsService } from '@divportal/core-settings/public';
+import type { DbTx } from '@divportal/kernel';
 import type { IdentityMailData } from './mail-templates.ts';
 
 /** The user preference that picks a person's language (registered by core.notifications). */

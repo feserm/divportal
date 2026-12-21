@@ -1,7 +1,7 @@
 // What a form needs of an API failure: the messages of a 422 by field, the one for the whole form, and
 // the seconds a throttled caller has to wait. The server judges the input; the client shows its words
 // and repeats none of its rules (M5 plan, sprint 2 item 4).
-import { ApiError } from '@scorpion/contracts/client';
+import { ApiError } from '@divportal/contracts/client';
 
 export type FieldErrors = Record<string, string[]>;
 

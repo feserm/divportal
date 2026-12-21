@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte';
-  import { getShell, Icon } from '@scorpion/ui-kit';
+  import { getShell, Icon } from '@divportal/ui-kit';
   import {
     buildTree,
     count,

@@ -1,7 +1,7 @@
 // The event subscriber: the trail records what the modules emit, with the right actor, once.
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { makeUser } from '@scorpion/testing';
+import { makeUser } from '@divportal/testing';
 import { useAudit } from '../test/harness.ts';
 
 const audit = useAudit();

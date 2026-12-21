@@ -1,4 +1,4 @@
-import { defineModule } from '@scorpion/kernel';
+import { defineModule } from '@divportal/kernel';
 
 // Broken fixture: declares a permission that fixture.dup.inner owns and also declares.
 export default defineModule({

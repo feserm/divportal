@@ -1,6 +1,6 @@
 // The only file other modules may import. It holds the service interface and nothing else.
-import type { Actor } from '@scorpion/contracts';
-import type { DbTx } from '@scorpion/kernel';
+import type { Actor } from '@divportal/contracts';
+import type { DbTx } from '@divportal/kernel';
 import type { Resource } from './service/registries.ts';
 
 export type { Resource };
@@ -66,7 +66,7 @@ export interface AuthzService {
   removeRole(actor: Actor, input: { userId: string; roleKey: string }): Promise<boolean>;
   /**
    * For trusted code that acts with no human caller: the bootstrap of the first administrator
-   * (`scorpion create-admin`, the first-run token) and the default role of an account that a
+   * (`divportal create-admin`, the first-run token) and the default role of an account that a
    * policy activated. **No permission is checked**, so only a module that may hand out roles calls
    * it (the trust boundary is the profile's module list, as for the authoriser, ADR-0005/0015). It
    * never removes a role. The row has `assigned_by = null`. Call it inside `ctx.db.tx()` with that
@@ -104,7 +104,7 @@ export interface AuthzService {
 }
 
 // Lets `ctx.deps['core.authz']` be typed in modules that depend on this one.
-declare module '@scorpion/kernel' {
+declare module '@divportal/kernel' {
   interface ModuleServices {
     'core.authz': AuthzService;
   }

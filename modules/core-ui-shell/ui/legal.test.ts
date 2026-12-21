@@ -1,5 +1,5 @@
-import type { UiLoadContext } from '@scorpion/contracts';
-import { ApiError } from '@scorpion/contracts/client';
+import type { UiLoadContext } from '@divportal/contracts';
+import { ApiError } from '@divportal/contracts/client';
 import { describe, expect, it } from 'vitest';
 import { loadLegal } from './legal.ts';
 

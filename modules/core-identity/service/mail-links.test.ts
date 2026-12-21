@@ -9,8 +9,8 @@ describe.each([
   ['/a/b', '/a/b'],
   ['/a/b/c', '/a/b/c'],
 ])('the links of a mail under BASE_PATH %s', (BASE_PATH, prefix) => {
-  const links = createMailLinks({ ORIGIN: 'https://scorpion.example.org', BASE_PATH });
-  const origin = `https://scorpion.example.org${prefix}`;
+  const links = createMailLinks({ ORIGIN: 'https://divportal.example.org', BASE_PATH });
+  const origin = `https://divportal.example.org${prefix}`;
 
   it('point at the pages of the web app', () => {
     expect(links.signIn()).toBe(`${origin}/login`);

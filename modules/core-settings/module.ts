@@ -1,5 +1,5 @@
-import { z } from '@scorpion/contracts';
-import { defineModule, KernelStartupError } from '@scorpion/kernel';
+import { z } from '@divportal/contracts';
+import { defineModule, KernelStartupError } from '@divportal/kernel';
 import type { SettingsService } from './public.ts';
 import { registerSettingsRoutes } from './routes.ts';
 import { createRotateSecretsCommand, createSetSecretCommand } from './service/commands.ts';
@@ -99,7 +99,7 @@ export function createSettingsModule(options: SettingsModuleOptions = {}) {
       },
       SECRETS_KEY_NEXT: {
         description:
-          'The new key while the secrets are being rotated (scorpion rotate-secrets); leave it unset otherwise.',
+          'The new key while the secrets are being rotated (divportal rotate-secrets); leave it unset otherwise.',
         secret: true,
       },
     },

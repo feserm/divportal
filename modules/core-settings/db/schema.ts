@@ -1,5 +1,5 @@
 // The tables of core.settings. Every name starts with `settings_` (the manifest's `tablePrefix`,
-// ADR 0004). Create a migration after a change: `pnpm db:generate --filter @scorpion/core-settings`.
+// ADR 0004). Create a migration after a change: `pnpm db:generate --filter @divportal/core-settings`.
 //
 // The module is user-agnostic like core.authz (ADR 0014): `user_id` and `updated_by` are opaque ids
 // with no foreign key to the user table of core.identity, so a purge of a user is never blocked.

@@ -1,13 +1,13 @@
 import { Writable } from 'node:stream';
-import { generateOpenApiDocument, type AppRoute } from '@scorpion/contracts';
+import { generateOpenApiDocument, type AppRoute } from '@divportal/contracts';
 import {
   createLogger,
   denyByDefault,
   loadConfig,
   type Authorizer,
   type Kernel,
-} from '@scorpion/kernel';
-import { Forbidden, Unauthorized } from '@scorpion/contracts';
+} from '@divportal/kernel';
+import { Forbidden, Unauthorized } from '@divportal/contracts';
 import { describe, expect, it } from 'vitest';
 import { useKernels } from '../../../packages/kernel/test/helpers.ts';
 import { createApp, SURFACE_PREFIX, type AppOptions } from './app.ts';

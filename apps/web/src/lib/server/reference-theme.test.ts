@@ -25,18 +25,18 @@ function themeColours(name: string): Record<string, string> {
   return colours;
 }
 
-/** `--scorpion-muted` of the rule that opens with `selector`. */
+/** `--divportal-muted` of the rule that opens with `selector`. */
 function muted(selector: string): string {
   const rule = css.slice(css.indexOf(selector));
-  const value = /--scorpion-muted:\s*(#[0-9a-f]{6});/.exec(rule.slice(0, rule.indexOf('}')))?.[1];
-  if (!value) throw new Error(`app.css has no --scorpion-muted in ${selector}`);
+  const value = /--divportal-muted:\s*(#[0-9a-f]{6});/.exec(rule.slice(0, rule.indexOf('}')))?.[1];
+  if (!value) throw new Error(`app.css has no --divportal-muted in ${selector}`);
   return value;
 }
 
 describe('the colours of the API reference', () => {
   const themes: [ReferenceMode, string, string][] = [
-    ['light', 'scorpionlight', ":root,\n:root[data-theme='scorpionlight'] {"],
-    ['dark', 'scorpiondark', ":root[data-theme='scorpiondark'] {"],
+    ['light', 'divportallight', ":root,\n:root[data-theme='divportallight'] {"],
+    ['dark', 'divportaldark', ":root[data-theme='divportaldark'] {"],
   ];
 
   it.each(themes)('%s: the palette is the shell theme in app.css', (mode, theme, selector) => {

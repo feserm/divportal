@@ -1,5 +1,5 @@
 {
-  "name": "@scorpion/core-authz",
+  "name": "@divportal/core-authz",
   "version": "0.0.0",
   "license": "ISC",
   "private": true,
@@ -13,12 +13,12 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@scorpion/contracts": "workspace:*",
-    "@scorpion/kernel": "workspace:*",
+    "@divportal/contracts": "workspace:*",
+    "@divportal/kernel": "workspace:*",
     "drizzle-orm": "^0.45.4",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@scorpion/testing": "workspace:*"
+    "@divportal/testing": "workspace:*"
   }
 }

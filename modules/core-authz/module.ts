@@ -1,5 +1,5 @@
-import { z } from '@scorpion/contracts';
-import { defineModule, type AuthorizationRequest } from '@scorpion/kernel';
+import { z } from '@divportal/contracts';
+import { defineModule, type AuthorizationRequest } from '@divportal/kernel';
 import type { AuthzService } from './public.ts';
 import { registerAuthzRoutes } from './routes.ts';
 import { createAuthzService, type AuthzInternals } from './service/authz.ts';

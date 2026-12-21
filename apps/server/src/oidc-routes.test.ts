@@ -1,6 +1,6 @@
 // The OIDC routes through the whole pipeline, on real Postgres, against a stub provider: starting
 // a login, the callback, login CSRF, validation of what the provider sends, and what is kept secret.
-import { makeAuthMethod, makeRoleAssignment, makeUser } from '@scorpion/testing';
+import { makeAuthMethod, makeRoleAssignment, makeUser } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { settingsWith } from './testing/identity-app.ts';
 import {

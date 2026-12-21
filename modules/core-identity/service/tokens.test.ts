@@ -6,8 +6,8 @@ import {
   NotFound,
   Unauthorized,
   type Actor,
-} from '@scorpion/contracts';
-import { makeRoleAssignment, makeToken, makeUser } from '@scorpion/testing';
+} from '@divportal/contracts';
+import { makeRoleAssignment, makeToken, makeUser } from '@divportal/testing';
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { useIdentity } from '../test/harness.ts';

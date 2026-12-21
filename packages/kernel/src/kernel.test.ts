@@ -1,4 +1,4 @@
-import { startPostgres, type StartedPostgres } from '@scorpion/testing';
+import { startPostgres, type StartedPostgres } from '@divportal/testing';
 import { Writable } from 'node:stream';
 import { z } from 'zod';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -47,14 +47,14 @@ async function inlineKernel(
 ): Promise<Kernel> {
   const modulePackages: Record<string, string> = {};
   const sources: ModuleSource[] = manifests.map((manifest) => {
-    const name = `@scorpion/${manifest.id.replaceAll('.', '-')}`;
+    const name = `@divportal/${manifest.id.replaceAll('.', '-')}`;
     modulePackages[manifest.id] = name;
     return {
       manifest,
       packageJson: {
         name,
         dependencies: Object.fromEntries(
-          (requires[manifest.id] ?? []).map((id) => [`@scorpion/${id.replaceAll('.', '-')}`, '*']),
+          (requires[manifest.id] ?? []).map((id) => [`@divportal/${id.replaceAll('.', '-')}`, '*']),
         ),
       },
     };
@@ -386,8 +386,8 @@ describe('module commands', () => {
   async function inline(manifest: ModuleManifest): Promise<Kernel> {
     const kernel = createKernel({
       profile: { name: 'inline', modules: [manifest.id] as never },
-      sources: [{ manifest, packageJson: { name: `@scorpion/${manifest.id}`, dependencies: {} } }],
-      modulePackages: { [manifest.id]: `@scorpion/${manifest.id}` },
+      sources: [{ manifest, packageJson: { name: `@divportal/${manifest.id}`, dependencies: {} } }],
+      modulePackages: { [manifest.id]: `@divportal/${manifest.id}` },
       config: loadConfig({ DATABASE_URL: await server.createDatabase() }),
       log: createLogger({ level: 'silent' }),
     });

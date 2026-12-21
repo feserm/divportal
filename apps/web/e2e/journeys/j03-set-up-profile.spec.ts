@@ -1,4 +1,4 @@
-import { makePng } from '@scorpion/testing';
+import { makePng } from '@divportal/testing';
 import { expect, test } from '../support/fixtures.ts';
 import { profileOf } from '../support/profile.ts';
 

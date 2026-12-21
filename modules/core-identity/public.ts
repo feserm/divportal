@@ -1,5 +1,5 @@
 // The only file other modules may import. It holds the service interface and nothing else.
-import type { Actor } from '@scorpion/contracts';
+import type { Actor } from '@divportal/contracts';
 import type { CreateUserInput } from './validation.ts';
 
 export type UserStatus = 'pending' | 'active' | 'rejected' | 'deactivated';
@@ -63,7 +63,7 @@ export interface IdentityService {
 export type { CreateUserInput };
 
 // Lets `ctx.deps['core.identity']` be typed in modules that depend on this one.
-declare module '@scorpion/kernel' {
+declare module '@divportal/kernel' {
   interface ModuleServices {
     'core.identity': IdentityService;
   }

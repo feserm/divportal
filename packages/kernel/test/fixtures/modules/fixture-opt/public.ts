@@ -2,7 +2,7 @@ export interface OptService {
   hello(): string;
 }
 
-declare module '@scorpion/kernel' {
+declare module '@divportal/kernel' {
   interface ModuleServices {
     'fixture.opt': OptService;
   }

@@ -3,9 +3,9 @@
 // the CSV export and the kernel's system routes. The denied cases of every route are also in
 // defect-01.privilege-escalation.test.ts.
 import { randomUUID } from 'node:crypto';
-import { createRoute, z } from '@scorpion/contracts';
-import { defineModule, KernelStartupError } from '@scorpion/kernel';
-import { makeAuditEvent, tablesContaining } from '@scorpion/testing';
+import { createRoute, z } from '@divportal/contracts';
+import { defineModule, KernelStartupError } from '@divportal/kernel';
+import { makeAuditEvent, tablesContaining } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { useIdentityApp, PASSWORD } from './testing/identity-app.ts';
 

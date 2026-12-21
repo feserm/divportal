@@ -1,4 +1,4 @@
-import { defineModule } from '@scorpion/kernel';
+import { defineModule } from '@divportal/kernel';
 
 // Broken fixture: contributes to fixture.b's registry without depending on fixture.b.
 export default defineModule({

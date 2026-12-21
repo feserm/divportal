@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { DataTable, nextSort, type Column, type Sort } from '@scorpion/ui-kit';
+  import { DataTable, nextSort, type Column, type Sort } from '@divportal/ui-kit';
 
   interface Person {
     id: string;

@@ -265,16 +265,16 @@ describe('themeStylesheet', () => {
     expect(css).toBe(
       '/* Theme colours of this instance (branding settings, core.settings). Empty when none is set. */\n' +
         '@media not all and (prefers-color-scheme: dark) { :root:not([data-theme]) { --color-primary: #123456; --color-primary-content: #ffffff; } }\n' +
-        "[data-theme='scorpionlight'] { --color-primary: #123456; --color-primary-content: #ffffff; }\n" +
+        "[data-theme='divportallight'] { --color-primary: #123456; --color-primary-content: #ffffff; }\n" +
         '@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --color-primary: #abcdef; --color-primary-content: #000000; } }\n' +
-        "[data-theme='scorpiondark'] { --color-primary: #abcdef; --color-primary-content: #000000; }\n",
+        "[data-theme='divportaldark'] { --color-primary: #abcdef; --color-primary-content: #000000; }\n",
     );
   });
 
   it('leaves out a theme with nothing set', () => {
     const css = themeStylesheet({ dark: { accent: '#ffffff' } });
-    expect(css).not.toContain('scorpionlight');
-    expect(css).toContain('scorpiondark');
+    expect(css).not.toContain('divportallight');
+    expect(css).toContain('divportaldark');
   });
 
   it('writes the tokens in a fixed order, lower-cased', () => {

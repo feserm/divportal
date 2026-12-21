@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { getShell, SafeHtml } from '@scorpion/ui-kit';
+  import { getShell, SafeHtml } from '@divportal/ui-kit';
   import type { LegalData } from './legal.ts';
 
   let { data }: { data: LegalData } = $props();

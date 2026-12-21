@@ -4,8 +4,8 @@ import {
   ReauthenticationRequired,
   Unauthorized,
   type Actor,
-} from '@scorpion/contracts';
-import { makeUser } from '@scorpion/testing';
+} from '@divportal/contracts';
+import { makeUser } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { useIdentity } from '../test/harness.ts';
 import { SESSION_LIFETIME_MS } from './sessions.ts';

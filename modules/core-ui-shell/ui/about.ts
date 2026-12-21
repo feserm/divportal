@@ -1,5 +1,5 @@
-import type { UiLoadContext } from '@scorpion/contracts';
-import { unwrap } from '@scorpion/contracts/client';
+import type { UiLoadContext } from '@divportal/contracts';
+import { unwrap } from '@divportal/contracts/client';
 
 export interface AboutData {
   profile: string;

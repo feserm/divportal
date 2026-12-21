@@ -1,6 +1,6 @@
 // `node scripts/check-image-modules.ts <image> --profile <name> [--profile-file <path>] [--modules-root <dir>]...`
 //
-// Proves that an image holds only its profile's modules: it lists every `@scorpion/*` package in the
+// Proves that an image holds only its profile's modules: it lists every `@divportal/*` package in the
 // image (as a link in some node_modules, and as a package directory) and compares the module
 // packages among them with what the profile lists. A module that is in the image but not in the
 // profile fails the check, and so does a module of the profile that is missing.
@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
-import { packagesForProfile, scanModulePackages, type Profile } from '@scorpion/kernel';
+import { packagesForProfile, scanModulePackages, type Profile } from '@divportal/kernel';
 
 export interface Comparison {
   /** Module packages in the image that the profile does not list. */
@@ -18,7 +18,7 @@ export interface Comparison {
 }
 
 /**
- * @param found every `@scorpion/*` name seen in the image
+ * @param found every `@divportal/*` name seen in the image
  * @param known the module packages of the workspace (only these count; kernel, contracts and so on do not)
  * @param expected the module packages of the profile
  */
@@ -36,19 +36,19 @@ export function compareModules(
   };
 }
 
-/** Names from `find` output of `…/node_modules/@scorpion/<name>` paths and `grep '"name"'` lines. */
+/** Names from `find` output of `…/node_modules/@divportal/<name>` paths and `grep '"name"'` lines. */
 export function parseListing(listing: string): string[] {
   const names = new Set<string>();
   for (const line of listing.split('\n')) {
-    const link = /\/node_modules\/(@scorpion\/[^/\s]+)$/.exec(line.trim());
+    const link = /\/node_modules\/(@divportal\/[^/\s]+)$/.exec(line.trim());
     if (link) names.add(link[1]!);
-    const declared = /"name"\s*:\s*"(@scorpion\/[^"]+)"/.exec(line);
+    const declared = /"name"\s*:\s*"(@divportal\/[^"]+)"/.exec(line);
     if (declared) names.add(declared[1]!);
   }
   return [...names].sort();
 }
 
-const LIST_LINKS = String.raw`find /app -path '*/node_modules/@scorpion/*' -prune -print`;
+const LIST_LINKS = String.raw`find /app -path '*/node_modules/@divportal/*' -prune -print`;
 const LIST_PACKAGES = String.raw`find /app -name package.json -not -path '*/node_modules/*' -exec grep -m1 '"name"' {} +`;
 
 function listImage(image: string): string {
@@ -99,7 +99,7 @@ if (import.meta.main) {
   console.log(
     `profile ${profile.name}: expects ${packages.length} module(s): ${packages.map((p) => p.name).join(', ') || '(none)'}`,
   );
-  console.log(`image ${image}: @scorpion packages found: ${found.join(', ') || '(none)'}`);
+  console.log(`image ${image}: @divportal packages found: ${found.join(', ') || '(none)'}`);
   if (extra.length > 0)
     console.error(
       `FAIL: modules in the image that are not in profile ${profile.name}: ${extra.join(', ')}`,

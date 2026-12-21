@@ -2,7 +2,7 @@
 // service is built. The kernel has already checked every entry against `templateEntrySchema` (an
 // entry without an `en` and a `de` catalogue fails the start); what it cannot check is a key that
 // two modules contribute.
-import { KernelStartupError } from '@scorpion/kernel';
+import { KernelStartupError } from '@divportal/kernel';
 import { templateEntrySchema, type TemplateEntry } from './define.ts';
 
 export type TemplateIndex = ReadonlyMap<string, TemplateEntry>;

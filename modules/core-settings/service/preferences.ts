@@ -1,9 +1,9 @@
 // User preferences: per-user key/value pairs whose keys and value schemas modules register in
 // `settings.userPreference`. A caller reads and writes their own and nobody else's: no method takes
 // a user id, the owner is always the actor (CLAUDE.md "check permissions twice").
-import { Invalid, NotFound, Unauthorized, type Actor, type UserActor } from '@scorpion/contracts';
-import type { AuthzService } from '@scorpion/core-authz/public';
-import { ids, KernelStartupError, type ModuleContext } from '@scorpion/kernel';
+import { Invalid, NotFound, Unauthorized, type Actor, type UserActor } from '@divportal/contracts';
+import type { AuthzService } from '@divportal/core-authz/public';
+import { ids, KernelStartupError, type ModuleContext } from '@divportal/kernel';
 import { and, asc, eq, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { userPreference } from '../db/schema.ts';

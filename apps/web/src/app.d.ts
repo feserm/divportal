@@ -1,5 +1,5 @@
-import type { ApiClient, Navigation, Session } from '@scorpion/contracts/client';
-import type { Locale } from '@scorpion/ui-kit';
+import type { ApiClient, Navigation, Session } from '@divportal/contracts/client';
+import type { Locale } from '@divportal/ui-kit';
 
 // See https://svelte.dev/docs/kit/types#app.d.ts
 declare global {

@@ -16,8 +16,8 @@
     TextField,
     type Column,
     type FormFailure,
-  } from '@scorpion/ui-kit';
-  import { unwrap } from '@scorpion/contracts/client';
+  } from '@divportal/ui-kit';
+  import { unwrap } from '@divportal/contracts/client';
   import type { TermRow, VocabulariesData } from './loaders.ts';
 
   let { data }: { data: VocabulariesData } = $props();

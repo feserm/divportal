@@ -10,8 +10,8 @@ import {
   z,
   type AppEnv,
   type RouteHandler,
-} from '@scorpion/contracts';
-import type { RouteRegistrar } from '@scorpion/kernel';
+} from '@divportal/contracts';
+import type { RouteRegistrar } from '@divportal/kernel';
 import type { AuthzService } from './public.ts';
 
 const roleSchema = z.object({

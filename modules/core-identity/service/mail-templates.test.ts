@@ -1,12 +1,12 @@
 // The eight identity templates: both languages with the same keys and no English fallback, a snapshot
 // per template and language, hostile names and a hostile instance name in every one, and the flags
 // that decide what is deleted after sending and what a preference may switch off.
-import { HOSTILE_STRINGS, templateProblems } from '@scorpion/testing';
+import { HOSTILE_STRINGS, templateProblems } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { IDENTITY_TEMPLATES } from './mail-templates.ts';
 
 const BRANDING = {
-  productName: 'Scorpion',
+  productName: 'DivPortal',
   instanceName: 'Test Instance',
   contactEmail: 'help@example.org',
   imprintUrl: 'https://example.org/imprint',
@@ -49,8 +49,8 @@ const samples: Record<string, (text: string) => unknown> = {
   }),
   'identity.oidc-address-in-use': (text) => ({
     providerName: text,
-    signInUrl: 'https://scorpion.example.org/login',
-    profileUrl: 'https://scorpion.example.org/profile',
+    signInUrl: 'https://divportal.example.org/login',
+    profileUrl: 'https://divportal.example.org/profile',
   }),
 };
 

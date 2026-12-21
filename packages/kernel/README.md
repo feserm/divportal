@@ -1,4 +1,4 @@
-# @scorpion/kernel
+# @divportal/kernel
 
 > Copied from Scorpion at `d6ad9e3` and adapted ([DivPortal ADR-0002](../../docs/adr/0002-copy-kernel-and-core-modules.md)). A bare ADR number here means Scorpion's ADR, and milestone or sprint names (M3, M12a, …) are Scorpion's.
 
@@ -38,7 +38,7 @@ what a module does is up to the module.
 5. **Build the services**, in dependency order, each with a `ctx` that reaches only its dependencies.
 6. **Mount routes, subscribe event handlers**, and call the `system.ready` handlers. Jobs and the
    event dispatcher start with `kernel.startWorkers()` (in the web process when `WORKER_MODE=inline`,
-   in `scorpion worker` otherwise).
+   in `divportal worker` otherwise).
 
 Steps 3 and 4 only read manifests, so `createKernel()` runs them first, before anything touches the
 database. A broken manifest therefore never leaves a half-migrated database behind. For the same
@@ -58,7 +58,7 @@ Other modules may import `./public` only, and only if they declare the dependenc
 
 ```json
 {
-  "name": "@scorpion/example-notes",
+  "name": "@divportal/example-notes",
   "version": "0.0.0",
   "license": "ISC",
   "private": true,
@@ -69,8 +69,8 @@ Other modules may import `./public` only, and only if they declare the dependenc
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@scorpion/contracts": "workspace:*",
-    "@scorpion/kernel": "workspace:*",
+    "@divportal/contracts": "workspace:*",
+    "@divportal/kernel": "workspace:*",
     "drizzle-orm": "^0.45.4",
     "zod": "^4.6.7"
   }
@@ -109,7 +109,7 @@ export interface NotesService {
 }
 
 // Lets `ctx.deps['example.notes']` be typed in modules that depend on this one.
-declare module '@scorpion/kernel' {
+declare module '@divportal/kernel' {
   interface ModuleServices {
     'example.notes': NotesService;
   }
@@ -127,8 +127,8 @@ import {
   z,
   type AppEnv,
   type RouteHandler,
-} from '@scorpion/contracts';
-import { defineModule, ids } from '@scorpion/kernel';
+} from '@divportal/contracts';
+import { defineModule, ids } from '@divportal/kernel';
 import { count, desc, lt, sql } from 'drizzle-orm';
 import { note } from './db/schema.ts';
 import type { NotesService } from './public.ts';
@@ -250,7 +250,7 @@ export default defineModule<NotesService>({
 });
 ```
 
-The migration comes from `pnpm db:generate --filter @scorpion/example-notes --name notes`, which runs
+The migration comes from `pnpm db:generate --filter @divportal/example-notes --name notes`, which runs
 drizzle-kit on `db/schema.ts` and writes `migrations/`:
 
 ```sql
@@ -271,7 +271,7 @@ starts; a wrong field is reported with its name.
 
 | Field            | What it is                                                                                                                                                                                                                        |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`             | Dotted id in lower-case kebab case: `brapi.germplasm`, `core.ui-shell`, `maturity`. The package is `@scorpion/<id with dots as dashes>`; the loader checks the two match.                                                         |
+| `id`             | Dotted id in lower-case kebab case: `brapi.germplasm`, `core.ui-shell`, `maturity`. The package is `@divportal/<id with dots as dashes>`; the loader checks the two match.                                                        |
 | `version`        | Semantic version of the module.                                                                                                                                                                                                   |
 | `tablePrefix`    | Prefix of the module's tables, ending in `_`. Default: the id with dots and dashes as underscores plus `_` (`brapi.germplasm` → `brapi_germplasm_`). No prefix may start with another module's prefix, and `kernel_` is reserved. |
 | `permissions`    | `{ [id]: { scope?, description } }`. Each id starts with the module's id and a dot: `example.notes.read`. Ids are unique across the profile, and an id that carries another module's id as its prefix is rejected.                |
@@ -281,7 +281,7 @@ starts; a wrong field is reported with its name.
 | `services(ctx)`  | Builds the module's service object (sync or async). Other modules get it as `ctx.deps['<id>']`.                                                                                                                                   |
 | `routes(r, ctx)` | Registers routes: `r.internal(route, handler)`, `r.public('v1', route, handler)`, and `r.service<T>()` for the module's own service.                                                                                              |
 | `jobs`           | `{ name, schedule?, data?, handler, retry, timeoutSeconds }[]`. Names start with the module id.                                                                                                                                   |
-| `commands`       | `{ name, description, usage?, run(args, io, ctx) }[]`: commands of the `scorpion` CLI. See [CLI commands](#cli-commands).                                                                                                         |
+| `commands`       | `{ name, description, usage?, run(args, io, ctx) }[]`: commands of the `divportal` CLI. See [CLI commands](#cli-commands).                                                                                                        |
 | `events`         | `{ emits: { 'name@1': ZodSchema }, on: { 'name@1': handler, 'system.ready': handler } }`.                                                                                                                                         |
 | `registries`     | `{ [name]: ZodSchema }`: registries this module declares (the schema of one entry).                                                                                                                                               |
 | `contributes`    | `{ [registry name]: entries[] }`: entries for registries of this module or of a dependency.                                                                                                                                       |
@@ -293,21 +293,21 @@ There is no `dependsOn` field; see the next section.
 
 A module has **one** list of dependencies, the one in its `package.json` ([ADR-0002](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0002-dependencies-from-package-json.md)):
 
-- **Required:** the `@scorpion/*` _module_ packages (those under `modules/`) in `dependencies`.
+- **Required:** the `@divportal/*` _module_ packages (those under `modules/`) in `dependencies`.
 - **Optional:** module packages in `peerDependencies` that `peerDependenciesMeta` marks
   `"optional": true`.
 
 ```json
-"dependencies": { "@scorpion/brapi-core": "workspace:*" },
-"peerDependencies": { "@scorpion/brapi-phenotyping": "workspace:*" },
-"peerDependenciesMeta": { "@scorpion/brapi-phenotyping": { "optional": true } }
+"dependencies": { "@divportal/brapi-core": "workspace:*" },
+"peerDependencies": { "@divportal/brapi-phenotyping": "workspace:*" },
+"peerDependenciesMeta": { "@divportal/brapi-phenotyping": { "optional": true } }
 ```
 
 The loader computes `dependsOn` and `optionalDependsOn` from these lists. The ESLint boundaries
 rule uses the same function (`computeModuleDependencies()`), so what the linter lets you import is
 what the loader wires. Consequences:
 
-- You may import another module only as `@scorpion/<name>/public`, and only if it is declared.
+- You may import another module only as `@divportal/<name>/public`, and only if it is declared.
 - The profile must list every module its modules need. The loader does not add dependencies.
 - An optional dependency that is not in the profile is simply absent: `ctx.deps['brapi.phenotyping']` is
   `undefined`, and contributions or subscriptions that may belong to it are skipped, not errors.
@@ -330,22 +330,22 @@ export default defineModule<MyService, 'brapi.core', 'brapi.phenotyping'>({
 
 ## `ctx`: what a module receives
 
-| Member                | What it gives you                                                                                                                                                                                                                                                                                        |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ctx.moduleId`        | The id of the module.                                                                                                                                                                                                                                                                                    |
-| `ctx.db`              | Drizzle over one shared `pg` pool. `ctx.db.tx(fn)` runs `fn(tx)` in one transaction.                                                                                                                                                                                                                     |
-| `ctx.log`             | A pino logger with `module` bound (and `jobId` inside a job). Secrets are redacted.                                                                                                                                                                                                                      |
-| `ctx.config`          | The validated environment: `DATABASE_URL`, `PROFILE`, `PORT`, `BASE_PATH`, `LOG_LEVEL`, `WORKER_MODE`, `ORIGIN`, `TRUSTED_PROXIES`.                                                                                                                                                                      |
-| `ctx.events`          | `emit(name, payload)` into the outbox.                                                                                                                                                                                                                                                                   |
-| `ctx.jobs`            | `enqueue(name, data?)`.                                                                                                                                                                                                                                                                                  |
-| `ctx.audit`           | `(entry) => Promise<void>`: one audit entry, in the caller's transaction; a no-op without `core.audit` ([below](#audit)).                                                                                                                                                                                |
-| `ctx.registry(name)`  | The validated entries of a registry of this module or of a dependency (frozen).                                                                                                                                                                                                                          |
-| `ctx.deps`            | The public service objects of the declared dependencies.                                                                                                                                                                                                                                                 |
-| `ctx.permissions`     | Every permission the loaded manifests declare (`id`, `module`, `scope`, `description`, `impliedBy`), read-only. `core.authz` validates against it.                                                                                                                                                       |
-| `ctx.instance`        | `{ profile, version, modules }`: the profile name, the Scorpion version and the loaded modules (`id`, `displayName`, `version`, `kind`), read-only. No secret, no setting. The manifest's optional `displayName` is the module's name for people. `core.ui-shell` shows it on the About page (ADR-0045). |
-| `ctx.settings`        | `get()`: the module's own settings, validated by its manifest `settings` schema, defaults applied ([below](#settings)).                                                                                                                                                                                  |
-| `ctx.settingsSchemas` | The `settings` schema of every loaded module that has one, by module id, read-only. `core.settings` validates writes against it.                                                                                                                                                                         |
-| `ctx.routes()`        | The routes every loaded module registered, on both surfaces; empty until all `routes()` have returned, so call it from a handler. `public-api` builds its document from it (ADR-0037).                                                                                                                   |
+| Member                | What it gives you                                                                                                                                                                                                                                                                                         |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ctx.moduleId`        | The id of the module.                                                                                                                                                                                                                                                                                     |
+| `ctx.db`              | Drizzle over one shared `pg` pool. `ctx.db.tx(fn)` runs `fn(tx)` in one transaction.                                                                                                                                                                                                                      |
+| `ctx.log`             | A pino logger with `module` bound (and `jobId` inside a job). Secrets are redacted.                                                                                                                                                                                                                       |
+| `ctx.config`          | The validated environment: `DATABASE_URL`, `PROFILE`, `PORT`, `BASE_PATH`, `LOG_LEVEL`, `WORKER_MODE`, `ORIGIN`, `TRUSTED_PROXIES`.                                                                                                                                                                       |
+| `ctx.events`          | `emit(name, payload)` into the outbox.                                                                                                                                                                                                                                                                    |
+| `ctx.jobs`            | `enqueue(name, data?)`.                                                                                                                                                                                                                                                                                   |
+| `ctx.audit`           | `(entry) => Promise<void>`: one audit entry, in the caller's transaction; a no-op without `core.audit` ([below](#audit)).                                                                                                                                                                                 |
+| `ctx.registry(name)`  | The validated entries of a registry of this module or of a dependency (frozen).                                                                                                                                                                                                                           |
+| `ctx.deps`            | The public service objects of the declared dependencies.                                                                                                                                                                                                                                                  |
+| `ctx.permissions`     | Every permission the loaded manifests declare (`id`, `module`, `scope`, `description`, `impliedBy`), read-only. `core.authz` validates against it.                                                                                                                                                        |
+| `ctx.instance`        | `{ profile, version, modules }`: the profile name, the DivPortal version and the loaded modules (`id`, `displayName`, `version`, `kind`), read-only. No secret, no setting. The manifest's optional `displayName` is the module's name for people. `core.ui-shell` shows it on the About page (ADR-0045). |
+| `ctx.settings`        | `get()`: the module's own settings, validated by its manifest `settings` schema, defaults applied ([below](#settings)).                                                                                                                                                                                   |
+| `ctx.settingsSchemas` | The `settings` schema of every loaded module that has one, by module id, read-only. `core.settings` validates writes against it.                                                                                                                                                                          |
+| `ctx.routes()`        | The routes every loaded module registered, on both surfaces; empty until all `routes()` have returned, so call it from a handler. `public-api` builds its document from it (ADR-0037).                                                                                                                    |
 
 `ctx.deps` reaches nothing else: asking for the id of a module that is not a declared dependency
 throws (`Module "x" cannot reach "y"`), also for a dependency of a dependency. An absent optional
@@ -402,9 +402,9 @@ export default defineModule<Service, 'core.settings', never, z.output<typeof set
 
 - Each module has its own migration folder and its own journal table, `kernel_migrations_<id>`
   ([ADR-0004](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0004-migration-journal-and-locking.md)). Write `db/schema.ts`, then run
-  `pnpm db:generate --filter @scorpion/<package>`; commit the generated folder.
+  `pnpm db:generate --filter @divportal/<package>`; commit the generated folder.
 - Migrations run in dependency order at every start, under one advisory lock, so two processes
-  starting together migrate once. `scorpion migrate` runs them and exits.
+  starting together migrate once. `divportal migrate` runs them and exits.
 - **Table-prefix rule.** Every table a module creates starts with its prefix. The check happens twice:
   on the Drizzle schema before the database is touched, and on `information_schema` inside the module's
   migration transaction. A table without the prefix rolls back the module's whole migration and stops
@@ -451,7 +451,7 @@ A job is `{ name, schedule?, data?, handler, retry, timeoutSeconds }`:
   anything nested and cuts strings at 200 characters. Return numbers, never a name or an address.
   `deleteJobRuns(db, { olderThan, limit })` removes finished runs (never a `running` one).
 - `ctx.jobs.enqueue()` works from any process. **Jobs only run where the workers run**: in the web
-  process with `WORKER_MODE=inline` (the default), or in `scorpion worker`.
+  process with `WORKER_MODE=inline` (the default), or in `divportal worker`.
 
 On SIGTERM the server stops taking new requests, jobs and events, lets what is running finish for up
 to 30 seconds, and only then closes the database connections.
@@ -475,7 +475,7 @@ registry entries, not `if` branches in the owner.
 
 ## CLI commands
 
-A module can add a command to the `scorpion` CLI ([ADR-0009](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0009-module-cli-commands.md)):
+A module can add a command to the `divportal` CLI ([ADR-0009](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0009-module-cli-commands.md)):
 
 ```ts
 commands: [
@@ -492,7 +492,7 @@ commands: [
 ],
 ```
 
-- `scorpion <name>` runs it. The CLI knows the commands from the manifests of the build, so a profile
+- `divportal <name>` runs it. The CLI knows the commands from the manifests of the build, so a profile
   without the module has neither the command nor its line in the usage text. `kernel.commands` lists them
   without touching the database.
 - `kernel.runCommand(name, args, io)` applies pending migrations and builds every module's services, then
@@ -511,7 +511,7 @@ the descriptions; `ENV_SECRETS` names the ones that hold a secret.
 
 ## Routes
 
-Define a route with `createRoute()` from `@scorpion/contracts`; it wraps `@hono/zod-openapi`, so the
+Define a route with `createRoute()` from `@divportal/contracts`; it wraps `@hono/zod-openapi`, so the
 same Zod schemas validate the request and produce the OpenAPI document.
 
 - It **must** declare `permission: '<a permission id of this module>'`, or `public: true` together with
@@ -522,7 +522,7 @@ publicReason)`. A permission of another module, a duplicate method and path, and
 - Register in `routes(r, ctx)`: `r.internal(route, handler)` serves `/api/internal/...` for the web
   UI; `r.public('v1', route, handler)` serves `/api/v1/...`. Everything is mounted under `BASE_PATH`.
 - Handlers are thin: parse (Zod does it), call one service method, map the result. Throw the domain
-  errors `NotFound`, `Conflict`, `Forbidden`, `Unauthorized`, `Invalid` from `@scorpion/contracts`; the
+  errors `NotFound`, `Conflict`, `Forbidden`, `Unauthorized`, `Invalid` from `@divportal/contracts`; the
   error mapper turns them into RFC 9457 `application/problem+json`. Anything else that is thrown is a
   500 that shows only the request id.
 - The request body is limited to 1 MiB. An upload route raises the limit for itself with
@@ -539,14 +539,14 @@ Every request passes the pipeline in this order: request id → security headers
 error mapper.
 
 - Authentication is the registry `kernel.authenticator`: `core.identity` contributes the entry that turns a
-  session cookie or a token into an `Actor` (`@scorpion/contracts`). With no credentials the actor is
+  session cookie or a token into an `Actor` (`@divportal/contracts`). With no credentials the actor is
   `anonymous`, which a `public: true` route accepts. Bad credentials are a 401 on any other route; on a
   public route they only mean "not signed in". Read the actor in a handler with `c.get('actor')`
   ([ADR-0006](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0006-actor-authenticator-interim-authorisation.md)).
 - The authorisation hook is the registry `kernel.authorizer`; until `core.authz` contributes to it (M3)
   every route that is not public answers 403
   ([ADR-0005](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0005-deny-by-default-before-authz.md)). It receives the actor too. Tests that
-  need to get through use `testAuthorizer()` from `@scorpion/testing`.
+  need to get through use `testAuthorizer()` from `@divportal/testing`.
 
 In the service layer, check resource-scoped permissions again (`ctx.authz.require`, M3).
 
@@ -569,7 +569,7 @@ works ([ADR-0021](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377
 `profiles/<name>.ts` lists the modules of one deployment:
 
 ```ts
-import { defineProfile } from '@scorpion/kernel';
+import { defineProfile } from '@divportal/kernel';
 
 export default defineProfile({
   name: 'explore',
@@ -578,7 +578,7 @@ export default defineProfile({
 ```
 
 `defineProfile()` checks the ids against the modules in the workspace (`WORKSPACE_MODULES`, written by
-`pnpm modules:sync`; `pnpm check` fails when it is stale). `pnpm scorpion profile:generate <name>`
+`pnpm modules:sync`; `pnpm check` fails when it is stale). `pnpm divportal profile:generate <name>`
 writes `apps/server/src/generated/profile.ts` with static imports of the profile's manifests and makes
 the server depend on exactly those modules; the Docker build does this for its `PROFILE`, so an image
 holds only its profile's modules. Adding or removing a module means rebuilding the image and
@@ -587,12 +587,12 @@ restarting.
 ## Testing a module
 
 Every service method gets an integration test against real Postgres, including a denied-permission
-case and a rollback case for multi-row writes. `@scorpion/testing` starts the database; build a kernel
+case and a rollback case for multi-row writes. `@divportal/testing` starts the database; build a kernel
 over your module (and its dependencies) and call the service:
 
 ```ts
-import { startPostgres } from '@scorpion/testing';
-import { createKernel, createLogger, loadConfig } from '@scorpion/kernel';
+import { startPostgres } from '@divportal/testing';
+import { createKernel, createLogger, loadConfig } from '@divportal/kernel';
 import notes from '../module.ts';
 
 const database = await startPostgres();

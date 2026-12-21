@@ -1,5 +1,5 @@
-import { Forbidden, Invalid, NotFound, Unauthorized } from '@scorpion/contracts';
-import { makeSecret, makeSecretsKey } from '@scorpion/testing';
+import { Forbidden, Invalid, NotFound, Unauthorized } from '@divportal/contracts';
+import { makeSecret, makeSecretsKey } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { breakOutbox, useSettings } from '../test/harness.ts';
 import { SecretDecryptError, decrypt, encrypt, parseKey } from './crypto.ts';

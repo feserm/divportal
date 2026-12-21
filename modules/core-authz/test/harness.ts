@@ -7,8 +7,8 @@ import {
   loadConfig,
   type Kernel,
   type ModuleManifest,
-} from '@scorpion/kernel';
-import { startPostgres, type StartedPostgres } from '@scorpion/testing';
+} from '@divportal/kernel';
+import { startPostgres, type StartedPostgres } from '@divportal/testing';
 import { Writable } from 'node:stream';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { createAuthzModule, type AuthzInternals, type AuthzModuleOptions } from '../module.ts';
@@ -90,7 +90,7 @@ export function useAuthz(): AuthzHarness {
       });
       const modules = options.modules ?? [];
       const databaseUrl = options.databaseUrl ?? (await server.createDatabase());
-      const packageOf = (id: string) => `@scorpion/${id.replaceAll('.', '-')}`;
+      const packageOf = (id: string) => `@divportal/${id.replaceAll('.', '-')}`;
       const kernel = createKernel({
         profile: {
           name: 'authz-test',
@@ -102,12 +102,12 @@ export function useAuthz(): AuthzHarness {
             manifest: m.manifest,
             packageJson: {
               name: packageOf(m.id),
-              dependencies: { '@scorpion/core-authz': 'workspace:*' },
+              dependencies: { '@divportal/core-authz': 'workspace:*' },
             },
           })),
         ],
         modulePackages: {
-          'core.authz': '@scorpion/core-authz',
+          'core.authz': '@divportal/core-authz',
           ...Object.fromEntries(modules.map((m) => [m.id, packageOf(m.id)])),
         },
         config: loadConfig({ DATABASE_URL: databaseUrl, PROFILE: 'authz-test' }),

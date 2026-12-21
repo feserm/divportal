@@ -1,4 +1,4 @@
-import { createRoute, z } from '@scorpion/contracts';
+import { createRoute, z } from '@divportal/contracts';
 import type { Metrics } from './metrics.ts';
 
 export interface ReadinessResult {

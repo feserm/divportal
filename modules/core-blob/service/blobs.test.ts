@@ -1,7 +1,7 @@
 // References and cleanup (ADR-0018): a stored file lives as long as something refers to it, plus a
 // grace period, and the logos of the branding settings are kept in step through an event.
 import { randomUUID } from 'node:crypto';
-import { Invalid } from '@scorpion/contracts';
+import { Invalid } from '@divportal/contracts';
 import { describe, expect, it } from 'vitest';
 import { image, useBlob } from '../test/harness.ts';
 import { matchesEtag } from '../routes.ts';

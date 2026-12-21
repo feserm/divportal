@@ -1,7 +1,7 @@
 // The CORS step on its own, on a bare Hono app: the rules that do not need a database. The whole
 // pipeline (tokens, audit, the settings that change the list) is in ../public-api-routes.test.ts.
 import { Hono } from 'hono';
-import { createLogger } from '@scorpion/kernel';
+import { createLogger } from '@divportal/kernel';
 import { describe, expect, it } from 'vitest';
 import { cors, originsFromSettings } from './cors.ts';
 

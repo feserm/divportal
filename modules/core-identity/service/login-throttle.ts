@@ -10,7 +10,7 @@
 // tells them apart, and the table holds neither a name nor an address.
 import { createHash } from 'node:crypto';
 import { and, eq, gt, inArray, isNull, ne, sql } from 'drizzle-orm';
-import type { DbTx, ModuleContext } from '@scorpion/kernel';
+import type { DbTx, ModuleContext } from '@divportal/kernel';
 import { loginFailure, loginThrottle } from '../db/schema.ts';
 import { TooManyRequests } from './errors.ts';
 import type { IdentitySettings, IdentitySettingsValues } from './settings.ts';

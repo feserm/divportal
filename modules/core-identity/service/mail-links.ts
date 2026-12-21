@@ -3,7 +3,7 @@
 // token of a reset or a verification link travels in the URL **fragment**, which a browser does not
 // send to the server, so it is in no access log, no proxy log and no `Referer`. The page reads it and
 // posts it to the confirm route.
-import { url } from '@scorpion/contracts';
+import { url } from '@divportal/contracts';
 
 export const RESET_PAGE = '/reset-password';
 export const VERIFY_PAGE = '/verify-email';

@@ -9,7 +9,7 @@ const { version } = JSON.parse(
 ) as { version: string };
 
 export default defineConfig({
-  define: { __SCORPION_VERSION__: JSON.stringify(version) },
+  define: { __DIVPORTAL_VERSION__: JSON.stringify(version) },
   plugins: [svelte({ configFile: false, preprocess: vitePreprocess() })],
   test: {
     // Playwright specs in e2e/ are not Vitest tests.

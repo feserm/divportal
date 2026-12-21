@@ -47,13 +47,13 @@ export async function makeSecret(db: Queryable, overrides: MakeSecret = {}) {
   const value = overrides.value ?? `value-${n}-${randomUUID()}`;
   const key = Buffer.from(overrides.key ?? makeSecretsKey(), 'base64');
   const keyId = createHash('sha256')
-    .update('scorpion.secrets.key-id.v1\0')
+    .update('divportal.secrets.key-id.v1\0')
     .update(key)
     .digest('hex')
     .slice(0, 16);
   const nonce = randomBytes(12);
   const cipher = createCipheriv('aes-256-gcm', key, nonce, { authTagLength: 16 });
-  cipher.setAAD(Buffer.from(`scorpion.secret.v1:${name}`, 'utf8'));
+  cipher.setAAD(Buffer.from(`divportal.secret.v1:${name}`, 'utf8'));
   const body = Buffer.concat([cipher.update(value, 'utf8'), cipher.final()]);
   const { rows } = await db.query<{ id: string; name: string; key_id: string }>(
     'insert into settings_secret (id, name, ciphertext, nonce, key_id) values ($1, $2, $3, $4, $5) returning *',

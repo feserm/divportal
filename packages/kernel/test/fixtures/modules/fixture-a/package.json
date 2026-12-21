@@ -1,5 +1,5 @@
 {
-  "name": "@scorpion/fixture-a",
+  "name": "@divportal/fixture-a",
   "version": "0.0.0",
   "license": "ISC",
   "private": true,
@@ -10,16 +10,16 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@scorpion/fixture-b": "workspace:*",
-    "@scorpion/kernel": "workspace:*",
+    "@divportal/fixture-b": "workspace:*",
+    "@divportal/kernel": "workspace:*",
     "drizzle-orm": "^0.45.4",
     "zod": "^4.6.7"
   },
   "peerDependencies": {
-    "@scorpion/fixture-opt": "workspace:*"
+    "@divportal/fixture-opt": "workspace:*"
   },
   "peerDependenciesMeta": {
-    "@scorpion/fixture-opt": {
+    "@divportal/fixture-opt": {
       "optional": true
     }
   }

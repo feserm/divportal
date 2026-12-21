@@ -3,7 +3,7 @@
 // window, blocked site data): every access is wrapped and the page works without it.
 export type ThemeChoice = 'system' | 'light' | 'dark';
 
-export const THEME_KEY = 'scorpion.theme';
+export const THEME_KEY = 'divportal.theme';
 
 export function readTheme(storage: Pick<Storage, 'getItem'> | undefined): ThemeChoice {
   try {
@@ -32,5 +32,5 @@ export function storeTheme(
 /** Puts the choice on <html>: `data-theme` for light and dark, nothing for system. */
 export function applyTheme(root: HTMLElement, choice: ThemeChoice): void {
   if (choice === 'system') delete root.dataset.theme;
-  else root.dataset.theme = `scorpion${choice}`;
+  else root.dataset.theme = `divportal${choice}`;
 }

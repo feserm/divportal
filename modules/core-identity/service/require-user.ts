@@ -1,4 +1,4 @@
-import { Forbidden, Unauthorized, isUser, type Actor, type UserActor } from '@scorpion/contracts';
+import { Forbidden, Unauthorized, isUser, type Actor, type UserActor } from '@divportal/contracts';
 
 /** The service-layer guard: an anonymous caller is a 401, whatever the route did or did not check. */
 export function requireUser(actor: Actor): UserActor {

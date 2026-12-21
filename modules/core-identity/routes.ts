@@ -8,9 +8,9 @@ import {
   z,
   type AppEnv,
   type RouteHandler,
-} from '@scorpion/contracts';
-import { MAX_UPLOAD_BYTES } from '@scorpion/core-blob/public';
-import type { RouteRegistrar } from '@scorpion/kernel';
+} from '@divportal/contracts';
+import { MAX_UPLOAD_BYTES } from '@divportal/core-blob/public';
+import type { RouteRegistrar } from '@divportal/kernel';
 import {
   clearLoginCookie,
   clearSessionCookie,

@@ -6,8 +6,8 @@ import {
   ANONYMOUS,
   type Actor,
   type UserActor,
-} from '@scorpion/contracts';
-import { makeAuthMethod, makeRoleAssignment, makeUser } from '@scorpion/testing';
+} from '@divportal/contracts';
+import { makeAuthMethod, makeRoleAssignment, makeUser } from '@divportal/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { makeMember, useIdentity } from '../test/harness.ts';
 import { hashPassword, verifyPassword } from './password.ts';

@@ -6,9 +6,9 @@ import {
 } from './package-deps.ts';
 
 const modulePackages = new Set([
-  '@scorpion/brapi-core',
-  '@scorpion/brapi-phenotyping',
-  '@scorpion/collections',
+  '@divportal/brapi-core',
+  '@divportal/brapi-phenotyping',
+  '@divportal/collections',
 ]);
 const isModule = (name: string) => modulePackages.has(name);
 
@@ -19,19 +19,19 @@ describe('computeModuleDependencies', () => {
       'module packages in dependencies are required',
       {
         dependencies: {
-          '@scorpion/collections': 'workspace:*',
-          '@scorpion/brapi-core': 'workspace:*',
+          '@divportal/collections': 'workspace:*',
+          '@divportal/brapi-core': 'workspace:*',
         },
       },
-      { required: ['@scorpion/brapi-core', '@scorpion/collections'], optional: [] },
+      { required: ['@divportal/brapi-core', '@divportal/collections'], optional: [] },
     ],
     [
-      'other packages are ignored, also @scorpion ones that are not modules',
+      'other packages are ignored, also @divportal ones that are not modules',
       {
         dependencies: {
           zod: '^4',
-          '@scorpion/kernel': 'workspace:*',
-          '@scorpion/contracts': 'workspace:*',
+          '@divportal/kernel': 'workspace:*',
+          '@divportal/contracts': 'workspace:*',
         },
       },
       { required: [], optional: [] },
@@ -39,29 +39,29 @@ describe('computeModuleDependencies', () => {
     [
       'optional peer dependencies are optional',
       {
-        peerDependencies: { '@scorpion/brapi-phenotyping': 'workspace:*' },
-        peerDependenciesMeta: { '@scorpion/brapi-phenotyping': { optional: true } },
+        peerDependencies: { '@divportal/brapi-phenotyping': 'workspace:*' },
+        peerDependenciesMeta: { '@divportal/brapi-phenotyping': { optional: true } },
       },
-      { required: [], optional: ['@scorpion/brapi-phenotyping'] },
+      { required: [], optional: ['@divportal/brapi-phenotyping'] },
     ],
     [
       'a peer dependency not marked optional is not a module dependency',
-      { peerDependencies: { '@scorpion/brapi-phenotyping': 'workspace:*' } },
+      { peerDependencies: { '@divportal/brapi-phenotyping': 'workspace:*' } },
       { required: [], optional: [] },
     ],
     [
       'peerDependenciesMeta without a peer entry declares nothing',
-      { peerDependenciesMeta: { '@scorpion/brapi-phenotyping': { optional: true } } },
+      { peerDependenciesMeta: { '@divportal/brapi-phenotyping': { optional: true } } },
       { required: [], optional: [] },
     ],
     [
       'a package in both lists is required',
       {
-        dependencies: { '@scorpion/brapi-phenotyping': 'workspace:*' },
-        peerDependencies: { '@scorpion/brapi-phenotyping': 'workspace:*' },
-        peerDependenciesMeta: { '@scorpion/brapi-phenotyping': { optional: true } },
+        dependencies: { '@divportal/brapi-phenotyping': 'workspace:*' },
+        peerDependencies: { '@divportal/brapi-phenotyping': 'workspace:*' },
+        peerDependenciesMeta: { '@divportal/brapi-phenotyping': { optional: true } },
       },
-      { required: ['@scorpion/brapi-phenotyping'], optional: [] },
+      { required: ['@divportal/brapi-phenotyping'], optional: [] },
     ],
   ];
 
@@ -71,7 +71,7 @@ describe('computeModuleDependencies', () => {
 
   it('does not read devDependencies', () => {
     const pkg = {
-      devDependencies: { '@scorpion/brapi-phenotyping': 'workspace:*' },
+      devDependencies: { '@divportal/brapi-phenotyping': 'workspace:*' },
     } as PackageDeps;
     expect(computeModuleDependencies(pkg, isModule)).toEqual({ required: [], optional: [] });
   });
@@ -79,9 +79,9 @@ describe('computeModuleDependencies', () => {
 
 describe('packageNameForModule', () => {
   it.each([
-    ['brapi.germplasm', '@scorpion/brapi-germplasm'],
-    ['core.ui-shell', '@scorpion/core-ui-shell'],
-    ['maturity', '@scorpion/maturity'],
+    ['brapi.germplasm', '@divportal/brapi-germplasm'],
+    ['core.ui-shell', '@divportal/core-ui-shell'],
+    ['maturity', '@divportal/maturity'],
   ])('%s → %s', (id, name) => {
     expect(packageNameForModule(id)).toBe(name);
   });

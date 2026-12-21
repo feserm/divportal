@@ -2,8 +2,8 @@
 // A signed-in user without any role gets 403 on everything that is not public (roles carry the
 // permissions), and only someone who holds a role that has the permission gets in. The whole story
 // of an instance is in full-profile-journey.test.ts.
-import { Forbidden, Unauthorized, type UserActor } from '@scorpion/contracts';
-import { createKernel, createLogger, loadConfig, type Kernel } from '@scorpion/kernel';
+import { Forbidden, Unauthorized, type UserActor } from '@divportal/contracts';
+import { createKernel, createLogger, loadConfig, type Kernel } from '@divportal/kernel';
 import {
   makeRoleAssignment,
   makeSecretsKey,
@@ -11,7 +11,7 @@ import {
   makeUser,
   startPostgres,
   type StartedPostgres,
-} from '@scorpion/testing';
+} from '@divportal/testing';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { createApp, SURFACE_PREFIX } from './app.ts';
 import { moduleIds, profileName, sources } from './generated/profile.ts';

@@ -1,6 +1,6 @@
 // Templates of this module's own messages. Other modules register their templates in `notify.template`
 // themselves (core.identity's mails, for example).
-import { z } from '@scorpion/contracts';
+import { z } from '@divportal/contracts';
 import { defineTemplate } from '../service/templates/define.ts';
 
 /** The key of the mail `POST /notifications/test` sends. */

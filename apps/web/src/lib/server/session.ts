@@ -5,8 +5,8 @@ import {
   type ApiClient,
   type Navigation,
   type Session,
-} from '@scorpion/contracts/client';
-import { negotiateLocale, type Locale } from '@scorpion/ui-kit';
+} from '@divportal/contracts/client';
+import { negotiateLocale, type Locale } from '@divportal/ui-kit';
 import { apiOrigin, apiTimeoutMs, basePath } from './env.ts';
 
 /** The client for one request: it forwards the caller's cookie and the chain of client addresses. */

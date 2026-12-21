@@ -7,9 +7,9 @@
 // change when its entry expires, so with several server processes a changed setting (turning
 // local accounts off, say) takes effect there within that bound, the same bound as for sessions
 // (ADR 0007) and permissions (ADR 0014).
-import { Conflict, Invalid, NotFound, type Actor, type FieldProblem } from '@scorpion/contracts';
-import type { AuthzService } from '@scorpion/core-authz/public';
-import { resolveSettings, type ModuleContext, type SettingsStore } from '@scorpion/kernel';
+import { Conflict, Invalid, NotFound, type Actor, type FieldProblem } from '@divportal/contracts';
+import type { AuthzService } from '@divportal/core-authz/public';
+import { resolveSettings, type ModuleContext, type SettingsStore } from '@divportal/kernel';
 import { eq } from 'drizzle-orm';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';

@@ -1,4 +1,4 @@
-import { createRoute, z, type AppRoute } from '@scorpion/contracts';
+import { createRoute, z, type AppRoute } from '@divportal/contracts';
 import { describe, expect, it } from 'vitest';
 import { useKernels } from '../test/helpers.ts';
 import { anonymousOnly, AUTHENTICATOR_REGISTRY, type Authenticator } from './authn.ts';

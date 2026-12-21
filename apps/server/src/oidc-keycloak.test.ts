@@ -11,7 +11,7 @@ import {
   startKeycloak,
   type KeycloakUser,
   type StartedKeycloak,
-} from '@scorpion/testing';
+} from '@divportal/testing';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { settingsWith, useIdentityApp } from './testing/identity-app.ts';
 import { browser } from './testing/oidc-flow.ts';
@@ -44,7 +44,7 @@ const settings = (clientId = KEYCLOAK_CLIENT_ID) =>
   });
 
 async function startApp(options: Parameters<typeof app.start>[0] = {}) {
-  // The client secret is in the encrypted secrets store, as `scorpion set-secret` puts it there
+  // The client secret is in the encrypted secrets store, as `divportal set-secret` puts it there
   // (ADR 0016); the module's default lookup reads it from there, with no environment variable.
   const started = await app.start({ settings: settings(), ...options });
   await started.settings.secrets.setAsSystem(
@@ -74,7 +74,7 @@ describe('against Keycloak', { timeout: 60_000 }, () => {
   it('runs the full flow: PKCE, nonce, code exchange, id_token validation, a session', async () => {
     const { kernel, web, get, count } = await startApp();
 
-    // Keycloak is new to Scorpion: the first login creates a pending account (403, no session) that
+    // Keycloak is new to DivPortal: the first login creates a pending account (403, no session) that
     // keeps the address Keycloak verified.
     const first = await web.login(alice);
     expect(first.reply.status).toBe(403);
@@ -168,7 +168,7 @@ describe('against Keycloak', { timeout: 60_000 }, () => {
 
   it('links a provider only after the account holder confirms by mail: nothing links and nobody signs in at the first sign-in [ASVS-6.8.1]', async () => {
     const { kernel, web, signedIn, post, get, mail, count } = await startApp();
-    // Scorpion has an account that holds the address Keycloak verified for alice.
+    // DivPortal has an account that holds the address Keycloak verified for alice.
     const owner = await signedIn('owner', { email: alice.email });
 
     // 1. Keycloak asserts the address. Nothing is linked and nobody is signed in: a notice page, and

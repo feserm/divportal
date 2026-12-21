@@ -13,7 +13,7 @@ export const HARNESS_PORT = 4190;
 const root = resolve(import.meta.dirname, '../components/harness');
 
 export async function startHarness(): Promise<{ origin: string; stop: () => Promise<void> }> {
-  const outDir = mkdtempSync(resolve(tmpdir(), 'scorpion-harness-'));
+  const outDir = mkdtempSync(resolve(tmpdir(), 'divportal-harness-'));
   const plugins = [tailwindcss(), svelte({ configFile: false, preprocess: vitePreprocess() })];
   await build({
     root,

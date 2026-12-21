@@ -1,11 +1,11 @@
 // @ts-check
 import js from '@eslint/js';
-import scorpion, {
+import divportal, {
   LOADER_FILES,
   loaderSelectors,
   UI_FILES,
   uiSelectors,
-} from '@scorpion/eslint-plugin';
+} from '@divportal/eslint-plugin';
 import prettier from 'eslint-config-prettier';
 import svelte from 'eslint-plugin-svelte';
 import { defineConfig, globalIgnores } from 'eslint/config';
@@ -97,13 +97,13 @@ export default defineConfig(
   },
 
   {
-    plugins: { '@scorpion': scorpion },
+    plugins: { '@divportal': divportal },
     rules: {
-      '@scorpion/module-boundaries': [
+      '@divportal/module-boundaries': [
         'error',
         {
           moduleRoots: ['modules', 'tools/lint-fixtures', 'packages/kernel/test/fixtures/modules'],
-          // Written by `scorpion profile:generate`; the only file that imports module manifests.
+          // Written by `divportal profile:generate`; the only file that imports module manifests.
           // The test helpers that start a kernel (and the HTTP app) over core.identity do the same
           // composition for a test, with injected settings and the real core.authz it depends on.
           manifestImporters: [

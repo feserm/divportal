@@ -1,6 +1,6 @@
 // The texts of the shell itself (layout, error page, theme toggle). Pages of modules bring their own
 // (`messages` in their `ui` entry). Keys are prefixed with the area that owns them.
-import type { MessageBundles } from '@scorpion/ui-kit';
+import type { MessageBundles } from '@divportal/ui-kit';
 
 export const shellMessages: MessageBundles = {
   en: {

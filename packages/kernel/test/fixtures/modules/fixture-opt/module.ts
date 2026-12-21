@@ -1,4 +1,4 @@
-import { defineModule } from '@scorpion/kernel';
+import { defineModule } from '@divportal/kernel';
 import type { OptService } from './public.ts';
 
 // Fixture: an optional dependency of fixture.a.

@@ -5,8 +5,8 @@ import {
   NotFound,
   Unauthorized,
   type Actor,
-} from '@scorpion/contracts';
-import { makeAuthMethod, makeRole, makeRoleAssignment, makeUser } from '@scorpion/testing';
+} from '@divportal/contracts';
+import { makeAuthMethod, makeRole, makeRoleAssignment, makeUser } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { useIdentity } from '../test/harness.ts';
 import { settingsSchema } from './settings.ts';
@@ -243,7 +243,7 @@ describe('listPending', () => {
                 id: 'corp',
                 displayName: 'Corp SSO',
                 issuer: 'https://idp.example.org',
-                clientId: 'scorpion',
+                clientId: 'divportal',
               },
             ],
           }),

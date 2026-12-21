@@ -7,10 +7,10 @@
 // `pendingEmail`. Asking for an address another account holds looks exactly like asking for a free
 // one: the token is stored and the profile shows it as pending, but no mail goes out.
 import { and, eq, ne, sql } from 'drizzle-orm';
-import { Invalid, NotFound, type Actor } from '@scorpion/contracts';
-import type { AuthzService } from '@scorpion/core-authz/public';
-import type { BlobService } from '@scorpion/core-blob/public';
-import { createRateLimiter, type ModuleContext } from '@scorpion/kernel';
+import { Invalid, NotFound, type Actor } from '@divportal/contracts';
+import type { AuthzService } from '@divportal/core-authz/public';
+import type { BlobService } from '@divportal/core-blob/public';
+import { createRateLimiter, type ModuleContext } from '@divportal/kernel';
 import type { ZodError } from 'zod';
 import { user } from '../db/schema.ts';
 import { updateProfileInput } from '../validation.ts';

@@ -1,4 +1,4 @@
-import type { UiMessages } from '@scorpion/contracts';
+import type { UiMessages } from '@divportal/contracts';
 
 // The texts of the pages of core.audit: the Logs page (the trail), one entry, and the System page. A text
 // that depends on a number has one key per plural form (`.one`, `.other`).

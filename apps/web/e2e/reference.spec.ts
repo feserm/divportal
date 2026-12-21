@@ -97,11 +97,11 @@ test.describe('the API reference', () => {
   }) => {
     const modeClass = { light: /\blight-mode\b/, dark: /\bdark-mode\b/ };
     for (const choice of ['light', 'dark'] as const) {
-      await page.addInitScript((value) => localStorage.setItem('scorpion.theme', value), choice);
+      await page.addInitScript((value) => localStorage.setItem('divportal.theme', value), choice);
       await openReference(page, at);
       await expect(page.locator('body')).toHaveClass(modeClass[choice]);
     }
-    await page.addInitScript(() => localStorage.removeItem('scorpion.theme'));
+    await page.addInitScript(() => localStorage.removeItem('divportal.theme'));
     for (const scheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: scheme });
       await openReference(page, at);

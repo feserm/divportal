@@ -3,9 +3,9 @@
 // 403, the same for an id that belongs to somebody else and one that does not exist, so the answer
 // is no oracle for other people's items (as for tokens in M3, but 403 here by decision).
 // Items hold plain text; a UI shows them as text and never as HTML.
-import { Forbidden, Unauthorized, type Actor } from '@scorpion/contracts';
-import type { AuthzService } from '@scorpion/core-authz/public';
-import { ids, type Db, type DbTx } from '@scorpion/kernel';
+import { Forbidden, Unauthorized, type Actor } from '@divportal/contracts';
+import type { AuthzService } from '@divportal/core-authz/public';
+import { ids, type Db, type DbTx } from '@divportal/kernel';
 import { and, count, desc, eq, inArray, isNotNull, isNull, lt, sql } from 'drizzle-orm';
 import { inboxItem } from '../db/schema.ts';
 import { announceInboxChange } from './inbox-channel.ts';

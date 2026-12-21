@@ -149,8 +149,8 @@ describe('GET /branding and GET /legal/{page}', () => {
     const reply = await s.get('/branding');
     expect(reply.status).toBe(200);
     expect(reply.body).toEqual({
-      productName: 'Scorpion',
-      instanceName: 'Scorpion',
+      productName: 'DivPortal',
+      instanceName: 'DivPortal',
       contactEmail: null,
       imprintUrl: null,
       logos: { light: null, dark: null },

@@ -1,6 +1,6 @@
 import { Writable } from 'node:stream';
-import { ANONYMOUS, Unauthorized, type Actor, type AppEnv } from '@scorpion/contracts';
-import { createLogger, loadConfig, type Authenticator, type Authorizer } from '@scorpion/kernel';
+import { ANONYMOUS, Unauthorized, type Actor, type AppEnv } from '@divportal/contracts';
+import { createLogger, loadConfig, type Authenticator, type Authorizer } from '@divportal/kernel';
 import { describe, expect, it } from 'vitest';
 import { useKernels } from '../../../../packages/kernel/test/helpers.ts';
 import { createApp, SURFACE_PREFIX, type AppOptions } from '../app.ts';

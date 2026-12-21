@@ -9,8 +9,8 @@
     getShell,
     SchemaForm,
     type FormFailure,
-  } from '@scorpion/ui-kit';
-  import { unwrap } from '@scorpion/contracts/client';
+  } from '@divportal/ui-kit';
+  import { unwrap } from '@divportal/contracts/client';
   import LogoWidget from './LogoWidget.svelte';
   import ThemeColorsWidget from './ThemeColorsWidget.svelte';
   import type { SettingsFormData } from './loaders.ts';

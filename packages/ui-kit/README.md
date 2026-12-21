@@ -1,4 +1,4 @@
-# @scorpion/ui-kit
+# @divportal/ui-kit
 
 > Copied from Scorpion at `d6ad9e3` and adapted ([DivPortal ADR-0002](../../docs/adr/0002-copy-kernel-and-core-modules.md)). A bare ADR number here means Scorpion's ADR, and milestone or sprint names (M3, M12a, …) are Scorpion's.
 
@@ -77,7 +77,7 @@ fails for a component that has neither the pair of specs nor a place in its list
 - **`Toasts`** and `getShell().toaster` (`toaster.ts`): `toaster.success(text)`, `.info(text)`, `.error(text)`. A success or an information goes after a few seconds; an error stays until it is closed.
 - **`ConfirmDialog`**: a `Dialog` with a message and two buttons, opening on the safe one (Cancel first in the page order). **`Tabs`** (arrows, Home and End, one Tab into the panel),
   **`Breadcrumb`** (the last item is the page).
-- `zod` is set to `jitless` by `@scorpion/contracts/client`, because the page's policy has no `unsafe-eval` and zod would otherwise try `new Function` on first use.
+- `zod` is set to `jitless` by `@divportal/contracts/client`, because the page's policy has no `unsafe-eval` and zod would otherwise try `new Function` on first use.
 - **New runtime dependency: `echarts`** (the one named in CLAUDE.md), behind the adapter.
 
 ## `FacetSearch` (M12a sprint 3)
@@ -152,7 +152,7 @@ directory imports Snapgrid or dnd-kit (ESLint `no-restricted-imports` and `dashb
 - **Tiles that draw nothing.** The grid watches each tile's body (no element child = nothing to draw): in view mode such a tile has no height and the tiles below rise (tiles never move sideways); in edit mode it stays, with a note. A
   widget that is still loading should leave an element in its place (the web app's `Widget` host does), so it does not count as empty.
 - **Style and the CSP.** The component has no `<style>` block (SvelteKit adds the CSS of every dynamic import to the page), only utility classes. dnd-kit's injected `<style>` gets the page's nonce.
-- `Icon` is the closed icon table (`@scorpion/contracts/icons`) as a component for shared parts and module pages.
+- `Icon` is the closed icon table (`@divportal/contracts/icons`) as a component for shared parts and module pages.
 - **New runtime dependencies** (ADR-0042, Decision 4): `@snapgridjs/svelte` 0.12.0, `@dnd-kit/svelte` and `@dnd-kit/dom` 0.5.1, pinned exactly (19 packages new to the lockfile, all MIT, none with an install script). `fast-check` is a development dependency (the layout properties).
 
 ## The widgets of the dashboard (Scorpion M11 sprint 4, [ADR-0044](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0044-widgets-settings-and-the-read-store.md))

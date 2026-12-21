@@ -1,7 +1,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
-import { makeSecretsKey, startPostgres, type StartedPostgres } from '@scorpion/testing';
+import { makeSecretsKey, startPostgres, type StartedPostgres } from '@divportal/testing';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
@@ -82,7 +82,7 @@ const freePort = () =>
     });
   });
 
-describe('scorpion migrate', () => {
+describe('divportal migrate', () => {
   it('applies the migrations, says so, and does nothing the second time', async () => {
     const url = await server.createDatabase();
     const first = run(['migrate'], { DATABASE_URL: url });
@@ -127,7 +127,7 @@ describe('scorpion migrate', () => {
   }, 90_000);
 });
 
-describe('scorpion start', () => {
+describe('divportal start', () => {
   it('migrates, becomes ready, serves the probes, and shuts down on SIGTERM with exit code 0', async () => {
     const url = await server.createDatabase();
     const port = await freePort();
@@ -157,7 +157,7 @@ describe('scorpion start', () => {
     expect(await proc.exited).toBe(0);
     expect(proc.output()).toContain('signal received');
     expect(proc.output()).toContain('shutdown complete');
-    expect(proc.output()).not.toContain('scorpion:'); // no password from the URL
+    expect(proc.output()).not.toContain('divportal:'); // no password from the URL
     await expect(fetch(`${base}/healthz`)).rejects.toThrow();
   }, 90_000);
 
@@ -215,7 +215,7 @@ describe('scorpion start', () => {
   it('exits 1 and says why when the database cannot be reached, without printing the password', async () => {
     const port = await freePort();
     const proc = launch(['start'], {
-      DATABASE_URL: 'postgres://scorpion:pw-secret-123@127.0.0.1:1/none',
+      DATABASE_URL: 'postgres://divportal:pw-secret-123@127.0.0.1:1/none',
       PORT: String(port),
     });
     expect(await proc.exited).toBe(1);
@@ -225,7 +225,7 @@ describe('scorpion start', () => {
 
   it('exits 1 with the complete list of configuration problems and no values', () => {
     const result = run(['start'], {
-      DATABASE_URL: 'mysql://scorpion:pw-secret-123@db/x',
+      DATABASE_URL: 'mysql://divportal:pw-secret-123@db/x',
       WORKER_MODE: 'both',
       PORT: 'http',
       BASE_PATH: 'no-slash',
@@ -254,7 +254,7 @@ describe('scorpion start', () => {
   });
 });
 
-describe('scorpion worker', () => {
+describe('divportal worker', () => {
   it('runs migrations, starts the workers without listening, and stops on SIGTERM', async () => {
     const url = await server.createDatabase();
     const proc = launch(['worker'], {
@@ -279,10 +279,10 @@ describe('the command line itself', () => {
     const unknown = run(['frobnicate'], {});
     expect(unknown.code).toBe(2);
     expect(unknown.stderr).toContain('Unknown command "frobnicate"');
-    expect(unknown.stderr).toContain('Usage: scorpion <command>');
+    expect(unknown.stderr).toContain('Usage: divportal <command>');
     const none = run([], {});
     expect(none.code).toBe(2);
-    expect(none.stderr).toContain('Usage: scorpion <command>');
+    expect(none.stderr).toContain('Usage: divportal <command>');
     // Two processes that each load every module: well over the default 5 s on a loaded CI runner.
   }, 60_000);
 
@@ -292,7 +292,7 @@ describe('the command line itself', () => {
   }, 60_000);
 });
 
-describe('scorpion create-admin', () => {
+describe('divportal create-admin', () => {
   const password = 'a long password for the admin';
   const args = ['create-admin', '--username', 'root', '--email', 'root@example.org'];
   const users = async (url: string) => {
@@ -382,7 +382,7 @@ describe('scorpion create-admin', () => {
       const url = await server.createDatabase();
       const result = run(argv, { DATABASE_URL: url }, `${password}\n`);
       expect(result.code).toBe(2);
-      expect(result.stderr).toContain('Usage: scorpion create-admin');
+      expect(result.stderr).toContain('Usage: divportal create-admin');
     },
     90_000,
   );
@@ -520,7 +520,7 @@ describe('SECRETS_KEY', () => {
   }, 90_000);
 });
 
-describe('scorpion set-secret and rotate-secrets', () => {
+describe('divportal set-secret and rotate-secrets', () => {
   const secret = 'an-oidc-client-secret-8f2a41';
   const stored = async (url: string) => {
     const client = new pg.Client({ connectionString: url });

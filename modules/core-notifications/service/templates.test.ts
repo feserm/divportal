@@ -1,9 +1,9 @@
 // `enqueueTemplate` on real Postgres: the mail is rendered inside the caller's transaction from a
 // registered template, in the right language, with the branding of the instance, and stored like
 // any other message. Plus what the registry refuses at start.
-import { Invalid, z } from '@scorpion/contracts';
+import { Invalid, z } from '@divportal/contracts';
 import { describe, expect, it } from 'vitest';
-import { startSmtpServer } from '@scorpion/testing';
+import { startSmtpServer } from '@divportal/testing';
 import { startKernelWithTemplates, useNotifications } from '../test/harness.ts';
 import { NotificationError } from './notifications.ts';
 
@@ -57,13 +57,13 @@ describe('enqueueTemplate', () => {
     const hash = 'b'.repeat(64);
     const t = await harness.start({
       branding: { logos: { light: hash } },
-      env: { BASE_PATH: '/apps/scorpion', ORIGIN: 'https://example.org' },
+      env: { BASE_PATH: '/apps/divportal', ORIGIN: 'https://example.org' },
     });
     const row = await t.delivery(
       await t.mail.sendTemplate({ template: 'fix.hello', data: { name: 'Ada' }, recipient }),
     );
     expect(row.html_body).toContain(
-      `src="https://example.org/apps/scorpion/api/internal/files/${hash}"`,
+      `src="https://example.org/apps/divportal/api/internal/files/${hash}"`,
     );
   });
 

@@ -1,7 +1,7 @@
 // The About page of the instance (core.ui-shell, ADR-0045): GET /ui/about through the whole pipeline, and the service
-// under it, over real Postgres. It tells the profile, the Scorpion version and the loaded modules, and nothing else.
-import { ANONYMOUS, Forbidden, Unauthorized, type UserActor } from '@scorpion/contracts';
-import type { ShellService } from '@scorpion/core-ui-shell/public';
+// under it, over real Postgres. It tells the profile, the DivPortal version and the loaded modules, and nothing else.
+import { ANONYMOUS, Forbidden, Unauthorized, type UserActor } from '@divportal/contracts';
+import type { ShellService } from '@divportal/core-ui-shell/public';
 import { describe, expect, it } from 'vitest';
 import { useIdentityApp } from './testing/identity-app.ts';
 

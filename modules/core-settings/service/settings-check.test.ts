@@ -1,8 +1,8 @@
 // The registry `settings.check` (M16 sprint 3): a module adds a rule its settings must keep that needs data its schema cannot
 // see. A problem comes back as one 422 on `values.<path>` and nothing is written; a check that throws is a 422 too, never a 500;
 // the check is asked for its own module only, on every way of saving. Over real Postgres with the real authoriser.
-import { DomainError } from '@scorpion/contracts';
-import { defineModule } from '@scorpion/kernel';
+import { DomainError } from '@divportal/contracts';
+import { defineModule } from '@divportal/kernel';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { useSettings, widgetsModule } from '../test/harness.ts';

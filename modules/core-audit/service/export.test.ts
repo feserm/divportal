@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { makeAuditEvent } from '@scorpion/testing';
+import { makeAuditEvent } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { parseCsv } from '../test/csv-parse.ts';
 import { useAudit } from '../test/harness.ts';

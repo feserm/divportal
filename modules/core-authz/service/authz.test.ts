@@ -1,9 +1,9 @@
 // core.authz on real Postgres: the seed, the decision, roles as data, the built-in protections and
 // the cache. Every service method has a denied case; the multi-row writes have a rollback case.
-import { Conflict, Forbidden, Invalid, NotFound, Unauthorized } from '@scorpion/contracts';
-import type { Actor, UserActor } from '@scorpion/contracts';
-import { makeRole, makeRoleAssignment } from '@scorpion/testing';
-import { defineModule } from '@scorpion/kernel';
+import { Conflict, Forbidden, Invalid, NotFound, Unauthorized } from '@divportal/contracts';
+import type { Actor, UserActor } from '@divportal/contracts';
+import { makeRole, makeRoleAssignment } from '@divportal/testing';
+import { defineModule } from '@divportal/kernel';
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { notesModule, useAuthz, type Started } from '../test/harness.ts';

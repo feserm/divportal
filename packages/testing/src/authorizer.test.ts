@@ -1,4 +1,4 @@
-import { ANONYMOUS, Forbidden, Unauthorized, type Actor } from '@scorpion/contracts';
+import { ANONYMOUS, Forbidden, Unauthorized, type Actor } from '@divportal/contracts';
 import { describe, expect, it } from 'vitest';
 import { testAuthorizer, testAuthorizerEntry } from './authorizer.ts';
 

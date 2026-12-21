@@ -1,4 +1,4 @@
-// The `scorpion` command line. Run it as `pnpm scorpion <command>`, or as
+// The `divportal` command line. Run it as `pnpm divportal <command>`, or as
 // `node apps/server/src/cli.ts <command>` in the image.
 import { parseArgs } from 'node:util';
 import {
@@ -7,7 +7,7 @@ import {
   loadConfig,
   type Config,
   type Logger,
-} from '@scorpion/kernel';
+} from '@divportal/kernel';
 import { terminalIo } from './cli-io.ts';
 import { moduleIds, profileName, sources } from './generated/profile.ts';
 import { SERVER_COMMANDS, usageLines } from './commands.ts';
@@ -32,7 +32,7 @@ function moduleCommandLines(): string {
   return lines.map(({ usage, description }) => `  ${usage}\n      ${description}\n`).join('');
 }
 
-const USAGE = () => `Usage: scorpion <command>
+const USAGE = () => `Usage: divportal <command>
 
 Commands:
 ${SERVER_COMMANDS.map(usageLines).join('\n')}
@@ -68,7 +68,7 @@ async function profileGenerate(args: string[]): Promise<number> {
   if (values.check) {
     if (result.changed.length > 0) {
       console.error(
-        `Out of date: ${result.changed.join(', ')}. Run: pnpm scorpion profile:generate ${name}`,
+        `Out of date: ${result.changed.join(', ')}. Run: pnpm divportal profile:generate ${name}`,
       );
       return 1;
     }

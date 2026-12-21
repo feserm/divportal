@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { Locator, Page } from '@playwright/test';
-import { makeAuditEvent, makeDelivery } from '@scorpion/testing';
+import { makeAuditEvent, makeDelivery } from '@divportal/testing';
 import { violations } from './support/a11y.ts';
 import {
   activeUser,

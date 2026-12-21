@@ -1,4 +1,4 @@
-// The commands of the `scorpion` CLI that the server itself has (a module adds its own through `commands` in its manifest).
+// The commands of the `divportal` CLI that the server itself has (a module adds its own through `commands` in its manifest).
 // One table feeds the usage text.
 
 export interface ServerCommand {

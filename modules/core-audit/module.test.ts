@@ -50,17 +50,17 @@ describe('the manifest', () => {
 
   it('depends on authz, settings and identity, with notifications and the shell as optional peers', () => {
     const own = (names: string[]) =>
-      names.filter((n) => n.startsWith('@scorpion/') && n.includes('core-'));
+      names.filter((n) => n.startsWith('@divportal/') && n.includes('core-'));
     expect(own(Object.keys(packageJson.dependencies)).sort()).toEqual([
-      '@scorpion/core-authz',
-      '@scorpion/core-identity',
-      '@scorpion/core-settings',
+      '@divportal/core-authz',
+      '@divportal/core-identity',
+      '@divportal/core-settings',
     ]);
     expect(Object.keys(packageJson.peerDependencies).sort()).toEqual([
-      '@scorpion/core-notifications',
-      '@scorpion/core-ui-shell',
+      '@divportal/core-notifications',
+      '@divportal/core-ui-shell',
     ]);
-    for (const peer of ['@scorpion/core-notifications', '@scorpion/core-ui-shell'] as const) {
+    for (const peer of ['@divportal/core-notifications', '@divportal/core-ui-shell'] as const) {
       expect(packageJson.peerDependenciesMeta[peer]).toEqual({ optional: true });
     }
   });

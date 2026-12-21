@@ -1,9 +1,9 @@
-// `scorpion seed-dev-mail`: points a local instance at the Mailpit of `docker-compose.dev.yml`.
+// `divportal seed-dev-mail`: points a local instance at the Mailpit of `docker-compose.dev.yml`.
 // For development only: it refuses to run when NODE_ENV is `production` (every image sets it), so
 // a production instance never gets a relay it did not configure. It writes the settings of this
 // module only when none are stored, so a developer's own choice is never overwritten.
-import { Invalid } from '@scorpion/contracts';
-import type { CommandDef, CommandIo, ModuleContext } from '@scorpion/kernel';
+import { Invalid } from '@divportal/contracts';
+import type { CommandDef, CommandIo, ModuleContext } from '@divportal/kernel';
 import { parseArgs } from 'node:util';
 import type { NotificationSettings } from '../settings-schema.ts';
 
@@ -32,11 +32,11 @@ export function createSeedDevMailCommand(): CommandDef<
           strict: true,
         }));
       } catch (error) {
-        io.err(`${(error as Error).message}\nUsage: scorpion ${USAGE}`);
+        io.err(`${(error as Error).message}\nUsage: divportal ${USAGE}`);
         return 2;
       }
       if (values.port !== undefined && !/^[1-9]\d{0,4}$/.test(values.port)) {
-        io.err(`The port must be a whole number from 1 to 65535.\nUsage: scorpion ${USAGE}`);
+        io.err(`The port must be a whole number from 1 to 65535.\nUsage: divportal ${USAGE}`);
         return 2;
       }
       try {

@@ -1,5 +1,5 @@
-import type { UiLoadContext } from '@scorpion/contracts';
-import { ApiError, unwrap } from '@scorpion/contracts/client';
+import type { UiLoadContext } from '@divportal/contracts';
+import { ApiError, unwrap } from '@divportal/contracts/client';
 
 export interface LegalData {
   title: string;

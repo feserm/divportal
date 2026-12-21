@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ApiError } from '@scorpion/contracts/client';
-import { readDashboardFile } from '@scorpion/contracts/dashboard-file';
+import { ApiError } from '@divportal/contracts/client';
+import { readDashboardFile } from '@divportal/contracts/dashboard-file';
 import {
   applyTiles,
   canAdd,
@@ -169,7 +169,7 @@ describe('export and import (M13c)', () => {
     const read = readDashboardFile(text);
     expect(read).toMatchObject({
       ok: true,
-      file: { format: 'scorpion.dashboard', version: 1, items },
+      file: { format: 'divportal.dashboard', version: 1, items },
     });
   });
 

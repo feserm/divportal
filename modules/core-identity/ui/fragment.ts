@@ -11,7 +11,7 @@ export function tokenFromFragment(hash: string): string | undefined {
 }
 
 /** The mailed token of the link-confirmation page, kept for the visit to the sign-in page and back. */
-export const LINK_TOKEN_KEY = 'scorpion.link-token';
+export const LINK_TOKEN_KEY = 'divportal.link-token';
 
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 

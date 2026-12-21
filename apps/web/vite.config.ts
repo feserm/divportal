@@ -6,7 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 import { parseApiTimeout } from './src/front/front.ts';
 import { scalarAsset } from './src/front/scalar-asset-plugin.ts';
-import { scorpionFront } from './src/front/vite-plugin.ts';
+import { divportalFront } from './src/front/vite-plugin.ts';
 
 // SvelteKit 3 no longer reads svelte.config.js; its options go to the plugin.
 //
@@ -19,7 +19,7 @@ const { version } = JSON.parse(
 ) as { version: string };
 
 export default defineConfig({
-  define: { __SCORPION_VERSION__: JSON.stringify(version) },
+  define: { __DIVPORTAL_VERSION__: JSON.stringify(version) },
   // The chart library is loaded by the browser when a chart mounts (`ui-kit`'s `chart-echarts.ts`, imported inside `onMount`), never
   // by the server: left out of the server bundle, it would only add its code and source maps (about 10 MB) to every image that has a chart.
   // (`ssr.external` does not reach it: the web app bundles the linked `ui-kit`, whose imports are bundled with it.)
@@ -29,7 +29,7 @@ export default defineConfig({
   // `pnpm dev`: the web app is the public origin on PORT, as in an image; the API sits behind it.
   server: { host: '127.0.0.1', port: Number(process.env.PORT ?? 3000), strictPort: true },
   plugins: [
-    scorpionFront({
+    divportalFront({
       basePath: process.env.BASE_PATH ?? '/',
       apiOrigin: process.env.API_ORIGIN ?? 'http://127.0.0.1:3001',
       apiTimeoutMs: parseApiTimeout(process.env.API_TIMEOUT_MS),

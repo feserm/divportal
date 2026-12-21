@@ -1,5 +1,5 @@
 {
-  "name": "@scorpion/testing",
+  "name": "@divportal/testing",
   "version": "0.0.0",
   "license": "ISC",
   "private": true,
@@ -11,7 +11,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@scorpion/contracts": "workspace:*",
+    "@divportal/contracts": "workspace:*",
     "@testcontainers/postgresql": "^12.2.2",
     "jose": "^6.2.18",
     "pg": "^8.23.1",

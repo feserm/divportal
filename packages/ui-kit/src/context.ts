@@ -2,8 +2,8 @@
 // no import from the web app: the translator, the typed client, `href()` (the only way to build a link,
 // ADR-0027), who is signed in, and the few things a page has to ask of the application around it.
 import { getContext, setContext, type Component } from 'svelte';
-import type { UiWidgetProps } from '@scorpion/contracts';
-import type { ApiClient, Branding, Navigation, Session } from '@scorpion/contracts/client';
+import type { UiWidgetProps } from '@divportal/contracts';
+import type { ApiClient, Branding, Navigation, Session } from '@divportal/contracts/client';
 import type { Translate } from './i18n.ts';
 import type { Intent } from './reauth.ts';
 import type { Toaster } from './toaster.ts';
@@ -78,7 +78,7 @@ export interface Shell {
   onNavigated: (listener: (page: ShownPage) => void) => () => void;
 }
 
-const KEY = Symbol('scorpion.shell');
+const KEY = Symbol('divportal.shell');
 
 export function setShell(shell: Shell): void {
   setContext(KEY, shell);

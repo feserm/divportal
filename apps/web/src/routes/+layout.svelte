@@ -9,8 +9,8 @@
     replaceState,
   } from '$app/navigation';
   import { onMount } from 'svelte';
-  import { createApiClient } from '@scorpion/contracts/client';
-  import { isLocalPath, url } from '@scorpion/contracts';
+  import { createApiClient } from '@divportal/contracts/client';
+  import { isLocalPath, url } from '@divportal/contracts';
   import {
     createReauthController,
     createToaster,
@@ -23,7 +23,7 @@
     uiKitMessages,
     type Intent,
     type Shell,
-  } from '@scorpion/ui-kit';
+  } from '@divportal/ui-kit';
   import AccountMenu from '#lib/components/AccountMenu.svelte';
   import Footer from '#lib/components/Footer.svelte';
   import Icon from '#lib/components/Icon.svelte';
@@ -180,7 +180,7 @@
 
   let menuOpen = $state(false);
   let collapsed = $state(false);
-  const RAIL_KEY = 'scorpion.sidebar';
+  const RAIL_KEY = 'divportal.sidebar';
   $effect(() => {
     try {
       collapsed = window.localStorage.getItem(RAIL_KEY) === 'rail';

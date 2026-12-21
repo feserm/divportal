@@ -1,4 +1,4 @@
-import { ANONYMOUS, type UserActor } from '@scorpion/contracts';
+import { ANONYMOUS, type UserActor } from '@divportal/contracts';
 import { describe, expect, it } from 'vitest';
 import { auditActorOf, outcomeOf } from './audit.ts';
 

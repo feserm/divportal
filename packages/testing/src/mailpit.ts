@@ -15,7 +15,7 @@ export interface MailpitMessage {
 }
 
 export interface StartedMailpit {
-  /** Where Scorpion's SMTP transport connects. */
+  /** Where DivPortal's SMTP transport connects. */
   readonly smtpHost: string;
   readonly smtpPort: number;
   /** Every message the relay holds, oldest first, with bodies. */

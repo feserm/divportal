@@ -1,4 +1,4 @@
-import { makePng } from '@scorpion/testing';
+import { makePng } from '@divportal/testing';
 import { makeSessionsStale } from './support/db.ts';
 import { createUser, expect, person, signInThroughPage, test } from './support/fixtures.ts';
 

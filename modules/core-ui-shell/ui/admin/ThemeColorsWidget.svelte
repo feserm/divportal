@@ -4,8 +4,8 @@
   // server runs), so a problem in the hidden theme is seen; after a refused save the tab of the theme the server named is opened (its
   // messages are in the form's summary at the top).
   import { untrack } from 'svelte';
-  import { getShell, Tabs, type WidgetProps } from '@scorpion/ui-kit';
-  import { contrastFailures, THEME_MODES, type ThemeMode } from '@scorpion/contracts/theme-colors';
+  import { getShell, Tabs, type WidgetProps } from '@divportal/ui-kit';
+  import { contrastFailures, THEME_MODES, type ThemeMode } from '@divportal/contracts/theme-colors';
   import ThemeColorsPanel from './ThemeColorsPanel.svelte';
 
   let { node, value, onchange, errors, errorsBelow, disabled }: WidgetProps = $props();

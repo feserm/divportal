@@ -8,7 +8,7 @@ const provider: OidcProvider = {
   id: 'corp',
   displayName: 'Corp',
   issuer: 'https://idp.example.org',
-  clientId: 'scorpion',
+  clientId: 'divportal',
   scopes: ['openid'],
 };
 const claims = (

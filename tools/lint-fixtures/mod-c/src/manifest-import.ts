@@ -1,1 +1,1 @@
-import '@scorpion/mod-b/module';
+import '@divportal/mod-b/module';

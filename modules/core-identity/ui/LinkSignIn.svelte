@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Alert, failureOf, getShell, ReauthCancelled } from '@scorpion/ui-kit';
-  import { unwrap } from '@scorpion/contracts/client';
+  import { Alert, failureOf, getShell, ReauthCancelled } from '@divportal/ui-kit';
+  import { unwrap } from '@divportal/contracts/client';
   import { dropToken, stashedToken, stashToken, tokenFromFragment } from './fragment.ts';
 
   const { t, href, api, branding, session, goto, replaceUrl, withReauth, takeIntent } = getShell();

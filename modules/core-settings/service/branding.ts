@@ -3,9 +3,9 @@
 // routes. Other modules read the effective values through the public `getBranding()` (ADR-0018):
 // `ctx.settings` is a module's own, and this is the one module everything may depend on.
 import { createHash } from 'node:crypto';
-import { resolveSettings } from '@scorpion/kernel';
-import { renderMarkdown } from '@scorpion/sanitize';
-import { themeOverrides, themeStylesheet } from '@scorpion/contracts/theme-colors';
+import { resolveSettings } from '@divportal/kernel';
+import { renderMarkdown } from '@divportal/sanitize';
+import { themeOverrides, themeStylesheet } from '@divportal/contracts/theme-colors';
 import {
   DEFAULT_MAIL_FROM,
   LEGAL_PAGES,

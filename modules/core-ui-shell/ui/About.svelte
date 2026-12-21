@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { getShell } from '@scorpion/ui-kit';
+  import { getShell } from '@divportal/ui-kit';
   import type { AboutData } from './about.ts';
 
   let { data }: { data: AboutData } = $props();

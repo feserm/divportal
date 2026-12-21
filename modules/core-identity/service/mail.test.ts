@@ -1,8 +1,8 @@
 // The mails core.identity queues, through the real core.notifications: which mail goes to whom, in
 // which language, that it is queued in the same transaction as the work (a rollback sends nothing),
 // and that registering with a taken address looks like registering with a new one.
-import { Conflict } from '@scorpion/contracts';
-import { makePreference, makeRoleAssignment, makeUser, type Mailbox } from '@scorpion/testing';
+import { Conflict } from '@divportal/contracts';
+import { makePreference, makeRoleAssignment, makeUser, type Mailbox } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { failOutbox } from '../test/mail.ts';
 import { makeMember, useIdentity } from '../test/harness.ts';
@@ -332,7 +332,7 @@ describe('approving and rejecting', () => {
         to: 'carol@example.org',
         userId: applicant.id,
         locale: 'de',
-        subject: 'Ihr Konto bei Scorpion wurde freigegeben',
+        subject: 'Ihr Konto bei DivPortal wurde freigegeben',
       },
     ]);
     expect((await mail.all())[0]!.text).toContain('/login');

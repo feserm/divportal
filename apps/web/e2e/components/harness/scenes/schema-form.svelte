@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { z } from '@scorpion/contracts';
-  import { ApiError } from '@scorpion/contracts/client';
-  import { failureOf, SchemaForm, type FormFailure } from '@scorpion/ui-kit';
+  import { z } from '@divportal/contracts';
+  import { ApiError } from '@divportal/contracts/client';
+  import { failureOf, SchemaForm, type FormFailure } from '@divportal/ui-kit';
   import LogoWidget from './LogoWidget.svelte';
 
   // A settings-like schema with every kind of field the form draws.

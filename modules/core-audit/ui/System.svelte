@@ -12,8 +12,8 @@
     getShell,
     Time,
     type Column,
-  } from '@scorpion/ui-kit';
-  import { unwrap } from '@scorpion/contracts/client';
+  } from '@divportal/ui-kit';
+  import { unwrap } from '@divportal/contracts/client';
   import { RETENTION_KEYS, type DeadDelivery, type JobRun, type SystemData } from './loaders.ts';
 
   let { data }: { data: SystemData } = $props();

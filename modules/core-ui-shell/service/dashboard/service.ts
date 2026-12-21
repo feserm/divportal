@@ -2,11 +2,11 @@
 // a user id, the owner is the actor, and the document lives in the user-preference store of core.settings,
 // which this module reaches through the public service (`getUserPreference`, `setUserPreference`) and never
 // through the table. The plain permission is checked here again after the route's own check.
-import { Invalid, Unauthorized, type Actor, type UserActor } from '@scorpion/contracts';
-import type { AuthzService } from '@scorpion/core-authz/public';
-import type { SettingsService } from '@scorpion/core-settings/public';
-import type { ModuleContext } from '@scorpion/kernel';
-import { DASHBOARD_FILE_FORMAT } from '@scorpion/contracts/dashboard-file';
+import { Invalid, Unauthorized, type Actor, type UserActor } from '@divportal/contracts';
+import type { AuthzService } from '@divportal/core-authz/public';
+import type { SettingsService } from '@divportal/core-settings/public';
+import type { ModuleContext } from '@divportal/kernel';
+import { DASHBOARD_FILE_FORMAT } from '@divportal/contracts/dashboard-file';
 import {
   COLUMNS,
   CURRENT_VERSION,
