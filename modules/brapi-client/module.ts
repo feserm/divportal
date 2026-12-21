@@ -140,7 +140,7 @@ export function createBrapiClientModule(options: BrapiClientModuleOptions = {}) 
       const transport = createTransport({
         policy,
         resolve,
-        userAgent: `DivPortal/${ctx.instance.version}`,
+        userAgent: `divportal-brapi-client/${ctx.instance.version}`,
         token: async () => {
           if (token && now() - token.at < TOKEN_CACHE_MS) return token.value;
           token = { value: await settingsService.getSecret(TOKEN_SECRET), at: now() };

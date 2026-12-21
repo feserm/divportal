@@ -60,7 +60,7 @@ MIRA 0.6.0 facts used below come from its tag `v0.6.0` (`src/routes/[repo]/brapi
 - **Headers:**
   - `Authorization: Bearer <token>` on every request, `serverinfo` included;
   - `Accept: application/json`;
-  - `User-Agent: DivPortal/<version>`, which names no instance and no person.
+  - `User-Agent: divportal-brapi-client/<version>` (lower case, like the webhook), which names no instance and no person.
 - **Errors.** Every failure is a `BrapiError` with:
   - `kind`: `http`, `timeout`, `network`, `redirect`, `too-large`, `invalid-response`, `not-declared`, `not-offered`, `write-refused`, `busy`, `not-configured`, `address-refused` (section 9) or `query-not-supported` (section 4);
   - the call (`GET studies`);

@@ -70,7 +70,8 @@ export const settingsSchema = z.strictObject({
   }),
   concurrency: z.number().int().min(1).max(32).default(4).meta({
     title: 'Requests at once (per process)',
-    description: 'How many requests one DivPortal process has open at the same time.',
+    description:
+      'How many requests one server process has open at the same time (the web process and the worker each).',
     group: 'Limits',
   }),
   rate: z
@@ -78,7 +79,7 @@ export const settingsSchema = z.strictObject({
       perMinute: z.number().int().min(1).max(6000).default(50).meta({
         title: 'Requests per minute',
         description:
-          'Shared by every DivPortal process, because all of them use the same token. Keep it under the limit of the BrAPI server.',
+          'Shared by every server process (web and worker), because all of them use the same token. Keep it under the limit of the BrAPI server.',
       }),
       burst: z.number().int().min(1).max(100).default(5).meta({
         title: 'Burst',

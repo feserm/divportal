@@ -70,7 +70,7 @@ const requests = createRequests({
     policy: parsePrivateHosts(process.env.BRAPI_PRIVATE_HOSTS),
     resolve: systemResolve,
     token: () => Promise.resolve(token),
-    userAgent: 'DivPortal-fixture-recorder',
+    userAgent: 'divportal-fixture-recorder',
   }),
   // In memory: one process, 30 requests per minute; a 429 pauses it.
   budget: {
