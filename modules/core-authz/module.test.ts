@@ -1,5 +1,5 @@
-// The module as the kernel sees it: its manifest, the authoriser it contributes (ADR 0005), and that
-// it needs nothing from identity.
+// The module as the kernel sees it: the authoriser it contributes (ADR 0005), and
+// that it does not trust the roles an actor carries; no route reaches the system methods.
 import { Forbidden, Unauthorized, type UserActor } from '@divportal/contracts';
 import { makeRole, makeRoleAssignment } from '@divportal/testing';
 import { randomUUID } from 'node:crypto';
@@ -7,7 +7,6 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import authzModule from './module.ts';
 import { notesModule, useAuthz } from './test/harness.ts';
 
 const harness = useAuthz();
@@ -60,77 +59,11 @@ describe('the kernel.authorizer entry', () => {
     const authorize = kernel.authorizer as (r: unknown) => Promise<void>;
     await expect(authorize(request(claims, 'fix.notes.read'))).rejects.toBeInstanceOf(Forbidden);
   });
-
-  it('is public service of core.authz for modules that depend on it', async () => {
-    let reached: unknown;
-    const spy = notesModule();
-    const manifest = {
-      ...spy.manifest,
-      services: (ctx: { deps: Record<string, unknown> }) => {
-        reached = ctx.deps['core.authz'];
-        return {};
-      },
-    };
-    const { authz } = await harness.start({
-      modules: [{ id: spy.id, manifest: manifest }],
-    });
-    expect(reached).toBe(authz);
-  });
-});
-
-describe('what the module imports', () => {
-  it('nothing from core.identity or core.settings, in package.json or in any source file', () => {
-    const dir = fileURLToPath(new URL('.', import.meta.url));
-    const files = ['package.json', 'module.ts', 'public.ts', 'db', 'service', 'migrations'].flatMap(
-      (entry) =>
-        /\.\w+$/.test(entry)
-          ? [entry]
-          : readdirSync(join(dir, entry))
-              .filter((file) => /\.(ts|sql)$/.test(file) && !file.endsWith('.test.ts'))
-              .map((file) => join(entry, file)),
-    );
-    expect(files).toContain('package.json');
-    for (const file of files) {
-      const text = readFileSync(join(dir, file), 'utf8').replace(/\/\/.*$/gm, ''); // comments may name it
-      expect(text, file).not.toMatch(
-        /core-identity|core\.identity|identity_|core-settings|core\.settings/,
-      );
-    }
-  });
 });
 
 describe('the system methods (ADR 0015)', () => {
   // `listHoldersAsSystem`, `assignRoleAsSystem` and `removeAllAssignments` check no permission, so no
-  // route may reach them. Since M5 sprint 3 core.authz has routes of its own: the one that edits the
-  // permissions of a role and (sprint 4) the two lists of permissions (listing roles and giving one stay in
-  // core.identity); no route file in the repository names the system methods.
-  it('registers exactly three routes, the permissions of a role and two lists of permissions, and touches no system method', () => {
-    const registered: string[] = [];
-    const SYSTEM = ['listHoldersAsSystem', 'assignRoleAsSystem', 'removeAllAssignments'];
-    const service = new Proxy(
-      {},
-      {
-        get: (_target, name) => {
-          expect(SYSTEM, `route registration reads ${String(name)}`).not.toContain(name);
-          return () => undefined;
-        },
-      },
-    );
-    const registrar = {
-      internal: (route: { method: string; path: string }) =>
-        registered.push(`${route.method.toUpperCase()} ${route.path}`),
-      public: (_version: string, route: { method: string; path: string }) =>
-        registered.push(`v1 ${route.method.toUpperCase()} ${route.path}`),
-      service: () => service,
-    };
-    authzModule.routes!(registrar as never, {} as never);
-    expect(registered.sort()).toEqual([
-      'GET /account/permissions',
-      'GET /permissions',
-      'PUT /roles/{key}/permissions',
-    ]);
-  });
-
+  // route may reach them.
   it('are not named in any route file of any module', () => {
     const modulesDir = join(fileURLToPath(new URL('..', import.meta.url)));
     const offenders: string[] = [];

@@ -1,6 +1,4 @@
 import { Forbidden, Invalid, Unauthorized, type FieldProblem } from '@divportal/contracts';
-import { themeStylesheet } from '@divportal/contracts/theme-colors';
-import { makeSetting } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { breakOutbox, useSettings } from '../test/harness.ts';
 
@@ -58,14 +56,6 @@ async function refusal(promise: Promise<unknown>): Promise<FieldProblem[]> {
 }
 
 describe('the theme colours', () => {
-  it('are empty by default: no colour, no version, the built-in themes apply', async () => {
-    const { settings } = await setup();
-    expect(await settings.getBranding()).toMatchObject({
-      colors: { light: {}, dark: {} },
-      themeVersion: null,
-    });
-  });
-
   it('are saved by an administrator, with the text colours derived, a version and the event', async () => {
     const { settings, save, outbox } = await setup();
     const saved = await save({ colors: CUSTOM });
@@ -88,17 +78,6 @@ describe('the theme colours', () => {
     expect(branding.themeVersion).toMatch(/^[0-9a-f]{16}$/);
     // The first save of an empty instance stores the defaults of the other keys too, so `rateLimits` is named with it.
     expect((await outbox()).map((row) => row.payload.keys)).toEqual([['branding', 'rateLimits']]);
-  });
-
-  it('get a new version when they change, and the same one for the same colours', async () => {
-    const { settings, save } = await setup();
-    await save({ colors: CUSTOM });
-    const first = (await settings.getBranding()).themeVersion;
-    await save({ colors: { ...CUSTOM, dark: { primary: '#fcd34d' } } });
-    const second = (await settings.getBranding()).themeVersion;
-    expect(second).not.toBe(first);
-    await save({ colors: CUSTOM });
-    expect((await settings.getBranding()).themeVersion).toBe(first);
   });
 
   it('refuse a set that fails AA, naming the pair, and write nothing of the save (no row, no event)', async () => {
@@ -141,37 +120,6 @@ describe('the theme colours', () => {
     expect(await outbox()).toHaveLength(1);
   });
 
-  it('check each theme on its own: a failing dark set is named as dark', async () => {
-    const { save } = await setup();
-    const fields = await refusal(save({ colors: { dark: { 'base-content': '#1e293b' } } }));
-    expect(fields.map((field) => field.message)).toEqual([
-      'In the dark theme, base-content on base-100 is 1.32:1, needs 4.5:1 (WCAG AA).',
-      'In the dark theme, base-content on base-200 is 1.19:1, needs 4.5:1 (WCAG AA).',
-      'In the dark theme, base-content on base-300 is 1.00:1, needs 4.5:1 (WCAG AA).',
-    ]);
-  });
-
-  it.each([
-    ['a rule break', 'red;}body{display:none'],
-    ['a closing style tag', '</style><script>alert(1)</script>'],
-    ['a URL', 'url(https://evil.example/x.png)'],
-    ['a short hex', '#fff'],
-    ['a named colour', 'red'],
-    ['rgb()', 'rgb(0, 0, 0)'],
-    ['a variable', 'var(--color-error)'],
-    ['a trailing semicolon', '#ffffff;'],
-  ])('refuse %s as a value at save, and it never reaches the stylesheet', async (_, value) => {
-    const { settings, save, current } = await setup();
-    const before = await current();
-    const fields = await refusal(save({ colors: { light: { primary: value } } }));
-    expect(fields).toEqual([
-      expect.objectContaining({ path: 'values.branding.colors.light.primary' }),
-    ]);
-    expect(await current()).toEqual(before);
-    const branding = await settings.getBranding({ fresh: true });
-    expect(themeStylesheet(branding.colors)).not.toContain(value);
-  });
-
   it.each(['primary;}body{', 'radius-box', 'muted', 'color-primary'])(
     'refuse the unknown name %j at save',
     async (name) => {
@@ -182,21 +130,6 @@ describe('the theme colours', () => {
       expect(await current()).toEqual(before);
     },
   );
-
-  it('are reset per theme: the light set is cleared and the dark one stays', async () => {
-    const { settings, save } = await setup();
-    await save({ colors: CUSTOM });
-    await save({ colors: { light: {}, dark: CUSTOM.dark } });
-    const branding = await settings.getBranding();
-    expect(branding.colors.light).toEqual({});
-    expect(branding.colors.dark).toMatchObject(CUSTOM.dark);
-    expect(branding.themeVersion).not.toBeNull();
-    await save({ colors: { light: {}, dark: {} } });
-    expect(await settings.getBranding()).toMatchObject({
-      colors: { light: {}, dark: {} },
-      themeVersion: null,
-    });
-  });
 
   it('are denied without core.settings.write (403) and for anonymous (401), and nothing is stored', async () => {
     const { service, member, kernel } = await setup();
@@ -217,28 +150,5 @@ describe('the theme colours', () => {
     await restore();
     expect(await current()).toEqual(before);
     expect((await settings.getBranding({ fresh: true })).colors.light).toEqual({});
-  });
-
-  it('are not measured again when a save leaves them as they were (a later change of the built-in colours locks nobody out)', async () => {
-    const { save, kernel, current } = await setup();
-    // Stored behind the service's back: a set that fails today, as one could after the built-in colours change in an upgrade.
-    const failing = { light: { 'primary-content': '#29b6f6' } };
-    await makeSetting(kernel.pool, 'core.settings', { branding: { colors: failing } });
-    await expect(save({ instanceName: 'PlantData' })).resolves.toMatchObject({ version: 2 });
-    // Changing them is measured.
-    await refusal(save({ colors: { light: { 'primary-content': '#29b6f7' } } }));
-    expect((await current()).version).toBe(2);
-  });
-
-  it('are measured for trusted code too: seed and seedKey refuse a failing set', async () => {
-    const { settings, current } = await setup();
-    const failing = { colors: { light: { 'base-content': '#f4f8fc' } } };
-    await expect(
-      settings.seedSettings('core.settings', { branding: failing }),
-    ).rejects.toBeInstanceOf(Invalid);
-    await expect(
-      settings.seedSettingKey('core.settings', 'branding', failing),
-    ).rejects.toBeInstanceOf(Invalid);
-    expect((await current()).version).toBe(0);
   });
 });

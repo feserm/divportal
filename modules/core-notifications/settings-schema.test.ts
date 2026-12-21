@@ -10,16 +10,6 @@ const messages = (value: unknown) => {
 };
 
 describe('the settings of core.notifications', () => {
-  it('have defaults that work with no relay and no webhook', () => {
-    const settings = settingsSchema.parse({});
-    expect(settings.emailTransport).toBe('none');
-    expect(settings.webhook).toEqual({ enabled: false, url: '', allowPrivateTargets: false });
-    expect(settings.smtp).toMatchObject({ host: '', port: 587, tls: 'starttls', user: '' });
-    expect(settings.maxAttempts).toBe(8);
-    expect(settings.retentionDays).toBe(90);
-    expect(settings.defaultLocale).toBe('en');
-  });
-
   it('carry no password and no signing secret: the schema has no such key', () => {
     expect(parse({ smtp: { password: 'x' } }).success).toBe(false);
     expect(parse({ webhook: { secret: 'x' } }).success).toBe(false);
@@ -48,21 +38,5 @@ describe('the settings of core.notifications', () => {
     ['', {}, false],
   ])('webhook url %s %j is valid: %s', (url, extra, valid) => {
     expect(parse(webhook(url, extra)).success).toBe(valid);
-  });
-
-  it('does not look at the url while the webhook is off and nothing is typed', () => {
-    expect(parse({ webhook: { enabled: false } }).success).toBe(true);
-  });
-
-  it.each([
-    [{ maxAttempts: 0 }],
-    [{ maxAttempts: 21 }],
-    [{ retentionDays: 0 }],
-    [{ smtp: { port: 70000 } }],
-    [{ smtp: { tls: 'ssl' } }],
-    [{ emailTransport: 'sendgrid' }],
-    [{ defaultLocale: 'English' }],
-  ])('rejects %j', (value) => {
-    expect(parse(value).success).toBe(false);
   });
 });

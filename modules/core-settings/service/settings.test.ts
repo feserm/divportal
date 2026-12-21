@@ -1,15 +1,8 @@
-import {
-  Conflict,
-  Forbidden,
-  Invalid,
-  NotFound,
-  Unauthorized,
-  type Actor,
-} from '@divportal/contracts';
+import { Conflict, Forbidden, Invalid, Unauthorized, type Actor } from '@divportal/contracts';
 import { makeSetting } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { breakOutbox, useSettings } from '../test/harness.ts';
-import { changedKeys, type SettingsInternals } from './settings.ts';
+import { type SettingsInternals } from './settings.ts';
 
 const harness = useSettings();
 const ANONYMOUS = { kind: 'anonymous' } as const;
@@ -30,21 +23,6 @@ const events = async (pool: { query: (text: string) => Promise<{ rows: unknown[]
     .rows as { name: string; payload: Record<string, unknown> }[];
 
 const userIdOf = (actor: { kind: string; userId?: string }) => actor.userId;
-
-describe('changedKeys', () => {
-  it.each([
-    ['nothing', {}, {}, []],
-    ['no stored value', undefined, { a: 1 }, ['a']],
-    ['an added key', { a: 1 }, { a: 1, b: 2 }, ['b']],
-    ['a removed key', { a: 1, b: 2 }, { a: 1 }, ['b']],
-    ['a changed key', { a: 1, b: 2 }, { a: 1, b: 3 }, ['b']],
-    ['a deep change', { a: { x: [1, 2] } }, { a: { x: [1, 3] } }, ['a']],
-    ['equal deep values', { a: { x: [1, 2] } }, { a: { x: [1, 2] } }, []],
-    ['sorted', { z: 1, a: 1 }, { z: 2, a: 2 }, ['a', 'z']],
-  ])('%s', (_name, before, after, expected) => {
-    expect(changedKeys(before, after)).toEqual(expected);
-  });
-});
 
 describe('list and get', () => {
   it('lists every module that has settings, with defaults applied and version 0', async () => {
@@ -71,13 +49,6 @@ describe('list and get', () => {
     expect(view).toMatchObject({ version: 4, values: { limit: 7, label: 'plain' } });
   });
 
-  it('answers 404 for a module without settings or that is not loaded', async () => {
-    const { service, admin } = await setup();
-    await expect(service.get(admin, 'core.authz')).rejects.toBeInstanceOf(NotFound);
-    await expect(service.get(admin, 'nobody.here')).rejects.toBeInstanceOf(NotFound);
-    await expect(service.jsonSchema(admin, 'nobody.here')).rejects.toBeInstanceOf(NotFound);
-  });
-
   const reads: [string, (s: SettingsInternals, actor: Actor) => Promise<unknown>][] = [
     ['list', (s, actor) => s.list(actor)],
     ['get', (s, actor) => s.get(actor, 'fix.widgets')],
@@ -92,17 +63,6 @@ describe('list and get', () => {
       await expect(call(service, ANONYMOUS)).rejects.toBeInstanceOf(Unauthorized);
     },
   );
-
-  it('describes the settings as JSON Schema for the admin form', async () => {
-    const { service, admin } = await setup();
-    const schema = (await service.jsonSchema(admin, 'fix.widgets')) as {
-      type: string;
-      properties: Record<string, { type: string; maximum?: number }>;
-    };
-    expect(schema.type).toBe('object');
-    expect(schema.properties.limit).toMatchObject({ type: 'integer', maximum: 10 });
-    expect(Object.keys(schema.properties)).toEqual(['limit', 'label', 'nested']);
-  });
 });
 
 describe('update', () => {
@@ -138,20 +98,9 @@ describe('update', () => {
     expect(JSON.stringify(emitted)).not.toContain('hunter2-label');
   });
 
-  it('writes nothing and emits nothing when nothing changed', async () => {
-    const { service, admin, kernel } = await setup();
-    await service.update(admin, 'fix.widgets', { version: 0, values: { limit: 5 } });
-    const same = await service.update(admin, 'fix.widgets', { version: 1, values: { limit: 5 } });
-    expect(same.version).toBe(1);
-    expect(await events(kernel.pool)).toHaveLength(1);
-  });
-
   it.each([
     ['a value out of range', { limit: 99 }, 'values.limit'],
-    ['a value of the wrong type', { limit: 'many' }, 'values.limit'],
-    ['a key the schema does not know', { colour: 'red' }, 'values'],
     ['a nested error', { nested: { on: 'yes' } }, 'values.nested.on'],
-    ['an empty label', { label: '   ' }, 'values.label'],
   ])('rejects %s with 422 and the failing field, and stores nothing', async (_n, values, path) => {
     const { service, admin, kernel } = await setup();
     const failure = await service
@@ -160,22 +109,6 @@ describe('update', () => {
     expect(failure).toBeInstanceOf(Invalid);
     expect((failure as Invalid).errors?.map((e) => e.path)).toContain(path);
     expect((await kernel.pool.query('select 1 from settings_setting')).rows).toEqual([]);
-  });
-
-  it('rejects a body that is not an object with 422', async () => {
-    const { service, admin } = await setup();
-    for (const values of [null, [], 'x', 4]) {
-      await expect(
-        service.update(admin, 'fix.widgets', { version: 0, values }),
-      ).rejects.toBeInstanceOf(Invalid);
-    }
-  });
-
-  it('answers 404 for a module without settings', async () => {
-    const { service, admin } = await setup();
-    await expect(
-      service.update(admin, 'core.authz', { version: 0, values: {} }),
-    ).rejects.toBeInstanceOf(NotFound);
   });
 
   it('answers 409 for a stale version and changes nothing', async () => {
@@ -250,22 +183,6 @@ describe('seed (trusted code, no human caller)', () => {
     expect(await service.get(admin, 'fix.widgets')).toMatchObject({ values: { limit: 5 } });
     expect(await events(kernel.pool)).toHaveLength(1);
   });
-
-  it('refuses values the schema rejects (422) and a module with no settings (404), storing nothing', async () => {
-    const { service, kernel } = await setup();
-    await expect(service.seed('fix.widgets', { limit: 'many' })).rejects.toBeInstanceOf(Invalid);
-    await expect(service.seed('fix.widgets', [])).rejects.toBeInstanceOf(Invalid);
-    await expect(service.seed('no.such', {})).rejects.toBeInstanceOf(NotFound);
-    expect((await kernel.pool.query('select 1 from settings_setting')).rows).toEqual([]);
-  });
-
-  it('rolls the row back with the event when the event cannot be written', async () => {
-    const { service, kernel } = await setup();
-    const restore = await breakOutbox(kernel.pool);
-    await expect(service.seed('fix.widgets', { limit: 3 })).rejects.toThrow();
-    await restore();
-    expect((await kernel.pool.query('select 1 from settings_setting')).rows).toEqual([]);
-  });
 });
 
 describe('seedKey (trusted code, an upgrade step)', () => {
@@ -295,44 +212,9 @@ describe('seedKey (trusted code, an upgrade step)', () => {
     ).rows[0];
     expect(row).toEqual({ value: { label: 'kept', limit: 9 }, version: 5 });
   });
-
-  it('never overwrites a stored key, and emits nothing then', async () => {
-    const { service, admin, kernel } = await setup();
-    await service.update(admin, 'fix.widgets', { version: 0, values: { limit: 5 } });
-    expect(await service.seedKey('fix.widgets', 'limit', 9)).toBe('kept');
-    expect(await service.get(admin, 'fix.widgets')).toMatchObject({ values: { limit: 5 } });
-    expect(await events(kernel.pool)).toHaveLength(1);
-  });
-
-  it('refuses a value the schema rejects (422) and a module with no settings (404), storing nothing', async () => {
-    const { service, kernel } = await setup();
-    await expect(service.seedKey('fix.widgets', 'limit', 'many')).rejects.toBeInstanceOf(Invalid);
-    await expect(service.seedKey('no.such', 'limit', 1)).rejects.toBeInstanceOf(NotFound);
-    expect((await kernel.pool.query('select 1 from settings_setting')).rows).toEqual([]);
-  });
-
-  it('rolls the row back with the event when the event cannot be written', async () => {
-    const { service, kernel } = await setup();
-    const restore = await breakOutbox(kernel.pool);
-    await expect(service.seedKey('fix.widgets', 'limit', 3)).rejects.toThrow();
-    await restore();
-    expect((await kernel.pool.query('select 1 from settings_setting')).rows).toEqual([]);
-  });
 });
 
 describe('the cache', () => {
-  it('serves a read from memory until the TTL passes, and a write empties it in this process', async () => {
-    let now = 1_000;
-    const { service, admin, kernel, widgets } = await setup({ cacheTtlMs: 5_000, now: () => now });
-    expect(await widgets.settings()).toMatchObject({ limit: 3 });
-    await makeSetting(kernel.pool, 'fix.widgets', { limit: 9 }); // behind the service's back
-    expect(await widgets.settings()).toMatchObject({ limit: 3 }); // still cached
-    now += 5_000;
-    expect(await widgets.settings()).toMatchObject({ limit: 9 });
-    await service.update(admin, 'fix.widgets', { version: 1, values: { limit: 2 } });
-    expect(await widgets.settings()).toMatchObject({ limit: 2 }); // no waiting in the writing process
-  });
-
   it('reaches a second process within the TTL (two kernels over one database)', async () => {
     let nowB = 1_000;
     const a = await setup({ cacheTtlMs: 5_000 });

@@ -17,7 +17,7 @@ import { processUpload } from './images.ts';
 import { PERMISSION_UPLOAD } from './permissions.ts';
 
 /** `<module id>:<purpose>:<id>`; printable ASCII, no spaces, bounded. */
-export const REFERENCE = /^[a-z][a-z0-9.-]*:[a-z0-9][a-z0-9._-]*:[A-Za-z0-9._-]{1,128}$/;
+const REFERENCE = /^[a-z][a-z0-9.-]*:[a-z0-9][a-z0-9._-]*:[A-Za-z0-9._-]{1,128}$/;
 export const SHA256_HEX = /^[0-9a-f]{64}$/;
 /** Files removed per cleanup transaction. */
 export const CLEANUP_BATCH = 200;

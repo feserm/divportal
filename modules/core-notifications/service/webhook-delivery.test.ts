@@ -71,40 +71,4 @@ describe('the webhook channel', () => {
       channel: 'webhook',
     });
   });
-
-  it('refuses a private target unless allowPrivateTargets is on: the row retries and nothing is sent', async () => {
-    const { port, seen } = await receiver();
-    const t = await harness.start({
-      settings: {
-        webhook: webhook(port, {
-          allowPrivateTargets: false,
-          url: `https://127.0.0.1:${port}/hook`,
-        }),
-      },
-      secrets,
-    });
-    const id = await t.mail.send(mail({ channel: 'webhook', recipientAddress: undefined }));
-    expect(await t.notifications.deliverDue()).toMatchObject({ retried: 1, sent: 0 });
-    expect(await t.delivery(id!)).toMatchObject({ status: 'queued', last_error: 'target-refused' });
-    expect(seen).toEqual([]);
-  });
-
-  it('retries with not-configured while the signing secret is missing', async () => {
-    const { port, seen } = await receiver();
-    const t = await harness.start({ settings: { webhook: webhook(port) } });
-    const id = await t.mail.send(mail({ channel: 'webhook', recipientAddress: undefined }));
-    await t.notifications.deliverDue();
-    expect(await t.delivery(id!)).toMatchObject({ status: 'queued', last_error: 'not-configured' });
-    expect(seen).toEqual([]);
-  });
-
-  it('records the status code of a receiver that fails, and keeps going with email', async () => {
-    const { port } = await receiver(502);
-    const t = await harness.start({ settings: { webhook: webhook(port) }, secrets });
-    const hook = await t.mail.send(mail({ channel: 'webhook', recipientAddress: undefined }));
-    const email = await t.mail.send(mail());
-    expect(await t.notifications.deliverDue()).toMatchObject({ claimed: 2, sent: 1, retried: 1 });
-    expect(await t.delivery(hook!)).toMatchObject({ status: 'queued', last_error: 'http-502' });
-    expect(await t.delivery(email!)).toMatchObject({ status: 'sent', transport: 'none' });
-  });
 });

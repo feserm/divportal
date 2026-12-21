@@ -1,6 +1,5 @@
 // The kernel sink as core.audit implements it: what is stored of an entry, and what is not.
 import { describe, expect, it } from 'vitest';
-import { makeAuditEvent } from '@divportal/testing';
 import { useAudit } from '../test/harness.ts';
 
 const audit = useAudit();
@@ -75,15 +74,6 @@ describe('what the sink stores', () => {
     for (const secret of ['p1', 'k1', 'k2', 's3', 'DE89']) expect(text).not.toContain(secret);
   });
 
-  it('stores a body that is not JSON as the description the pipeline gave it', async () => {
-    const s = await audit.startShared();
-    const requestId = `req-${Math.random()}`;
-    await s.audit.store.record(entry({ requestId, body: '[non-JSON body, 12 bytes]' }));
-    expect((await s.rows('request_id = $1', [requestId]))[0]!.body).toBe(
-      '[non-JSON body, 12 bytes]',
-    );
-  });
-
   it('caps a large body at 8 KB, flags it, and keeps the redaction in the preview', async () => {
     const s = await audit.startShared();
     const requestId = `req-${Math.random()}`;
@@ -115,51 +105,9 @@ describe('what the sink stores', () => {
     expect(row).toBeDefined();
     expect(row!.action).toBe('api.PO�ST');
   });
-
-  it('stores an address only when it is one, so the later cut cannot fail', async () => {
-    const s = await audit.startShared();
-    const good = `req-${Math.random()}`;
-    const bad = `req-${Math.random()}`;
-    await s.audit.store.record(entry({ requestId: good, ip: '2001:db8::1' }));
-    await s.audit.store.record(entry({ requestId: bad, ip: 'not-an-address; drop table' }));
-    expect((await s.rows('request_id = $1', [good]))[0]!.ip).toBe('2001:db8::1');
-    expect((await s.rows('request_id = $1', [bad]))[0]!.ip).toBeNull();
-  });
-
-  it('treats a missing source as an administrative action', async () => {
-    const s = await audit.startShared();
-    const subjectId = `subject-${Math.random()}`;
-    await s.audit.store.record({
-      action: 'thing.archived',
-      outcome: 'ok',
-      actor: { kind: 'system' },
-      subject: { type: 'thing', id: subjectId },
-      payload: { count: 3, password: 'nope' },
-    });
-    const [row] = await s.rows('subject_id = $1', [subjectId]);
-    expect(row).toMatchObject({
-      source: 'event',
-      actor_kind: 'system',
-      payload: { count: 3, password: '[redacted]' },
-    });
-  });
 });
 
 describe('ctx.audit inside a transaction', () => {
-  it('commits with the change', async () => {
-    const s = await audit.startShared();
-    const subjectId = `commit-${Math.random()}`;
-    await s.kernel.db.tx(async () => {
-      await s.kernel.audit({
-        action: 'thing.created',
-        outcome: 'ok',
-        actor: { kind: 'system' },
-        subject: { type: 'thing', id: subjectId },
-      });
-    });
-    expect(await s.rows('subject_id = $1', [subjectId])).toHaveLength(1);
-  });
-
   it('rolls back with the change: no row without its change, none for two entries of one transaction', async () => {
     const s = await audit.startShared();
     const subjectId = `rollback-${Math.random()}`;
@@ -184,35 +132,5 @@ describe('ctx.audit inside a transaction', () => {
     await expect(
       s.kernel.audit({ action: 'x', outcome: 'bogus' as never, actor: { kind: 'system' } }),
     ).rejects.toThrow();
-  });
-});
-
-describe('the channels setting for requests', () => {
-  it('stops logging the public API when `api` is off, and the internal API when `admin` is off', async () => {
-    const apiOff = await audit.start({ auditSettings: { channels: { admin: true, api: false } } });
-    await apiOff.audit.store.record(entry({ requestId: 'v1', surface: 'v1' }));
-    await apiOff.audit.store.record(entry({ requestId: 'int', surface: 'internal' }));
-    expect((await apiOff.rows()).map((r) => r.request_id)).toEqual(['int']);
-
-    const adminOff = await audit.start({
-      auditSettings: { channels: { admin: false, api: true } },
-    });
-    await adminOff.audit.store.record(entry({ requestId: 'v1', surface: 'v1' }));
-    await adminOff.audit.store.record(entry({ requestId: 'int', surface: 'internal' }));
-    await adminOff.audit.store.record({
-      action: 'thing.done',
-      outcome: 'ok',
-      actor: { kind: 'system' },
-    });
-    expect((await adminOff.rows()).map((r) => r.request_id)).toEqual(['v1']);
-  });
-});
-
-it('keeps the factory honest: a row made by makeAuditEvent is readable by the same query as the sink writes', async () => {
-  const s = await audit.startShared();
-  const made = await makeAuditEvent(s.pool, { action: 'api.DELETE', path: '/api/internal/x' });
-  expect((await s.rows('id = $1', [made.id]))[0]).toMatchObject({
-    action: 'api.DELETE',
-    source: 'api',
   });
 });

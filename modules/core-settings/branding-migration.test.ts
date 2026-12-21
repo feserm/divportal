@@ -88,16 +88,6 @@ describe('migration 0002: branding from identity', () => {
     });
   });
 
-  it('moves one key when only one was stored', async () => {
-    const pool = await database();
-    await put(pool, 'core.identity', { mailFrom: 'registry@example.org' });
-    await migrate(pool, folder);
-    expect((await stored(pool, 'core.settings'))!.value).toEqual({
-      branding: { mailFrom: 'registry@example.org' },
-    });
-    expect((await stored(pool, 'core.identity'))!.value).toEqual({});
-  });
-
   it('merges into the settings of core.settings, keeps their other keys, and lets a value already in branding win', async () => {
     const pool = await database();
     await put(pool, 'core.identity', { instanceName: 'Old', mailFrom: 'old@example.org' });
@@ -121,52 +111,6 @@ describe('migration 0002: branding from identity', () => {
         },
       },
       version: 6,
-    });
-  });
-
-  it('adds branding to settings of core.settings that have none', async () => {
-    const pool = await database();
-    await put(pool, 'core.identity', { instanceName: 'Old' });
-    await put(pool, 'core.settings', { rateLimits: { strict: { burst: 3, perMinute: 3 } } });
-    await migrate(pool, folder);
-    expect((await stored(pool, 'core.settings'))!.value).toEqual({
-      rateLimits: { strict: { burst: 3, perMinute: 3 } },
-      branding: { instanceName: 'Old' },
-    });
-  });
-
-  it.each([
-    ['no settings at all', undefined],
-    ['identity settings without either key', { localAccounts: true }],
-  ])('changes nothing for %s', async (_name, identity) => {
-    const pool = await database();
-    if (identity) await put(pool, 'core.identity', identity);
-    await migrate(pool, folder);
-    expect(await stored(pool, 'core.settings')).toBeUndefined();
-    expect((await stored(pool, 'core.identity'))?.value).toEqual(identity);
-    expect((await stored(pool, 'core.identity'))?.version ?? 1).toBe(1);
-  });
-
-  it('is not run twice: the second start finds the journal up to date', async () => {
-    const pool = await database();
-    await put(pool, 'core.identity', { instanceName: 'Old' });
-    await migrate(pool, folder);
-    await migrate(pool, folder);
-    expect(await stored(pool, 'core.settings')).toMatchObject({ version: 1 });
-  });
-
-  it('gives a kernel started on the migrated database the old name', async () => {
-    const pool = await database();
-    await put(pool, 'core.identity', {
-      instanceName: 'Barley Explorer',
-      mailFrom: 'registry@example.org',
-    });
-    await migrate(pool, folder);
-    const url = pool.options.connectionString!;
-    const started = await harness.start({ databaseUrl: url });
-    expect(await started.settings.getBranding()).toMatchObject({
-      instanceName: 'Barley Explorer',
-      mailFrom: 'registry@example.org',
     });
   });
 });

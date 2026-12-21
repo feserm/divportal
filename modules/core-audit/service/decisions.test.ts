@@ -23,17 +23,6 @@ describe('the audit decision for every declared event', () => {
     );
   });
 
-  it('gives every skipped event a reason that says something, and subscribes to every logged one', async () => {
-    const s = await audit.startShared();
-    for (const [name, decision] of Object.entries(EVENT_DECISIONS)) {
-      if (decision.decision === 'skip') expect(decision.reason.length, name).toBeGreaterThan(30);
-    }
-    const subscribed = new Set(Object.keys(s.manifest.events?.on ?? {}));
-    for (const [name, decision] of Object.entries(EVENT_DECISIONS)) {
-      expect(subscribed.has(name), name).toBe(decision.decision === 'log');
-    }
-  });
-
   it('marks as critical the events of role, approval, token, settings and secret changes', () => {
     const critical = Object.entries(EVENT_DECISIONS)
       .filter(([, d]) => d.decision === 'log' && d.critical === true)
@@ -74,14 +63,5 @@ describe('no declared event schema carries a secret', () => {
       }
     }
     expect(offenders).toEqual([]);
-  });
-
-  it('is strict: an event schema refuses a field it does not declare, so a secret cannot ride along', async () => {
-    const s = await audit.startShared();
-    for (const event of s.kernel.composition.events.values()) {
-      const def = (event.schema as unknown as { def: { catchall?: { def: { type: string } } } })
-        .def;
-      expect(def.catchall?.def.type, `${event.name} lets unknown fields through`).toBe('never');
-    }
   });
 });

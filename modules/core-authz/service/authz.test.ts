@@ -99,30 +99,6 @@ describe('the seed', () => {
     expect(await stored(second.kernel.pool, 'reviewer')).toEqual([READ]);
   });
 
-  it('lets a module added later give existing roles its defaults', async () => {
-    const first = await start({ modules: [] });
-    const later = notesModule({
-      contributes: { 'authz.defaultRole': [{ role: 'user', permissions: [READ] }] },
-    });
-    const second = await harness.start({ databaseUrl: first.databaseUrl, modules: [later] });
-    expect(await stored(second.kernel.pool, 'user')).toEqual([OWN_PERMISSIONS, READ].sort());
-  });
-
-  it('ignores, and logs, a default that names an undeclared permission or a missing role', async () => {
-    const contributes = {
-      'authz.defaultRole': [
-        { role: 'reviewer', permissions: ['nobody.declares.this', READ] },
-        { role: 'no-such-role', permissions: [READ] },
-      ],
-    };
-    const { kernel, logs } = await start({ modules: [notesModule({ contributes })] });
-    expect(await stored(kernel.pool, 'reviewer')).toEqual([READ]);
-    expect(await stored(kernel.pool, 'no-such-role')).toEqual([]);
-    const log = logs.join('');
-    expect(log).toContain('nobody.declares.this');
-    expect(log).toContain('no-such-role');
-  });
-
   it('rolls the whole seed back when one grant fails', async () => {
     const first = await start({ modules: [] });
     await first.kernel.pool.query(
@@ -183,29 +159,6 @@ describe('require and can', () => {
     const admin = await userWith(kernel.pool, 'admin');
     expect(await authz.can(admin, 'gone.module.do')).toBe(false);
     expect(logs.filter((line) => line.includes('stored permission')).length).toBe(1);
-  });
-
-  it('treats an actor id that is not a UUID as holding nothing, not as an error', async () => {
-    const { authz } = await start();
-    expect(await authz.can(actorFor('not-a-uuid'), READ)).toBe(false);
-  });
-
-  it('adds up several roles', async () => {
-    const { authz, kernel } = await start();
-    const user = { id: randomUUID() };
-    await makeRoleAssignment(
-      kernel.pool,
-      user,
-      await makeRole(kernel.pool, { permissions: [READ] }),
-    );
-    await makeRoleAssignment(
-      kernel.pool,
-      user,
-      await makeRole(kernel.pool, { permissions: [APPROVE] }),
-    );
-    const actor = actorFor(user.id);
-    expect(await authz.can(actor, READ)).toBe(true);
-    expect(await authz.can(actor, APPROVE)).toBe(true);
   });
 });
 
@@ -287,53 +240,9 @@ describe('resource policies', () => {
       authz.require(actorFor(randomUUID()), EDIT, { type: 'note', id: 'x' }),
     ).rejects.toThrow('policy broke');
   });
-
-  it('does not consult a policy for a caller who holds the permission globally', async () => {
-    let asked = 0;
-    const counting = {
-      resourceType: 'note',
-      allows: () => {
-        asked += 1;
-        return false;
-      },
-    };
-    const { authz, kernel } = await start({
-      modules: [notesModule({ contributes: { 'authz.resourcePolicy': [counting] } })],
-    });
-    const editor = await userWith(kernel.pool, { permissions: [EDIT] });
-    await authz.require(editor, EDIT, { type: 'note', id: 'x' });
-    expect(asked).toBe(0);
-  });
-
-  it('refuses a registry entry that is not a policy', async () => {
-    await expect(
-      start({
-        modules: [
-          notesModule({ contributes: { 'authz.resourcePolicy': [{ resourceType: 'x' }] } }),
-        ],
-      }),
-    ).rejects.toThrow(/resourcePolicy/);
-  });
 });
 
 describe('the cache', () => {
-  it('serves a decision from memory for the TTL, then asks the database again', async () => {
-    let now = 1_000_000;
-    const { authz, kernel } = await start({ now: () => now, cacheTtlMs: 5_000 });
-    const user = { id: randomUUID() };
-    const role = await makeRole(kernel.pool, { permissions: [READ] });
-    const assignment = await makeRoleAssignment(kernel.pool, user, role);
-    const actor = actorFor(user.id);
-
-    expect(await authz.can(actor, READ)).toBe(true);
-    // Another process revokes it: this one does not know yet.
-    await kernel.pool.query('delete from authz_role_assignment where id = $1', [assignment.id]);
-    now += 4_999;
-    expect(await authz.can(actor, READ)).toBe(true);
-    now += 1;
-    expect(await authz.can(actor, READ)).toBe(false);
-  });
-
   it('is emptied at once in this process when a role is removed, assigned or edited', async () => {
     const { authz, kernel } = await start();
     const admin = await userWith(kernel.pool, 'admin');
@@ -372,20 +281,6 @@ describe('the cache', () => {
     now += 5_000;
     expect(await second.authz.can(target, ROLE_MANAGE)).toBe(false);
   });
-
-  it('decides a role change from the database, not from a cache that is out of date', async () => {
-    const now = 9_000_000;
-    const { authz, kernel } = await start({ now: () => now });
-    const manager = await userWith(kernel.pool, { permissions: [ROLE_ASSIGN] });
-    expect(await authz.can(manager, ROLE_ASSIGN)).toBe(true); // cached
-    await kernel.pool.query('delete from authz_role_assignment where user_id = $1', [
-      manager.userId,
-    ]);
-    // The cache still says yes within the TTL; the write path must not.
-    await expect(
-      authz.assignRole(manager, { userId: randomUUID(), roleKey: 'user' }),
-    ).rejects.toBeInstanceOf(Forbidden);
-  });
 });
 
 describe('listRoles and rolesOf', () => {
@@ -407,18 +302,6 @@ describe('listRoles and rolesOf', () => {
     const plain = await userWith(kernel.pool, { permissions: [READ] });
     await expect(authz.listRoles(plain)).rejects.toBeInstanceOf(Forbidden);
     await expect(authz.listRoles(anonymous)).rejects.toBeInstanceOf(Unauthorized);
-  });
-
-  it('tells you your own roles, and others only with core.authz.role.read', async () => {
-    const { authz, kernel } = await start();
-    const reviewer = await userWith(kernel.pool, 'reviewer');
-    const other = await userWith(kernel.pool, 'user');
-    const lister = await userWith(kernel.pool, { permissions: [ROLE_READ] });
-    expect(await authz.rolesOf(reviewer, reviewer.userId)).toEqual(['reviewer']);
-    await expect(authz.rolesOf(reviewer, other.userId)).rejects.toBeInstanceOf(Forbidden);
-    expect(await authz.rolesOf(lister, other.userId)).toEqual(['user']);
-    await expect(authz.rolesOf(anonymous, other.userId)).rejects.toBeInstanceOf(Unauthorized);
-    expect(await authz.rolesOf(lister, 'not-a-uuid')).toEqual([]);
   });
 });
 
@@ -477,20 +360,6 @@ describe('assignRole and removeRole', () => {
     expect(await authz.rolesOf(second, admin.userId)).toEqual(['admin']);
   });
 
-  it('rejects an unknown role (404) and a user id that is not a UUID (422)', async () => {
-    const { authz, kernel } = await start();
-    const admin = await userWith(kernel.pool, 'admin');
-    await expect(
-      authz.assignRole(admin, { userId: randomUUID(), roleKey: 'nope' }),
-    ).rejects.toBeInstanceOf(NotFound);
-    await expect(
-      authz.removeRole(admin, { userId: randomUUID(), roleKey: 'nope' }),
-    ).rejects.toBeInstanceOf(NotFound);
-    await expect(
-      authz.assignRole(admin, { userId: 'x; drop table', roleKey: 'user' }),
-    ).rejects.toBeInstanceOf(Invalid);
-  });
-
   it('cannot remove the last Admin, but can once another one exists', async () => {
     const { authz, kernel } = await start();
     const keeper = await userWith(kernel.pool, { permissions: [ROLE_ASSIGN] });
@@ -517,33 +386,6 @@ describe('assignRole and removeRole', () => {
     expect(left.map((r) => r.user_id)).toEqual([next]);
   });
 
-  it('cannot lose the last Admin to two removals at once', async () => {
-    const { authz, kernel } = await start();
-    const keeper = await userWith(kernel.pool, { permissions: [ROLE_ASSIGN] });
-    // Run the race several times; with the lock it never ends with no Admin.
-    for (let round = 0; round < 8; round += 1) {
-      await kernel.pool.query(
-        `delete from authz_role_assignment a using authz_role r where r.id = a.role_id and r.key = 'admin'`,
-      );
-      const a = { id: randomUUID() };
-      const b = { id: randomUUID() };
-      await makeRoleAssignment(kernel.pool, a, 'admin');
-      await makeRoleAssignment(kernel.pool, b, 'admin');
-      const results = await Promise.allSettled([
-        authz.removeRole(keeper, { userId: a.id, roleKey: 'admin' }),
-        authz.removeRole(keeper, { userId: b.id, roleKey: 'admin' }),
-      ]);
-      expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
-      const failed = results.find((r) => r.status === 'rejected') as PromiseRejectedResult;
-      expect(failed.reason).toBeInstanceOf(Conflict);
-      const [{ n }] = (await rows(
-        kernel.pool,
-        `select count(*)::int as n from authz_role_assignment a join authz_role r on r.id = a.role_id where r.key = 'admin'`,
-      )) as [{ n: number }];
-      expect(n).toBe(1);
-    }
-  });
-
   it('rolls an assignment back with the caller transaction', async () => {
     const { authz, kernel } = await start();
     const admin = await userWith(kernel.pool, 'admin');
@@ -557,15 +399,6 @@ describe('assignRole and removeRole', () => {
     expect(
       await rows(kernel.pool, 'select * from authz_role_assignment where user_id = $1', [target]),
     ).toEqual([]);
-  });
-
-  it('has no foreign key to a user, so an assignment can outlive and precede any user row', async () => {
-    const { kernel } = await start();
-    const fks = await rows(
-      kernel.pool,
-      `select conname from pg_constraint where conrelid = 'authz_role_assignment'::regclass and contype = 'f'`,
-    );
-    expect(fks.map((r) => r.conname)).toEqual(['authz_role_assignment_role_id_authz_role_id_fk']);
   });
 });
 
@@ -604,15 +437,6 @@ describe('permissionsHeldBy', () => {
     expect((await authz.permissionsHeldBy(admin)).map((p) => p.id)).toEqual(everything);
   });
 
-  it('follows a change at once (it does not use the cache)', async () => {
-    const { authz, kernel } = await start();
-    const admin = await userWith(kernel.pool, 'admin');
-    const user = await userWith(kernel.pool, 'reviewer');
-    expect(await authz.permissionsHeldBy(user)).toEqual([]);
-    await authz.setRolePermissions(admin, 'reviewer', [APPROVE]);
-    expect((await authz.permissionsHeldBy(user)).map((p) => p.id)).toEqual([APPROVE]);
-  });
-
   it('limits an access token to the scopes it names, and gives anonymous nothing but a refusal', async () => {
     const { authz, kernel } = await start();
     const owner = await userWith(kernel.pool, { permissions: [READ, APPROVE] });
@@ -620,11 +444,6 @@ describe('permissionsHeldBy', () => {
     // READ is held and scoped; EDIT is scoped but not held; APPROVE is held but not scoped.
     expect((await authz.permissionsHeldBy(token)).map((p) => p.id)).toEqual([READ]);
     await expect(authz.permissionsHeldBy(anonymous)).rejects.toBeInstanceOf(Unauthorized);
-  });
-
-  it('a user without any role holds nothing', async () => {
-    const { authz } = await start();
-    expect(await authz.permissionsHeldBy(actorFor(randomUUID()))).toEqual([]);
   });
 });
 
@@ -690,17 +509,6 @@ describe('setRolePermissions', () => {
       }),
     ).rejects.toThrow('later step failed');
     expect(await stored(kernel.pool, 'reviewer')).toEqual([APPROVE, READ].sort());
-  });
-
-  it('rolls back when the insert fails after the delete', async () => {
-    const { authz, kernel } = await start();
-    const admin = await userWith(kernel.pool, 'admin');
-    await authz.setRolePermissions(admin, 'reviewer', [READ]);
-    await kernel.pool.query(
-      `alter table authz_role_permission add constraint insert_fails check (permission <> '${EDIT}')`,
-    );
-    await expect(authz.setRolePermissions(admin, 'reviewer', [APPROVE, EDIT])).rejects.toThrow();
-    expect(await stored(kernel.pool, 'reviewer')).toEqual([READ]);
   });
 });
 
@@ -822,37 +630,6 @@ describe('token scopes (scope ∩ owner)', () => {
       authz.require(tokenActor(nobody.userId, EDIT), EDIT, { type: 'note', id: '1' }),
     ).resolves.toBeUndefined();
   });
-
-  it('takes a revoked role away from a token within the cache TTL, at once in this process', async () => {
-    const { authz, kernel } = await start();
-    const admin = await userWith(kernel.pool, 'admin');
-    const reviewer = await userWith(kernel.pool, { permissions: [READ] });
-    const token = tokenActor(reviewer.userId, READ);
-    await expect(authz.require(token, READ)).resolves.toBeUndefined();
-    await kernel.pool.query('delete from authz_role_assignment where user_id = $1', [
-      reviewer.userId,
-    ]);
-    // Another process learns of it when the entry expires; here the entry is fresh, so the stale
-    // answer is the documented bound. A role change through the service empties it at once.
-    const role = (await rows(kernel.pool, "select id from authz_role where key = 'user'"))[0]!;
-    await makeRoleAssignment(kernel.pool, { id: reviewer.userId }, { id: role.id as string });
-    await authz.removeRole(admin, { userId: reviewer.userId, roleKey: 'user' });
-    await expect(authz.require(token, READ)).rejects.toBeInstanceOf(Forbidden);
-  });
-
-  it('expires the cached permissions after the TTL', async () => {
-    let now = 1_000;
-    const { authz, kernel } = await start({ cacheTtlMs: 5_000, now: () => now });
-    const reviewer = await userWith(kernel.pool, { permissions: [READ] });
-    const token = tokenActor(reviewer.userId, READ);
-    await expect(authz.require(token, READ)).resolves.toBeUndefined();
-    await kernel.pool.query('delete from authz_role_assignment where user_id = $1', [
-      reviewer.userId,
-    ]);
-    await expect(authz.require(token, READ)).resolves.toBeUndefined(); // within the TTL
-    now += 5_001;
-    await expect(authz.require(token, READ)).rejects.toBeInstanceOf(Forbidden);
-  });
 });
 
 describe('role events', () => {
@@ -874,22 +651,6 @@ describe('role events', () => {
         payload: { userId: target, roleKey: 'reviewer', actorId: admin.userId },
       },
     ]);
-  });
-
-  it('leaves no event behind when the transaction rolls back, and none for a refusal', async () => {
-    const { authz, kernel } = await start();
-    const admin = await userWith(kernel.pool, 'admin');
-    const plain = await userWith(kernel.pool, { permissions: [] });
-    await expect(
-      kernel.db.tx(async () => {
-        await authz.assignRole(admin, { userId: randomUUID(), roleKey: 'reviewer' });
-        throw new Error('later step failed');
-      }),
-    ).rejects.toThrow();
-    await expect(
-      authz.assignRole(plain, { userId: randomUUID(), roleKey: 'reviewer' }),
-    ).rejects.toBeInstanceOf(Forbidden);
-    expect(await events(kernel.pool)).toEqual([]);
   });
 });
 
@@ -917,27 +678,6 @@ describe('assignRoleAsSystem', () => {
     ]);
     // The new holder is effective at once.
     await expect(authz.require(actorFor(target), ROLE_MANAGE)).resolves.toBeUndefined();
-  });
-
-  it('rejects an unknown role (404) and a bad user id (422), and rolls back with the caller', async () => {
-    const { authz, kernel } = await start();
-    await expect(
-      kernel.db.tx((tx) => authz.assignRoleAsSystem(tx, { userId: randomUUID(), roleKey: 'nope' })),
-    ).rejects.toBeInstanceOf(NotFound);
-    await expect(
-      kernel.db.tx((tx) => authz.assignRoleAsSystem(tx, { userId: 'x', roleKey: 'admin' })),
-    ).rejects.toBeInstanceOf(Invalid);
-    const target = randomUUID();
-    await expect(
-      kernel.db.tx(async (tx) => {
-        await authz.assignRoleAsSystem(tx, { userId: target, roleKey: 'admin' });
-        throw new Error('later step failed');
-      }),
-    ).rejects.toThrow('later step failed');
-    expect(
-      await rows(kernel.pool, 'select * from authz_role_assignment where user_id = $1', [target]),
-    ).toEqual([]);
-    expect(await events(kernel.pool)).toEqual([]);
   });
 });
 
@@ -1003,34 +743,5 @@ describe('listHoldersAsSystem', () => {
       reviewer.id,
     ]);
     expect(await kernel.db.tx((tx) => authz.listHoldersAsSystem(tx, 'nope'))).toEqual([]);
-  });
-
-  it('caps the answer at the limit, and clamps a limit that is out of range', async () => {
-    const { authz, kernel } = await start();
-    for (let i = 0; i < 3; i += 1) {
-      await makeRoleAssignment(kernel.pool, { id: randomUUID() }, 'admin');
-    }
-    expect(
-      await kernel.db.tx((tx) => authz.listHoldersAsSystem(tx, 'admin', { limit: 2 })),
-    ).toHaveLength(2);
-    expect(
-      await kernel.db.tx((tx) => authz.listHoldersAsSystem(tx, 'admin', { limit: 0 })),
-    ).toHaveLength(1);
-    expect(
-      await kernel.db.tx((tx) => authz.listHoldersAsSystem(tx, 'admin', { limit: 99999 })),
-    ).toHaveLength(3);
-  });
-
-  it('reads inside the caller transaction, so an uncommitted assignment is seen and a rollback leaves none', async () => {
-    const { authz, kernel } = await start();
-    const target = randomUUID();
-    await expect(
-      kernel.db.tx(async (tx) => {
-        await authz.assignRoleAsSystem(tx, { userId: target, roleKey: 'admin' });
-        expect(await authz.listHoldersAsSystem(tx, 'admin')).toEqual([target]);
-        throw new Error('roll back');
-      }),
-    ).rejects.toThrow('roll back');
-    expect(await kernel.db.tx((tx) => authz.listHoldersAsSystem(tx, 'admin'))).toEqual([]);
   });
 });

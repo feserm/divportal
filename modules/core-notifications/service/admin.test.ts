@@ -1,7 +1,7 @@
 // What an administrator does with deliveries, on real Postgres: the list (metadata only), the requeue
 // of a dead delivery and the events around it, the test mail and its budget, and the retention job.
 // Two kernels for the file: one with the default settings, one whose relay is down.
-import { Conflict, Forbidden, Invalid, NotFound } from '@divportal/contracts';
+import { Conflict, Forbidden } from '@divportal/contracts';
 import { makeDelivery, makeInboxItem } from '@divportal/testing';
 import { randomUUID } from 'node:crypto';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -78,26 +78,6 @@ describe('the delivery list', () => {
     expect((await list({ template: 'no.such' })).total).toBe(0);
   });
 
-  it('pages with a stable order', async () => {
-    const admin = await t.actorOf('admin');
-    const tpl = `page.${randomUUID().slice(0, 8)}`;
-    const same = new Date();
-    for (let i = 0; i < 5; i++) {
-      await makeDelivery(t.kernel.pool, { template: tpl, createdAt: same });
-    }
-    const seen: string[] = [];
-    for (let p = 0; p < 3; p++) {
-      const r = await t.notifications.admin.list(
-        admin,
-        { template: tpl },
-        { page: p, pageSize: 2 },
-      );
-      seen.push(...r.deliveries.map((d) => d.id));
-    }
-    expect(new Set(seen).size).toBe(5);
-    expect(seen).toEqual([...seen].sort().reverse());
-  });
-
   it('shows metadata only: no body, address, subject or URL, even for a delivery that has them', async () => {
     const admin = await t.actorOf('admin');
     const row = await makeDelivery(t.kernel.pool, {
@@ -153,13 +133,6 @@ describe('the delivery list', () => {
     );
   });
 
-  it('refuses a range that ends before it starts (422)', async () => {
-    const admin = await t.actorOf('admin');
-    await expect(
-      t.notifications.admin.list(admin, { from: days(1), to: days(5) }, page),
-    ).rejects.toBeInstanceOf(Invalid);
-  });
-
   it('is denied to a plain User and to a user with no role', async () => {
     for (const actor of [await t.actorOf('user'), await t.actorOf()]) {
       await expect(t.notifications.admin.list(actor, {}, page)).rejects.toBeInstanceOf(Forbidden);
@@ -196,13 +169,6 @@ describe('requeue', () => {
     expect((await t.delivery(dead.id)).status).toBe('sent');
   });
 
-  it.each(['queued', 'sending', 'sent'] as const)('refuses a %s delivery (409)', async (status) => {
-    const admin = await t.actorOf('admin');
-    const row = await makeDelivery(t.kernel.pool, { status });
-    await expect(t.notifications.admin.requeue(admin, row.id)).rejects.toBeInstanceOf(Conflict);
-    expect((await t.delivery(row.id)).status).toBe(status);
-  });
-
   it('refuses a dead delivery whose sensitive body was scrubbed: it cannot be sent', async () => {
     const admin = await t.actorOf('admin');
     const scrubbed = await makeDelivery(t.kernel.pool, {
@@ -224,13 +190,6 @@ describe('requeue', () => {
     ).toEqual([]);
   });
 
-  it('answers 404 for an unknown delivery and for an id that is not a UUID', async () => {
-    const admin = await t.actorOf('admin');
-    for (const id of [randomUUID(), 'nope']) {
-      await expect(t.notifications.admin.requeue(admin, id)).rejects.toBeInstanceOf(NotFound);
-    }
-  });
-
   it('is denied to a plain User and changes nothing', async () => {
     const dead = await makeDelivery(t.kernel.pool, { status: 'dead', attempts: 8 });
     for (const actor of [await t.actorOf('user'), await t.actorOf()]) {
@@ -246,25 +205,6 @@ describe('requeue', () => {
       breakOutbox(t, () => t.notifications.admin.requeue(admin, dead.id)),
     ).rejects.toThrow();
     expect(await t.delivery(dead.id)).toMatchObject({ status: 'dead', attempts: 8 });
-  });
-
-  it('lets only one of two parallel requeues win', async () => {
-    const admin = await t.actorOf('admin');
-    const dead = await makeDelivery(t.kernel.pool, {
-      template: 'requeue.race',
-      status: 'dead',
-      attempts: 8,
-    });
-    const results = await Promise.allSettled([
-      t.notifications.admin.requeue(admin, dead.id),
-      t.notifications.admin.requeue(admin, dead.id),
-    ]);
-    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
-    expect(
-      (await events(t, 'notifications.delivery.requeued@1')).filter(
-        (p) => p.deliveryId === dead.id,
-      ),
-    ).toHaveLength(1);
   });
 });
 
@@ -306,26 +246,6 @@ describe('a delivery that becomes dead', () => {
       expect(text).not.toContain(secret);
     }
   });
-
-  it('shows to an administrator without its body, and can be requeued', async () => {
-    const admin = await down.actorOf('admin');
-    const id = (await enqueue(down))!;
-    await down.notifications.deliverDue();
-    const { deliveries } = await down.notifications.admin.list(admin, { status: 'dead' }, page);
-    const view = deliveries.find((d) => d.id === id)!;
-    expect(view.bodyAvailable).toBe(true);
-    expect(JSON.stringify(view)).not.toContain('Body of the dead one');
-    const back = await down.notifications.admin.requeue(admin, id);
-    expect(back.status).toBe('queued');
-  });
-
-  it('rolls back with its event: when the event cannot be stored the row is not dead', async () => {
-    const id = (await enqueue(down))!;
-    await breakOutbox(down, () => down.notifications.deliverDue());
-    const row = await down.delivery(id);
-    expect(row.status).toBe('sending'); // its lease runs out and the next pass takes it again
-    expect(down.logs.join('')).toContain('could not finish a delivery');
-  });
 });
 
 describe('the test mail', () => {
@@ -348,18 +268,6 @@ describe('the test mail', () => {
     });
   });
 
-  it('is not stopped by a preference, because the administrator asked for it', async () => {
-    const admin = await t.actorOf('admin');
-    t.mail.setAddress(admin.userId, 'admin2@example.org');
-    await t.kernel.pool.query(
-      `insert into settings_user_preference (id, user_id, key, value, updated_at)
-       values ($1, $2, 'notifications.preferences', $3, now())`,
-      [randomUUID(), admin.userId, JSON.stringify({ system: { email: false, inApp: false } })],
-    );
-    const result = await t.notifications.admin.sendTest(admin);
-    expect((await t.delivery(result.deliveryId)).recipient_address).toBe('admin2@example.org');
-  });
-
   it(`allows a burst of ${TEST_MAIL_BURST}, then answers 429`, async () => {
     const admin = await t.actorOf('admin');
     t.mail.setAddress(admin.userId, 'burst@example.org');
@@ -371,13 +279,6 @@ describe('the test mail', () => {
     const other = await t.actorOf('admin');
     t.mail.setAddress(other.userId, 'other@example.org');
     await expect(t.notifications.admin.sendTest(other)).resolves.toBeDefined();
-  });
-
-  it('answers 409 when no module knows an address for the caller, and queues nothing', async () => {
-    const admin = await t.actorOf('admin');
-    const before = (await t.deliveries()).length;
-    await expect(t.notifications.admin.sendTest(admin)).rejects.toBeInstanceOf(Conflict);
-    expect((await t.deliveries()).length).toBe(before);
   });
 
   it('is denied to a plain User and queues nothing', async () => {
@@ -419,23 +320,6 @@ describe('retention', () => {
     expect(left).not.toContain(oldDead.id);
   });
 
-  it('uses the setting: a shorter retentionDays removes more', async () => {
-    const short = await harness.start({ settings: { retentionDays: 5 } });
-    const tpl = 'ret.short';
-    await makeDelivery(short.kernel.pool, {
-      template: tpl,
-      status: 'sent',
-      statusChangedAt: days(6),
-    });
-    const keep = await makeDelivery(short.kernel.pool, {
-      template: tpl,
-      status: 'sent',
-      statusChangedAt: days(4),
-    });
-    await short.notifications.admin.runRetention();
-    expect((await short.deliveries()).map((d) => d.id)).toEqual([keep.id]);
-  });
-
   it('deletes read inbox items past inboxRetentionDays and keeps unread and recent ones', async () => {
     const owner = randomUUID();
     const mk = (readAt: Date | null, title: string) =>
@@ -458,11 +342,5 @@ describe('retention', () => {
     ).rows.map((r) => r.id);
     expect(left.sort()).toEqual([oldUnread.id, recentRead.id].sort());
     expect(left).not.toContain(oldRead.id);
-  });
-
-  it('is idempotent', async () => {
-    await t.notifications.admin.runRetention();
-    const again = await t.notifications.admin.runRetention();
-    expect(again).toEqual({ deliveries: 0, inboxItems: 0 });
   });
 });

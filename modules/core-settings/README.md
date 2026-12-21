@@ -243,8 +243,7 @@ Three more methods are for code of another module (no route; ADR-0015). Two chec
 
 ## Vocabularies
 
-Lists of terms that administrators may change (in Scorpion: stages, thematic categories, …) are data, not pg enums (CLAUDE.md rule 8; a
-test fails on any pg enum in the repository). A module **declares** a vocabulary in the registry `vocabulary`; this
+Lists of terms that administrators may change (in Scorpion: stages, thematic categories, …) are data, not pg enums. A module **declares** a vocabulary in the registry `vocabulary`; this
 module stores the terms and lets an administrator change them ([ADR-0018](https://github.com/scorpion-monitoring/scorpion/blob/d6ad9e377120f57f70c095a88545b19df53e2320/docs/adr/0018-vocabularies-blob-store-and-branding.md)).
 
 ```ts
@@ -348,7 +347,7 @@ in `OIDC_<ID>_CLIENT_SECRET` must be stored once with `divportal set-secret`.
 ## Testing
 
 `test/harness.ts` starts the real `core.authz` and this module over Postgres with a fixture module that has settings and
-registers preferences and a vocabulary (with a usage check you control through `termsInUse`). Factories `makeSetting`, `makeSecret`, `makePreference`, `makeVocabulary` and `makeSecretsKey` are in
-`@divportal/testing` (they know the secret format; a test proves the factory and the module agree). The route tests
+registers preferences and a vocabulary (with a usage check you control through `termsInUse`). Factories `makeSetting`, `makeSecret`, `makePreference` and `makeSecretsKey` are in
+`@divportal/testing` (they know the secret format). The route tests
 (`apps/server/src/settings-routes.test.ts`), the denied cases (`defect-01.privilege-escalation.test.ts`) and the
 two-process case (`defect-13.local-accounts.test.ts`) go through the whole pipeline.

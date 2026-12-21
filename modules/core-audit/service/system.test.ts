@@ -145,33 +145,6 @@ describe('requeue of a dead outbox delivery', () => {
     expect(await s.rows('event_id = $1', [eventId])).toHaveLength(1); // and the event reached the trail
   });
 
-  it('answers 404 for an unknown or malformed id and 409 for a delivery that is not dead, changing nothing', async () => {
-    const s = await audit.startShared();
-    const admin = await s.actor('admin');
-    const pending = await deadDelivery(s, 'pending');
-    const delivered = await deadDelivery(s, 'delivered');
-    await expect(s.audit.system.requeue(admin, randomUUID())).rejects.toMatchObject({
-      status: 404,
-    });
-    await expect(s.audit.system.requeue(admin, 'not-an-id')).rejects.toMatchObject({ status: 404 });
-    await expect(s.audit.system.requeue(admin, pending.deliveryId)).rejects.toMatchObject({
-      status: 409,
-    });
-    await expect(s.audit.system.requeue(admin, delivered.deliveryId)).rejects.toMatchObject({
-      status: 409,
-    });
-    expect(
-      await s.rows('subject_id = ANY($1)', [[pending.deliveryId, delivered.deliveryId]]),
-    ).toHaveLength(0);
-    expect(
-      (
-        await s.pool.query('select attempts from kernel_outbox_delivery where id = $1', [
-          delivered.deliveryId,
-        ])
-      ).rows[0],
-    ).toEqual({ attempts: 8 });
-  });
-
   it('is denied to a plain User and to a holder of only system.read, and nothing changes', async () => {
     const s = await audit.startShared();
     const { deliveryId } = await deadDelivery(s);

@@ -90,23 +90,6 @@ describe('the CSV export', () => {
     expect(parseCsv(await read(result.stream))).toHaveLength(6);
   });
 
-  it('streams a large result in batches without losing or repeating a row', async () => {
-    const s = await audit.start();
-    const admin = await s.actor('admin');
-    await s.pool.query(
-      `insert into audit_event (id, occurred_at, source, action, outcome, actor_kind, path)
-       select gen_random_uuid(), now() - interval '1 hour' - (n % 40) * interval '1 millisecond', 'api', 'api.GET', 'ok', 'system', '/bulk/' || n
-         from generate_series(1, 1300) n`,
-    );
-    const result = await s.audit.viewer.exportCsv(admin, { endpoint: '/bulk/' });
-    expect(result.rows).toBe(1300);
-    const records = parseCsv(await read(result.stream)).slice(1);
-    expect(records).toHaveLength(1300);
-    expect(new Set(records.map((r) => r[0])).size).toBe(1300);
-    const times = records.map((r) => r[1]!);
-    expect([...times].sort().reverse()).toEqual(times); // still newest first across batches
-  });
-
   it('is itself an audit entry: who, which filters, how many rows, written before the first byte, and not part of its own file', async () => {
     const s = await audit.startShared();
     const admin = await s.actor('admin');

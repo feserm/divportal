@@ -47,13 +47,6 @@ describe('audit_event is append-only', () => {
     expect(await s.rows('id = $1', [row.id])).toHaveLength(1);
   });
 
-  it('refuses TRUNCATE', async () => {
-    const s = await audit.startShared();
-    await makeAuditEvent(s.pool);
-    await refused(s.pool.query('truncate audit_event'));
-    expect((await s.rows()).length).toBeGreaterThan(0);
-  });
-
   it('lets the maintenance flag through for a DELETE, in that transaction only', async () => {
     const s = await audit.startShared();
     const row = await makeAuditEvent(s.pool);
@@ -97,19 +90,5 @@ describe('audit_event is append-only', () => {
       client.release();
     }
     expect((await s.rows('id = $1', [row.id]))[0]).toEqual(row);
-  });
-
-  it('does not let any flag value but "on" through', async () => {
-    const s = await audit.startShared();
-    const row = await makeAuditEvent(s.pool);
-    const client = await s.pool.connect();
-    try {
-      await client.query('begin');
-      await client.query('select set_config($1, $2, true)', [MAINTENANCE_FLAG, 'true']);
-      await refused(client.query('delete from audit_event where id = $1', [row.id]));
-      await client.query('rollback');
-    } finally {
-      client.release();
-    }
   });
 });

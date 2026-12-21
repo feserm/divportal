@@ -77,7 +77,7 @@ export const uploadFileRoute = createRoute({
 const blobView = (stored: BlobInfo) => ({ ...stored, url: `/files/${stored.hash}` });
 
 /** `If-None-Match` as a client sends it: a list of (weak) entity tags, or `*`. */
-export function matchesEtag(header: string | undefined, etag: string): boolean {
+function matchesEtag(header: string | undefined, etag: string): boolean {
   if (!header) return false;
   return header
     .split(',')

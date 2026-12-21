@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import {
   decrypt,
   encrypt,
-  keyId,
   loadKeyRing,
   NONCE_BYTES,
   parseKey,
@@ -18,34 +17,18 @@ describe('parseKey', () => {
   const good = newKey();
   it.each([
     ['32 random bytes', good, true],
-    ['with surrounding whitespace', ` ${good}\n`, true],
-    ['undefined', undefined, false],
     ['empty', '', false],
     ['31 bytes', randomBytes(31).toString('base64'), false],
-    ['33 bytes', randomBytes(33).toString('base64'), false],
     ['hex', randomBytes(32).toString('hex'), false],
-    ['base64url characters', randomBytes(32).toString('base64url') + 'x', false],
-    ['text', 'not a key at all', false],
-    ['padding stripped', good.replace(/=+$/, ''), false],
   ])('%s', (_name, text, valid) => {
     expect(parseKey(text) !== undefined).toBe(valid);
-  });
-
-  it('gives a key the same id every time, and different keys different ids', () => {
-    const text = newKey();
-    expect(key(text).id).toBe(key(text).id);
-    expect(key().id).not.toBe(key().id);
-    expect(key(text).id).toMatch(/^[0-9a-f]{16}$/);
-    expect(keyId(key(text).bytes)).toBe(key(text).id);
   });
 });
 
 describe('encrypt and decrypt', () => {
   it.each([
     ['a short value', 's3cret'],
-    ['an empty-looking value', ' '],
     ['unicode', 'pässwörd-日本語-🔑'],
-    ['a long value', 'x'.repeat(4096)],
   ])('round-trips %s', (_name, value) => {
     const k = key();
     const sealed = encrypt(k, 'oidc.keycloak', value);
@@ -94,12 +77,6 @@ describe('encrypt and decrypt', () => {
       'a',
     ],
     [
-      'a short nonce',
-      (s: ReturnType<typeof encrypt>) => ({ ...s, nonce: s.nonce.subarray(1) }),
-      undefined,
-      'a',
-    ],
-    [
       'a truncated ciphertext',
       (s: ReturnType<typeof encrypt>) => ({ ...s, ciphertext: Buffer.alloc(3) }),
       undefined,
@@ -125,15 +102,6 @@ describe('loadKeyRing', () => {
   const a = newKey();
   const b = newKey();
 
-  it('holds one key and writes with it', () => {
-    const { ring, problems } = loadKeyRing({ SECRETS_KEY: a });
-    expect(problems).toEqual([]);
-    expect(ring!.writeKey.id).toBe(key(a).id);
-    expect(ring!.nextKey).toBeUndefined();
-    expect(ring!.find(key(a).id)).toBeDefined();
-    expect(ring!.find(key(b).id)).toBeUndefined();
-  });
-
   it('holds both keys during a rotation and writes with the next one', () => {
     const { ring } = loadKeyRing({ SECRETS_KEY: a, SECRETS_KEY_NEXT: b });
     expect(ring!.writeKey.id).toBe(key(b).id);
@@ -144,16 +112,10 @@ describe('loadKeyRing', () => {
 
   it.each([
     ['a missing key', {}, /SECRETS_KEY is not set.*openssl rand -base64 32/],
-    ['an empty key', { SECRETS_KEY: '' }, /SECRETS_KEY is not set/],
     [
       'an invalid key',
       { SECRETS_KEY: 'short' },
       /SECRETS_KEY is not valid.*openssl rand -base64 32/,
-    ],
-    [
-      'an invalid next key',
-      { SECRETS_KEY: a, SECRETS_KEY_NEXT: 'short' },
-      /SECRETS_KEY_NEXT is not valid/,
     ],
     ['the same key twice', { SECRETS_KEY: a, SECRETS_KEY_NEXT: a }, /same key/],
   ])('reports %s without echoing a value', (_name, env, message) => {

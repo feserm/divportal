@@ -171,7 +171,6 @@ Each returns its counts (`deletedEvents`, `deletedApi`, `ipTruncated`, `deleted`
 ## Tests
 
 `service/append-only.test.ts` (the trigger and the flag), `subscriber.test.ts` (events, actors, idempotence, channels), `sink.test.ts`
-(redaction, caps, `ctx.audit` in a transaction, channels), `viewer.test.ts`, `export.test.ts`, `retention.test.ts`, `system.test.ts`,
-`decisions.test.ts` (every declared event has a decision; no schema holds a secret), `redact.test.ts` and `csv.test.ts` (table-driven).
-In `apps/server`: `audit-routes.test.ts` (the pipeline: denied, 422, bodies, secrets, the viewer, the export, the system routes),
-`audit-journey.test.ts` (the journey of the plan with Mailpit) and the audit rows of `defect-01.privilege-escalation.test.ts`.
+(redaction, caps, `ctx.audit` in a transaction), `viewer.test.ts`, `export.test.ts`, `retention.test.ts`, `system.test.ts`,
+`decisions.test.ts` (every declared event has a decision; no schema holds a secret), `redact.test.ts` (table-driven).
+In `apps/server`: `audit-routes.test.ts` (the pipeline: denied, 422, bodies, secrets, the system routes) and the audit rows of `defect-01.privilege-escalation.test.ts`.

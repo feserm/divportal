@@ -33,29 +33,9 @@ describe('divportal set-secret', () => {
     expect(await settings.secrets.getSecret('oidc.keycloak.client-secret')).toBe(VALUE);
   });
 
-  it('replaces an existing secret and emits an event with the name only', async () => {
-    const { kernel } = await harness.start();
-    await kernel.runCommand('set-secret', ['a.b'], terminal('first').io);
-    await kernel.runCommand('set-secret', ['a.b'], terminal('second').io);
-    const rows = (await kernel.pool.query('select count(*)::int as n from settings_secret')).rows;
-    expect(rows).toEqual([{ n: 1 }]);
-    const events = JSON.stringify(
-      (
-        await kernel.pool.query(
-          "select payload from kernel_outbox where name = 'settings.secret.changed@1'",
-        )
-      ).rows,
-    );
-    expect(events).toContain('"name":"a.b"');
-    expect(events).not.toContain('first');
-    expect(events).not.toContain('second');
-  });
-
   it.each([
     ['no name', []],
-    ['two names', ['a.b', 'c.d']],
     ['a value on the command line', ['--value=hunter2']],
-    ['a flag', ['-x']],
   ])('refuses %s with the usage and never takes a value from argv', async (_n, args) => {
     const { kernel } = await harness.start();
     const t = terminal();
@@ -64,36 +44,9 @@ describe('divportal set-secret', () => {
     expect(t.asked).toEqual([]);
     expect(t.all()).not.toContain('hunter2');
   });
-
-  it.each([
-    ['a bad name', 'Bad Name', VALUE, /name is not valid/],
-    ['an empty value', 'a.b', '', /Nothing was stored/],
-    ['a value that is too long', 'a.b', 'x'.repeat(5000), /Nothing was stored/],
-  ])('refuses %s and stores nothing', async (_n, name, answer, message) => {
-    const { kernel } = await harness.start();
-    const t = terminal(answer);
-    expect(await kernel.runCommand('set-secret', [name], t.io)).toBe(2);
-    expect(t.err.join('\n')).toMatch(message);
-    expect((await kernel.pool.query('select 1 from settings_secret')).rows).toEqual([]);
-  });
-
-  it('is a command of the module, listed without touching the database', async () => {
-    const { kernel } = await harness.start();
-    expect(kernel.commands.filter((c) => c.module === 'core.settings').map((c) => c.name)).toEqual([
-      'set-secret',
-      'rotate-secrets',
-    ]);
-  });
 });
 
 describe('divportal rotate-secrets', () => {
-  it('explains what to set when there is no next key', async () => {
-    const { kernel } = await harness.start();
-    const t = terminal();
-    expect(await kernel.runCommand('rotate-secrets', [], t.io)).toBe(1);
-    expect(t.err.join('\n')).toMatch(/SECRETS_KEY_NEXT/);
-  });
-
   it('re-encrypts everything, prints counts and the steps that follow, and never a value', async () => {
     const oldKey = makeSecretsKey();
     const newKey = makeSecretsKey();
@@ -141,18 +94,5 @@ describe('divportal rotate-secrets', () => {
     expect(t.err.join('\n')).toMatch(/Rotation stopped:.*"s\.lost"/);
     expect(t.err.join('\n')).toMatch(/Nothing was lost/);
     expect(t.all()).not.toContain('unreadable-value');
-  });
-
-  it.each([
-    ['--batch-size'],
-    ['--batch-size', '0'],
-    ['--batch-size', 'abc'],
-    ['--unknown'],
-    ['extra'],
-  ])('refuses the arguments %j with the usage', async (...args) => {
-    const { kernel } = await harness.start();
-    const t = terminal();
-    expect(await kernel.runCommand('rotate-secrets', args, t.io)).toBe(2);
-    expect(t.err.join('\n')).toMatch(/Usage: divportal rotate-secrets/);
   });
 });

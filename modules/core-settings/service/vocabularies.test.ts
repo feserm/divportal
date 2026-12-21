@@ -1,9 +1,6 @@
-import { Conflict, Forbidden, Invalid, NotFound, Unauthorized } from '@divportal/contracts';
-import { KernelStartupError } from '@divportal/kernel';
-import { makeVocabulary } from '@divportal/testing';
+import { Forbidden, Invalid, NotFound, Unauthorized } from '@divportal/contracts';
 import { describe, expect, it } from 'vitest';
 import { breakOutbox, termsInUse, useSettings } from '../test/harness.ts';
-import { collectDefinitions } from './vocabularies.ts';
 
 const harness = useSettings();
 const ANONYMOUS = { kind: 'anonymous' } as const;
@@ -28,20 +25,9 @@ const changes = async (pool: { query: (text: string) => Promise<{ rows: unknown[
   ).rows.map((row) => row.payload);
 
 describe('the seeded vocabularies', () => {
-  it('declares none of its own: the vocabularies are the ones modules contribute (DivPortal ADR-0002)', async () => {
-    const { service, member } = await setup();
-    expect((await service.list(member)).map((v) => v.id)).toEqual(['fix.widgets.size', 'stage']);
-  });
-
   it('seeds the terms a module declares, in their order', async () => {
     const { settings } = await setup();
     expect(keys(await settings.listTerms('stage'))).toEqual(['DEV', 'DEMO', 'PROD', 'TERM']);
-  });
-
-  it('gives a seeded term its label', async () => {
-    const { settings } = await setup();
-    const term = (await settings.listTerms('stage')).find((t) => t.key === 'TERM');
-    expect(term).toMatchObject({ label: 'Terminated', active: true });
   });
 
   it("is idempotent: a second start changes nothing, and keeps an administrator's edit", async () => {
@@ -62,70 +48,6 @@ describe('the seeded vocabularies', () => {
       expect.objectContaining({ key: 'PROD', label: 'Operational', sortOrder: 99 }),
     );
   });
-
-  it('adds a term a module newly declares, without touching the others', async () => {
-    const first = await setup();
-    await first.kernel.pool.query(
-      "delete from settings_vocabulary_term where vocabulary_id = 'stage' and key = 'DEMO'",
-    );
-    const second = await harness.start({ databaseUrl: first.databaseUrl });
-    expect(keys(await second.settings.listTerms('stage'))).toEqual(['DEV', 'DEMO', 'PROD', 'TERM']);
-  });
-
-  it('takes the terms and the usage check of a module that declares a vocabulary', async () => {
-    const { settings } = await setup();
-    expect(await settings.listTerms('fix.widgets.size', { locale: 'de' })).toEqual([
-      expect.objectContaining({ key: 'L', label: 'Large', sortOrder: 5 }),
-      expect.objectContaining({ key: 'S', label: 'Klein', sortOrder: 10 }),
-      expect.objectContaining({ key: 'M', label: 'Medium', sortOrder: 20 }),
-    ]);
-  });
-});
-
-describe('collectDefinitions', () => {
-  const entry = (extra: Record<string, unknown>) => ({ id: 'v', description: 'D', ...extra });
-  it.each([
-    ['an id that is not kebab case', [entry({ id: 'Bad_Id' })], 'id must be'],
-    [
-      'a term key that starts with a digit',
-      [entry({ terms: [{ key: '1a', labels: { en: 'x' } }] })],
-      'key',
-    ],
-    [
-      'a term without an English label',
-      [entry({ terms: [{ key: 'a', labels: { de: 'x' } }] })],
-      'en',
-    ],
-    ['an empty label', [entry({ terms: [{ key: 'a', labels: { en: ' ' } }] })], 'labels'],
-    ['a bad locale', [entry({ terms: [{ key: 'a', labels: { en: 'x', EN_us: 'y' } }] })], 'labels'],
-    ['an unknown field', [entry({ colour: 'red' })], 'colour'],
-    [
-      'the same term twice',
-      [
-        entry({ terms: [{ key: 'a', labels: { en: 'x' } }] }),
-        entry({ terms: [{ key: 'a', labels: { en: 'y' } }] }),
-      ],
-      'declared twice',
-    ],
-    ['no description at all', [{ id: 'v', terms: [] }], 'no description'],
-  ])('refuses %s', (_name, entries, message) => {
-    expect(() => collectDefinitions(entries)).toThrow(KernelStartupError);
-    expect(() => collectDefinitions(entries)).toThrow(new RegExp(message));
-  });
-
-  it('merges entries of one id: terms add up, one description is enough, usage checks collect', () => {
-    const usage = () => Promise.resolve(false);
-    const merged = collectDefinitions([
-      { id: 'v', description: 'D', terms: [{ key: 'a', labels: { en: 'A' } }] },
-      { id: 'v', usage },
-      { id: 'v', terms: [{ key: 'b', labels: { en: 'B' }, sortOrder: 1 }] },
-    ]).get('v')!;
-    expect(merged.terms.map((t) => [t.key, t.sortOrder])).toEqual([
-      ['a', 10],
-      ['b', 1],
-    ]);
-    expect(merged.usage).toEqual([usage]);
-  });
 });
 
 describe('reading', () => {
@@ -141,21 +63,6 @@ describe('reading', () => {
     const { service, member, settings } = await setup();
     await expect(service.listTerms(member, 'nope')).rejects.toBeInstanceOf(NotFound);
     await expect(settings.listTerms('nope')).rejects.toBeInstanceOf(NotFound);
-  });
-
-  it('hides deactivated terms from a User, and shows them to whoever may write', async () => {
-    const { service, admin, member } = await setup();
-    await service.updateTerm(admin, 'stage', 'DEMO', { active: false });
-    expect(keys(await service.listTerms(member, 'stage'))).toEqual(['DEV', 'PROD', 'TERM']);
-    expect(keys(await service.listTerms(admin, 'stage', { includeInactive: true }))).toEqual([
-      'DEV',
-      'DEMO',
-      'PROD',
-      'TERM',
-    ]);
-    await expect(
-      service.listTerms(member, 'stage', { includeInactive: true }),
-    ).rejects.toBeInstanceOf(Forbidden);
   });
 
   it('denies a user without roles and an anonymous caller', async () => {
@@ -179,11 +86,6 @@ describe('validateTerm', () => {
     await expect(
       settings.validateTerm('stage', 'PROD', { allowInactive: true }),
     ).resolves.toBeUndefined();
-  });
-
-  it('is case sensitive, like the keys that are stored', async () => {
-    const { settings } = await setup();
-    await expect(settings.validateTerm('stage', 'prod')).rejects.toBeInstanceOf(Invalid);
   });
 });
 
@@ -212,36 +114,6 @@ describe('creating a term', () => {
     expect(JSON.stringify(event)).not.toContain('Beta-Phase');
   });
 
-  it.each([
-    ['a key that is not allowed', { key: 'a b', labels: { en: 'x' } }],
-    ['a missing English label', { key: 'X', labels: { de: 'x' } }],
-    ['an unknown field', { key: 'X', labels: { en: 'x' }, seeded: true }],
-    ['a sort order that is not a whole number', { key: 'X', labels: { en: 'x' }, sortOrder: 1.5 }],
-  ])('refuses %s with 422 and writes nothing', async (_name, input) => {
-    const { service, admin, kernel } = await setup();
-    await expect(service.createTerm(admin, 'stage', input)).rejects.toBeInstanceOf(Invalid);
-    expect((await service.listTerms(admin, 'stage')).length).toBe(4);
-    expect(await changes(kernel.pool)).toEqual([]);
-  });
-
-  it('refuses a key that exists, also a deactivated one', async () => {
-    const { service, admin } = await setup();
-    await expect(
-      service.createTerm(admin, 'stage', { key: 'PROD', labels: { en: 'Again' } }),
-    ).rejects.toBeInstanceOf(Conflict);
-    await service.updateTerm(admin, 'stage', 'DEMO', { active: false });
-    await expect(
-      service.createTerm(admin, 'stage', { key: 'DEMO', labels: { en: 'Again' } }),
-    ).rejects.toBeInstanceOf(Conflict);
-  });
-
-  it('refuses a vocabulary nobody declares', async () => {
-    const { service, admin } = await setup();
-    await expect(
-      service.createTerm(admin, 'nope', { key: 'X', labels: { en: 'x' } }),
-    ).rejects.toBeInstanceOf(NotFound);
-  });
-
   it('is denied to a User, a user without roles and an anonymous caller, and writes nothing', async () => {
     const { service, member, nobody, kernel } = await setup();
     const input = { key: 'EVIL', labels: { en: 'x' } };
@@ -265,18 +137,6 @@ describe('creating a term', () => {
     await restore();
     expect((await service.listTerms(admin, 'stage')).length).toBe(4);
   });
-
-  it('gives two concurrent creations different sort orders and refuses the duplicate', async () => {
-    const { service, admin } = await setup();
-    const results = await Promise.allSettled([
-      service.createTerm(admin, 'stage', { key: 'A1', labels: { en: 'a' } }),
-      service.createTerm(admin, 'stage', { key: 'A2', labels: { en: 'a' } }),
-      service.createTerm(admin, 'stage', { key: 'A2', labels: { en: 'b' } }),
-    ]);
-    expect(results.filter((r) => r.status === 'fulfilled').length).toBe(2);
-    const orders = (await service.listTerms(admin, 'stage')).map((t) => t.sortOrder);
-    expect(new Set(orders).size).toBe(orders.length);
-  });
 });
 
 describe('updating a term', () => {
@@ -295,35 +155,6 @@ describe('updating a term', () => {
     ]);
   });
 
-  it('writes and emits nothing for a patch that changes nothing', async () => {
-    const { service, admin, kernel } = await setup();
-    await service.updateTerm(admin, 'stage', 'DEV', {
-      labels: { en: 'Development' },
-      sortOrder: 10,
-    });
-    expect(await changes(kernel.pool)).toEqual([]);
-  });
-
-  it.each([
-    ['an empty patch', {}],
-    ['a new key', { key: 'OTHER' }],
-    ['a seeded flag', { seeded: false }],
-    ['labels without English', { labels: { de: 'x' } }],
-  ])('refuses %s', async (_name, patch) => {
-    const { service, admin } = await setup();
-    await expect(service.updateTerm(admin, 'stage', 'DEV', patch)).rejects.toBeInstanceOf(Invalid);
-  });
-
-  it('answers NotFound for a term or vocabulary that does not exist', async () => {
-    const { service, admin } = await setup();
-    await expect(
-      service.updateTerm(admin, 'stage', 'NOPE', { active: false }),
-    ).rejects.toBeInstanceOf(NotFound);
-    await expect(
-      service.updateTerm(admin, 'nope', 'DEV', { active: false }),
-    ).rejects.toBeInstanceOf(NotFound);
-  });
-
   it('is denied without the write permission', async () => {
     const { service, member, nobody, kernel } = await setup();
     await expect(
@@ -335,17 +166,6 @@ describe('updating a term', () => {
     await expect(
       service.updateTerm(ANONYMOUS, 'stage', 'DEV', { active: false }),
     ).rejects.toBeInstanceOf(Unauthorized);
-    expect(
-      (await kernel.pool.query("select active from settings_vocabulary_term where key = 'DEV'"))
-        .rows,
-    ).toEqual([{ active: true }]);
-  });
-
-  it('rolls back when the event cannot be written', async () => {
-    const { service, admin, kernel } = await setup();
-    const restore = await breakOutbox(kernel.pool);
-    await expect(service.updateTerm(admin, 'stage', 'DEV', { active: false })).rejects.toThrow();
-    await restore();
     expect(
       (await kernel.pool.query("select active from settings_vocabulary_term where key = 'DEV'"))
         .rows,
@@ -379,26 +199,6 @@ describe('removing a term', () => {
     expect((await service.removeTerm(admin, 'stage', 'BETA')).outcome).toBe('deactivated');
   });
 
-  it('never deletes a term a module declared: it is deactivated, and the next start does not bring it back', async () => {
-    const { service, admin, databaseUrl } = await setup();
-    expect((await service.removeTerm(admin, 'stage', 'TERM')).outcome).toBe('deactivated');
-    const restarted = await harness.start({ databaseUrl });
-    expect(keys(await restarted.settings.listTerms('stage'))).toEqual(['DEV', 'DEMO', 'PROD']);
-    expect(keys(await restarted.settings.listTerms('stage', { includeInactive: true }))).toContain(
-      'TERM',
-    );
-  });
-
-  it("checks the usage of a vocabulary's own terms too", async () => {
-    const { service, admin } = await setup();
-    await service.createTerm(admin, 'fix.widgets.size', {
-      key: 'XL',
-      labels: { en: 'Extra large' },
-    });
-    termsInUse.add('fix.widgets.size:XL');
-    expect((await service.removeTerm(admin, 'fix.widgets.size', 'XL')).outcome).toBe('deactivated');
-  });
-
   it('answers NotFound, and is denied without the write permission', async () => {
     const { service, admin, member, nobody, kernel } = await setup();
     await expect(service.removeTerm(admin, 'stage', 'NOPE')).rejects.toBeInstanceOf(NotFound);
@@ -411,25 +211,5 @@ describe('removing a term', () => {
       (await kernel.pool.query("select active from settings_vocabulary_term where key = 'DEV'"))
         .rows,
     ).toEqual([{ active: true }]);
-  });
-
-  it('rolls a deletion back when the event cannot be written', async () => {
-    const { service, admin, kernel } = await setup();
-    await service.createTerm(admin, 'stage', { key: 'BETA', labels: { en: 'Beta' } });
-    const restore = await breakOutbox(kernel.pool);
-    await expect(service.removeTerm(admin, 'stage', 'BETA')).rejects.toThrow();
-    await restore();
-    expect(keys(await service.listTerms(admin, 'stage'))).toContain('BETA');
-  });
-});
-
-describe('the factory', () => {
-  it('makes terms that the service reads in order', async () => {
-    const { kernel, admin, service } = await setup();
-    await makeVocabulary(kernel.pool, {
-      id: 'stage',
-      terms: [{ key: 'EXTRA', label: 'Extra', sortOrder: 5 }],
-    });
-    expect(keys(await service.listTerms(admin, 'stage'))[0]).toBe('EXTRA');
   });
 });

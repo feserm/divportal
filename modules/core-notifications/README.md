@@ -32,7 +32,7 @@ deliveries, requeue and a test mail ([ADR-0023](https://github.com/scorpion-moni
 ### Pages
 
 Contributed to the registries of `core.ui-shell` (an optional peer: a profile without the shell skips them, and the module still starts).
-`ui/` is the browser half, `ui/routes.ts` the server half; `ui/ui.test.ts` checks that they agree.
+`ui/` is the browser half, `ui/routes.ts` the server half.
 
 | Path                     | Permission                           | Shows                                                                                                                                                                                                                                                   |
 | ------------------------ | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -340,14 +340,11 @@ settings an administrator saved. `--host` and `--port` serve a compose network (
 `pnpm test --filter @divportal/core-notifications` (needs Docker): table-driven tests for the backoff schedule, the webhook's target
 check (DNS rebinding, `http://` downgrade; the address ranges themselves, IPv4, IPv6 and the mapped forms, are tested in
 `packages/integrations`, which holds the table since the SRP sync's logo fetch uses it too) and the settings; integration tests for rollback, exactly-once delivery with
-racing workers, a relay that is down (growing attempts, dead, recovery), the sensitive-body scrub, leases, the job path, a transport change
-reaching a second kernel within the TTL, the webhook, denied permissions, and a grep of the log stream for secrets. Sprint 2 adds: table-driven tests of
-the escaping helpers, the locale choice and the translator; a snapshot per shipped template and language and the rules every template must keep
-(`templateProblems` of `@divportal/testing`: same keys in both languages, no English fallback, hostile names); `enqueueTemplate` against Postgres (rollback,
-outside a transaction, locale choice, branding, header injection through a real relay); the start-up refusals of the registry; the seed command; and the quiet log.
-Sprint 3 adds: `service/preferences.test.ts` (table-driven resolution), `templates/inapp.test.ts` and `templates/system.test.ts` (the inbox form, hostile text, category
-descriptions), `service/inbox.test.ts` (an item in the mail's transaction or alone, preferences, `mandatory`, the sensitive grep, own-only access with the
-403 cases, the purge hook, rollback) and `service/admin.test.ts` (the list without content, requeue with its event and rollback, the scrubbed row, the dead event,
-the test mail and its budget, retention). The routes are tested through the pipeline in `apps/server/src/notification-routes.test.ts`, which also shows
+racing workers, a relay that is down (growing attempts, dead), the sensitive-body scrub, a lease takeover, the job path, the webhook, denied
+permissions, and a grep of the log stream for secrets; table-driven tests of the escaping helpers; the rules every template must keep
+(`templateProblems` of `@divportal/testing`); `enqueueTemplate` against Postgres (rollback, header injection); `service/preferences.test.ts`
+(table-driven resolution); `service/inbox.test.ts` (an item in the mail's transaction or alone, `mandatory`, the sensitive grep, own-only access
+with the 403 cases, the purge hook, rollback) and `service/admin.test.ts` (the list without content, requeue with its event and rollback, the
+scrubbed row, the dead event, the test mail and its budget, retention). The routes are tested through the pipeline in `apps/server/src/notification-routes.test.ts`, which also shows
 a relay that is down as `dead` with its error code and no body, and the route-table walker of `defect-01.privilege-escalation.test.ts` has an entry for every route.
 Factories: `makeDelivery` and `makeInboxItem` in `packages/testing`.

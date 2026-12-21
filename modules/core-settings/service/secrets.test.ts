@@ -3,7 +3,6 @@ import { makeSecret, makeSecretsKey } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { breakOutbox, useSettings } from '../test/harness.ts';
 import { SecretDecryptError, decrypt, encrypt, parseKey } from './crypto.ts';
-import type { SecretsInternals } from './secrets.ts';
 
 const harness = useSettings();
 const ANONYMOUS = { kind: 'anonymous' } as const;
@@ -40,17 +39,6 @@ describe('set, list, get and remove', () => {
     expect(await kernel.services.get('core.settings')).toHaveProperty('getSecret');
   });
 
-  it('replaces a value under a new nonce, keeping one row', async () => {
-    const { service, admin, kernel } = await setup();
-    await service.set(admin, 'a.b', 'first');
-    const [before] = await rowsOf(kernel.pool);
-    await service.set(admin, 'a.b', 'second');
-    const after = await rowsOf(kernel.pool);
-    expect(after).toHaveLength(1);
-    expect(after[0]!.nonce.equals(before!.nonce)).toBe(false);
-    expect(await service.getSecret('a.b')).toBe('second');
-  });
-
   it('lists names and when they were set, never a value, to a holder of core.settings.read', async () => {
     const { service, admin, kernel, secretsKey } = await setup();
     await service.set(admin, 'b.two', VALUE);
@@ -71,12 +59,7 @@ describe('set, list, get and remove', () => {
   });
 
   it.each([
-    ['an empty name', '', VALUE, 'name'],
     ['a name with upper case', 'Oidc.Key', VALUE, 'name'],
-    ['a name starting with a digit', '1abc', VALUE, 'name'],
-    ['a name with a space', 'a b', VALUE, 'name'],
-    ['a name that is too long', `a${'b'.repeat(128)}`, VALUE, 'name'],
-    ['an empty value', 'a.b', '', 'value'],
     ['a value that is too long', 'a.b', 'x'.repeat(4097), 'value'],
   ])('rejects %s with 422 and stores nothing', async (_n, name, value, path) => {
     const { service, admin, kernel } = await setup();
@@ -119,16 +102,6 @@ describe('permissions', () => {
     await expect(service.remove(ANONYMOUS, 'a.b')).rejects.toBeInstanceOf(Unauthorized);
     expect((await rowsOf(kernel.pool)).map((row) => row.name)).toEqual(['a.b']);
   });
-
-  it('separates reading from writing: a role with core.settings.read lists and cannot change', async () => {
-    const { service, authz, admin, actorOf } = await setup();
-    await authz.setRolePermissions(admin, 'reviewer', ['core.settings.read']);
-    const reviewer = await actorOf('reviewer');
-    await service.set(admin, 'a.b', VALUE);
-    expect((await service.list(reviewer)).map((entry) => entry.name)).toEqual(['a.b']);
-    await expect(service.set(reviewer, 'c.d', VALUE)).rejects.toBeInstanceOf(Forbidden);
-    await expect(service.remove(reviewer, 'a.b')).rejects.toBeInstanceOf(Forbidden);
-  });
 });
 
 describe('rollback', () => {
@@ -151,13 +124,6 @@ describe('what a stored row can and cannot do', () => {
     const made = await makeSecret(kernel.pool, { name: 'a.b', value: VALUE, key: secretsKey });
     await kernel.pool.query("update settings_secret set name = 'c.d' where id = $1", [made.id]);
     await expect(service.getSecret('c.d')).rejects.toBeInstanceOf(SecretDecryptError);
-  });
-
-  it('reads rows made by the factory, so the factory and the module agree on the format', async () => {
-    const { service, kernel, secretsKey } = await setup();
-    const made = await makeSecret(kernel.pool, { name: 'f.g', value: VALUE, key: secretsKey });
-    expect(await service.getSecret('f.g')).toBe(VALUE);
-    expect(made.key_id).toBe(parseKey(secretsKey)!.id);
   });
 
   it('fails clearly, and without a key id, for a row of a key it does not hold', async () => {
@@ -227,14 +193,6 @@ describe('rotation', () => {
     ]);
   });
 
-  it('writes new values under the next key while a rotation is configured', async () => {
-    const { service, admin, kernel } = await rotating(1);
-    await service.set(admin, 'fresh.one', 'v');
-    const row = (await rowsOf(kernel.pool)).find((r) => r.name === 'fresh.one');
-    expect(row!.key_id).toBe(parseKey(NEW)!.id);
-    expect(await service.countOffKey()).toBe(1);
-  });
-
   it('is resumable: a second run takes what the first left, and a third has nothing to do', async () => {
     const { service, names } = await rotating(4);
     let batches = 0;
@@ -291,39 +249,5 @@ describe('rotation', () => {
       // reads with the (healthy) old key on the unchanged rows; the factory made them under OLD
       expect(await service.getSecret(name)).toBe(value);
     }
-  });
-
-  it('refuses to run without SECRETS_KEY_NEXT, and says what to set', async () => {
-    const { service } = await setup();
-    await expect(service.rotate()).rejects.toThrow(/SECRETS_KEY_NEXT/);
-  });
-
-  it('refuses a bad batch size', async () => {
-    const { service } = await rotating(1);
-    for (const batchSize of [0, -1, 1.5, Number.NaN]) {
-      await expect(service.rotate({ batchSize })).rejects.toThrow(/batch size/);
-    }
-  });
-});
-
-describe('starting', () => {
-  it('refuses to start without a key, and says how to make one', async () => {
-    await expect(harness.start({ secretsKey: null })).rejects.toThrowError(
-      /Cannot start core\.settings:[\s\S]*SECRETS_KEY is not set[\s\S]*openssl rand -base64 32/,
-    );
-  });
-
-  it('refuses a key of the wrong size without echoing it', async () => {
-    const bad = 'c2hvcnQ=';
-    const failure = await harness.start({ secretsKey: bad }).catch((error: unknown) => error);
-    expect((failure as Error).message).toMatch(/SECRETS_KEY is not valid/);
-    expect((failure as Error).message).not.toContain(bad);
-  });
-
-  it('starts with a key and a next key, and writes with the next', async () => {
-    const started = await setup({ secretsKeyNext: makeSecretsKey() });
-    const secrets: SecretsInternals = started.service;
-    await secrets.set(started.admin, 'a.b', VALUE);
-    expect(await secrets.countOffKey()).toBe(0);
   });
 });

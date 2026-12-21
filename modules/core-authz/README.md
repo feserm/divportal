@@ -151,7 +151,7 @@ Three internal routes (the screens of roles and of the token form, M5):
 | `GET /permissions`             | `core.authz.role.read`    | Every permission a loaded module declares: `{ id, module, description }`, by id, in the list envelope (default page size 100, at most 500). What the roles page groups by module and describes. The description is the module's own English text.                                                                                                                                             |
 | `GET /account/permissions`     | `core.authz.account.read` | What the caller holds now, same shape. For an access token only the scopes it names as well (scope ∩ owner). Read from the database, never the cache. What the token form offers as scopes.                                                                                                                                                                                                   |
 
-The system methods above are not reachable from them: a test (`module.test.ts`) registers the routes against a stand-in that fails when one is touched.
+The system methods above are not reachable from them: a test (`module.test.ts`) fails when a route file of any module names one.
 
 ## Tables
 

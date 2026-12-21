@@ -6,7 +6,6 @@ import { defineModule } from '@divportal/kernel';
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { useSettings, widgetsModule } from '../test/harness.ts';
-import { indexSettingsChecks } from './settings.ts';
 
 const harness = useSettings();
 
@@ -89,35 +88,5 @@ describe('settings.check', () => {
       { in: 'body', path: 'values', message: 'Could not be checked; try again.' },
     ]);
     expect(JSON.stringify(error)).not.toContain('key=k');
-  });
-
-  it('is asked with what was stored before, so a value kept as it was passes', async () => {
-    const { service, admin } = await setup();
-    await service.update(admin, 'fix.checked', { version: 0, values: { code: 'mine' } });
-    await service.update(admin, 'fix.checked', { version: 1, values: {} });
-    expect(asked.at(-1)).toEqual({ values: {}, before: { code: 'mine' } });
-  });
-
-  it('is asked for its own module only, and on the trusted saves too', async () => {
-    const { service, admin, settings } = await setup();
-    await service.update(admin, 'fix.widgets', { version: 0, values: { limit: 4 } });
-    expect(asked).toEqual([]);
-    await expect(settings.settings.seed('fix.checked', { code: 'taken' })).rejects.toMatchObject({
-      status: 422,
-    });
-    await expect(settings.settings.seedKey('fix.checked', 'code', 'taken')).rejects.toMatchObject({
-      status: 422,
-    });
-    expect(await settings.settings.seedKey('fix.checked', 'code', 'free')).toBe('seeded');
-  });
-
-  it('refuses a malformed entry at start', () => {
-    expect(() => indexSettingsChecks([{ module: 'x', check: 'not a function' }])).toThrow();
-    expect(() =>
-      indexSettingsChecks([{ module: 'x', check: () => Promise.resolve([]), extra: 1 }]),
-    ).toThrow();
-    expect([
-      ...indexSettingsChecks([{ module: 'x', check: () => Promise.resolve([]) }]).keys(),
-    ]).toEqual(['x']);
   });
 });

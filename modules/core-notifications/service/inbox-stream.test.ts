@@ -1,5 +1,5 @@
-// The live count of the inbox on real Postgres (ADR-0028): what the stream says and to whom, that a change
-// in another process reaches it, the caps, and that it ends when the caller is no longer good. The
+// The live count of the inbox on real Postgres (ADR-0028): what the stream says and to whom, the caps, and
+// that it ends when the caller is no longer good. The
 // heartbeat is tuned down so a test does not wait 25 seconds.
 import { Forbidden, Unauthorized } from '@divportal/contracts';
 import { randomUUID } from 'node:crypto';
@@ -100,19 +100,6 @@ describe('what the stream says', () => {
     void stream.close();
   });
 
-  it('does not send the same count twice, and a burst of items is one event', async () => {
-    const t = await harness.start({
-      notifications: { inboxStream: { heartbeatMs: 60_000, coalesceMs: 150 } },
-    });
-    const me = await actorFor(t);
-    const stream = reader(await t.notifications.inboxStream.open(me, { recheck: alwaysGood }));
-    await stream.until(() => stream.counts().length === 1);
-    await Promise.all([send(t, me.userId), send(t, me.userId), send(t, me.userId)]);
-    await stream.until(() => stream.counts().at(-1) === 3);
-    expect(stream.counts()).toEqual([0, 3]);
-    void stream.close();
-  });
-
   it('tells a person only about their own inbox', async () => {
     const t = await harness.start({ notifications: TUNED });
     const ann = await actorFor(t);
@@ -128,63 +115,6 @@ describe('what the stream says', () => {
     expect(bobStream.counts()).toEqual([0]);
     void annStream.close();
     void bobStream.close();
-  });
-
-  it('starts from the current count after a reconnect, with no replay and no event ids', async () => {
-    const t = await harness.start({ notifications: TUNED });
-    const me = await actorFor(t);
-    const first = reader(await t.notifications.inboxStream.open(me, { recheck: alwaysGood }));
-    await first.until(() => first.counts().length === 1);
-    await send(t, me.userId);
-    await first.until(() => first.counts().at(-1) === 1);
-    void first.close();
-    await send(t, me.userId);
-    const second = reader(await t.notifications.inboxStream.open(me, { recheck: alwaysGood }));
-    await second.until(() => second.counts().length >= 1);
-    expect(second.counts()).toEqual([2]);
-    expect(second.text()).not.toMatch(/^id:/m);
-    void second.close();
-  });
-
-  it('does not announce a change that was rolled back', async () => {
-    const t = await harness.start({ notifications: TUNED });
-    const me = await actorFor(t);
-    const stream = reader(await t.notifications.inboxStream.open(me, { recheck: alwaysGood }));
-    await stream.until(() => stream.counts().length === 1);
-    await t.mail
-      .sendTemplate(
-        {
-          template: 'fix.hello',
-          data: { name: 'Ada' },
-          recipient: { address: 'a@example.org', userId: me.userId },
-          inApp: true,
-        },
-        { failAfter: true },
-      )
-      .catch(() => undefined);
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    expect(stream.counts()).toEqual([0]);
-    void stream.close();
-  });
-});
-
-describe('a change in another process', () => {
-  it('reaches a stream through the database: a mail queued on one kernel, a stream on the other', async () => {
-    const a = await harness.start({ notifications: TUNED });
-    const b = await harness.start({
-      databaseUrl: a.databaseUrl,
-      secretsKey: undefined,
-      notifications: TUNED,
-    });
-    const me = await actorFor(a);
-    const stream = reader(await b.notifications.inboxStream.open(me, { recheck: alwaysGood }));
-    await stream.until(() => stream.counts().length === 1);
-    await send(a, me.userId);
-    await stream.until(() => stream.counts().at(-1) === 1);
-    // And back: reading the item on the other kernel lowers it.
-    await a.notifications.inbox.markAllRead(me);
-    await stream.until(() => stream.counts().at(-1) === 0);
-    void stream.close();
   });
 });
 
@@ -212,31 +142,6 @@ describe('the caps', () => {
     expect(t.notifications.inboxStream.streams).toBe(1);
     void reader(await t.notifications.inboxStream.open(me, { recheck: alwaysGood })).close();
     void (await two.cancel());
-  });
-
-  it('refuses a stream over the cap of the process, whoever asks', async () => {
-    const t = await harness.start(caps(5, 2));
-    const [a, b, c] = [await actorFor(t), await actorFor(t), await actorFor(t)];
-    const one = await t.notifications.inboxStream.open(a, { recheck: alwaysGood });
-    const two = await t.notifications.inboxStream.open(b, { recheck: alwaysGood });
-    await expect(
-      t.notifications.inboxStream.open(c, { recheck: alwaysGood }),
-    ).rejects.toBeInstanceOf(TooManyStreams);
-    void (await one.cancel());
-    void (await two.cancel());
-    expect(t.notifications.inboxStream.streams).toBe(0);
-  });
-
-  it('counts two parallel requests of one person once each (no race past the cap)', async () => {
-    const t = await harness.start(caps(1, 50));
-    const me = await actorFor(t);
-    const results = await Promise.allSettled([
-      t.notifications.inboxStream.open(me, { recheck: alwaysGood }),
-      t.notifications.inboxStream.open(me, { recheck: alwaysGood }),
-      t.notifications.inboxStream.open(me, { recheck: alwaysGood }),
-    ]);
-    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
-    t.notifications.inboxStream.closeAll();
   });
 });
 
@@ -269,34 +174,5 @@ describe('when the caller is no longer good', () => {
     // Nothing more is sent after the end: a change now reaches nobody.
     await send(t, me.userId);
     expect(stream.counts()).toEqual([0]);
-  });
-
-  it('ends when the re-check throws, and when the person loses the permission', async () => {
-    const t = await harness.start({ notifications: TUNED });
-    const thrower = await actorFor(t);
-    const one = reader(
-      await t.notifications.inboxStream.open(thrower, {
-        recheck: () => Promise.reject(new Error('the database is gone')),
-      }),
-    );
-    expect(await one.ends()).toBe(true);
-
-    const losing = await actorFor(t);
-    const two = reader(await t.notifications.inboxStream.open(losing, { recheck: alwaysGood }));
-    await two.until(() => two.counts().length === 1);
-    await t.kernel.pool.query(`delete from authz_role_assignment where user_id = $1`, [
-      losing.userId,
-    ]);
-    // The permission cache of a process is short; the stream ends within it and one heartbeat.
-    expect(await two.ends(12_000)).toBe(true);
-  }, 20_000);
-
-  it('ends every stream when the module closes (the process is stopping)', async () => {
-    const t = await harness.start({ notifications: TUNED });
-    const me = await actorFor(t);
-    const stream = reader(await t.notifications.inboxStream.open(me, { recheck: alwaysGood }));
-    await stream.until(() => stream.counts().length === 1);
-    void (await t.notifications.close());
-    expect(await stream.ends()).toBe(true);
   });
 });

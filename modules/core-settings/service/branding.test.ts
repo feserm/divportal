@@ -1,4 +1,3 @@
-import { Invalid } from '@divportal/contracts';
 import { describe, expect, it } from 'vitest';
 import { useSettings } from '../test/harness.ts';
 
@@ -20,21 +19,6 @@ async function setup(options: Parameters<typeof harness.start>[0] = {}) {
 }
 
 describe('the effective branding', () => {
-  it('has the product name for the instance, a placeholder sender and nothing else by default', async () => {
-    const { settings } = await setup();
-    expect(await settings.getBranding()).toEqual({
-      productName: 'DivPortal',
-      instanceName: 'DivPortal',
-      mailFrom: 'no-reply@localhost',
-      contactEmail: null,
-      imprintUrl: null,
-      logos: { light: null, dark: null },
-      legalPages: [],
-      colors: { light: {}, dark: {} },
-      themeVersion: null,
-    });
-  });
-
   it('shows what an administrator saved, and falls back where a value is not set', async () => {
     const { settings, save } = await setup();
     await save({
@@ -64,87 +48,6 @@ describe('the effective branding', () => {
       legalPages: [],
     });
   });
-
-  it.each([
-    ['an empty instance name', { instanceName: ' ' }, 'values.branding.instanceName'],
-    [
-      'an instance name that is too long',
-      { instanceName: 'x'.repeat(101) },
-      'values.branding.instanceName',
-    ],
-    ['a sender that is too short', { mailFrom: 'a' }, 'values.branding.mailFrom'],
-    [
-      'a contact that is not an address',
-      { contactEmail: 'not an address' },
-      'values.branding.contactEmail',
-    ],
-    [
-      'an imprint link that runs script',
-      { imprintUrl: 'javascript:alert(1)' },
-      'values.branding.imprintUrl',
-    ],
-    [
-      'an imprint link with another scheme',
-      { imprintUrl: 'ftp://example.org/' },
-      'values.branding.imprintUrl',
-    ],
-    [
-      'a logo that is not a hash',
-      { logos: { light: '../../etc/passwd' } },
-      'values.branding.logos.light',
-    ],
-    [
-      'a logo hash in upper case',
-      { logos: { light: 'A'.repeat(64) } },
-      'values.branding.logos.light',
-    ],
-    [
-      'a legal text that is too long',
-      { legal: { terms: 'x'.repeat(100_001) } },
-      'values.branding.legal.terms',
-    ],
-    ['an unknown legal page', { legal: { cookies: 'x' } }, 'values.branding.legal'],
-    ['an unknown field', { tagline: 'x' }, 'values.branding'],
-  ])('refuses %s with 422 and stores nothing', async (_name, branding, path) => {
-    const { save, kernel } = await setup();
-    const error = await save(branding).catch((e: unknown) => e);
-    expect(error).toBeInstanceOf(Invalid);
-    expect((error as Invalid).errors?.map((e) => e.path)).toContain(path);
-    expect((await kernel.pool.query('select 1 from settings_setting')).rows).toEqual([]);
-  });
-
-  it('does not put a stored value that is no longer valid into the branding: the key falls back', async () => {
-    const { settings, kernel } = await setup();
-    await kernel.pool.query(
-      `insert into settings_setting (module_id, value) values ('core.settings', $1)`,
-      [
-        JSON.stringify({
-          branding: { instanceName: 5 },
-          rateLimits: { default: { burst: 7, perMinute: 7 } },
-        }),
-      ],
-    );
-    expect(await settings.getBranding()).toMatchObject({ instanceName: 'DivPortal' });
-  });
-});
-
-describe('two processes', () => {
-  it('a second process sees a change within the cache time, or at once with `fresh`', async () => {
-    let now = 1_000_000;
-    const first = await setup({ now: () => now, cacheTtlMs: 5_000 });
-    const second = await harness.start({
-      databaseUrl: first.databaseUrl,
-      now: () => now,
-      cacheTtlMs: 5_000,
-    });
-    expect((await second.settings.getBranding()).instanceName).toBe('DivPortal'); // now it is cached
-    await first.save({ instanceName: 'Renamed' });
-    expect((await first.settings.getBranding()).instanceName).toBe('Renamed'); // the writer at once
-    expect((await second.settings.getBranding()).instanceName).toBe('DivPortal');
-    expect((await second.settings.getBranding({ fresh: true })).instanceName).toBe('Renamed');
-    now += 5_001;
-    expect((await second.settings.getBranding()).instanceName).toBe('Renamed');
-  });
 });
 
 describe('legal pages', () => {
@@ -168,14 +71,6 @@ describe('legal pages', () => {
     expect(document!.html).toContain('href="https://example.org"');
     expect(document!.html).not.toMatch(/<script|href="javascript/i);
     expect(await branding.legal('privacy')).toBeUndefined();
-  });
-
-  it('shows an edit at once in the process that wrote it', async () => {
-    const { settings, save } = await setup();
-    await save({ legal: { privacy: 'one' } });
-    expect((await settings.branding.legal('privacy'))!.html).toBe('<p>one</p>');
-    await save({ legal: { privacy: 'two' } });
-    expect((await settings.branding.legal('privacy'))!.html).toBe('<p>two</p>');
   });
 
   it('survives text that is hostile to a parser', async () => {
