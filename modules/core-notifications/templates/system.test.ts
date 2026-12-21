@@ -31,31 +31,26 @@ const samples: Record<string, (text: string) => unknown> = {
   'notifications.test': () => ({}),
 };
 
-describe.each(SYSTEM_TEMPLATES.map((t) => [t.key, t] as const))(
-  '%s',
-  (_key, entry) => {
-    it('has a category description in both languages', () => {
-      expect(entry.categoryDescription?.en).toBeTruthy();
-      expect(entry.categoryDescription?.de).toBeTruthy();
-    });
+describe.each(SYSTEM_TEMPLATES.map((t) => [t.key, t] as const))('%s', (_key, entry) => {
+  it('has a category description in both languages', () => {
+    expect(entry.categoryDescription?.en).toBeTruthy();
+    expect(entry.categoryDescription?.de).toBeTruthy();
+  });
 
-    it('renders an inbox item from the same blocks, cleaned: one-line title, no bidi mark, no control character', () => {
-      const item = entry.renderInApp!(samples[entry.key]!(HOSTILE) as never, 'en', BRANDING);
-      expect(item.title.length).toBeGreaterThan(0);
-      for (const part of [item.title, item.text]) {
-        // eslint-disable-next-line no-control-regex -- the point of the test
-        expect(part).not.toMatch(/[\u202A-\u202E\u2066-\u2069\u0000-\u0008\u000B-\u001F]/);
-      }
-      expect(item.title).not.toMatch(/[\r\n]/);
-      expect(item.title.length).toBeLessThanOrEqual(200);
-      expect(item.text.length).toBeLessThanOrEqual(2000);
-      // The mail and the inbox item say the same thing: the subject's words are in the title or the text.
-      const mail = entry.render(samples[entry.key]!('Ada') as never, 'en', BRANDING);
-      expect(mail.text).toContain(
-        entry.renderInApp!(samples[entry.key]!('Ada') as never, 'en', BRANDING).text.split(
-          '\n',
-        )[0]!,
-      );
-    });
-  },
-);
+  it('renders an inbox item from the same blocks, cleaned: one-line title, no bidi mark, no control character', () => {
+    const item = entry.renderInApp!(samples[entry.key]!(HOSTILE) as never, 'en', BRANDING);
+    expect(item.title.length).toBeGreaterThan(0);
+    for (const part of [item.title, item.text]) {
+      // eslint-disable-next-line no-control-regex -- the point of the test
+      expect(part).not.toMatch(/[\u202A-\u202E\u2066-\u2069\u0000-\u0008\u000B-\u001F]/);
+    }
+    expect(item.title).not.toMatch(/[\r\n]/);
+    expect(item.title.length).toBeLessThanOrEqual(200);
+    expect(item.text.length).toBeLessThanOrEqual(2000);
+    // The mail and the inbox item say the same thing: the subject's words are in the title or the text.
+    const mail = entry.render(samples[entry.key]!('Ada') as never, 'en', BRANDING);
+    expect(mail.text).toContain(
+      entry.renderInApp!(samples[entry.key]!('Ada') as never, 'en', BRANDING).text.split('\n')[0]!,
+    );
+  });
+});

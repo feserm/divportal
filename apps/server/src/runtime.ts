@@ -7,7 +7,6 @@ import {
   createKernel,
   type CommandIo,
   type Config,
-  type JobResult,
   type Kernel,
   type Logger,
   type MigrationReport,
@@ -262,4 +261,3 @@ export async function runModuleCommand(
     await kernel.stop();
   }
 }
-

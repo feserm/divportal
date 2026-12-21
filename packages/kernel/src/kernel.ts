@@ -11,12 +11,7 @@ import type { InstanceInfo, ModuleContext } from './context.ts';
 import { closePool, createDb, createPool, type Db } from './db.ts';
 import { KernelStartupError } from './errors.ts';
 import { childLogger, createLogger, type Logger } from './logger.ts';
-import {
-  SYSTEM_READY,
-  type CommandIo,
-  type DomainEvent,
-  type JobResult,
-} from './manifest.ts';
+import { SYSTEM_READY, type CommandIo, type DomainEvent } from './manifest.ts';
 import {
   createDispatcher,
   createEvents,

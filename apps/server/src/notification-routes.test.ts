@@ -264,12 +264,7 @@ describe('what a mail leaves in the inbox', () => {
     expect(reply.status).toBe(200);
     const body = reply.body as Envelope;
     const byName = Object.fromEntries(body.result.map((c) => [c.category as string, c]));
-    expect(Object.keys(byName).sort()).toEqual([
-      'account',
-      'administration',
-      'security',
-      'system',
-    ]);
+    expect(Object.keys(byName).sort()).toEqual(['account', 'administration', 'security', 'system']);
     expect(body.metadata.totalCount).toBe(4);
     expect(byName.security).toMatchObject({ mandatory: true });
     expect(byName.account).toMatchObject({ mandatory: false });

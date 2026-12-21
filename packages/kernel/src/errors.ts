@@ -11,4 +11,3 @@ export class KernelStartupError extends Error {
     this.problems = problems;
   }
 }
-

@@ -156,9 +156,11 @@ const shellMessages: UiMessages = {
     'home.about.step.collect.title': 'Sammeln',
     'home.about.step.collect.text': 'Auffällige Akzessionen auswählen und behalten.',
     'home.about.step.analyse.title': 'Analysieren',
-    'home.about.step.analyse.text': 'Eine Analyse für eine Sammlung starten und ihre Ergebnisse lesen.',
+    'home.about.step.analyse.text':
+      'Eine Analyse für eine Sammlung starten und ihre Ergebnisse lesen.',
     'home.about.cta.title': 'Sie arbeiten mit diesen Daten?',
-    'home.about.cta.text': 'Legen Sie ein Konto an, um die Daten zu erkunden und Sammlungen anzulegen.',
+    'home.about.cta.text':
+      'Legen Sie ein Konto an, um die Daten zu erkunden und Sammlungen anzulegen.',
     'home.about.cta.register': 'Konto anlegen',
     'dashboard.customise': 'Dashboard anpassen',
     'dashboard.menu': 'Widget hinzufügen',

@@ -52,9 +52,7 @@ for (const scheme of ['light', 'dark'] as const) {
 
       const found = await check(page, at, SIGNED_OUT);
       await signIn(context.request, at, admin);
-      found.push(
-        ...(await check(page, at, SIGNED_IN)),
-      );
+      found.push(...(await check(page, at, SIGNED_IN)));
       expect(found).toEqual([]);
     } finally {
       await context.close();

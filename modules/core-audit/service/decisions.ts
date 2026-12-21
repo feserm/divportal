@@ -144,7 +144,6 @@ export const EVENT_DECISIONS: Readonly<Record<string, EventDecision>> = {
     userBy('requestedBy'),
     subjectOf('delivery', 'deliveryId'),
   ),
-
 };
 
 /**

@@ -1,4 +1,4 @@
-import type { AnyHandler, AppRoute, UserActor } from '@scorpion/contracts';
+import type { AnyHandler, AppRoute } from '@scorpion/contracts';
 import { z } from 'zod';
 import { KernelStartupError } from './errors.ts';
 import type { ModuleContext, ModuleServices } from './context.ts';

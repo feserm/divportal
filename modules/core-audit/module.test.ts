@@ -60,10 +60,7 @@ describe('the manifest', () => {
       '@scorpion/core-notifications',
       '@scorpion/core-ui-shell',
     ]);
-    for (const peer of [
-      '@scorpion/core-notifications',
-      '@scorpion/core-ui-shell',
-    ] as const) {
+    for (const peer of ['@scorpion/core-notifications', '@scorpion/core-ui-shell'] as const) {
       expect(packageJson.peerDependenciesMeta[peer]).toEqual({ optional: true });
     }
   });

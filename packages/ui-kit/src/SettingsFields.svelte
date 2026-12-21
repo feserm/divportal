@@ -17,7 +17,6 @@
   const { t } = getShell();
   const id = $props.id();
 
-
   const rangeLabel = (range: string) => {
     const key = RANGE_KEYS[range];
     return key ? t(key) : range;

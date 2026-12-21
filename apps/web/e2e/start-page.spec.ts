@@ -1,5 +1,4 @@
 import { violations } from './support/a11y.ts';
-import { adminApi } from './support/admin.ts';
 import { admin, expect, signInThroughPage, test } from './support/fixtures.ts';
 
 // The start page: a visitor gets an introduction ("What is DivPortal?"); a signed-in person gets the dashboard at the

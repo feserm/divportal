@@ -434,11 +434,7 @@ describe('defect 1: the route table', () => {
     );
     for (const [key, { kind, sample }] of Object.entries(SAMPLES)) {
       if (kind !== 'admin') continue;
-      const reply = await send(
-        s,
-        sample({ id: victim }),
-        session(plain),
-      );
+      const reply = await send(s, sample({ id: victim }), session(plain));
       expect(reply.status, key).toBe(403);
       expect(problem(reply), key).toContain('application/problem+json');
     }
@@ -475,21 +471,14 @@ describe('defect 1: the route table', () => {
       if (kind !== 'self') continue;
       const who = await s.signedIn(`selfservice${n++}`);
       if (streaming) {
-        const opened = await s.stream(
-          sample({ id: FOREIGN }).path,
-          session(who),
-        );
+        const opened = await s.stream(sample({ id: FOREIGN }).path, session(who));
         expect(opened.status, key).toBe(200);
         await opened.close();
         continue;
       }
       // An item id is the caller's own, or the answer is 403 by design (see notification-routes.test.ts).
       const id = own ? (await makeInboxItem(s.kernel.pool, { userId: who.user.id })).id : FOREIGN;
-      const reply = await send(
-        s,
-        sample({ id }),
-        session(who),
-      );
+      const reply = await send(s, sample({ id }), session(who));
       expect([401, 403], key).not.toContain(reply.status);
     }
   });
