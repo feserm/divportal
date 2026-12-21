@@ -62,7 +62,7 @@ MIRA 0.6.0 facts used below come from its tag `v0.6.0` (`src/routes/[repo]/brapi
   - `Accept: application/json`;
   - `User-Agent: DivPortal/<version>`, which names no instance and no person.
 - **Errors.** Every failure is a `BrapiError` with:
-  - `kind`: `http`, `timeout`, `network`, `redirect`, `too-large`, `invalid-response`, `not-declared`, `not-offered`, `write-refused`, `busy` or `not-configured`;
+  - `kind`: `http`, `timeout`, `network`, `redirect`, `too-large`, `invalid-response`, `not-declared`, `not-offered`, `write-refused`, `busy`, `not-configured`, `address-refused` (section 9) or `query-not-supported` (section 4);
   - the call (`GET studies`);
   - the HTTP `status`, where there is one;
   - `retryAfterSeconds`, where there is one.
@@ -219,7 +219,7 @@ Two limits, because they protect different things:
   `baseUrl` is optional. Without it the client answers `not-configured`, and the source answers `undefined`.
 
 - **The token** is the secret `brapi.client.token` in `core.settings`' encrypted store. The operator sets it on the BrAPI page or with `divportal set-secret brapi.client.token`.
-  - Only the transport reads it, with `getSecret()` for each request, which the secrets store caches. It never enters settings JSON, a log line, an error, an API response, job data, an event or the browser.
+  - Only the transport reads it, with `getSecret()`. The secrets store does not cache, so `brapi.client` keeps the token in the process for 5 s (the bound of settings) and drops it at once when `settings.secret.changed@1` names it. It never enters settings JSON, a log line, an error, an API response, job data, an event or the browser.
   - The status route answers `tokenSet: true|false` only.
 - **The base URL is validated in the schema** (so an invalid URL is a 422):
   - an absolute URL with no user info, query or fragment;
@@ -271,7 +271,7 @@ Two limits, because they protect different things:
 
   Both are JSON files of BrAPI objects, not SQL.
 
-- **Recording.** The script `packages/brapi-mock/scripts/record.ts` (`pnpm --filter @divportal/brapi-mock record`) is never run in CI.
+- **Recording.** The script `modules/brapi-client/scripts/record-fixtures.ts` (`pnpm --filter @divportal/brapi-client record`) is never run in CI. It lives in `brapi.client`, not in the mock, so it reads through the client's own transport and paging (BrAPI rule 1), and it honours `BRAPI_PRIVATE_HOSTS` like the module.
   - It reads the base URL from an argument and the **token from standard input**, never from an argument or the environment.
   - It reads `/serverinfo` and a bounded sample, all through the paging logic: one program, its trials, up to 3 studies, their observation units and observations (at most 2,000), the variables they use and the germplasm they name (with MCPD), plus locations and study types.
   - It writes the raw envelopes, anonymises them and prints a summary of sizes and counts. The aim is under 2 MB in the repository.
@@ -345,3 +345,9 @@ The draft left eight questions open. The maintainer accepted every proposal:
 6. **Limiter defaults:** 50 per minute, burst 5, 4 concurrent per process (section 6).
 7. **Fixtures:** recorded from the MIRA instance and ARC the maintainer named in the developer's local, untracked `.env` (`MIRA_*`). The token never enters the repository, a log or the fixtures.
 8. **Nightly `test:smoke`:** stays in the backlog until M3 has a user journey to run.
+
+## Found while implementing (2026-12-21)
+
+- **MIRA is on a private address.** From IPK's network, `mira.ipk-gatersleben.de` resolves to `192.168.0.10`. A deployment there must list it: `BRAPI_PRIVATE_HOSTS=mira.ipk-gatersleben.de` (section 9). The recorder needed the same.
+- **MIRA 0.6.0 matches the specification** for the 16 calls the recording read. The contract tests pass against the recorded set with no quirk flag.
+- **Observations are time series.** In the recorded ARC a plant has about 85 observations (74 time points, 4 variables), so a study's observations run into the thousands. That matters for the page size and for the sizing of M5's results view and M6's index (backlog).

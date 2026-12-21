@@ -13,4 +13,8 @@ The Have I Been Pwned range API, for the password check of `core.identity` (ASVS
 
 ## `address-range`
 
-`classifyAddress(ip)` says whether an IP address is public, private, loopback, link-local or otherwise reserved. The webhook transport of `core.notifications` uses it to refuse targets inside the network (SSRF).
+`classifyAddress(ip)` says whether an IP address is public, private, loopback, link-local or otherwise reserved. The webhook transport of `core.notifications` and `brapi.client` use it to refuse targets inside the network (SSRF).
+
+## `pinned-request`
+
+`pinnedRequest(target, options)` makes one HTTP(S) request to an address that was checked before (`{ url, address }`): the connection goes to that address through a custom `lookup`, so no second lookup (DNS rebinding) happens, while SNI and `Host` keep the name. Redirects are never followed (a `3xx` comes back as a status), one connection is used per request, the whole request has a timeout, and the body is read up to `maxResponseBytes` (`truncate` or `fail`). Failures are a `PinnedRequestError` with a code (`timeout`, `aborted`, `too-large`, `network`), never the URL, a header or the body. It moved here from the webhook of `core.notifications` in DivPortal M2, so that the webhook and `brapi.client` share one implementation (DivPortal ADR-0004, section 2).
