@@ -1,0 +1,13 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "../node_modules/.cache/tsc/profiles"
+  },
+  "include": ["*.ts"],
+  "references": [
+    {
+      "path": "../packages/kernel"
+    }
+  ]
+}

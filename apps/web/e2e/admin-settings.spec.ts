@@ -1,0 +1,232 @@
+import type { Page } from '@playwright/test';
+import { admin, expect, signInThroughPage, test } from './support/fixtures.ts';
+import { activeUser, adminApi, newPerson, permissionsOf, unique } from './support/admin.ts';
+
+// M5 sprint 3: roles and settings from the browser. An Admin edits the permissions of a role and a setting, the
+// branding with a logo, a secret (never shown) and the terms of a vocabulary. What each test changes it puts
+// back, so the stack the next test meets is the one the last one had.
+
+const toast = (page: Page) => page.getByRole('region', { name: 'Notifications' });
+const signInAsAdmin = (page: Page, at: (path: string) => string) =>
+  signInThroughPage(page, at, admin);
+
+/** A real 1 x 1 PNG: the server decodes and re-encodes what it is given. */
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+  'base64',
+);
+
+test.describe('roles', () => {
+  test('an Admin edits the permissions of a role, and it takes effect at once for the people who hold it', async ({
+    page,
+    playwright,
+    baseURL,
+    at,
+    browser,
+  }) => {
+    const api = await adminApi(playwright, baseURL, at);
+    const before = await permissionsOf(api, 'reviewer');
+    const who = newPerson('revw');
+    const id = await activeUser(api, at, who);
+    expect((await api.send('POST', `/users/${id}/roles`, { role: 'reviewer' })).status).toBe(200);
+    const context = await browser.newContext({ baseURL });
+    const reviewer = await context.newPage();
+    try {
+      await signInThroughPage(reviewer, at, who);
+      expect((await reviewer.goto(at('/admin/users/pending')))?.status()).toBe(403);
+
+      await signInAsAdmin(page, at);
+      await page.goto(at('/admin/roles'));
+      await expect(page.getByRole('heading', { name: 'Roles', level: 1 })).toBeVisible();
+      // Admin holds everything and cannot be edited.
+      await page.getByRole('tab', { name: 'Admin' }).click();
+      await expect(
+        page.getByText('Admin holds every permission of every module and cannot be edited.'),
+      ).toBeVisible();
+      await expect(
+        page.getByRole('checkbox', { name: 'core.identity.user.approve' }),
+      ).toBeDisabled();
+
+      await page.getByRole('tab', { name: 'Reviewer' }).click();
+      const pending = page.getByRole('checkbox', { name: 'core.identity.user.list-pending' });
+      await expect(pending).not.toBeChecked();
+      await pending.check();
+      await expect(page.getByRole('tab', { name: 'Reviewer (edited)' })).toBeVisible();
+      await page.getByRole('button', { name: 'Save the permissions' }).click();
+      await expect(toast(page).getByText('The permissions of Reviewer were saved.')).toBeVisible();
+      await expect(page.getByRole('tab', { name: 'Reviewer', exact: true })).toBeVisible();
+
+      // The reviewer can open the page now, and sees only what the permission gives.
+      expect((await reviewer.goto(at('/admin/users/pending')))?.status()).toBe(200);
+      await expect(
+        reviewer.getByRole('heading', { name: 'Accounts waiting for approval', level: 1 }),
+      ).toBeVisible();
+      const nav = reviewer.getByRole('navigation', { name: 'Main navigation' });
+      await expect(nav.getByRole('link', { name: 'Pending approvals' })).toBeVisible();
+      await expect(nav.getByRole('link', { name: 'Roles' })).toHaveCount(0);
+
+      // Taking it away works the same way.
+      await pending.uncheck();
+      await page.getByRole('button', { name: 'Save the permissions' }).click();
+      await expect(
+        toast(page).getByText('The permissions of Reviewer were saved.').last(),
+      ).toBeVisible();
+      expect((await reviewer.goto(at('/admin/users/pending')))?.status()).toBe(403);
+    } finally {
+      await api.send('PUT', '/roles/reviewer/permissions', { permissions: before });
+      await context.close();
+      await api.dispose();
+    }
+  });
+});
+
+test.describe('settings', () => {
+  test('an Admin edits a setting from the browser with the keyboard alone, and it is saved with a new version', async ({
+    page,
+    playwright,
+    baseURL,
+    at,
+  }) => {
+    const api = await adminApi(playwright, baseURL, at);
+    const before = await api.get<{ version: number; values: { retentionDays: number } }>(
+      '/settings/core.audit',
+    );
+    try {
+      await signInAsAdmin(page, at);
+      await page.goto(at('/admin/settings'));
+      await page.getByRole('link', { name: 'Audit trail' }).click();
+      await expect(page.getByRole('heading', { name: 'Audit trail', level: 1 })).toBeVisible();
+      const field = page.getByLabel('Keep audit entries for (days)');
+      await expect(field).toHaveValue(String(before.values.retentionDays));
+
+      await field.focus();
+      await page.keyboard.press('End');
+      await page.keyboard.press('Shift+Home');
+      await page.keyboard.type('400');
+      await page.keyboard.press('Enter');
+      await expect(toast(page).getByText('The settings were saved.')).toBeVisible();
+      const after = await api.get<{ version: number; values: { retentionDays: number } }>(
+        '/settings/core.audit',
+      );
+      expect(after.values.retentionDays).toBe(400);
+      expect(after.version).toBe(before.version + 1);
+      await page.reload();
+      await expect(page.getByLabel('Keep audit entries for (days)')).toHaveValue('400');
+    } finally {
+      await api.send('PUT', '/settings/core.audit', {
+        version: (await api.get<{ version: number }>('/settings/core.audit')).version,
+        values: before.values,
+      });
+      await api.dispose();
+    }
+  });
+});
+
+test.describe('branding', () => {
+  test('an Admin uploads a logo and the header shows it; removing it takes it away again', async ({
+    page,
+    playwright,
+    baseURL,
+    at,
+  }) => {
+    const api = await adminApi(playwright, baseURL, at);
+    const before = await api.get<{ values: { branding: { logos?: unknown } } }>(
+      '/settings/core.settings',
+    );
+    try {
+      await signInAsAdmin(page, at);
+      await page.goto(at('/admin/settings/branding'));
+      await expect(page.getByRole('heading', { name: 'Branding', level: 1 })).toBeVisible();
+      // Until an operator uploads one, the header draws no logo (the software ships none).
+      await expect(page.locator('header img')).toHaveCount(0);
+
+      const logos = page.getByRole('group', { name: 'Logos' });
+      await logos
+        .getByLabel('Logo for the light theme')
+        .setInputFiles({ name: 'logo.png', mimeType: 'image/png', buffer: PNG });
+      await expect(
+        logos.getByRole('img', { name: 'The current Logo for the light theme' }),
+      ).toBeVisible();
+      await page.getByRole('button', { name: 'Save' }).click();
+      await expect(toast(page).getByText('The settings were saved.')).toBeVisible();
+      await expect(page.locator('header img.logo-light')).toHaveAttribute(
+        'src',
+        /\/api\/internal\/files\/[0-9a-f]{64}$/,
+      );
+      // The dark theme falls back to the light upload.
+      await expect(page.locator('header img.logo-dark')).toHaveAttribute(
+        'src',
+        /\/api\/internal\/files\/[0-9a-f]{64}$/,
+      );
+
+      await logos.getByRole('button', { name: 'Remove the file' }).click();
+      await page.getByRole('button', { name: 'Save' }).click();
+      await expect(toast(page).getByText('The settings were saved.').last()).toBeVisible();
+      // Removing the upload leaves the header without a logo again.
+      await expect(page.locator('header img')).toHaveCount(0);
+    } finally {
+      const now = await api.get<{ version: number; values: Record<string, unknown> }>(
+        '/settings/core.settings',
+      );
+      await api.send('PUT', '/settings/core.settings', {
+        version: now.version,
+        values: { ...now.values, branding: before.values.branding },
+      });
+      await api.dispose();
+    }
+  });
+});
+
+test.describe('secrets', () => {
+  test('an Admin stores, replaces and deletes a secret, and its value is never shown', async ({
+    page,
+    playwright,
+    baseURL,
+    at,
+  }) => {
+    const api = await adminApi(playwright, baseURL, at);
+    const name = `e2e.${unique('sec')}`;
+    const value = `value-${unique('v')}-never-shown`;
+    try {
+      await signInAsAdmin(page, at);
+      await page.goto(at('/admin/settings/secrets'));
+      await page.getByLabel('Name', { exact: false }).first().fill(name);
+      await page.getByLabel('Value', { exact: false }).fill(value);
+      await page.getByRole('button', { name: 'Store the secret' }).click();
+      await expect(toast(page).getByText(`The secret ${name} was stored.`)).toBeVisible();
+
+      const table = page.getByRole('table', { name: 'Secrets' });
+      await expect(table.getByRole('rowheader', { name })).toBeVisible();
+      await expect(
+        table.getByRole('row').filter({ hasText: name }).getByRole('cell').first(),
+      ).toHaveText('Set');
+      // The value is nowhere in the page, and the box that held it is empty.
+      await expect(page.locator('body')).not.toContainText(value);
+      expect(await page.content()).not.toContain(value);
+      await expect(page.getByLabel('Value', { exact: false })).toHaveValue('');
+      // Nor does the API hand it back.
+      const listed = await api.get<{ result: Record<string, unknown>[] }>('/secrets?pageSize=100');
+      expect(JSON.stringify(listed)).not.toContain(value);
+      expect(listed.result.find((entry) => entry.name === name)).toMatchObject({ set: true });
+
+      // Replace: the name is filled in, a new value is stored.
+      await table.getByRole('button', { name: `Replace the secret ${name}` }).click();
+      await expect(page.getByLabel('Name', { exact: false }).first()).toHaveValue(name);
+      await page.getByLabel('Value', { exact: false }).fill(`${value}-2`);
+      await page.getByRole('button', { name: 'Store the secret' }).click();
+      await expect(toast(page).getByText(`The secret ${name} was stored.`).last()).toBeVisible();
+
+      await table.getByRole('button', { name: `Delete the secret ${name}` }).click();
+      const dialog = page.getByRole('dialog', { name: 'Delete this secret?' });
+      await dialog.getByRole('button', { name: 'Cancel' }).click();
+      await expect(table.getByRole('rowheader', { name })).toBeVisible();
+      await table.getByRole('button', { name: `Delete the secret ${name}` }).click();
+      await dialog.getByRole('button', { name: 'Delete' }).click();
+      await expect(toast(page).getByText(`The secret ${name} was deleted.`)).toBeVisible();
+      await expect(table.getByRole('rowheader', { name })).toHaveCount(0);
+    } finally {
+      await api.send('DELETE', `/secrets/${name}`);
+      await api.dispose();
+    }
+  });
+});

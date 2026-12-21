@@ -1,0 +1,28 @@
+{
+  "name": "@divportal/core-ui-shell",
+  "version": "0.0.0",
+  "license": "ISC",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./module": "./module.ts",
+    "./public": "./public.ts",
+    "./ui": "./ui/index.ts",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@divportal/contracts": "workspace:*",
+    "@divportal/core-authz": "workspace:*",
+    "@divportal/core-settings": "workspace:*",
+    "@divportal/kernel": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@divportal/testing": "workspace:*",
+    "@divportal/ui-kit": "workspace:*",
+    "fast-check": "4.11.0"
+  }
+}

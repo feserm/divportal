@@ -1,0 +1,66 @@
+# Backing services for local development (`pnpm dev`). Not for production.
+#
+# `docker compose -f docker-compose.dev.yml --profile app up --build` also builds and runs the server
+# image for PROFILE (default `full`), to try what CI builds: it applies its migrations when it starts.
+#
+# Mail: `pnpm dev` runs `divportal seed-dev-mail`, which stores the mail settings for the Mailpit below
+# (smtp localhost:1025) when none are stored. The image sets NODE_ENV=production and the command refuses
+# there, so a production image never gets a relay it did not configure. To try the mailpit service
+# from the `app` server, set the relay yourself:
+#   docker compose -f docker-compose.dev.yml --profile app exec -e NODE_ENV=development server \
+#     node apps/server/src/cli.ts seed-dev-mail --host mailpit
+name: divportal-dev
+
+services:
+  postgres:
+    image: postgres:16.15-alpine
+    environment:
+      POSTGRES_USER: divportal
+      POSTGRES_PASSWORD: divportal
+      POSTGRES_DB: divportal
+    ports:
+      # 55432, not 5432, so it does not collide with another Postgres on the machine.
+      - '127.0.0.1:${DEV_POSTGRES_PORT:-55432}:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U divportal -d divportal']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  mailpit:
+    image: axllent/mailpit:v1.31.3
+    ports:
+      - '127.0.0.1:1025:1025' # SMTP
+      - '127.0.0.1:8025:8025' # web UI
+    healthcheck:
+      test: ['CMD', '/mailpit', 'readyz']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # Only with `--profile app`; `pnpm dev` runs the server from source instead.
+  server:
+    profiles: ['app']
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        PROFILE: ${PROFILE:-full}
+    environment:
+      DATABASE_URL: postgres://divportal:divportal@postgres:5432/divportal
+      # From .env (`pnpm dev` generates one). Required by profiles that include core.settings.
+      SECRETS_KEY: ${SECRETS_KEY:-}
+      PROFILE: ${PROFILE:-full}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      WORKER_MODE: inline
+      ORIGIN: http://localhost:3000
+    ports:
+      - '3000:3000'
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres-data:

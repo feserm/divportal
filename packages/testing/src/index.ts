@@ -1,0 +1,76 @@
+export { POSTGRES_IMAGE, startPostgres, type StartedPostgres } from './postgres.ts';
+export { testAuthorizer, type TestAuthorizationRequest } from './authorizer.ts';
+export { JPEG_EXIF_MARK, makeJpegWithExif, makePng } from './images.ts';
+export { makeAuditEvent, type AuditEventRow, type MakeAuditEvent } from './audit.ts';
+export { makeRole, makeRoleAssignment, type MakeRole, type MakeRoleAssignment } from './authz.ts';
+export {
+  breakDeliveries,
+  breakInbox,
+  deliveryRows,
+  inboxRows,
+  mailbox,
+  makeDelivery,
+  makeInboxItem,
+  type DeliveryRow,
+  type InboxItemRow,
+  type MakeDelivery,
+  type MakeInboxItem,
+  type Mailbox,
+  type QueuedMail,
+} from './notifications.ts';
+export {
+  makePreference,
+  makeSecret,
+  makeSecretsKey,
+  makeSetting,
+  type MakePreference,
+  type MakeSecret,
+  type MakeSetting,
+} from './settings.ts';
+export {
+  hashSecret,
+  makeAuthMethod,
+  makeSession,
+  makeToken,
+  makeUser,
+  type MakeAuthMethod,
+  type MakeSession,
+  type MakeToken,
+  type MakeUser,
+  type Queryable,
+  type UserRow,
+} from './identity.ts';
+export { startStubIdp, type StubIdp, type StubLogin, type TokenFaults } from './oidc-provider.ts';
+export {
+  KEYCLOAK_CLIENT_ID,
+  KEYCLOAK_CLIENT_SECRET,
+  KEYCLOAK_IMAGE,
+  KEYCLOAK_REALM,
+  KEYCLOAK_WRONG_AUDIENCE_CLIENT_ID,
+  KEYCLOAK_USERS,
+  startKeycloak,
+  type KeycloakUser,
+  type StartedKeycloak,
+} from './keycloak.ts';
+export { templateProblems, type TemplateLike } from './templates.ts';
+export {
+  MAILPIT_IMAGE,
+  startMailpit,
+  type MailpitMessage,
+  type StartedMailpit,
+} from './mailpit.ts';
+export { startSmtpServer, type ReceivedMail, type TestSmtpServer } from './smtp-server.ts';
+export { tableCounts, tablesContaining } from './grep.ts';
+export {
+  expectEnvelope,
+  expectReplyMatchesRoute,
+  expectStableOrder,
+  findContractTestFiles,
+  pathOf,
+  v1ContractTests,
+  v1RoutesWithoutContractTest,
+  type Envelope,
+  type V1ContractContext,
+  type V1Reply,
+  type V1Request,
+} from './v1-contract.ts';
