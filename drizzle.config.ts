@@ -10,6 +10,6 @@ export default defineConfig({
   dialect: 'postgresql',
   schema: SCHEMA_FILES,
   dbCredentials: {
-    url: process.env.DATABASE_URL ?? 'postgres://divportal:divportal@localhost:5432/divportal',
+    url: process.env.DATABASE_URL ?? 'postgres://divportal:divportal@localhost:55432/divportal',
   },
 });

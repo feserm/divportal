@@ -19,7 +19,8 @@ services:
       POSTGRES_PASSWORD: divportal
       POSTGRES_DB: divportal
     ports:
-      - '5432:5432'
+      # 55432, not 5432, so it does not collide with another Postgres on the machine.
+      - '127.0.0.1:${DEV_POSTGRES_PORT:-55432}:5432'
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
@@ -31,8 +32,8 @@ services:
   mailpit:
     image: axllent/mailpit:v1.31.3
     ports:
-      - '1025:1025' # SMTP
-      - '8025:8025' # web UI
+      - '127.0.0.1:1025:1025' # SMTP
+      - '127.0.0.1:8025:8025' # web UI
     healthcheck:
       test: ['CMD', '/mailpit', 'readyz']
       interval: 2s
