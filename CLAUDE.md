@@ -28,41 +28,40 @@ Do not add a new runtime dependency without saying why in the PR description. Ne
 ```text
 apps/server            Hono app, kernel bootstrap, request pipeline, CLI (`divportal`), worker
 apps/web               SvelteKit shell; module UIs are mounted through the ui.routes registry
-packages/kernel        defineModule, loader, DI context, events, jobs, capability registry
+packages/kernel        defineModule, loader, DI context, events, jobs (capability registry from M1)
 packages/contracts     createRoute helper, envelope/problem schemas, generated API client
 packages/ui-kit        DataTable, Facets, SchemaForm, chart adapter, selection model
-packages/brapi-mock    mock BrAPI 2.1 server with recorded fixtures, calls switchable on and off
+packages/sanitize      the server-side Markdown sanitiser
+packages/integrations  the breached-password check and the address-range table (copied from Scorpion, trimmed)
 packages/testing       Testcontainers setup, factories, contract-test helpers
-modules/core-*         identity, authz, settings, audit, ui-shell (copied from Scorpion)
-modules/brapi-client   the only code that talks to a BrAPI server
-modules/brapi-core     programs, trials, studies, locations
-modules/brapi-germplasm  germplasm search and pages, MCPD
-modules/brapi-phenotyping  variables, trial results, distributions
-modules/phenotyping-index  local phenotype read model, synced by a job
-modules/collections    germplasm collections, the hand-off to analyses
-modules/workflows-clowm  CloWM runs with the operator's service account
-modules/analysis-gwas  DivAssociate GWAS and Manhattan plots
-profiles/*.ts          full, explore
+packages/brapi-mock    (M2) mock BrAPI 2.1 server with recorded fixtures, calls switchable on and off
+modules/core-*         identity, authz, settings, audit, notifications, blob, ui-shell (copied from Scorpion)
+tools/eslint-plugin    the module boundary rule and the UI lint rules
+modules/brapi-client   (M2) the only code that talks to a BrAPI server
+modules/brapi-core     (M3) programs, trials, studies, locations
+modules/brapi-germplasm  (M4) germplasm search and pages, MCPD
+modules/brapi-phenotyping  (M5) variables, trial results, distributions
+modules/phenotyping-index  (M6) local phenotype read model, synced by a job
+modules/collections    (M7) germplasm collections, the hand-off to analyses
+modules/workflows-clowm  (M8) CloWM runs with the operator's service account
+modules/analysis-gwas  (M9) DivAssociate GWAS and Manhattan plots
+profiles/*.ts          full, explore (explore = full minus the analysis modules)
 ```
 
 ## Commands
 
 ```bash
 pnpm i                         # install
-pnpm dev                       # docker compose (Postgres, brapi-mock) + server + web, PROFILE=full
-BRAPI=mira pnpm dev            # the same against the real server from .env (read-only token)
+pnpm dev                       # docker compose (Postgres, Mailpit) + server + web, PROFILE=full
 PROFILE=explore pnpm dev       # run another profile
-pnpm check                     # lint + type check (incl. module boundary rule)
+pnpm check                     # lint, format, type check (incl. module boundary rule), generated files
 pnpm test                      # unit + integration (needs Docker for Testcontainers)
-pnpm test --filter @divportal/brapi-client   # one module
-pnpm test:contract             # internal API against OpenAPI, brapi-client against brapi-mock
-pnpm test:e2e                  # Playwright against brapi-mock
-pnpm test:smoke                # main journeys against MIRA (needs BRAPI_TOKEN, never in PR CI)
-pnpm brapi:types               # regenerate BrAPI 2.1 types from the official OpenAPI spec
-pnpm brapi:record <study>      # record fixtures for brapi-mock from the configured server
+pnpm test --filter @divportal/core-identity   # one package
+pnpm test:contract             # the contract tests (internal API against OpenAPI)
+pnpm test:e2e                  # Playwright against a stack the tests start (Chromium)
 pnpm db:generate --filter @divportal/<package>   # new Drizzle migration for a module
 pnpm divportal profile:generate <name>   # compose a profile at build time
-pnpm divportal start | worker | migrate
+pnpm divportal start | worker | migrate | create-admin | set-secret <name>
 pnpm build --profile <name>    # build one profile image
 pnpm changeset                 # describe your change for CHANGELOG.md
 ```
