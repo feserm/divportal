@@ -1,0 +1,71 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the shipped templates > onboarding.application-decided in de renders as before (snapshot) 1`] = `
+{
+  "html": "<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ihre Bewerbung für Ada Lovelace wurde nicht angenommen</title></head><body style="margin:0;padding:24px;background:#f4f5f7;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#1f2933;"><div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:8px;padding:32px;"><p style="margin:0 0 24px;"><img src="https://example.org/api/internal/files/abc" alt="Test Instance" style="max-height:48px;max-width:240px;"></p><h1 style="margin:0 0 16px;font-size:20px;line-height:1.3;">Ihre Bewerbung wurde nicht angenommen</h1><p style="margin:0 0 16px;font-size:16px;line-height:1.5;">Die Prüfung Ihrer Onboarding-Bewerbung für Ada Lovelace ist abgeschlossen: Sie wurde nicht angenommen.</p><p style="margin:0 0 16px;font-size:16px;line-height:1.5;">Hinweis der Prüfung:<br>Ada Lovelace</p><p style="margin:24px 0 0;font-size:12px;line-height:1.5;color:#7b8794;">Diese Nachricht wurde von Test Instance gesendet.<br>Fragen? Schreiben Sie an help@example.org.<br><a href="https://example.org/imprint">Impressum</a></p></div></body></html>",
+  "subject": "Ihre Bewerbung für Ada Lovelace wurde nicht angenommen",
+  "text": "Ihre Bewerbung wurde nicht angenommen
+
+Die Prüfung Ihrer Onboarding-Bewerbung für Ada Lovelace ist abgeschlossen: Sie wurde nicht angenommen.
+
+Hinweis der Prüfung:
+Ada Lovelace
+
+--
+Diese Nachricht wurde von Test Instance gesendet.
+Fragen? Schreiben Sie an help@example.org.
+Impressum: https://example.org/imprint
+",
+}
+`;
+
+exports[`the shipped templates > onboarding.application-decided in en renders as before (snapshot) 1`] = `
+{
+  "html": "<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your application for Ada Lovelace was not approved</title></head><body style="margin:0;padding:24px;background:#f4f5f7;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#1f2933;"><div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:8px;padding:32px;"><p style="margin:0 0 24px;"><img src="https://example.org/api/internal/files/abc" alt="Test Instance" style="max-height:48px;max-width:240px;"></p><h1 style="margin:0 0 16px;font-size:20px;line-height:1.3;">Your application was not approved</h1><p style="margin:0 0 16px;font-size:16px;line-height:1.5;">The review of your onboarding application for Ada Lovelace is complete: it was not approved.</p><p style="margin:0 0 16px;font-size:16px;line-height:1.5;">Note from the reviewer:<br>Ada Lovelace</p><p style="margin:24px 0 0;font-size:12px;line-height:1.5;color:#7b8794;">This message was sent by Test Instance.<br>Questions? Write to help@example.org.<br><a href="https://example.org/imprint">Imprint</a></p></div></body></html>",
+  "subject": "Your application for Ada Lovelace was not approved",
+  "text": "Your application was not approved
+
+The review of your onboarding application for Ada Lovelace is complete: it was not approved.
+
+Note from the reviewer:
+Ada Lovelace
+
+--
+This message was sent by Test Instance.
+Questions? Write to help@example.org.
+Imprint: https://example.org/imprint
+",
+}
+`;
+
+exports[`the shipped templates > onboarding.application-submitted in de renders as before (snapshot) 1`] = `
+{
+  "html": "<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wir haben Ihre Bewerbung für Ada Lovelace erhalten</title></head><body style="margin:0;padding:24px;background:#f4f5f7;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#1f2933;"><div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:8px;padding:32px;"><p style="margin:0 0 24px;"><img src="https://example.org/api/internal/files/abc" alt="Test Instance" style="max-height:48px;max-width:240px;"></p><h1 style="margin:0 0 16px;font-size:20px;line-height:1.3;">Ihre Bewerbung ist eingegangen</h1><p style="margin:0 0 16px;font-size:16px;line-height:1.5;">Vielen Dank. Wir haben Ihre Onboarding-Bewerbung für Ada Lovelace erhalten. Wir melden uns, sobald sie geprüft wurde.</p><p style="margin:24px 0 0;font-size:12px;line-height:1.5;color:#7b8794;">Diese Nachricht wurde von Test Instance gesendet.<br>Fragen? Schreiben Sie an help@example.org.<br><a href="https://example.org/imprint">Impressum</a></p></div></body></html>",
+  "subject": "Wir haben Ihre Bewerbung für Ada Lovelace erhalten",
+  "text": "Ihre Bewerbung ist eingegangen
+
+Vielen Dank. Wir haben Ihre Onboarding-Bewerbung für Ada Lovelace erhalten. Wir melden uns, sobald sie geprüft wurde.
+
+--
+Diese Nachricht wurde von Test Instance gesendet.
+Fragen? Schreiben Sie an help@example.org.
+Impressum: https://example.org/imprint
+",
+}
+`;
+
+exports[`the shipped templates > onboarding.application-submitted in en renders as before (snapshot) 1`] = `
+{
+  "html": "<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>We received your application for Ada Lovelace</title></head><body style="margin:0;padding:24px;background:#f4f5f7;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#1f2933;"><div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:8px;padding:32px;"><p style="margin:0 0 24px;"><img src="https://example.org/api/internal/files/abc" alt="Test Instance" style="max-height:48px;max-width:240px;"></p><h1 style="margin:0 0 16px;font-size:20px;line-height:1.3;">Your application is in</h1><p style="margin:0 0 16px;font-size:16px;line-height:1.5;">Thank you. We received your onboarding application for Ada Lovelace. We will write to you when it has been reviewed.</p><p style="margin:24px 0 0;font-size:12px;line-height:1.5;color:#7b8794;">This message was sent by Test Instance.<br>Questions? Write to help@example.org.<br><a href="https://example.org/imprint">Imprint</a></p></div></body></html>",
+  "subject": "We received your application for Ada Lovelace",
+  "text": "Your application is in
+
+Thank you. We received your onboarding application for Ada Lovelace. We will write to you when it has been reviewed.
+
+--
+This message was sent by Test Instance.
+Questions? Write to help@example.org.
+Imprint: https://example.org/imprint
+",
+}
+`;
