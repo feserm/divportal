@@ -17,7 +17,7 @@
 
 # Base images are pinned by digest. Dependabot moves the tag and the digest
 # together; scripts/pinned-dependencies.test.ts checks that the tag's major version matches .nvmrc.
-FROM node:24.22.3@sha256:49f7adaf9f1574bc45c20ea317139b39a59d7e758d0e93745e112fd85cb42623 AS build
+FROM node:24.23.0@sha256:9a870218441ce75f25e49dff2ab2a8eefd47004b77da810b4b51986adf4cffcc AS build
 ARG PROFILE=full
 ARG PROFILE_FILE=
 ARG MODULE_ROOTS=modules
@@ -75,7 +75,7 @@ RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
 # 6. Assemble the run-time tree: the server's closure, and the web build when there is one.
 RUN node scripts/image-tree.ts /out
 
-FROM node:24.22.3-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 AS runtime
+FROM node:24.23.0-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f AS runtime
 ARG PROFILE=full
 LABEL org.opencontainers.image.title="divportal" \
       org.opencontainers.image.description="DivPortal: explore BrAPI data, collect germplasm, run analyses (profile ${PROFILE})"
