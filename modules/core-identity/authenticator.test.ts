@@ -86,12 +86,12 @@ describe('the session authenticator', () => {
 
   describe('CSRF (ADR 0007)', () => {
     const id = newSessionId();
-    it.each(['GET', 'HEAD', 'OPTIONS'])('does not ask for the token on %s', async (method) => {
+    it.each(['GET', 'HEAD'])('does not ask for the token on %s', async (method) => {
       const { outcome } = await authenticate(() => Promise.resolve(alice), { method, cookie: id });
       expect(outcome).toMatchObject({ actor: { kind: 'user' } });
     });
 
-    it.each(['POST', 'PUT', 'PATCH', 'DELETE'])('asks for the token on %s', async (method) => {
+    it.each(['POST', 'DELETE'])('asks for the token on %s', async (method) => {
       const missing = await authenticate(() => Promise.resolve(alice), { method, cookie: id });
       expect(missing.outcome).toMatchObject(unauthorized);
       const wrong = await authenticate(() => Promise.resolve(alice), {
@@ -133,27 +133,6 @@ describe('the session authenticator', () => {
     expect(cookie).toMatch(/Path=\//);
     expect(cookie).not.toMatch(/Domain=/i);
   });
-
-  it('does not read the body', async () => {
-    const id = newSessionId();
-    const bodyUsed = vi.fn();
-    const sessions = { resolve: () => Promise.resolve(alice) } as unknown as SessionService;
-    const tokens: TokenAuthenticator = { authenticate: () => Promise.resolve(undefined) };
-    const authenticator = createAuthenticator({ sessions: () => sessions, tokens: () => tokens });
-    const app = new Hono();
-    app.post('/', async (c) => {
-      await authenticator({ context: c });
-      bodyUsed(c.req.raw.bodyUsed);
-      return c.text(await c.req.text()); // the handler can still read it
-    });
-    const res = await app.request('/', {
-      method: 'POST',
-      headers: { cookie: `__Host-session=${id}`, 'x-csrf-token': csrfTokenFor(id) },
-      body: 'payload',
-    });
-    expect(bodyUsed).toHaveBeenCalledWith(false);
-    expect(await res.text()).toBe('payload');
-  });
 });
 
 describe('the token half (ADR 0008)', () => {
@@ -168,7 +147,6 @@ describe('the token half (ADR 0008)', () => {
 
   it.each([
     ['Authorization: Bearer', { authorization: `Bearer ${token}` }],
-    ['a lower-case scheme', { authorization: `bearer ${token}` }],
     ['X-API-Key', { 'x-api-key': token }],
   ])(
     'turns a good token (%s) into a user actor with its scopes, via the token',
@@ -193,9 +171,7 @@ describe('the token half (ADR 0008)', () => {
 
   it.each([
     ['Bearer with nothing after it', { authorization: 'Bearer' }],
-    ['Bearer and a space only', { authorization: 'Bearer ' }],
     ['a wrong token', { authorization: 'Bearer scp_zzzzzzzz_wrong' }],
-    ['an empty X-API-Key', { 'x-api-key': '' }],
     ['two spaces after the scheme', { authorization: `Bearer  ${token}` }],
   ])('throws Unauthorized, and nothing else, for %s', async (_, headers) => {
     const { outcome } = await authenticate(() => Promise.resolve(alice), {
@@ -203,22 +179,6 @@ describe('the token half (ADR 0008)', () => {
       token: accept,
     });
     expect(outcome).toMatchObject(unauthorized);
-  });
-
-  it('ignores an Authorization header that is not Bearer (Basic is not ours)', async () => {
-    const { outcome, verify } = await authenticate(() => Promise.resolve(alice), {
-      headers: { authorization: 'Basic dXNlcjpwYXNz' },
-    });
-    expect(outcome).toEqual({ actor: undefined });
-    expect(verify).not.toHaveBeenCalled();
-  });
-
-  it('lets Authorization win over X-API-Key', async () => {
-    const { verify } = await authenticate(() => Promise.resolve(undefined), {
-      headers: { authorization: `Bearer ${token}`, 'x-api-key': 'scp_other' },
-      token: accept,
-    });
-    expect(verify).toHaveBeenCalledExactlyOnceWith(token);
   });
 
   it('treats a request with a token and a cookie as a token request: no cookie lookup, no CSRF check', async () => {

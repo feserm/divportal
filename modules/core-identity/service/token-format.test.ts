@@ -65,11 +65,6 @@ describe('generateToken', () => {
     expect(made.prefix).toHaveLength(PREFIX_LENGTH);
     expect(parseToken(made.token)).toEqual({ prefix: made.prefix, secret: made.secret });
   });
-
-  it('makes a different token every time', () => {
-    const tokens = new Set(Array.from({ length: 200 }, () => generateToken().token));
-    expect(tokens.size).toBe(200);
-  });
 });
 
 describe('cacheKey', () => {

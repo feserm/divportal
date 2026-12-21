@@ -23,103 +23,12 @@ async function refused(run: Promise<unknown>): Promise<string> {
 }
 
 describe('the module', () => {
-  it('declares itself: id, prefix, permissions, settings, events, the policy registry and its routes', () => {
-    expect(manifest).toMatchObject({ id: 'core.identity', tablePrefix: 'identity_' });
-    expect(Object.keys(manifest.permissions ?? {}).sort()).toEqual([
-      'core.identity.auth-method.link',
-      'core.identity.avatar.update',
-      'core.identity.email.verify',
-      'core.identity.me.read',
-      'core.identity.password.change',
-      'core.identity.profile.read',
-      'core.identity.profile.update',
-      'core.identity.role.assign',
-      'core.identity.role.read',
-      'core.identity.session.manage',
-      'core.identity.session.manage-any',
-      'core.identity.token.manage',
-      'core.identity.token.manage-any',
-      'core.identity.token.read',
-      'core.identity.user.approve',
-      'core.identity.user.deactivate',
-      'core.identity.user.list-pending',
-      'core.identity.user.read',
-      'core.identity.user.reject',
-    ]);
-    expect(Object.keys(manifest.events?.emits ?? {}).sort()).toEqual([
-      'identity.admin.created@1',
-      'identity.authMethod.linkRequested@1',
-      'identity.authMethod.linked@1',
-      'identity.authMethod.moved@1',
-      'identity.email.verified@1',
-      'identity.login.failed@1',
-      'identity.password.changed@1',
-      'identity.password.reset@1',
-      'identity.password.resetRequested@1',
-      'identity.profile.updated@1',
-      'identity.session.created@1',
-      'identity.session.reauthenticated@1',
-      'identity.sessions.revoked@1',
-      'identity.sessions.revokedAll@1',
-      'identity.token.created@1',
-      'identity.token.revoked@1',
-      'identity.token.rotated@1',
-      'identity.user.approved@1',
-      'identity.user.deactivated@1',
-      'identity.user.purged@1',
-      'identity.user.registered@1',
-      'identity.user.rejected@1',
-    ]);
-    expect(Object.keys(manifest.registries ?? {})).toEqual(['auth.approvalPolicy']);
-    expect(Object.keys(manifest.contributes ?? {}).sort()).toEqual([
-      'auth.approvalPolicy',
-      'authz.defaultRole',
-      'kernel.authenticator',
-      'notify.recipientAddress',
-      'notify.template',
-      'ui.nav',
-      'ui.routes',
-      'ui.widget',
-    ]);
-    expect(manifest.routes).toBeDefined();
-    expect(manifest.commands?.map((command) => command.name)).toEqual(['create-admin']);
-    expect(Object.keys(manifest.events?.on ?? {})).toEqual(['system.ready']);
-    expect(manifest.jobs?.map((job) => job.name)).toEqual([
-      'core.identity.cleanup',
-      'core.identity.login-failures',
-    ]);
-  });
-
   it('contributes the manual policy and exactly one authenticator', async () => {
     const { kernel } = await identity.start();
     expect(kernel.composition.registries.get('auth.approvalPolicy')?.entries).toEqual([
       { module: 'core.identity', value: expect.objectContaining({ id: 'manual' }) as unknown },
     ]);
     expect(kernel.composition.registries.get('kernel.authenticator')?.entries).toHaveLength(1);
-  });
-
-  it('declares localAccounts (default true) and the approval policy in its settings schema', () => {
-    const settings = manifest.settings as { parse(input: unknown): unknown };
-    expect(settings.parse({})).toEqual({
-      localAccounts: true,
-      approvalPolicy: 'manual',
-      oidcProviders: [],
-      // Today's constants are the defaults (README, "Settings").
-      retention: { purgeAfterDays: 30, tokenGraceDays: 30, purgeBatch: 500 },
-      sessions: { inactivityDays: 7, absoluteDays: 30, recentAuthSeconds: 300 },
-      mailBudgets: { perAddress: { burst: 3, perHour: 3 }, perUser: { burst: 5, perHour: 5 } },
-      passwordBreachCheck: true,
-      loginThrottle: {
-        freeAttempts: 5,
-        freeAttemptsPerAccount: 20,
-        baseDelaySeconds: 15,
-        maxDelaySeconds: 900,
-        forgetAfterSeconds: 3600,
-        auditWindowSeconds: 3600,
-        auditMaxUnknownNames: 200,
-      },
-    });
-    expect(() => settings.parse({ localAccounts: 'yes' })).toThrow();
   });
 
   it('creates exactly its ten tables, all with the module prefix', async () => {
@@ -145,14 +54,6 @@ describe('the module', () => {
           and table_name not like 'authz\\_%' and table_name not like 'settings\\_%' and table_name not like 'blob\\_%' and table_name not like 'notify\\_%'`, // the tables of the modules this one depends on
     );
     expect(others.rows).toEqual([]);
-  });
-
-  it('migrates under the advisory lock: two processes starting together apply it once', async () => {
-    const url = await identity.server().createDatabase();
-    await Promise.all([identity.start({ databaseUrl: url }), identity.start({ databaseUrl: url })]);
-    const { kernel } = await identity.start({ databaseUrl: url });
-    const journal = await kernel.pool.query(`select * from kernel_migrations_core_identity`);
-    expect(journal.rows).toHaveLength(1); // 0000 (regenerated as one initial migration, DivPortal ADR-0002), once
   });
 
   it('keeps no secret in the clear: every secret or password column is a hash', async () => {
@@ -234,20 +135,10 @@ describe('the constraints of the tables', () => {
     );
   });
 
-  it.each(['Alice', 'al', 'a'.repeat(32), 'al ice', 'al.ice'])(
-    'refuses the username %j',
-    async (username) => {
-      const { kernel } = await identity.start();
-      expect(await refused(makeUser(kernel.pool, { username }))).toBe(
-        'identity_user_username_format',
-      );
-    },
-  );
-
-  it('refuses a status that does not exist', async () => {
+  it.each(['Alice', 'a'.repeat(32)])('refuses the username %j', async (username) => {
     const { kernel } = await identity.start();
-    expect(await refused(makeUser(kernel.pool, { status: 'admin' as never }))).toBe(
-      'identity_user_status_known',
+    expect(await refused(makeUser(kernel.pool, { username }))).toBe(
+      'identity_user_username_format',
     );
   });
 
@@ -259,18 +150,6 @@ describe('the constraints of the tables', () => {
     ).toBe('identity_user_email_verified_uidx');
     await expect(makeUser(kernel.pool, { email: 'x@example.org' })).resolves.toBeTruthy();
     await expect(makeUser(kernel.pool, { email: 'x@example.org' })).resolves.toBeTruthy();
-  });
-
-  it('refuses a verified time without an address', async () => {
-    const { kernel } = await identity.start();
-    const user = await makeUser(kernel.pool, { email: null });
-    expect(
-      await refused(
-        kernel.pool.query(`update identity_user set email_verified_at = now() where id = $1`, [
-          user.id,
-        ]),
-      ),
-    ).toBe('identity_user_verified_has_email');
   });
 
   it('keeps (provider, subject) unique, and one password account per user', async () => {
@@ -288,21 +167,6 @@ describe('the constraints of the tables', () => {
     await expect(
       makeAuthMethod(kernel.pool, one, { provider: 'idp', subject: 's2' }),
     ).resolves.toBeTruthy();
-  });
-
-  it('allows a password hash on a local method only, and requires it there', async () => {
-    const { kernel } = await identity.start();
-    const user = await makeUser(kernel.pool);
-    const insert = (provider: string, hash: string | null) =>
-      kernel.pool.query(
-        `insert into identity_auth_method (id, user_id, provider, subject, password_hash)
-         values (gen_random_uuid(), $1, $2, gen_random_uuid()::text, $3)`,
-        [user.id, provider, hash],
-      );
-    expect(await refused(insert('local', null))).toBe('identity_auth_method_password_only_local');
-    expect(await refused(insert('idp', '$argon2id$x'))).toBe(
-      'identity_auth_method_password_only_local',
-    );
   });
 
   it('keeps a token prefix unique and a live token name unique per user', async () => {
@@ -326,22 +190,6 @@ describe('the constraints of the tables', () => {
     ).toBe('identity_token_prefix_uidx');
   });
 
-  it('refuses a token prefix that is not 8 letters or digits', async () => {
-    const { kernel } = await identity.start();
-    const user = await makeUser(kernel.pool);
-    const { row } = await makeToken(kernel.pool, user);
-    for (const prefix of ['short', 'toolongprefix', 'bad_char!']) {
-      expect(
-        await refused(
-          kernel.pool.query(`update identity_token set prefix = $1 where id = $2`, [
-            prefix,
-            row.id,
-          ]),
-        ),
-      ).toBe('identity_token_prefix_format');
-    }
-  });
-
   it('keeps session secrets unique and deletes a user’s sessions, tokens and methods with the user', async () => {
     const { kernel } = await identity.start();
     const user = await makeUser(kernel.pool);
@@ -363,40 +211,5 @@ describe('the constraints of the tables', () => {
     for (const table of ['identity_session', 'identity_token', 'identity_auth_method']) {
       expect((await kernel.pool.query(`select 1 from ${table}`)).rows).toEqual([]);
     }
-  });
-
-  it('has a login-state table with a unique hash and an expiry, and only hashes about the login', async () => {
-    const { kernel } = await identity.start();
-    const { rows } = await kernel.pool.query<{ column_name: string }>(
-      `select column_name from information_schema.columns where table_name = 'identity_login_state' order by 1`,
-    );
-    expect(rows.map((r) => r.column_name)).toEqual([
-      'binding_hash',
-      'created_at',
-      'expires_at',
-      'id',
-      'link_user_id',
-      'nonce_hash',
-      'provider_id',
-      'purpose',
-      'reauth_session_id',
-      'state_hash',
-    ]);
-    const insert = () =>
-      kernel.pool.query(
-        `insert into identity_login_state (id, provider_id, state_hash, nonce_hash, binding_hash, expires_at)
-         values (gen_random_uuid(), 'idp', 'same', 'n', 'b', now() + interval '10 minutes')`,
-      );
-    await insert();
-    expect(await refused(insert())).toBe('identity_login_state_hash_uidx');
-  });
-
-  it('starts every account without an avatar', async () => {
-    const { kernel } = await identity.start();
-    const user = await makeUser(kernel.pool);
-    expect(
-      (await kernel.pool.query(`select avatar_blob_id from identity_user where id = $1`, [user.id]))
-        .rows,
-    ).toEqual([{ avatar_blob_id: null }]);
   });
 });

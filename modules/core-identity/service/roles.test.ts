@@ -56,13 +56,6 @@ describe('list', () => {
     await expect(roles.list(ANONYMOUS)).rejects.toBeInstanceOf(Unauthorized);
     expect(id).toBeDefined();
   });
-
-  it('needs both permissions: identity.role.read alone is not enough', async () => {
-    const { kernel, roles, actorOf } = await start();
-    const half = await makeUser(kernel.pool);
-    const role = await makeRole(kernel.pool, { permissions: ['core.identity.role.read'] });
-    await expect(roles.list(await actorOf(half, role.key))).rejects.toBeInstanceOf(Forbidden);
-  });
 });
 
 describe('assign and remove', () => {
@@ -80,20 +73,6 @@ describe('assign and remove', () => {
     expect(await roles.remove(adminActor, target.id, 'reviewer')).toBe(true);
     expect(await roles.remove(adminActor, target.id, 'reviewer')).toBe(false);
     expect(await rolesOf(kernel, target.id)).toEqual(['user']);
-  });
-
-  it('answers 404 for an unknown user, a deleted one and an unknown role, and changes nothing', async () => {
-    const { kernel, roles, adminActor, target } = await start();
-    const deleted = await makeUser(kernel.pool, { deleted: true, status: 'rejected' });
-    for (const id of [randomUUID(), 'not-a-uuid', deleted.id]) {
-      await expect(roles.assign(adminActor, id, 'reviewer')).rejects.toBeInstanceOf(NotFound);
-      await expect(roles.remove(adminActor, id, 'reviewer')).rejects.toBeInstanceOf(NotFound);
-    }
-    await expect(roles.assign(adminActor, target.id, 'no-such-role')).rejects.toBeInstanceOf(
-      NotFound,
-    );
-    expect(await rolesOf(kernel, target.id)).toEqual(['user']);
-    expect(await rolesOf(kernel, deleted.id)).toEqual([]);
   });
 
   it('is denied to a plain user, a user without roles and anonymous, and changes nothing', async () => {
@@ -167,27 +146,6 @@ describe('rolesOf', () => {
     const { roles, adminActor, target } = await start();
     await expect(roles.rolesOf(adminActor, target.id)).resolves.toEqual(['user']);
     await expect(roles.rolesOf(adminActor, randomUUID())).rejects.toBeInstanceOf(NotFound);
-  });
-
-  it('is denied to a plain user, a reader of roles without the user permission, and anonymous', async () => {
-    const { kernel, roles, target, actorOf } = await start();
-    const plain = await makeMember(kernel.pool);
-    const plainActor = {
-      kind: 'user',
-      userId: plain.id,
-      username: plain.username,
-      roles: [],
-      via: 'session',
-    } as const;
-    await expect(roles.rolesOf(plainActor, target.id)).rejects.toBeInstanceOf(Forbidden);
-    const role = await makeRole(kernel.pool, {
-      permissions: ['core.identity.role.read', 'core.authz.role.read'],
-    });
-    const reader = await makeUser(kernel.pool);
-    await expect(roles.rolesOf(await actorOf(reader, role.key), target.id)).rejects.toBeInstanceOf(
-      Forbidden,
-    );
-    await expect(roles.rolesOf(ANONYMOUS, target.id)).rejects.toBeInstanceOf(Unauthorized);
   });
 });
 

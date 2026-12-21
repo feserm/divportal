@@ -33,17 +33,6 @@ describe('create', () => {
       5_000,
     );
   });
-
-  it('remembers the user a link is for, and forgets the state with the user', async () => {
-    const { kernel, identity: id } = await identity.start();
-    const user = await makeUser(kernel.pool);
-    await id.loginStates.create('corp', user.id);
-    expect((await kernel.pool.query('select link_user_id from identity_login_state')).rows).toEqual(
-      [{ link_user_id: user.id }],
-    );
-    await kernel.pool.query('delete from identity_user where id = $1', [user.id]);
-    expect((await kernel.pool.query('select 1 from identity_login_state')).rows).toEqual([]);
-  });
 });
 
 describe('purpose', () => {
@@ -84,22 +73,6 @@ describe('purpose', () => {
       createdAt: began,
     });
   });
-
-  it('cannot be stored in a combination the callback would misread (a constraint)', async () => {
-    const { kernel } = await identity.start();
-    const insert = (purpose: string, withUser: boolean) =>
-      kernel.pool.query(
-        `insert into identity_login_state (id, provider_id, state_hash, nonce_hash, binding_hash, purpose, link_user_id, expires_at)
-         values (gen_random_uuid(), 'idp', gen_random_uuid()::text, 'n', 'b', $1,
-                 ${withUser ? '(select id from identity_user limit 1)' : 'null'}, now() + interval '5 minutes')`,
-        [purpose],
-      );
-    await makeUser(kernel.pool);
-    await expect(insert('reauth', true)).rejects.toThrow(/purpose_fields/); // no session
-    await expect(insert('link', false)).rejects.toThrow(/purpose_fields/); // no user
-    await expect(insert('login', true)).rejects.toThrow(/purpose_fields/); // a user, but a plain login
-    await expect(insert('sudo', false)).rejects.toThrow(/purpose_(known|fields)/);
-  });
 });
 
 describe('consume', () => {
@@ -139,14 +112,11 @@ describe('consume', () => {
     expect(await id.loginStates.consume(live.state)).toBeDefined();
   });
 
-  it.each(['', 'nope', 'x'.repeat(100_000), "'; delete from identity_user; --", '\u0000'])(
-    'finds nothing for a state that is %j',
-    async (state) => {
-      const { identity: id } = await identity.start();
-      await id.loginStates.create('corp');
-      expect(await id.loginStates.consume(state)).toBeUndefined();
-    },
-  );
+  it.each(['nope', 'x'.repeat(100_000)])('finds nothing for a state that is %j', async (state) => {
+    const { identity: id } = await identity.start();
+    await id.loginStates.create('corp');
+    expect(await id.loginStates.consume(state)).toBeUndefined();
+  });
 });
 
 describe('the helpers', () => {

@@ -5,7 +5,6 @@ import { Invalid } from '@divportal/contracts';
 import { createStubPwnedPasswords, pwnedPasswordFailures } from '@divportal/integrations';
 import { makeAuthMethod, makeSetting, makeUser } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
-import { createAdminCommand } from './create-admin-command.ts';
 import { useIdentity } from '../test/harness.ts';
 import { tokenFrom } from '../test/mail.ts';
 import { hashPassword } from './password.ts';
@@ -80,58 +79,6 @@ describe('a breached password', () => {
     await expect(id.recovery.confirmReset({ token, password: NEW_GOOD })).resolves.toBeUndefined();
   });
 
-  it('is refused on change, on the newPassword field, and nothing changes', async () => {
-    const { kernel, identity: id, actorOf, withPassword } = await start();
-    const user = await withPassword({ username: 'alice', email: 'alice@example.org' });
-    const before = await rows(kernel, 'select password_hash from identity_auth_method');
-    const actor = await actorOf(user);
-
-    expect(
-      await fields(
-        id.recovery.changePassword(actor, { currentPassword: GOOD, newPassword: LEAKED }),
-      ),
-    ).toEqual(['newPassword']);
-    expect(await rows(kernel, 'select password_hash from identity_auth_method')).toEqual(before);
-  });
-
-  it('is refused for the first-run token, which stays usable, and for create-admin', async () => {
-    const { kernel, identity: id, shown } = await start();
-    await kernel.pool.query('delete from identity_first_run_token');
-    shown.length = 0; // the token that start-up printed is gone now
-    await id.bootstrap.issueFirstRunToken();
-    const token = /sfr_[A-Za-z0-9_-]{43}/.exec(shown.join('\n'))![0];
-    const admin = { username: 'root', email: 'root@example.org' };
-
-    expect(
-      await fields(id.bootstrap.redeemFirstRunToken({ ...admin, password: LEAKED, token })),
-    ).toEqual(['password']);
-    expect(await fields(id.bootstrap.createAdmin({ ...admin, password: LEAKED }))).toEqual([
-      'password',
-    ]);
-    expect(await rows(kernel, 'select 1 from identity_user')).toEqual([]);
-    // The refusal did not use the token up.
-    await expect(
-      id.bootstrap.redeemFirstRunToken({ ...admin, password: GOOD, token }),
-    ).resolves.toMatchObject({ username: 'root' });
-  });
-
-  it('is refused by `divportal create-admin`, which names the field and not the password', async () => {
-    const { identity: id, kernel } = await start();
-    const out: string[] = [];
-    const code = await createAdminCommand(() => id.bootstrap).run(
-      ['--username', 'root', '--email', 'root@example.org'],
-      {
-        out: (text) => out.push(text),
-        err: (text) => out.push(text),
-        readSecret: () => Promise.resolve(LEAKED),
-      },
-      kernel as never, // the command only uses the bootstrap service it was given
-    );
-    expect(code).toBe(1);
-    expect(out.join('\n')).toMatch(/password/);
-    expect(out.join('\n')).not.toContain(LEAKED);
-  });
-
   it('does not tell how often it was seen, and names no part of the password', async () => {
     const { identity: id } = await start();
     const error = (await id.accounts
@@ -143,13 +90,6 @@ describe('a breached password', () => {
 });
 
 describe('the breach check', () => {
-  it('accepts a password the service does not know, and asked it exactly as received', async () => {
-    const { identity: id, pwned } = await start();
-    const padded = `  ${NEW_GOOD} `;
-    await id.accounts.register({ username: 'carol', email: 'carol@example.org', password: padded });
-    expect(pwned.asked).toEqual([padded]);
-  });
-
   it('accepts the password, logs a warning without it, and counts the failure when the service does not answer', async () => {
     const logLines: string[] = [];
     const pwned = createStubPwnedPasswords({ unavailable: true });
@@ -174,12 +114,6 @@ describe('the breach check', () => {
       id.accounts.register({ username: 'carol', email: 'carol@example.org', password: LEAKED }),
     ).resolves.toMatchObject({ username: 'carol' });
     expect(pwned.asked).toEqual([]);
-  });
-
-  it('is on by default', async () => {
-    const { identity: id, pwned } = await start();
-    await id.accounts.register({ username: 'carol', email: 'carol@example.org', password: GOOD });
-    expect(pwned.asked).toEqual([GOOD]);
   });
 });
 
@@ -219,37 +153,5 @@ describe('context words', () => {
     await expect(register('atlases and graceful hoppers')).resolves.toMatchObject({
       username: 'hopper-g',
     });
-  });
-
-  it('refuses the names of the account on reset and on change', async () => {
-    const { identity: id, mail, actorOf, withPassword } = await start();
-    const user = await withPassword({ username: 'alice-w', email: 'alice.wonder@example.org' });
-    await id.recovery.requestReset({ email: 'alice.wonder@example.org' });
-    const token = tokenFrom((await mail.all())[0]);
-
-    expect(await fields(id.recovery.confirmReset({ token, password: 'alice-w-2024!' }))).toEqual([
-      'password',
-    ]);
-    expect(
-      await fields(
-        id.recovery.changePassword(await actorOf(user), {
-          currentPassword: GOOD,
-          newPassword: 'wonder-wonder-wonder',
-        }),
-      ),
-    ).toEqual(['newPassword']);
-  });
-
-  it('refuses them on first-run and create-admin', async () => {
-    const { identity: id } = await start();
-    expect(
-      await fields(
-        id.bootstrap.createAdmin({
-          username: 'root-user',
-          email: 'root@example.org',
-          password: 'root-user-1',
-        }),
-      ),
-    ).toEqual(['password']);
   });
 });

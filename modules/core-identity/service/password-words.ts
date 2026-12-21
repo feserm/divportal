@@ -13,7 +13,7 @@ const PART_MIN = 4;
  * The words of a text: lower case, split at everything that is not a letter or a digit and at
  * every border between letters and digits, so `DivPortal2024!` is `divportal` and `2024`.
  */
-export function wordsOf(text: string): string[] {
+function wordsOf(text: string): string[] {
   return text
     .normalize('NFKC')
     .toLowerCase()

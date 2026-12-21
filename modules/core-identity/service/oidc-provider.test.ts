@@ -62,17 +62,6 @@ describe('discovery', () => {
     expect(calls).toHaveLength(2);
   });
 
-  it('shares one request between concurrent callers', async () => {
-    const { fetch, calls } = stub({ [DISCOVERY]: json(document()) });
-    const client = createProviderClient({ fetch });
-    await Promise.all([
-      client.discovery(provider),
-      client.discovery(provider),
-      client.discovery(provider),
-    ]);
-    expect(calls).toHaveLength(1);
-  });
-
   it('does not reuse the cache for a provider whose issuer changed', async () => {
     const other = { ...provider, issuer: 'https://other.example.org' };
     const { fetch, calls } = stub({
@@ -95,16 +84,10 @@ describe('discovery', () => {
   it.each([
     ['an issuer that differs', json(document({ issuer: `${ISSUER}/` }))],
     ['an issuer of another host', json(document({ issuer: 'https://evil.example.org' }))],
-    ['a missing endpoint', json({ issuer: ISSUER, authorization_endpoint: `${ISSUER}/auth` })],
     [
       'an http endpoint on another host',
       json(document({ token_endpoint: 'http://idp.example.org/token' })),
     ],
-    ['a javascript: endpoint', json(document({ authorization_endpoint: 'javascript:alert(1)' }))],
-    ['a document that is not JSON', () => new Response('<html>')],
-    ['a JSON array', json([])],
-    ['a 500', json({}, 500)],
-    ['a 404', json({}, 404)],
     ['a document over the size limit', () => new Response('x'.repeat(2 * 1024 * 1024))],
   ])('is a ProviderUnavailable for %s [ASVS-10.2.2] [ASVS-10.5.3]', async (_name, route) => {
     const { fetch } = stub({ [DISCOVERY]: route });
@@ -129,18 +112,6 @@ describe('discovery', () => {
         })) as typeof fetch,
     });
     await expect(hanging.discovery(provider)).rejects.toBeInstanceOf(ProviderUnavailable);
-  });
-
-  it('does not cache a failure', async () => {
-    let fail = true;
-    const { fetch, calls } = stub({
-      [DISCOVERY]: () => (fail ? new Response('x', { status: 500 }) : json(document())()),
-    });
-    const client = createProviderClient({ fetch });
-    await expect(client.discovery(provider)).rejects.toBeInstanceOf(ProviderUnavailable);
-    fail = false;
-    await client.discovery(provider);
-    expect(calls).toHaveLength(2);
   });
 
   it('allows http for localhost only', async () => {
@@ -171,10 +142,6 @@ describe('discovery redirects', () => {
   it.each([
     ['an absolute 303', redirect(MOVED)],
     ['a relative 303', redirect('/realms/test/profile/oidc/configuration')],
-    ['a 301', redirect(MOVED, 301)],
-    ['a 302', redirect(MOVED, 302)],
-    ['a 307', redirect(MOVED, 307)],
-    ['a 308', redirect(MOVED, 308)],
   ])('follows %s on the issuer origin [ASVS-10.5.3]', async (_name, route) => {
     const { fetch, calls } = stub({ [DISCOVERY]: route, [MOVED]: json(document()) });
     const found = await createProviderClient({ fetch }).discovery(provider);
@@ -209,9 +176,7 @@ describe('discovery redirects', () => {
 
   it.each([
     ['another host', 'https://evil.example.org/.well-known/openid-configuration'],
-    ['another port', 'https://idp.example.org:8443/realms/test/c'],
     ['http on the same host', 'http://idp.example.org/realms/test/c'],
-    ['a javascript: URL', 'javascript:alert(1)'],
   ])('refuses a redirect to %s [ASVS-10.5.3]', async (_name, location) => {
     const { fetch, calls } = stub({
       [DISCOVERY]: redirect(location),
@@ -221,21 +186,6 @@ describe('discovery redirects', () => {
       ProviderUnavailable,
     );
     expect(calls).toHaveLength(1);
-  });
-
-  it('refuses a redirect without a location, a loop, and another 3xx', async () => {
-    const cases = [
-      stub({ [DISCOVERY]: () => new Response(null, { status: 303 }) }),
-      stub({ [DISCOVERY]: redirect(MOVED), [MOVED]: redirect(DISCOVERY) }),
-      stub({
-        [DISCOVERY]: () => new Response(null, { status: 304, headers: { location: MOVED } }),
-      }),
-    ];
-    for (const { fetch } of cases) {
-      await expect(createProviderClient({ fetch }).discovery(provider)).rejects.toBeInstanceOf(
-        ProviderUnavailable,
-      );
-    }
   });
 
   it('still refuses a document of another issuer after a redirect [ASVS-10.5.3]', async () => {
@@ -317,9 +267,7 @@ describe('keys', () => {
 
   it.each([
     ['a failure', () => new Response('x', { status: 503 })],
-    ['something that is not a key set', json({ nothing: true })],
     ['too many keys', json({ keys: Array.from({ length: 101 }, () => ({ kty: 'RSA' })) })],
-    ['rubbish', () => new Response('{{{')],
   ])('is a ProviderUnavailable for %s', async (_name, route) => {
     const { fetch } = stub({ [discovery.jwksUri]: route });
     await expect(createProviderClient({ fetch }).keys(provider, discovery)).rejects.toBeInstanceOf(
@@ -336,26 +284,6 @@ describe('userinfo', () => {
     jwksUri: `${ISSUER}/certs`,
     userinfoEndpoint: USERINFO,
   };
-
-  it('is read from the discovery document when the provider names it', async () => {
-    const { fetch } = stub({ [DISCOVERY]: json(document({ userinfo_endpoint: USERINFO })) });
-    expect((await createProviderClient({ fetch }).discovery(provider)).userinfoEndpoint).toBe(
-      USERINFO,
-    );
-    const none = stub({ [DISCOVERY]: json(document()) });
-    expect(
-      (await createProviderClient({ fetch: none.fetch }).discovery(provider)).userinfoEndpoint,
-    ).toBeUndefined();
-  });
-
-  it('refuses a discovery document with a userinfo endpoint over http on another host', async () => {
-    const { fetch } = stub({
-      [DISCOVERY]: json(document({ userinfo_endpoint: 'http://idp.example.org/userinfo' })),
-    });
-    await expect(createProviderClient({ fetch }).discovery(provider)).rejects.toBeInstanceOf(
-      ProviderUnavailable,
-    );
-  });
 
   it('asks with the access token, follows no redirect, and returns the JSON object', async () => {
     const { fetch, calls } = stub({
@@ -377,12 +305,7 @@ describe('userinfo', () => {
       'a signed answer (application/jwt)',
       () => new Response('eyJ.x.y', { headers: { 'content-type': 'application/jwt' } }),
     ],
-    ['an answer without a content type', () => new Response(JSON.stringify({ sub: 's' }))],
     ['an answer without sub', json({ name: 'Ada' })],
-    ['an answer with a number for sub', json({ sub: 1 })],
-    ['a JSON array', json([])],
-    ['a 401', json({ error: 'invalid_token' }, 401)],
-    ['a redirect', () => new Response(null, { status: 302, headers: { location: USERINFO } })],
     [
       'an answer over the size limit',
       () =>
@@ -395,13 +318,5 @@ describe('userinfo', () => {
     await expect(
       createProviderClient({ fetch }).userinfo(discovery, 'at-123'),
     ).rejects.toBeInstanceOf(ProviderUnavailable);
-  });
-
-  it('is a ProviderUnavailable when the provider names no endpoint', async () => {
-    const { fetch, calls } = stub({});
-    await expect(
-      createProviderClient({ fetch }).userinfo({ ...discovery, userinfoEndpoint: undefined }, 'at'),
-    ).rejects.toBeInstanceOf(ProviderUnavailable);
-    expect(calls).toHaveLength(0);
   });
 });

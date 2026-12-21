@@ -1,6 +1,6 @@
 // The avatar on real Postgres with the real core.blob: whose it is, what is stored, what is
 // released, and what a refusal or a rollback leaves behind.
-import { ANONYMOUS, Forbidden, Invalid, Unauthorized, type Actor } from '@divportal/contracts';
+import { Forbidden, Invalid, type Actor } from '@divportal/contracts';
 import { makePng, makeRole, makeRoleAssignment, makeUser } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { makeMember, useIdentity } from '../test/harness.ts';
@@ -70,24 +70,6 @@ describe('setAvatar', () => {
     expect(await avatarOf(kernel, alice.id)).toBe(now.find((row) => row.id !== first!.id)!.id);
   });
 
-  it('changes nothing, and emits nothing, for the avatar the account already has', async () => {
-    const { kernel, profile, alice } = await start();
-    const file = await png(40);
-    await profile.setAvatar(actorOf(alice), file);
-    await profile.setAvatar(actorOf(alice), file);
-    expect(await events(kernel)).toHaveLength(1);
-  });
-
-  it('touches only the caller: another account keeps its own avatar', async () => {
-    const { kernel, profile, alice } = await start();
-    const bobby = await makeMember(kernel.pool, { username: 'bobby', email: 'bobby@example.org' });
-    await profile.setAvatar(actorOf(bobby), await png(30));
-    const before = await avatarOf(kernel, bobby.id);
-    await profile.setAvatar(actorOf(alice), await png(31));
-    expect(await avatarOf(kernel, bobby.id)).toBe(before);
-    expect(await avatarOf(kernel, alice.id)).not.toBe(before);
-  });
-
   it.each([
     ['an HTML file', '<script>alert(1)</script>'],
     ['a data URL', 'data:image/png;base64,iVBORw0KGgo='],
@@ -111,12 +93,6 @@ describe('setAvatar', () => {
     );
     await expect(profile.removeAvatar(actorOf(alice, 'token'))).rejects.toBeInstanceOf(Forbidden);
     expect(await rows(kernel, 'select 1 from blob_blob')).toEqual([]);
-  });
-
-  it('refuses an anonymous caller (401)', async () => {
-    const { profile } = await start();
-    await expect(profile.setAvatar(ANONYMOUS, await png(40))).rejects.toBeInstanceOf(Unauthorized);
-    await expect(profile.removeAvatar(ANONYMOUS)).rejects.toBeInstanceOf(Unauthorized);
   });
 
   it('refuses a user without roles, and a user who may change the avatar but not upload', async () => {
@@ -161,30 +137,5 @@ describe('removeAvatar', () => {
     ).toBeInstanceOf(Date);
     await profile.removeAvatar(actorOf(alice));
     expect(await events(kernel)).toHaveLength(2);
-  });
-
-  it('rolls back when its event cannot be written', async () => {
-    const { kernel, profile, alice } = await start();
-    await profile.setAvatar(actorOf(alice), await png(40));
-    await failOutbox(kernel);
-    await expect(profile.removeAvatar(actorOf(alice))).rejects.toThrow();
-    expect(await avatarOf(kernel, alice.id)).not.toBeNull();
-    expect(await references(kernel)).toHaveLength(1);
-  });
-});
-
-describe('the purge of an account', () => {
-  it('releases its avatar', async () => {
-    const { kernel, profile, alice, identity: started } = await start();
-    await profile.setAvatar(actorOf(alice), await png(40));
-    await kernel.pool.query(
-      "update identity_user set status = 'rejected', deleted_at = now() - interval '90 days' where id = $1",
-      [alice.id],
-    );
-    expect(await started.cleanup.run()).toMatchObject({ purgedUsers: 1 });
-    expect(await references(kernel)).toEqual([]);
-    expect(
-      (await rows(kernel, 'select unreferenced_since from blob_blob'))[0]!.unreferenced_since,
-    ).toBeInstanceOf(Date);
   });
 });

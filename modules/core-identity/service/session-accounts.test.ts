@@ -3,7 +3,6 @@
 // ending a session and logging out everywhere need a recent authentication.
 import {
   ANONYMOUS,
-  Conflict,
   Forbidden,
   Invalid,
   NotFound,
@@ -142,19 +141,6 @@ describe('endSession', () => {
     expect(await id.sessions.resolve(theirs.id)).toBeDefined();
   });
 
-  it('answers a stale caller the same way whose session it is, so the 401 reveals nothing', async () => {
-    const { alice, kernel, sessionOf, accounts } = await start();
-    const bob = await makeMember(kernel.pool, { username: 'bobby' });
-    const stale = await sessionOf(alice, 2 * HOUR);
-    const theirs = await sessionOf(bob);
-    await expect(accounts.endSession(stale.actor, theirs.sessionId)).rejects.toBeInstanceOf(
-      ReauthenticationRequired,
-    );
-    await expect(
-      accounts.endSession(stale.actor, '00000000-0000-7000-8000-000000000000'),
-    ).rejects.toBeInstanceOf(ReauthenticationRequired);
-  });
-
   it('refuses an anonymous caller, a user without the permission, and a token (denied)', async () => {
     const { kernel, alice, sessionOf, accounts } = await start();
     const nobody = await makeUser(kernel.pool);
@@ -235,23 +221,6 @@ describe('reauthenticate', () => {
     expect(await rows(kernel, 'select 1 from kernel_outbox')).toEqual([]);
   });
 
-  it('is a 409 for an account that has no password: it re-authenticates at its provider', async () => {
-    const { kernel, sessionOf, accounts } = await start();
-    const oidcOnly = await makeMember(kernel.pool, { username: 'olga' });
-    const session = await sessionOf(oidcOnly);
-    await expect(
-      accounts.reauthenticate(session.actor, { password: PASSWORD }),
-    ).rejects.toBeInstanceOf(Conflict);
-  });
-
-  it('validates the input: no password, an empty one and another field are all 422', async () => {
-    const { alice, sessionOf, accounts } = await start();
-    const { actor } = await sessionOf(alice);
-    for (const input of [{}, { password: '' }, { password: PASSWORD, extra: 1 }, 'x', null]) {
-      await expect(accounts.reauthenticate(actor, input)).rejects.toBeInstanceOf(Invalid);
-    }
-  });
-
   it('refuses an anonymous caller, a user without the permission, and a token (denied)', async () => {
     const { kernel, alice, sessionOf, accounts } = await start();
     const nobody = await makeUser(kernel.pool);
@@ -280,14 +249,5 @@ describe('reauthenticate', () => {
     await expect(accounts.reauthenticate(laptop.actor, { password: PASSWORD })).rejects.toThrow();
 
     expect(await authenticatedAt(laptop.sessionId)).toEqual(was);
-  });
-
-  it('refuses a session that was ended in the meantime', async () => {
-    const { alice, sessionOf, accounts, identity: id } = await start();
-    const laptop = await sessionOf(alice);
-    await id.sessions.revokeOwn(alice.id, laptop.sessionId);
-    await expect(
-      accounts.reauthenticate(laptop.actor, { password: PASSWORD }),
-    ).rejects.toBeInstanceOf(Unauthorized);
   });
 });

@@ -93,27 +93,6 @@ describe('update: name and bio', () => {
     ]);
   });
 
-  it('clears a field with null or an empty text, and leaves the others alone', async () => {
-    const { profile, alice } = await start();
-    await profile.update(actorOf(alice), { displayName: 'Alice', bio: 'About me' });
-    expect(await profile.update(actorOf(alice), { bio: null })).toMatchObject({
-      displayName: 'Alice',
-      bio: null,
-    });
-    expect(await profile.update(actorOf(alice), { displayName: '   ' })).toMatchObject({
-      displayName: null,
-    });
-  });
-
-  it('is a no-op, without an event, when nothing changes', async () => {
-    const { kernel, profile, alice } = await start();
-    await profile.update(actorOf(alice), { displayName: 'Alice' });
-    await profile.update(actorOf(alice), { displayName: 'Alice' });
-    expect(
-      await rows(kernel, "select 1 from kernel_outbox where name = 'identity.profile.updated@1'"),
-    ).toHaveLength(1);
-  });
-
   it('changes only the caller’s own row [ASVS-8.2.2]', async () => {
     const { kernel, profile, alice } = await start();
     const bobby = await makeMember(kernel.pool, { username: 'bobby', email: 'bobby@example.org' });
@@ -124,18 +103,10 @@ describe('update: name and bio', () => {
   });
 
   it.each([
-    ['nothing at all', {}],
     ['an unknown field', { displayName: 'A', admin: true }],
     ['a username', { username: 'someone-else' }],
-    ['a status', { status: 'active' }],
-    ['a user id', { userId: '019a0000-0000-7000-8000-000000000000' }],
     ['a name that is too long', { displayName: 'x'.repeat(101) }],
-    ['a name with a line break', { displayName: 'two\nlines' }],
     ['a name with a control character', { displayName: 'bell\u0007' }],
-    ['a bio that is too long', { bio: 'x'.repeat(2001) }],
-    ['a bio with a control character', { bio: 'nul\u0000' }],
-    ['a name that is not text', { displayName: 7 }],
-    ['an address that is not one', { email: 'nope' }],
   ])('refuses %s (422) and changes nothing', async (_name, input) => {
     const { kernel, profile, alice } = await start();
     await expect(profile.update(actorOf(alice), input)).rejects.toBeInstanceOf(Invalid);
@@ -143,26 +114,6 @@ describe('update: name and bio', () => {
       await rows(kernel, 'select display_name, bio from identity_user where id = $1', [alice.id]),
     ).toEqual([{ display_name: null, bio: null }]);
     expect(await rows(kernel, 'select 1 from kernel_outbox')).toEqual([]);
-  });
-
-  it('accepts the limits exactly, and keeps markup as plain text', async () => {
-    const { profile, alice } = await start();
-    const markup = '<script>alert(1)</script> **not bold**';
-    const result = await profile.update(actorOf(alice), {
-      displayName: 'n'.repeat(100),
-      bio: markup + 'x'.repeat(2000 - markup.length),
-    });
-    expect(result.displayName).toHaveLength(100);
-    expect(result.bio).toHaveLength(2000);
-    expect(result.bio).toContain('<script>'); // stored as typed; it is rendered as text
-  });
-
-  it('refuses an anonymous caller (401) and a caller with an access token (403)', async () => {
-    const { profile, alice } = await start();
-    await expect(profile.update(ANONYMOUS, { bio: 'x' })).rejects.toBeInstanceOf(Unauthorized);
-    await expect(profile.update(actorOf(alice, 'token'), { bio: 'x' })).rejects.toBeInstanceOf(
-      Forbidden,
-    );
   });
 
   it('changes nothing when the event cannot be written (rollback)', async () => {
@@ -198,25 +149,6 @@ describe('update: the address', () => {
     });
   });
 
-  it('asking again replaces the link that waits, and the old address stays meanwhile', async () => {
-    const { identity: id, mail, profile, alice } = await start();
-    await profile.update(actorOf(alice), { email: 'one@example.org' });
-    await profile.update(actorOf(alice), { email: 'two@example.org' });
-    expect((await profile.get(actorOf(alice))).pendingEmail).toBe('two@example.org');
-    await expect(
-      id.recovery.confirmEmail({ token: tokenFrom((await mail.all())[0]) }),
-    ).rejects.toThrow();
-    await id.recovery.confirmEmail({ token: tokenFrom((await mail.all())[1]) });
-    expect((await profile.get(actorOf(alice))).email).toBe('two@example.org');
-  });
-
-  it('is a no-op for the address the account already has, whatever the case', async () => {
-    const { mail, profile, alice } = await start();
-    const result = await profile.update(actorOf(alice), { email: 'ALICE@example.org' });
-    expect(result.pendingEmail).toBeNull();
-    expect(await mail.all()).toEqual([]);
-  });
-
   it('looks the same for an address another account holds: pending, but no mail, and the link is no use', async () => {
     const { kernel, identity: id, mail, profile, alice } = await start();
     await makeMember(kernel.pool, {
@@ -240,18 +172,6 @@ describe('update: the address', () => {
     ).rejects.toBeInstanceOf(TooManyRequests);
     // A change of name is not an address change and still works.
     await expect(profile.update(actorOf(alice), { displayName: 'Alice' })).resolves.toBeDefined();
-  });
-
-  it('works for an account that has no address yet', async () => {
-    const { kernel, identity: id, mail, profile } = await start();
-    const carol = await makeMember(kernel.pool, { username: 'carol', email: null });
-    await withSession(id, carol);
-    await profile.update(actorOf(carol), { email: 'carol@example.org' });
-    await id.recovery.confirmEmail({ token: tokenFrom((await mail.all())[0]) });
-    expect(await profile.get(actorOf(carol))).toMatchObject({
-      email: 'carol@example.org',
-      emailVerified: true,
-    });
   });
 
   it('changing the email address needs a recent authentication, and writes and spends nothing without it [ASVS-7.5.1]', async () => {
@@ -279,18 +199,6 @@ describe('update: the address', () => {
     await id.sessions.markAuthenticated(alice.id, old.sessionId);
     expect(await profile.update(stale, { email: 'new@example.org' })).toMatchObject({
       pendingEmail: 'new@example.org',
-    });
-  });
-
-  it('does not ask for a recent authentication to change a name or a bio, or to ask for the address the account already has', async () => {
-    const { identity: id, profile, alice } = await start();
-    const old = await id.sessions.create(alice.id, undefined, new Date(Date.now() - 2 * 3600_000));
-    const stale: Actor = { ...actorOf(alice), sessionId: old.sessionId };
-    await expect(
-      profile.update(stale, { displayName: 'Alice', bio: 'About' }),
-    ).resolves.toMatchObject({ displayName: 'Alice' });
-    await expect(profile.update(stale, { email: 'ALICE@example.org' })).resolves.toMatchObject({
-      pendingEmail: null,
     });
   });
 

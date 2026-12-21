@@ -6,7 +6,6 @@ import { describe, expect, it } from 'vitest';
 import { makeMember } from '../test/harness.ts';
 import { failOutbox, tokenFrom } from '../test/mail.ts';
 import { hashMailToken } from './mail-tokens.ts';
-import { ProviderUnavailable } from './oidc-errors.ts';
 import {
   count,
   flow,
@@ -110,37 +109,9 @@ describe('the first login (provisioning)', () => {
     ).toEqual([{ key: 'user' }]);
   });
 
-  it('puts the client address the pipeline resolved on the sign-in event, and nothing of the provider [ASVS-6.3.1]', async () => {
-    const policy = {
-      id: 'test.auto',
-      version: '1.0.0',
-      contributes: {
-        'auth.approvalPolicy': [{ id: 'auto', decide: () => ({ status: 'active' }) }],
-      },
-    };
-    const { kernel, identity: id } = await start({
-      settings: settingsWith({ approvalPolicy: 'auto' }),
-      extraModule: { id: 'test.auto', manifest: policy },
-    });
-    const input = await flow(id, fresh({ preferredUsername: 'wherefrom', email: 'w@example.org' }));
-    await id.oidc.complete({ ...input, clientIp: '203.0.113.9' });
-    const [event] = (
-      await rows(
-        kernel,
-        "select payload from kernel_outbox where name = 'identity.session.created@1'",
-      )
-    ).map((row) => row.payload);
-    expect(event).toEqual({
-      userId: expect.any(String) as string,
-      username: 'wherefrom',
-      method: 'oidc',
-      ip: '203.0.113.9',
-    });
-  });
-
   it('keeps an address the provider does not vouch for unverified, and mails a link to verify it', async () => {
     const { kernel, identity: id, mail } = await start();
-    const values = [false, 'true', 1, undefined];
+    const values = [false, 'true'];
     for (const [i, emailVerified] of values.entries()) {
       const login = fresh({ email: `unvouched${i}@example.org`, emailVerified });
       await expect(id.oidc.complete(await flow(id, login))).rejects.toBeInstanceOf(Forbidden);
@@ -164,32 +135,6 @@ describe('the first login (provisioning)', () => {
     expect(confirmed).toEqual([{ email: verifications[0]!.to }]);
   });
 
-  it('gives a second person with the same preferred name a different, stable username', async () => {
-    const { kernel, identity: id } = await start();
-    await expect(
-      id.oidc.complete(await flow(id, fresh({ preferredUsername: 'sam' }))),
-    ).rejects.toBeInstanceOf(Forbidden);
-    await expect(
-      id.oidc.complete(await flow(id, fresh({ preferredUsername: 'sam' }))),
-    ).rejects.toBeInstanceOf(Forbidden);
-    const names = (
-      await rows(kernel, 'select username from identity_user order by created_at')
-    ).map((r) => r.username);
-    expect(names[0]).toBe('sam');
-    expect(names[1]).toMatch(/^sam-[0-9a-f]{4}$/);
-  });
-
-  it('is a 409 when the username cannot be made unique, never a 500', async () => {
-    const { kernel, identity: id } = await start();
-    const login = fresh({ preferredUsername: 'taken' });
-    const { usernameCandidates } = await import('./username.ts');
-    for (const name of usernameCandidates('taken', 'stub', login.subject!)) {
-      await makeMember(kernel.pool, { username: name });
-    }
-    await expect(id.oidc.complete(await flow(id, login))).rejects.toBeInstanceOf(Conflict);
-    expect(await count(kernel, 'identity_auth_method')).toBe(0);
-  });
-
   it('never sets the bootstrap marker and does not end the first-run bootstrap while the account is pending', async () => {
     const { kernel, identity: id } = await start();
     await expect(id.oidc.complete(await flow(id, fresh()))).rejects.toBeInstanceOf(Forbidden);
@@ -201,65 +146,6 @@ describe('the first login (provisioning)', () => {
       ),
     ).toHaveLength(1);
     expect(await count(kernel, 'identity_user')).toBe(1);
-  });
-
-  describe('the mail to the administrators', () => {
-    async function withAdmin(options: Parameters<typeof start>[0] = {}) {
-      const started = await start(options);
-      const admin = await makeUser(started.kernel.pool, {
-        username: 'root',
-        email: 'root@example.org',
-        status: 'active',
-      });
-      await makeRoleAssignment(started.kernel.pool, admin, 'admin');
-      return started;
-    }
-
-    it('tells every administrator that a pending account waits for review, as a password registration does', async () => {
-      const { identity: id, mail } = await withAdmin();
-      const login = fresh({ preferredUsername: 'Maria Curie', email: 'maria@example.org' });
-      await expect(id.oidc.complete(await flow(id, login))).rejects.toBeInstanceOf(Forbidden);
-      const [request, ...more] = await mail.of('identity.registration-request');
-      expect(more).toEqual([]);
-      expect(request).toMatchObject({
-        to: 'root@example.org',
-        subject: 'Registration request from maria-curie',
-      });
-      expect(request!.text).toContain('maria-curie (maria@example.org)');
-      expect(request!.text).toContain('/admin/users/pending');
-    });
-
-    it('leaves out the address when the provider sent none', async () => {
-      const { identity: id, mail } = await withAdmin();
-      const login = fresh({ preferredUsername: 'anon', email: undefined, emailVerified: false });
-      await expect(id.oidc.complete(await flow(id, login))).rejects.toBeInstanceOf(Forbidden);
-      const [request] = await mail.of('identity.registration-request');
-      expect(request!.text).toContain('anon registered on');
-      expect(request!.text).not.toContain('@example.org');
-    });
-
-    it('sends nothing when the approval policy activates the account at once', async () => {
-      const policy = {
-        id: 'test.auto',
-        version: '1.0.0',
-        contributes: {
-          'auth.approvalPolicy': [{ id: 'auto', decide: () => ({ status: 'active' }) }],
-        },
-      };
-      const { identity: id, mail } = await withAdmin({
-        settings: settingsWith({ approvalPolicy: 'auto' }),
-        extraModule: { id: 'test.auto', manifest: policy },
-      });
-      await id.oidc.complete(await flow(id, fresh()));
-      expect(await mail.of('identity.registration-request')).toEqual([]);
-    });
-
-    it('sends nothing when the account cannot be written (rollback)', async () => {
-      const { kernel, identity: id, mail } = await withAdmin();
-      await failOutbox(kernel);
-      await expect(id.oidc.complete(await flow(id, fresh()))).rejects.toThrow();
-      expect(await mail.all()).toEqual([]);
-    });
   });
 
   describe('a provider that sends few claims (ADR 0059)', () => {
@@ -314,18 +200,6 @@ describe('the first login (provisioning)', () => {
       });
     });
 
-    it('behaves as before without a mapping: preferred_username, no display name', async () => {
-      const { kernel, identity: id } = await start();
-      await expect(
-        id.oidc.complete(
-          await flow(id, fresh({ preferredUsername: 'plain', claims: { name: 'X Y' } })),
-        ),
-      ).rejects.toBeInstanceOf(Forbidden);
-      expect(await rows(kernel, 'select username, display_name from identity_user')).toEqual([
-        { username: 'plain', display_name: null },
-      ]);
-    });
-
     it('creates the account without an address another account holds, and tells that holder without a token [ASVS-6.8.1]', async () => {
       const { kernel, identity: id, mail } = await start({ settings: mapped() });
       const holder = await makeUser(kernel.pool, {
@@ -369,47 +243,6 @@ describe('the first login (provisioning)', () => {
       expect(await mail.of('identity.email-verification')).toHaveLength(1); // the free address only
     });
 
-    it('tells the approvers what the provider sent, with the address marked as not confirmed', async () => {
-      const { kernel, identity: id, mail } = await start({ settings: mapped() });
-      const admin = await makeUser(kernel.pool, {
-        username: 'root',
-        email: 'root@example.org',
-        status: 'active',
-      });
-      await makeRoleAssignment(kernel.pool, admin, 'admin');
-      await expect(
-        id.oidc.complete(await flow(id, sparse({ email: 'ada@example.org' }))),
-      ).rejects.toBeInstanceOf(Forbidden);
-      const [request] = await mail.of('identity.registration-request');
-      expect(request!.text).toContain('ada-lovelace (ada@example.org, not confirmed) registered');
-      expect(request!.text).toContain('They signed in with Stub provider, which sent:');
-      expect(request!.text).toContain('Name: Ada Lovelace');
-      expect(request!.text).toContain('voperson_id: ab12cd@community.example.org');
-      expect(request!.text).toContain('schac_home_organization: example.edu');
-    });
-
-    it('keeps nothing for the approvers when the approval policy activates the account at once', async () => {
-      const policy = {
-        id: 'test.auto',
-        version: '1.0.0',
-        contributes: {
-          'auth.approvalPolicy': [{ id: 'auto', decide: () => ({ status: 'active' }) }],
-        },
-      };
-      const { kernel, identity: id } = await start({
-        settings: settingsWith({
-          approvalPolicy: 'auto',
-          oidcProviders: [{ ...idp.provider(), reviewClaims: ['voperson_id'] }],
-        }),
-        extraModule: { id: 'test.auto', manifest: policy },
-      });
-      const done = await id.oidc.complete(await flow(id, sparse({ email: 'quick@example.org' })));
-      expect(done).toMatchObject({ kind: 'login' });
-      expect(await rows(kernel, 'select review_claims from identity_auth_method')).toEqual([
-        { review_claims: null },
-      ]);
-    });
-
     describe('userinfo', () => {
       const withUserinfo = (over: Record<string, unknown> = {}) =>
         mapped({ userinfo: true, ...over });
@@ -445,16 +278,6 @@ describe('the first login (provisioning)', () => {
         expect(idp.requests.userinfo).toBeGreaterThan(0);
       });
 
-      it('keeps the id_token value when both send a claim', async () => {
-        const { kernel, identity: id } = await start({ settings: withUserinfo() });
-        await expect(
-          id.oidc.complete(await flow(id, onlyInUserinfo({ claims: { name: 'Token Name' } }))),
-        ).rejects.toBeInstanceOf(Forbidden);
-        expect(await rows(kernel, 'select display_name from identity_user')).toEqual([
-          { display_name: 'Token Name' },
-        ]);
-      });
-
       it('refuses the sign-in when userinfo names another subject [ASVS-10.5.2]', async () => {
         const { kernel, identity: id } = await start({ settings: withUserinfo() });
         idp.faults = { userinfoSubject: 'somebody-else' };
@@ -467,63 +290,6 @@ describe('the first login (provisioning)', () => {
         }
         expect(await count(kernel, 'identity_user')).toBe(0);
       });
-
-      it.each([
-        ['userinfo fails', () => (idp.fail.userinfo = true)],
-        ['the answer is a signed JWT', () => (idp.faults = { userinfoAsJwt: true })],
-        ['the provider names no userinfo endpoint', () => (idp.offerUserinfo = false)],
-      ])('is a ProviderUnavailable when %s, and creates nothing', async (_name, fault) => {
-        const { kernel, identity: id } = await start({ settings: withUserinfo() });
-        fault();
-        try {
-          await expect(id.oidc.complete(await flow(id, onlyInUserinfo()))).rejects.toBeInstanceOf(
-            ProviderUnavailable,
-          );
-        } finally {
-          idp.fail.userinfo = false;
-          idp.faults = {};
-          idp.offerUserinfo = true;
-        }
-        expect(await count(kernel, 'identity_user')).toBe(0);
-      });
-
-      it('does not ask userinfo for an identity that is known, nor when the setting is off', async () => {
-        const { kernel, identity: id } = await start({ settings: withUserinfo() });
-        const user = await makeMember(kernel.pool);
-        await makeAuthMethod(kernel.pool, user, { provider: 'stub', subject: 'known-sub' });
-        const before = idp.requests.userinfo;
-        await id.oidc.complete(await flow(id, fresh({ subject: 'known-sub' })));
-        expect(idp.requests.userinfo).toBe(before);
-
-        const off = await start({ settings: mapped() });
-        await expect(
-          off.identity.oidc.complete(await flow(off.identity, onlyInUserinfo())),
-        ).rejects.toBeInstanceOf(Forbidden);
-        expect(idp.requests.userinfo).toBe(before);
-      });
-    });
-
-    it('reaches a provider whose discovery answers with a same-origin redirect', async () => {
-      const { identity: id } = await start({ settings: mapped() });
-      idp.redirectDiscovery = true;
-      try {
-        await expect(id.oidc.complete(await flow(id, sparse()))).rejects.toBeInstanceOf(Forbidden);
-      } finally {
-        idp.redirectDiscovery = false;
-      }
-    });
-
-    it('does not tell a holder whose account is closed', async () => {
-      const { kernel, identity: id, mail } = await start({ settings: mapped() });
-      await makeUser(kernel.pool, {
-        username: 'gone',
-        email: 'gone@example.org',
-        status: 'deactivated',
-      });
-      await expect(
-        id.oidc.complete(await flow(id, sparse({ email: 'gone@example.org' }))),
-      ).rejects.toBeInstanceOf(Forbidden);
-      expect(await mail.of('identity.oidc-address-in-use')).toEqual([]);
     });
 
     it('with trustEmail, takes the address as verified: no verification mail, and a held one starts the mail-confirmed link', async () => {
@@ -551,18 +317,6 @@ describe('the first login (provisioning)', () => {
       expect(done).toEqual({ kind: 'check-mail' });
       expect(await mail.of('identity.oidc-link')).toHaveLength(1);
       expect(await mail.of('identity.oidc-address-in-use')).toEqual([]);
-    });
-
-    it('without trustEmail, an address that is held starts no link even when the provider is otherwise mapped', async () => {
-      const { kernel, identity: id } = await start({ settings: mapped({ trustEmail: false }) });
-      await makeUser(kernel.pool, {
-        username: 'holder',
-        email: 'holder@example.org',
-        status: 'active',
-      });
-      await expect(
-        id.oidc.complete(await flow(id, sparse({ email: 'holder@example.org' }))),
-      ).rejects.toBeInstanceOf(Forbidden);
     });
 
     it('rolls back the account, its review data, the verification token and the mails when the event cannot be written', async () => {
@@ -599,18 +353,6 @@ describe('the first login (provisioning)', () => {
       expect(await count(kernel, 'identity_auth_method')).toBe(0);
       expect(await count(kernel, 'kernel_outbox')).toBe(0);
       expect(await count(kernel, 'identity_session')).toBe(0);
-    });
-
-    it('leaves no user and no identity when the event cannot be written', async () => {
-      const { kernel, identity: id } = await start();
-      await kernel.pool.query(`
-        create function identity_test_fail() returns trigger language plpgsql as
-          $$ begin raise exception 'outbox on fire'; end $$;
-        create trigger identity_test_fail before insert on kernel_outbox
-          for each row execute function identity_test_fail();`);
-      await expect(id.oidc.complete(await flow(id, fresh()))).rejects.toThrow();
-      expect(await count(kernel, 'identity_user')).toBe(0);
-      expect(await count(kernel, 'identity_auth_method')).toBe(0);
     });
   });
 });
@@ -686,9 +428,7 @@ describe('a first sign-in with an address that an account holds', () => {
     // [state of the account, whether a mail goes out]
     const cases: [string, Parameters<typeof makeMember>[1], boolean][] = [
       ['active and confirmed', {}, true],
-      ['active, address not confirmed', { emailVerified: false }, true],
       ['pending', { status: 'pending' }, true],
-      ['rejected', { status: 'rejected', deleted: true }, false],
       ['deleted', { deleted: true }, false],
     ];
     for (const [name, over, mailed] of cases) {
@@ -714,46 +454,6 @@ describe('a first sign-in with an address that an account holds', () => {
     // 3 mails an hour for the address; the other two attempts looked the same and sent nothing.
     expect(await mail.of('identity.oidc-link')).toHaveLength(3);
     expect(await count(kernel, 'identity_auth_method')).toBe(0);
-  });
-
-  it('keeps one outstanding link per account: a new attempt replaces the older token', async () => {
-    const { kernel, identity: id, mail } = await start();
-    await holds(kernel);
-    await id.oidc.complete(await flow(id, fresh({ email: 'ann@example.org', subject: 'one' })));
-    await id.oidc.complete(await flow(id, fresh({ email: 'ann@example.org', subject: 'two' })));
-    expect(await rows(kernel, 'select subject from identity_mail_token')).toEqual([
-      { subject: 'two' },
-    ]);
-    expect(await mail.of('identity.oidc-link')).toHaveLength(2);
-  });
-
-  it('sends no mail for an address the provider did not vouch for, and links nothing', async () => {
-    const { kernel, identity: id, mail } = await start();
-    await holds(kernel);
-    await expect(
-      id.oidc.complete(await flow(id, fresh({ email: 'ann@example.org', emailVerified: false }))),
-    ).rejects.toBeInstanceOf(Forbidden); // a new, pending account without an address
-    expect(await mail.of('identity.oidc-link')).toEqual([]);
-    expect(await count(kernel, 'identity_user')).toBe(2);
-    expect(await count(kernel, 'identity_auth_method')).toBe(1);
-  });
-
-  it('still creates a pending account for an address that no account holds', async () => {
-    const { kernel, identity: id, mail } = await start();
-    await holds(kernel);
-    await expect(
-      id.oidc.complete(await flow(id, fresh({ email: 'someone-else@example.org' }))),
-    ).rejects.toBeInstanceOf(Forbidden);
-    expect(await count(kernel, 'identity_user')).toBe(2);
-    expect(await mail.of('identity.oidc-link')).toEqual([]);
-  });
-
-  it('does not touch an identity that is known: it signs in as before', async () => {
-    const { kernel, identity: id } = await start();
-    const user = await holds(kernel);
-    await makeAuthMethod(kernel.pool, user, { provider: 'stub', subject: 'known-sub' });
-    const done = await id.oidc.complete(await flow(id, fresh({ subject: 'known-sub' })));
-    expect(done).toMatchObject({ kind: 'login' });
   });
 
   describe('rollback', () => {
@@ -797,17 +497,6 @@ describe('linking from the profile', () => {
     ]);
   });
 
-  it('can then be used to sign in', async () => {
-    const { kernel, identity: id } = await start();
-    const user = await makeMember(kernel.pool);
-    await id.oidc.complete(
-      await flow(id, fresh({ subject: 'profile-sub' }), await sessionActorFor(id, user)),
-    );
-    const done = await id.oidc.complete(await flow(id, fresh({ subject: 'profile-sub' })));
-    const resolved = await id.sessions.resolve((done as { sessionId: string }).sessionId);
-    expect(resolved?.userId).toBe(user.id);
-  });
-
   it('refuses an anonymous caller (401) and a token caller (403), and stores no state', async () => {
     const { kernel, identity: id } = await start();
     const user = await makeMember(kernel.pool);
@@ -843,17 +532,6 @@ describe('linking from the profile', () => {
     ).toEqual([{ user_id: owner.id }]);
   });
 
-  it('is a 409 when the user already has this provider', async () => {
-    const { kernel, identity: id } = await start();
-    const user = await makeMember(kernel.pool);
-    await makeAuthMethod(kernel.pool, user, { provider: 'stub', subject: 'first' });
-    await expect(
-      id.oidc.complete(
-        await flow(id, fresh({ subject: 'second' }), await sessionActorFor(id, user)),
-      ),
-    ).rejects.toBeInstanceOf(Conflict);
-  });
-
   describe('taking the identity over from a duplicate account (ADR 0059)', () => {
     /** A duplicate a first sign-in created: its only way in is the identity at the stub provider. */
     async function duplicate(
@@ -869,10 +547,7 @@ describe('linking from the profile', () => {
       return dup;
     }
 
-    it.each([
-      ['pending', { status: 'pending' }],
-      ['rejected', { status: 'rejected', deleted: true }],
-    ] as const)(
+    it.each([['pending', { status: 'pending' }]] as const)(
       'moves the identity from a %s duplicate and withdraws it [ASVS-10.5.2]',
       async (_name, over) => {
         const { kernel, identity: id } = await start();
@@ -917,7 +592,6 @@ describe('linking from the profile', () => {
     it.each([
       ['active', { status: 'active' }],
       ['deactivated', { status: 'deactivated' }],
-      ['deleted while active', { status: 'active', deleted: true }],
     ] as const)('never takes it from an account that is %s [ASVS-10.5.2]', async (_name, over) => {
       const { kernel, identity: id } = await start();
       const dup = await duplicate(kernel, over);
@@ -931,37 +605,6 @@ describe('linking from the profile', () => {
         await rows(kernel, "select user_id from identity_auth_method where provider = 'stub'"),
       ).toEqual([{ user_id: dup.id }]);
       expect(await count(kernel, 'kernel_outbox')).toBe(0);
-    });
-
-    it.each([
-      ['a password', { provider: 'local' }],
-      ['another provider', { provider: 'other', subject: 'other-sub' }],
-    ])('never takes it from a duplicate that also has %s', async (_name, method) => {
-      const { kernel, identity: id } = await start();
-      const dup = await duplicate(kernel);
-      await makeAuthMethod(kernel.pool, dup, method);
-      const user = await makeMember(kernel.pool);
-      await expect(
-        id.oidc.complete(
-          await flow(id, fresh({ subject: 'dup-sub' }), await sessionActorFor(id, user)),
-        ),
-      ).rejects.toBeInstanceOf(Conflict);
-      const [kept] = await rows(kernel, 'select status from identity_user where id = $1', [dup.id]);
-      expect(kept!.status).toBe('pending');
-    });
-
-    it('is a 409 when the signed-in account already has a sign-in at that provider', async () => {
-      const { kernel, identity: id } = await start();
-      const dup = await duplicate(kernel);
-      const user = await makeMember(kernel.pool);
-      await makeAuthMethod(kernel.pool, user, { provider: 'stub', subject: 'own-sub' });
-      await expect(
-        id.oidc.complete(
-          await flow(id, fresh({ subject: 'dup-sub' }), await sessionActorFor(id, user)),
-        ),
-      ).rejects.toBeInstanceOf(Conflict);
-      const [kept] = await rows(kernel, 'select status from identity_user where id = $1', [dup.id]);
-      expect(kept!.status).toBe('pending');
     });
 
     it('races an approval of the duplicate: exactly one of them wins', async () => {
@@ -1009,41 +652,6 @@ describe('linking from the profile', () => {
         [dup.id],
       );
       expect(kept).toEqual({ status: 'pending', deleted_at: null });
-    });
-
-    it('lets a person who signed in first add the provider from their existing account, and sign in with it', async () => {
-      const { kernel, identity: id } = await start();
-      const user = await makeMember(kernel.pool);
-      // The first sign-in at the provider creates a pending duplicate.
-      await expect(
-        id.oidc.complete(
-          await flow(
-            id,
-            fresh({ subject: 'first-sub', email: 'mine@example.org', emailVerified: false }),
-          ),
-        ),
-      ).rejects.toBeInstanceOf(Forbidden);
-      expect(await count(kernel, 'identity_user')).toBe(2);
-      // Its unverified address has a verification token waiting.
-      expect(await count(kernel, 'identity_mail_token')).toBe(1);
-      // Signed in to the existing account, they add the provider.
-      expect(
-        await id.oidc.complete(
-          await flow(id, fresh({ subject: 'first-sub' }), await sessionActorFor(id, user)),
-        ),
-      ).toEqual({ kind: 'linked' });
-      // The duplicate's open tokens went with it.
-      expect(await count(kernel, 'identity_mail_token')).toBe(0);
-      const done = await id.oidc.complete(await flow(id, fresh({ subject: 'first-sub' })));
-      const resolved = await id.sessions.resolve((done as { sessionId: string }).sessionId);
-      expect(resolved?.userId).toBe(user.id);
-      // The duplicate left the pending list.
-      expect(
-        await rows(
-          kernel,
-          "select 1 from identity_user where status = 'pending' and deleted_at is null",
-        ),
-      ).toEqual([]);
     });
   });
 

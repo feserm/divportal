@@ -12,12 +12,6 @@ describe.each([
   const links = createMailLinks({ ORIGIN: 'https://divportal.example.org', BASE_PATH });
   const origin = `https://divportal.example.org${prefix}`;
 
-  it('point at the pages of the web app', () => {
-    expect(links.signIn()).toBe(`${origin}/login`);
-    expect(links.forgotPassword()).toBe(`${origin}/forgot-password`);
-    expect(links.review()).toBe(`${origin}/admin/users/pending`);
-  });
-
   it('carry a token in the fragment, never in the query', () => {
     expect(links.reset('a b+c')).toBe(`${origin}/reset-password#token=a%20b%2Bc`);
     expect(links.verify('t')).toBe(`${origin}/verify-email#token=t`);

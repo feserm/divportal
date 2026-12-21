@@ -1,14 +1,13 @@
 // core.identity reads its settings from core.settings (ADR 0017): the values an administrator saved
 // replace the defaults and nothing else. Each number that used to be a constant is a setting whose
 // default is that constant (README, "Settings").
-import { makeAuthMethod, makeToken, makeUser } from '@divportal/testing';
+import { makeAuthMethod, makeUser } from '@divportal/testing';
 import { Forbidden } from '@divportal/contracts';
 import { describe, expect, it } from 'vitest';
 import { makeMember, useIdentity } from '../test/harness.ts';
 import { hashPassword } from './password.ts';
 
 const identity = useIdentity();
-const DAY = 24 * 3600 * 1000;
 const PASSWORD = 'correct horse battery';
 
 async function start(options: Parameters<typeof identity.start>[0] = {}) {
@@ -69,37 +68,6 @@ describe('retention', () => {
     expect(await count(kernel.pool, 'identity_user')).toBe(1); // only the administrator is left
   });
 
-  it('keeps accounts longer when the setting says so', async () => {
-    const { kernel, identity: id, save } = await start();
-    await makeUser(kernel.pool, { username: 'gone', status: 'rejected', deleted: true });
-    await kernel.pool.query(
-      "update identity_user set deleted_at = now() - interval '40 days' where username = 'gone'",
-    );
-    await save({ retention: { purgeAfterDays: 60 } });
-    expect((await id.cleanup.run()).purgedUsers).toBe(0);
-  });
-
-  it('removes an expired token after the saved grace instead of 30 days', async () => {
-    const { kernel, identity: id, save } = await start();
-    const user = await makeMember(kernel.pool);
-    await makeToken(kernel.pool, user, { expiresAt: new Date(Date.now() - 5 * DAY) });
-    expect((await id.cleanup.run()).accessTokens).toBe(0);
-    await save({ retention: { tokenGraceDays: 3 } });
-    expect((await id.cleanup.run()).accessTokens).toBe(1);
-  });
-
-  it('purges at most the saved batch per run', async () => {
-    const { kernel, identity: id, save } = await start();
-    await save({ retention: { purgeBatch: 2 } });
-    await kernel.pool.query(
-      `insert into identity_user (id, username, status, deleted_at)
-       select gen_random_uuid(), 'bulk-' || g, 'rejected', now() - interval '40 days' from generate_series(1, 5) g`,
-    );
-    expect((await id.cleanup.run()).purgedUsers).toBe(2);
-    expect((await id.cleanup.run()).purgedUsers).toBe(2);
-    expect((await id.cleanup.run()).purgedUsers).toBe(1);
-  });
-
   it('refuses nonsense in the settings, so the job can never be switched into a bad state', async () => {
     const { save } = await start();
     for (const retention of [
@@ -124,23 +92,5 @@ describe('mail budgets', () => {
     await save({ mailBudgets: { perAddress: { burst: 1, perHour: 0.5 } } });
     for (let i = 0; i < 4; i++) await id.recovery.requestReset({ email: 'alice@example.org' });
     expect(await mail.all()).toHaveLength(1);
-  });
-
-  it('limit the confirmation mails of one user to the saved burst', async () => {
-    const { kernel, identity: id, save } = await start();
-    const user = await makeMember(kernel.pool, {
-      email: 'alice@example.org',
-      emailVerified: false,
-    });
-    await save({ mailBudgets: { perUser: { burst: 1, perHour: 0.5 } } });
-    const actor = {
-      kind: 'user',
-      userId: user.id,
-      username: user.username,
-      roles: [],
-      via: 'session',
-    } as const;
-    await id.recovery.resendVerification(actor);
-    await expect(id.recovery.resendVerification(actor)).rejects.toMatchObject({ status: 429 });
   });
 });

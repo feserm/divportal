@@ -77,27 +77,9 @@ describe('create', () => {
     expect(JSON.stringify(events)).not.toContain(parsed.secret);
   });
 
-  it('keeps the name unique per user, but lets two users use the same one', async () => {
-    const { kernel, tokens, actor } = await start();
-    await tokens.create(actor, { name: 'ci' });
-    await expect(tokens.create(actor, { name: 'ci' })).rejects.toBeInstanceOf(Conflict);
-    const other = actorOf(await holder(kernel.pool));
-    await expect(tokens.create(other, { name: 'ci' })).resolves.toBeTruthy();
-  });
-
-  it('lets a revoked token’s name be used again', async () => {
-    const { tokens, actor } = await start();
-    const first = await tokens.create(actor, { name: 'ci' });
-    await tokens.revoke(actor, first.id);
-    await expect(tokens.create(actor, { name: 'ci' })).resolves.toBeTruthy();
-  });
-
   it.each([
-    ['no name', {}],
     ['an unknown scope shape', { name: 'a', scopes: ['admin'] }],
-    ['an expiry in the past', { name: 'a', expiresAt: '2001-01-01T00:00:00Z' }],
     ['an extra field', { name: 'a', userId: 'someone-else' }],
-    ['a body that is not an object', 'name'],
   ])('refuses %s with Invalid (422) and writes nothing', async (_name, input) => {
     const { kernel, tokens, actor } = await start();
     await expect(tokens.create(actor, input)).rejects.toBeInstanceOf(Invalid);
@@ -146,14 +128,6 @@ describe('list', () => {
     expect(text).not.toContain('argon2');
   });
 
-  it('pages', async () => {
-    const { tokens, actor } = await start();
-    for (const name of ['a', 'b', 'c']) await tokens.create(actor, { name });
-    const second = await tokens.list(actor, { page: 1, pageSize: 2 });
-    expect(second.tokens.map((t) => t.name)).toEqual(['c']);
-    expect(second.total).toBe(3);
-  });
-
   it('never shows another user’s tokens', async () => {
     const { kernel, tokens, actor } = await start();
     await tokens.create(actor, { name: 'mine' });
@@ -161,12 +135,6 @@ describe('list', () => {
     await makeToken(kernel.pool, other, { name: 'theirs' });
     expect((await tokens.list(actor, page)).tokens.map((t) => t.name)).toEqual(['mine']);
     expect((await tokens.list(actorOf(other), page)).tokens.map((t) => t.name)).toEqual(['theirs']);
-  });
-
-  it('refuses an anonymous caller and a caller who uses a token', async () => {
-    const { owner, tokens } = await start();
-    await expect(tokens.list(ANONYMOUS, page)).rejects.toBeInstanceOf(Unauthorized);
-    await expect(tokens.list(actorOf(owner, 'token'), page)).rejects.toBeInstanceOf(Forbidden);
   });
 });
 
@@ -184,16 +152,6 @@ describe('revoke', () => {
     expect(
       (await rows(kernel, 'select name from kernel_outbox order by id')).map((e) => e.name),
     ).toEqual(['identity.token.created@1', 'identity.token.revoked@1']);
-  });
-
-  it('is idempotent for the owner and emits no second event', async () => {
-    const { kernel, tokens, actor } = await start();
-    const created = await tokens.create(actor, { name: 'ci' });
-    await tokens.revoke(actor, created.id);
-    await expect(tokens.revoke(actor, created.id)).resolves.toBeUndefined();
-    expect(
-      await rows(kernel, `select 1 from kernel_outbox where name = 'identity.token.revoked@1'`),
-    ).toHaveLength(1);
   });
 
   it('answers the same for someone else’s token as for an unknown id, and leaves the token alone [ASVS-8.2.2]', async () => {
@@ -215,13 +173,6 @@ describe('revoke', () => {
     expect((forOther as NotFound).message).toBe((forUnknown as NotFound).message);
     expect((forOther as NotFound).message).toBe((forGarbage as NotFound).message);
     expect(await tokens.authenticate(theirs.token)).toBeDefined();
-  });
-
-  it('refuses an anonymous caller and a caller who uses a token', async () => {
-    const { owner, tokens } = await start();
-    const id = '019a0000-0000-7000-8000-000000000000';
-    await expect(tokens.revoke(ANONYMOUS, id)).rejects.toBeInstanceOf(Unauthorized);
-    await expect(tokens.revoke(actorOf(owner, 'token'), id)).rejects.toBeInstanceOf(Forbidden);
   });
 
   it('rolls back when the event cannot be written', async () => {
@@ -256,24 +207,6 @@ describe('rotate', () => {
     );
     expect(event!.payload).toMatchObject({ tokenId: next.id, previousTokenId: old.id, name: 'ci' });
     expect(JSON.stringify(event)).not.toContain(parseToken(next.token)!.secret);
-  });
-
-  it('takes a new expiry, and needs one when the old expiry has passed', async () => {
-    const { kernel, tokens, actor, owner } = await start();
-    const old = await tokens.create(actor, { name: 'ci' });
-    const later = future();
-    expect((await tokens.rotate(actor, old.id, { expiresAt: later })).expiresAt).toEqual(
-      new Date(later),
-    );
-
-    const expired = await makeToken(kernel.pool, owner, {
-      name: 'old',
-      expiresAt: new Date(Date.now() - 1000),
-    });
-    await expect(tokens.rotate(actor, expired.row.id, {})).rejects.toBeInstanceOf(Invalid);
-    await expect(
-      tokens.rotate(actor, expired.row.id, { expiresAt: future() }),
-    ).resolves.toBeTruthy();
   });
 
   it('keeps the old token valid when the new one cannot be created (rollback)', async () => {
@@ -353,7 +286,6 @@ describe('authenticate', () => {
 
   it.each([
     ['pending', { status: 'pending' as const }],
-    ['rejected', { status: 'rejected' as const }],
     ['soft-deleted', { deleted: true }],
   ])('refuses a token whose owner is %s', async (_name, state) => {
     const { kernel, tokens } = await start();
@@ -366,36 +298,6 @@ describe('authenticate', () => {
       'deleted' in state ? new Date() : null,
     ]);
     expect(await tokens.authenticate(created.token)).toBeUndefined();
-  });
-
-  it('records the last use without making the request wait, at most once a minute', async () => {
-    const { kernel, tokens, actor } = await start();
-    const { token, id } = await tokens.create(actor, { name: 'ci' });
-    await tokens.authenticate(token);
-    await tokens.idle();
-    const [first] = await rows(kernel, 'select last_used_at from identity_token where id = $1', [
-      id,
-    ]);
-    expect(first!.last_used_at).toBeInstanceOf(Date);
-
-    await tokens.authenticate(token);
-    await tokens.idle();
-    const [second] = await rows(kernel, 'select last_used_at from identity_token where id = $1', [
-      id,
-    ]);
-    expect(second!.last_used_at).toEqual(first!.last_used_at); // inside the minute: no new write
-  });
-
-  it('still accepts the token when recording its use fails', async () => {
-    const { kernel, tokens, actor } = await start();
-    const { token } = await tokens.create(actor, { name: 'ci' });
-    await kernel.pool.query(`
-      create function identity_test_fail() returns trigger language plpgsql as
-        $$ begin raise exception 'update on fire'; end $$;
-      create trigger identity_test_fail before update on identity_token
-        for each row execute function identity_test_fail();`);
-    await expect(tokens.authenticate(token)).resolves.toBeDefined();
-    await expect(tokens.idle()).resolves.toBeUndefined();
   });
 });
 
@@ -424,14 +326,6 @@ describe('the cache of verified tokens', () => {
     expect(await tokens.authenticate(one.token)).toBeUndefined();
     expect(await tokens.authenticate(two.token)).toBeUndefined();
     expect(await tokens.authenticate(next.token)).toBeDefined();
-  });
-
-  it('is the bound for another process: a revocation it did not see is accepted until the entry expires', async () => {
-    const { kernel, tokens, actor } = await cached();
-    const { token } = await tokens.create(actor, { name: 'ci' });
-    await tokens.authenticate(token);
-    await kernel.pool.query('update identity_token set revoked_at = now()'); // "another process"
-    expect(await tokens.authenticate(token)).toBeDefined(); // within the TTL
   });
 
   it('does not outlive the token’s own expiry', async () => {

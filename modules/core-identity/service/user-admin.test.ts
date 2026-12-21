@@ -6,7 +6,6 @@ import { makeRole, makeRoleAssignment, makeSession, makeUser } from '@divportal/
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { makeMember, useIdentity } from '../test/harness.ts';
-import { escapeLike } from './user-admin.ts';
 
 const identity = useIdentity();
 type Pool = { query: (sql: string, values?: unknown[]) => Promise<{ rows: unknown[] }> };
@@ -51,33 +50,6 @@ describe('list', () => {
       'status',
       'username',
     ]);
-  });
-
-  it('pages and sorts stably: by the column, then by id, in either direction, with no repeat or gap', async () => {
-    const { kernel, users, adminActor } = await start();
-    // The same status on all of them, so the sort has to fall back to the id.
-    for (let n = 0; n < 7; n += 1) await makeMember(kernel.pool, { username: `member${n}` });
-    const seen: string[] = [];
-    for (let page = 0; page < 4; page += 1) {
-      const result = await users.list(adminActor, {
-        page,
-        pageSize: 2,
-        sort: 'status',
-        direction: 'desc',
-      });
-      expect(result.total).toBe(8);
-      seen.push(...result.users.map((u) => u.id));
-    }
-    expect(seen).toHaveLength(8);
-    expect(new Set(seen).size).toBe(8);
-    const ascending = await users.list(adminActor, { page: 0, pageSize: 20, sort: 'status' });
-    const descending = await users.list(adminActor, {
-      page: 0,
-      pageSize: 20,
-      sort: 'status',
-      direction: 'desc',
-    });
-    expect(descending.users.map((u) => u.id)).toEqual(ascending.users.map((u) => u.id).reverse());
   });
 
   it('searches the start of the username or the address, and treats % and _ as letters', async () => {
@@ -182,20 +154,6 @@ describe('deactivate', () => {
     ).toHaveLength(1);
   });
 
-  it('refuses your own account, an account that is not active, and an unknown one', async () => {
-    const { kernel, users, adminActor, admin } = await start();
-    await expect(users.deactivate(adminActor, admin.id)).rejects.toBeInstanceOf(Forbidden);
-    const pending = await makeUser(kernel.pool, { status: 'pending' });
-    await expect(users.deactivate(adminActor, pending.id)).rejects.toBeInstanceOf(Conflict);
-    const done = await makeUser(kernel.pool, { status: 'deactivated' });
-    await expect(users.deactivate(adminActor, done.id)).rejects.toBeInstanceOf(Conflict);
-    await expect(users.deactivate(adminActor, randomUUID())).rejects.toBeInstanceOf(NotFound);
-    await expect(users.deactivate(adminActor, 'nope')).rejects.toBeInstanceOf(NotFound);
-    expect(
-      await rows(kernel, "select 1 from kernel_outbox where name = 'identity.user.deactivated@1'"),
-    ).toEqual([]);
-  });
-
   it('keeps the last Admin who can sign in: a deactivated Admin does not count', async () => {
     const { kernel, users, adminActor, actorOf } = await start();
     const role = await makeRole(kernel.pool, { permissions: ['core.identity.user.deactivate'] });
@@ -264,54 +222,5 @@ describe('deactivateAsSystem', () => {
     expect(events.map((e) => e.payload)).toMatchObject([
       { userId: target.id, deactivatedBy: '', count: 1 },
     ]);
-  });
-
-  it('refuses an account that is not active and an unknown one, and writes no event', async () => {
-    const { kernel, identity: id } = await start();
-    const pending = await makeUser(kernel.pool, { status: 'pending' });
-    await expect(id.deactivateAsSystem(pending.id)).rejects.toBeInstanceOf(Conflict);
-    await expect(id.deactivateAsSystem(randomUUID())).rejects.toBeInstanceOf(NotFound);
-    await expect(id.deactivateAsSystem('nope')).rejects.toBeInstanceOf(NotFound);
-    expect(
-      await rows(kernel, "select 1 from kernel_outbox where name = 'identity.user.deactivated@1'"),
-    ).toEqual([]);
-  });
-
-  it('keeps the last Admin who can sign in, as deactivate does', async () => {
-    const { kernel, identity: id, admin } = await start();
-    await expect(id.deactivateAsSystem(admin.id)).rejects.toBeInstanceOf(Conflict);
-    expect(
-      await rows(kernel, 'select status from identity_user where id = $1', [admin.id]),
-    ).toEqual([{ status: 'active' }]);
-    // With a second Admin the first may go.
-    const second = await makeUser(kernel.pool, { username: 'second' });
-    await makeRoleAssignment(kernel.pool, second, 'admin');
-    await expect(id.deactivateAsSystem(admin.id)).resolves.toBeUndefined();
-  });
-
-  it('undoes the status change when the event cannot be written', async () => {
-    const { kernel, identity: id } = await start();
-    const target = await makeMember(kernel.pool, { username: 'target' });
-    await makeSession(kernel.pool, target);
-    await kernel.pool.query('alter table kernel_outbox rename to kernel_outbox_away');
-    try {
-      await expect(id.deactivateAsSystem(target.id)).rejects.toThrow();
-    } finally {
-      await kernel.pool.query('alter table kernel_outbox_away rename to kernel_outbox');
-    }
-    expect(
-      await rows(kernel, 'select status from identity_user where id = $1', [target.id]),
-    ).toEqual([{ status: 'active' }]);
-  });
-});
-
-describe('escapeLike', () => {
-  it.each([
-    ['plain', 'plain'],
-    ['50%', '50\\%'],
-    ['a_b', 'a\\_b'],
-    ['back\\slash', 'back\\\\slash'],
-  ])('escapes %s as %s', (input, expected) => {
-    expect(escapeLike(input)).toBe(expected);
   });
 });

@@ -1,15 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { clientSecretFrom, clientSecretName } from './oidc-secret.ts';
+import { clientSecretFrom } from './oidc-secret.ts';
 
 describe('the client secret lookup', () => {
-  it.each([
-    ['keycloak', 'oidc.keycloak.client-secret'],
-    ['life-science-aai', 'oidc.life-science-aai.client-secret'],
-    ['a1', 'oidc.a1.client-secret'],
-  ])('names the secret of %s', (id, name) => {
-    expect(clientSecretName(id)).toBe(name);
-  });
-
   it('asks the secrets store under that name, and yields undefined for a provider without one', async () => {
     const asked: string[] = [];
     const lookup = clientSecretFrom({

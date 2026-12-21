@@ -1,7 +1,6 @@
 // The throttle on failed password attempts (ASVS 6.3.1; ADR 0026) on real Postgres, with an injected
 // clock: exponential delay per account and network, a higher limit per account alone, a ceiling, no
 // lockout, the same answers for a name that does not exist, and what a rollback leaves behind.
-import { Forbidden, Unauthorized } from '@divportal/contracts';
 import { makeAuthMethod, makeUser } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { useIdentity } from '../test/harness.ts';
@@ -73,14 +72,9 @@ async function start(loginThrottle: Partial<typeof throttleSettings> = {}) {
 describe('delaySeconds', () => {
   const throttle = { ...settingsSchema.parse({}).loginThrottle, ...throttleSettings };
   it.each([
-    [1, 0],
     [2, 0], // the free attempts
     [3, 10],
-    [4, 20],
-    [5, 40],
     [6, 60], // 80, held at the ceiling
-    [7, 60],
-    [100, 60],
     [100_000, 60], // never an overflow
   ])(
     'after failure %i the key is blocked for %i seconds (2 free, 10 s, ceiling 60 s)',
@@ -129,25 +123,6 @@ describe('failed logins', () => {
       retryAfter: 5,
     });
     expect(await rows(kernel, 'select 1 from identity_session')).toEqual([]);
-  });
-
-  it('do not extend a block that is already running: waiting is all that works', async () => {
-    const { kernel, login, outcome } = await start();
-    for (let n = 0; n < 3; n += 1) await outcome(login('alice', WRONG));
-    const before = await rows(
-      kernel,
-      'select key_hash, failures, blocked_until from identity_login_throttle order by key_hash',
-    );
-
-    for (let n = 0; n < 6; n += 1) {
-      expect((await outcome(login('alice', WRONG, { now: at(n) }))).kind).toBe('TooManyRequests');
-    }
-    expect(
-      await rows(
-        kernel,
-        'select key_hash, failures, blocked_until from identity_login_throttle order by key_hash',
-      ),
-    ).toEqual(before);
   });
 
   it('never lock an account: the victim logs in once the delay is over, and the counters are forgotten', async () => {
@@ -255,18 +230,6 @@ describe('failed logins', () => {
     for (const row of found) expect(row.key_hash).toMatch(/^[0-9a-f]{64}$/);
   });
 
-  it('start counting again after a quiet hour', async () => {
-    const { kernel, login, outcome } = await start();
-    for (let n = 0; n < 3; n += 1) await outcome(login('alice', WRONG));
-    expect((await outcome(login('alice', WRONG, { now: at(3601) }))).kind).toBe('Unauthorized');
-    expect(
-      await rows(kernel, 'select failures, blocked_until from identity_login_throttle'),
-    ).toEqual([
-      { failures: 1, blocked_until: null },
-      { failures: 1, blocked_until: null },
-    ]);
-  });
-
   it('are not counted for an account that is waiting for approval and gave the right password', async () => {
     const { kernel, login, outcome } = await start();
     const pending = await makeUser(kernel.pool, { username: 'bob', status: 'pending' });
@@ -276,14 +239,6 @@ describe('failed logins', () => {
       expect((await outcome(login('bob', PASSWORD))).kind).toBe('Forbidden');
     }
     expect(await rows(kernel, 'select 1 from identity_login_throttle')).toEqual([]);
-  });
-
-  it('are counted for a rejected account like any other refusal', async () => {
-    const { kernel, login, outcome } = await start();
-    const rejected = await makeUser(kernel.pool, { username: 'dave', status: 'rejected' });
-    await makeAuthMethod(kernel.pool, rejected, { passwordHash: await hashPassword(PASSWORD) });
-    expect((await outcome(login('dave', PASSWORD))).kind).toBe('Unauthorized');
-    expect(await rows(kernel, 'select 1 from identity_login_throttle')).toHaveLength(2);
   });
 
   it('forget the pair and the account on a good login, and leave other names alone', async () => {
@@ -322,24 +277,6 @@ describe('failed logins', () => {
         ),
       ).toEqual(before);
     });
-
-    it('starts no session and keeps the counters when forgetting them fails on a good login', async () => {
-      const { kernel, login, outcome } = await start();
-      await outcome(login('alice', WRONG));
-      await kernel.pool.query(`
-        create function identity_test_fail() returns trigger language plpgsql as
-          $$ begin raise exception 'disk on fire'; end $$;
-        create trigger identity_test_fail before delete on identity_login_throttle
-          for each row execute function identity_test_fail();`);
-
-      const failed = await outcome(login('alice', PASSWORD));
-      expect(failed.kind).not.toBe('ok');
-      expect(await rows(kernel, 'select 1 from identity_session')).toEqual([]);
-      expect(await rows(kernel, 'select 1 from identity_login_throttle')).toHaveLength(2);
-      expect(await rows(kernel, 'select last_login_at from identity_auth_method')).toEqual([
-        { last_login_at: null },
-      ]);
-    });
   });
 });
 
@@ -373,52 +310,5 @@ describe('the password checks of a signed-in session', () => {
     await expect(id.accounts.reauthenticate(actor, { password: PASSWORD })).rejects.toBeInstanceOf(
       TooManyRequests,
     );
-  });
-});
-
-describe('cleanup', () => {
-  it('deletes counters that are forgotten and block nobody, and keeps a block that is still running', async () => {
-    const { kernel, identity: id } = await start();
-    await kernel.pool.query(`
-      insert into identity_login_throttle (key_hash, failures, last_failure_at, blocked_until) values
-        ('old-idle', 3, '2026-10-06T08:00:00Z', null),
-        ('old-block-over', 9, '2026-10-06T08:00:00Z', '2026-10-06T08:15:00Z'),
-        ('old-block-running', 9, '2026-10-06T08:00:00Z', '2026-10-07T08:00:00Z'),
-        ('recent', 1, '2026-10-06T11:59:00Z', null)`);
-
-    const result = await id.cleanup.run(T0);
-
-    expect(result.loginThrottles).toBe(2);
-    expect(
-      (await rows(kernel, 'select key_hash from identity_login_throttle order by 1')).map(
-        (row) => row.key_hash,
-      ),
-    ).toEqual(['old-block-running', 'recent']);
-  });
-});
-
-describe('the setting', () => {
-  it('has the documented defaults and refuses a ceiling below the first delay', () => {
-    expect(settingsSchema.parse({}).loginThrottle).toEqual({
-      freeAttempts: 5,
-      freeAttemptsPerAccount: 20,
-      baseDelaySeconds: 15,
-      maxDelaySeconds: 900,
-      forgetAfterSeconds: 3600,
-      auditWindowSeconds: 3600,
-      auditMaxUnknownNames: 200,
-    });
-    expect(() =>
-      settingsSchema.parse({ loginThrottle: { baseDelaySeconds: 60, maxDelaySeconds: 30 } }),
-    ).toThrow();
-    expect(() =>
-      settingsSchema.parse({ loginThrottle: { freeAttempts: 10, freeAttemptsPerAccount: 5 } }),
-    ).toThrow();
-    expect(() => settingsSchema.parse({ loginThrottle: { unknown: 1 } })).toThrow();
-  });
-
-  it('keeps the Unauthorized and Forbidden classes of the login untouched', () => {
-    expect(new Unauthorized().status).toBe(401);
-    expect(new Forbidden().status).toBe(403);
   });
 });

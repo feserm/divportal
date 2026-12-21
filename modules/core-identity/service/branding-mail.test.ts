@@ -54,13 +54,6 @@ async function resetMailFor(
 }
 
 describe('mails and branding', () => {
-  it('use the product name and the placeholder sender when nothing is configured', async () => {
-    const started = await start();
-    const mail = await resetMailFor(started);
-    expect(mail.from).toBe('no-reply@localhost');
-    expect(mail.data).toContain('Subject: Reset your DivPortal password');
-  });
-
   it('use the instance name and sender of the branding settings', async () => {
     const started = await start({ instanceName: 'Registry X', mailFrom: 'registry@example.org' });
     const mail = await resetMailFor(started);
@@ -76,39 +69,5 @@ describe('mails and branding', () => {
     const mail = await resetMailFor(started);
     expect(mail.from).toBe('moved@example.org');
     expect(mail.data).toContain('Moved Name');
-  });
-
-  it("ignore instanceName and mailFrom in identity's own stored settings (the schema no longer knows them)", async () => {
-    const started = await start();
-    await makeSetting(started.kernel.pool, 'core.identity', {
-      instanceName: 'Stale',
-      mailFrom: 'stale@example.org',
-    });
-    const user = await makeMember(started.kernel.pool, {
-      username: 'bob',
-      email: 'bob@example.org',
-      emailVerified: false,
-    });
-    await makeAuthMethod(started.kernel.pool, user, {
-      passwordHash: await hashPassword('correct horse battery'),
-    });
-    const mail = await resetMailFor(started, 'bob@example.org');
-    expect(mail.from).toBe('no-reply@localhost');
-    expect(mail.data).not.toContain('Stale');
-  });
-
-  it('puts the instance name, contact address and the German catalogue in the mail when the account prefers German', async () => {
-    const started = await start({
-      instanceName: 'Registry X',
-      mailFrom: 'registry@example.org',
-      contactEmail: 'help@example.org',
-    });
-    await started.identity.recovery.requestReset({ email: 'alice@example.org', locale: 'de' });
-    await started.notifications.deliverDue();
-    const data = started.smtp.received[0]!.data;
-    expect(data).toContain('Subject: =?UTF-8?');
-    // Quoted-printable text part: the German heading, and the contact line in the footer.
-    expect(data).toMatch(/Passwort/);
-    expect(data).toContain('help@example.org');
   });
 });

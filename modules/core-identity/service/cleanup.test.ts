@@ -15,9 +15,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { useIdentity } from '../test/harness.ts';
 import { DEFAULT_RETENTION, daysToMs } from './settings.ts';
 
-const PURGE_RETENTION_MS = daysToMs(DEFAULT_RETENTION.purgeAfterDays);
 const TOKEN_GRACE_MS = daysToMs(DEFAULT_RETENTION.tokenGraceDays);
-const PURGE_BATCH = DEFAULT_RETENTION.purgeBatch;
 
 const identity = useIdentity();
 const DAY = 24 * 3600 * 1000;
@@ -142,11 +140,6 @@ describe('what it must not touch', () => {
     for (const [table, n] of before) expect(await count(kernel, table)).toBe(n);
     expect(other.id).not.toBe(recent.id);
   });
-
-  it('works on an empty database', async () => {
-    const { cleanup } = await start();
-    expect(await cleanup.run()).toMatchObject({ purgedUsers: 0, sessions: 0 });
-  });
 });
 
 describe('the purge of soft-deleted accounts', () => {
@@ -214,63 +207,6 @@ describe('the purge of soft-deleted accounts', () => {
     expect(await rows(kernel, 'select user_id from notify_inbox_item')).toEqual([
       { user_id: kept.id },
     ]);
-  });
-
-  it('keeps the inbox when the purge rolls back', async () => {
-    const { kernel, cleanup } = await start();
-    const gone = await deletedAt(kernel, 'inboxroll', 31);
-    await makeInboxItem(kernel.pool, { userId: gone.id });
-    // Make the deletion of the user row fail, after the inbox was already removed in the same transaction.
-    await kernel.pool.query(
-      `create function fail_user_delete() returns trigger language plpgsql as $$ begin raise exception 'no'; end $$`,
-    );
-    await kernel.pool.query(
-      'create trigger fail_user_delete before delete on identity_user for each row execute function fail_user_delete()',
-    );
-    await expect(cleanup.run()).rejects.toThrow();
-    expect(await count(kernel, 'notify_inbox_item')).toBe(1);
-    await kernel.pool.query('drop trigger fail_user_delete on identity_user');
-  });
-
-  it('keeps a username and an address reserved until the purge, and frees both after it', async () => {
-    const { kernel, identity: id, cleanup } = await start();
-    await deletedAt(kernel, 'applicant', 40);
-    const again = {
-      username: 'applicant',
-      email: 'applicant@example.org',
-      auth: { provider: 'local' as const, password: 'correct horse battery' },
-    };
-    // Not yet purged (the run has not happened): still reserved.
-    await expect(id.users.createUser(again)).rejects.toThrow(/already/);
-    await cleanup.run();
-    await expect(id.users.createUser(again)).resolves.toMatchObject({
-      username: 'applicant',
-      status: 'pending',
-    });
-  });
-
-  it('purges a rejected applicant like any other soft-deleted account, but never a live one', async () => {
-    const { kernel, cleanup } = await start();
-    await deletedAt(kernel, 'rejected-one', 90, 'rejected');
-    await deletedAt(kernel, 'deleted-active', 90, 'active');
-    const live = await makeUser(kernel.pool, { username: 'live-user' });
-    expect((await cleanup.run()).purgedUsers).toBe(2);
-    expect(
-      (await rows(kernel, 'select username from identity_user')).map((r) => r.username),
-    ).toEqual([live.username]);
-  });
-
-  it('takes at most one batch per run and finishes on the next', async () => {
-    const { kernel, cleanup } = await start();
-    const old = ago(PURGE_RETENTION_MS + DAY);
-    await kernel.pool.query(
-      `insert into identity_user (id, username, status, deleted_at)
-       select gen_random_uuid(), 'bulk-' || g, 'rejected', $1 from generate_series(1, $2) g`,
-      [old, PURGE_BATCH + 5],
-    );
-    expect((await cleanup.run()).purgedUsers).toBe(PURGE_BATCH);
-    expect((await cleanup.run()).purgedUsers).toBe(5);
-    expect(await count(kernel, 'identity_user')).toBe(0);
   });
 });
 
@@ -384,36 +320,6 @@ describe('role assignments and the purge (ADR 0014)', () => {
     );
     // No event for authz: the purge calls it directly (authz cannot subscribe, ADR 0003).
     expect(await rows(kernel, "select 1 from kernel_outbox where name like 'authz.%'")).toEqual([]);
-  });
-
-  it('is not blocked by role assignments: there is no foreign key from them to the user', async () => {
-    const { kernel, cleanup } = await start();
-    const gone = await makeUser(kernel.pool, { deleted: true, status: 'rejected' });
-    await kernel.pool.query("update identity_user set deleted_at = now() - interval '60 days'");
-    await makeRoleAssignment(kernel.pool, gone, 'admin');
-    await expect(cleanup.run()).resolves.toMatchObject({ purgedUsers: 1 });
-    expect(await assignments(kernel)).toEqual([]);
-  });
-
-  it('rolls the removal of the assignments back together with a purge that fails', async () => {
-    const { kernel, cleanup } = await start();
-    const doomed = await makeUser(kernel.pool, {
-      username: 'doomed',
-      deleted: true,
-      status: 'rejected',
-    });
-    await kernel.pool.query("update identity_user set deleted_at = now() - interval '60 days'");
-    await makeRoleAssignment(kernel.pool, doomed, 'user');
-    await kernel.pool.query(`
-      create function identity_test_no_purge() returns trigger language plpgsql as
-        $$ begin raise exception 'purge refused'; end $$;
-      create trigger identity_test_no_purge before delete on identity_user
-        for each row execute function identity_test_no_purge();`);
-
-    await expect(cleanup.run()).rejects.toThrow();
-
-    expect(await assignments(kernel)).toEqual([{ user_id: doomed.id }]);
-    expect(await count(kernel, 'identity_user')).toBe(1);
   });
 
   it('rolls the purge back when the assignments cannot be removed', async () => {

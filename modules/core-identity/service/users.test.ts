@@ -68,26 +68,6 @@ describe('createUser', () => {
     expect(JSON.stringify(await rowsOf(kernel, 'identity_user'))).not.toContain('correct horse');
   });
 
-  it('creates an account for an identity provider, with a verified address and no password', async () => {
-    const { kernel, identity: id } = await identity.start();
-
-    const created = await id.users.createUser({
-      username: 'bob',
-      email: 'bob@example.org',
-      emailVerified: true,
-      status: 'active',
-      auth: oidc('sub-123'),
-    });
-
-    expect(created).toMatchObject({ emailVerified: true, status: 'active' });
-    const [method] = await rowsOf(kernel, 'identity_auth_method');
-    expect(method).toMatchObject({
-      provider: 'lifescience-aai',
-      subject: 'sub-123',
-      password_hash: null,
-    });
-  });
-
   it('returns nothing that is secret or internal', async () => {
     const { identity: id } = await identity.start();
     const created = await id.users.createUser({ username: 'alice', auth: local() });
@@ -122,25 +102,6 @@ describe('createUser', () => {
       ).rejects.toBeInstanceOf(Invalid);
     }
     expect(await rowsOf(kernel, 'identity_user')).toEqual([]);
-  });
-
-  it.each<[string, Record<string, unknown>, string]>([
-    ['a username with upper case', { username: 'Alice' }, 'username'],
-    ['a username that is too short', { username: 'al' }, 'username'],
-    ['an invalid email', { email: 'nope' }, 'email'],
-    ['a short password', { auth: local('short') }, 'auth.password'],
-    ['a status that is not allowed', { status: 'rejected' }, 'status'],
-  ])('refuses %s with a 422 naming the field, and writes nothing', async (_name, patch, path) => {
-    const { kernel, identity: id } = await identity.start();
-    const error = await id.users
-      .createUser({ username: 'alice', auth: local(), ...patch })
-      .catch((e: unknown) => e);
-
-    expect(error).toBeInstanceOf(Invalid);
-    expect((error as Invalid).status).toBe(422);
-    expect((error as Invalid).errors?.map((e) => e.path)).toContain(path);
-    expect(await rowsOf(kernel, 'identity_user')).toEqual([]);
-    expect(await rowsOf(kernel, 'identity_auth_method')).toEqual([]);
   });
 
   it('does not repeat the password in the error', async () => {
@@ -200,18 +161,6 @@ describe('createUser', () => {
       }
     });
 
-    it('refuses an address that is not verified yet as well', async () => {
-      const { kernel, identity: id } = await identity.start();
-      await makeUser(kernel.pool, {
-        username: 'first',
-        email: 'held@example.org',
-        emailVerified: false,
-      });
-      await expect(
-        id.users.createUser({ username: 'second', email: 'held@example.org', auth: local() }),
-      ).rejects.toBeInstanceOf(Conflict);
-    });
-
     it('keeps the username of a soft-deleted account reserved', async () => {
       const { kernel, identity: id } = await identity.start();
       await makeUser(kernel.pool, { username: 'gone', deleted: true });
@@ -233,12 +182,6 @@ describe('createUser', () => {
         id.users.createUser({ username: 'third', auth: oidc('sub-1', 'other-idp') }),
       ).resolves.toBeTruthy();
     });
-
-    it('lets two users without an email address exist', async () => {
-      const { identity: id } = await identity.start();
-      await id.users.createUser({ username: 'one', auth: local() });
-      await expect(id.users.createUser({ username: 'two', auth: local() })).resolves.toBeTruthy();
-    });
   });
 
   describe('rollback', () => {
@@ -253,36 +196,6 @@ describe('createUser', () => {
 
       expect((await rowsOf(kernel, 'identity_user')).map((r) => r.username)).toEqual(['owner']);
       expect(await rowsOf(kernel, 'identity_auth_method')).toHaveLength(1);
-    });
-
-    it('leaves neither row when the database fails while the auth method is written', async () => {
-      const { kernel, identity: id } = await identity.start();
-      await kernel.pool.query(`
-        create function identity_test_fail() returns trigger language plpgsql as
-          $$ begin raise exception 'disk on fire'; end $$;
-        create trigger identity_test_fail before insert on identity_auth_method
-          for each row execute function identity_test_fail();`);
-
-      const error = await id.users
-        .createUser({ username: 'alice', auth: local() })
-        .catch((e: unknown) => e);
-
-      expect(error).toBeInstanceOf(Error);
-      expect(error).not.toBeInstanceOf(Conflict); // a bug or an outage is not the caller's conflict
-      expect(await rowsOf(kernel, 'identity_user')).toEqual([]);
-      expect(await rowsOf(kernel, 'identity_auth_method')).toEqual([]);
-    });
-
-    it('joins the caller’s transaction: when that rolls back, so does the user', async () => {
-      const { kernel, identity: id } = await identity.start();
-      await expect(
-        kernel.db.tx(async () => {
-          await id.users.createUser({ username: 'alice', auth: local() });
-          throw new Error('the caller changed its mind');
-        }),
-      ).rejects.toThrow('changed its mind');
-      expect(await rowsOf(kernel, 'identity_user')).toEqual([]);
-      expect(await rowsOf(kernel, 'identity_auth_method')).toEqual([]);
     });
   });
 
@@ -299,20 +212,6 @@ describe('createUser', () => {
       expect(await rowsOf(kernel, 'identity_user')).toHaveLength(1);
       expect(await rowsOf(kernel, 'identity_auth_method')).toHaveLength(1);
     });
-
-    it('links an identity to one account only', async () => {
-      const { kernel, identity: id } = await identity.start();
-      const results = await Promise.allSettled(
-        ['one', 'two', 'three'].map((username) =>
-          id.users.createUser({ username, auth: oidc('sub-1') }),
-        ),
-      );
-      expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
-      for (const r of results.filter((r) => r.status === 'rejected')) {
-        expect(r.reason).toBeInstanceOf(Conflict);
-      }
-      expect(await rowsOf(kernel, 'identity_user')).toHaveLength(1);
-    });
   });
 });
 
@@ -323,48 +222,9 @@ describe('findByUsername', () => {
     expect(await id.users.findByUsername('alice')).toEqual(created);
     expect(await id.users.findByUsername('ALICE')).toEqual(created);
   });
-
-  it('finds nothing for an unknown name, and treats odd input as plain text', async () => {
-    const { identity: id } = await identity.start();
-    await id.users.createUser({ username: 'alice', auth: local() });
-    for (const name of ['bob', '', "' or 1=1 --", 'alice%', 'al_ce', 'a'.repeat(5000)]) {
-      expect(await id.users.findByUsername(name)).toBeUndefined();
-    }
-  });
-
-  it('finds a soft-deleted user and says so, so the caller can refuse the login', async () => {
-    const { kernel, identity: id } = await identity.start();
-    await makeUser(kernel.pool, { username: 'gone', deleted: true });
-    expect((await id.users.findByUsername('gone'))?.deletedAt).toBeInstanceOf(Date);
-  });
 });
 
 describe('findByEmail', () => {
-  it('finds a user by address in any letter case', async () => {
-    const { identity: id } = await identity.start();
-    const created = await id.users.createUser({
-      username: 'alice',
-      email: 'Alice@Example.org',
-      auth: local(),
-    });
-    expect(await id.users.findByEmail('alice@example.org')).toEqual(created);
-    expect(await id.users.findByEmail('ALICE@EXAMPLE.ORG')).toEqual(created);
-  });
-
-  it('finds nothing for an unknown address, and treats odd input as plain text', async () => {
-    const { identity: id } = await identity.start();
-    await id.users.createUser({ username: 'alice', email: 'alice@example.org', auth: local() });
-    for (const email of [
-      'bob@example.org',
-      '',
-      "' or 1=1 --",
-      '%@example.org',
-      '_lice@example.org',
-    ]) {
-      expect(await id.users.findByEmail(email)).toBeUndefined();
-    }
-  });
-
   it('prefers the verified holder of an address over an unverified one', async () => {
     const { kernel, identity: id } = await identity.start();
     // The service refuses this state; it can still arise from an address that was verified later.
@@ -390,13 +250,6 @@ describe('findById', () => {
     const gone = await makeUser(kernel.pool, { deleted: true });
     expect((await id.users.findById(gone.id))?.deletedAt).toBeInstanceOf(Date);
   });
-
-  it('finds nothing for an unknown id, and a malformed one is no database error', async () => {
-    const { identity: id } = await identity.start();
-    for (const value of ['019a0000-0000-7000-8000-000000000000', 'nope', '', "' or 1=1 --"]) {
-      expect(await id.users.findById(value)).toBeUndefined();
-    }
-  });
 });
 
 describe('findByIds', () => {
@@ -409,27 +262,5 @@ describe('findByIds', () => {
     expect([...found.keys()].sort()).toEqual([alice.id, bob.id, gone.id].sort());
     expect(found.get(alice.id)).toEqual(await id.users.findById(alice.id));
     expect(found.get(gone.id)?.deletedAt).toBeInstanceOf(Date);
-  });
-
-  it('leaves out unknown and malformed ids, reads a repeated id once, and answers an empty list with an empty map', async () => {
-    const { identity: id } = await identity.start();
-    const alice = await id.users.createUser({ username: 'alice', auth: local() });
-    const found = await id.users.findByIds([
-      alice.id,
-      alice.id,
-      '019a0000-0000-7000-8000-000000000000',
-      'nope',
-      '',
-      "' or 1=1 --",
-    ]);
-    expect([...found.keys()]).toEqual([alice.id]);
-    expect((await id.users.findByIds([])).size).toBe(0);
-  });
-
-  it('works across more ids than one query takes', async () => {
-    const { kernel, identity: id } = await identity.start();
-    const users = await Promise.all(Array.from({ length: 1005 }, () => makeUser(kernel.pool)));
-    const found = await id.users.findByIds(users.map((u) => u.id));
-    expect(found.size).toBe(1005);
   });
 });

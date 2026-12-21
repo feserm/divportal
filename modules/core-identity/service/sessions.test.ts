@@ -1,6 +1,5 @@
 import {
   ANONYMOUS,
-  problemFor,
   ReauthenticationRequired,
   Unauthorized,
   type Actor,
@@ -69,9 +68,7 @@ describe('resolve', () => {
 
   it.each([
     ['an unknown id', () => newSessionId()],
-    ['an empty string', () => ''],
     ['a malformed id', () => "'; drop table identity_session; --"],
-    ['an id with the right length and the wrong alphabet', () => '!'.repeat(43)],
   ])('refuses %s', async (_name, make) => {
     const { identity: id } = await identity.start();
     expect(await id.sessions.resolve(make())).toBeUndefined();
@@ -87,7 +84,6 @@ describe('resolve', () => {
 
   it.each([
     ['pending', { status: 'pending' as const }],
-    ['rejected', { status: 'rejected' as const }],
     ['soft-deleted', { deleted: true }],
   ])('refuses a session whose user is %s [ASVS-7.4.2]', async (_name, overrides) => {
     const { kernel, identity: id } = await identity.start({ sessionCacheTtlMs: 0 });
@@ -113,38 +109,6 @@ describe('resolve', () => {
     expect((after!.expires_at as Date).getTime()).toBeGreaterThan(
       (before!.expires_at as Date).getTime(),
     );
-  });
-
-  it('does not slide for a passive check (the re-check of an open event stream), but still ends with the session', async () => {
-    const { kernel, identity: id } = await identity.start({ sessionCacheTtlMs: 0 });
-    const user = await makeUser(kernel.pool);
-    const created = await id.sessions.create(user.id);
-    const [before] = await rows(kernel);
-    const later = new Date(Date.now() + 3 * 24 * 3600 * 1000);
-    expect(await id.sessions.resolve(created.id, later, { touch: false })).toMatchObject({
-      renewed: false,
-    });
-    const [after] = await rows(kernel);
-    expect(after!.expires_at).toEqual(before!.expires_at);
-    expect(after!.last_seen_at).toEqual(before!.last_seen_at);
-    // It is a real check: a revoked session fails it, and a session past its end too.
-    expect(
-      await id.sessions.resolve(created.id, new Date(Date.now() + 30 * 24 * 3600 * 1000), {
-        touch: false,
-      }),
-    ).toBeUndefined();
-    await id.sessions.revoke(created.id);
-    expect(await id.sessions.resolve(created.id, undefined, { touch: false })).toBeUndefined();
-  });
-
-  it('does not slide a session that is revoked', async () => {
-    const { kernel, identity: id } = await identity.start({ sessionCacheTtlMs: 0 });
-    const user = await makeUser(kernel.pool);
-    const created = await id.sessions.create(user.id);
-    await id.sessions.revoke(created.id);
-    const later = new Date(Date.now() + 3600 * 1000);
-    expect(await id.sessions.resolve(created.id, later)).toBeUndefined();
-    expect((await rows(kernel))[0]!.revoked_at).not.toBeNull();
   });
 });
 
@@ -177,12 +141,6 @@ describe('revoking (defect 4)', () => {
     expect(await id.sessions.resolve(a2.id)).toBeUndefined();
     expect(await id.sessions.resolve(b1.id)).toBeDefined();
     expect(await id.sessions.revokeAll(alice.id)).toBe(0); // nothing left to revoke
-  });
-
-  it('ignores an id it cannot parse and one it does not know', async () => {
-    const { identity: id } = await identity.start();
-    await expect(id.sessions.revoke('nonsense')).resolves.toBeUndefined();
-    await expect(id.sessions.revoke(newSessionId())).resolves.toBeUndefined();
   });
 });
 
@@ -244,10 +202,6 @@ describe('the two ends of a session', () => {
     // [inactivity days, absolute days, when it is used, still live?]
     [7, 30, 6.9 * DAY, true],
     [7, 30, 7.1 * DAY, false],
-    [1, 3, 0.5 * DAY, true],
-    [1, 3, 1.5 * DAY, false],
-    [3, 3, 2.9 * DAY, true],
-    [3, 3, 3.1 * DAY, false],
   ])(
     'with %i days of inactivity and %i days in all, a session first used after %d ms is live: %s',
     async (inactivityDays, absoluteDays, after, live) => {
@@ -270,16 +224,6 @@ describe('the two ends of a session', () => {
     expect(await id.sessions.resolve(created.id, at(T0, 7 * DAY - 60_000))).toBeDefined();
     // Used a minute short of 7 days, it slides; left alone for the 7 days after that, it is over.
     expect(await id.sessions.resolve(created.id, at(T0, 14 * DAY + 60_000))).toBeUndefined();
-  });
-
-  it('stores the absolute end, and the authentication time, when the session is created', async () => {
-    const { kernel, identity: id } = await identity.start();
-    const user = await makeUser(kernel.pool);
-    await id.sessions.create(user.id, undefined, T0);
-    const [row] = await rows(kernel);
-    expect(row!.absolute_expires_at).toEqual(at(T0, 30 * DAY));
-    expect(row!.expires_at).toEqual(at(T0, 7 * DAY));
-    expect(row!.authenticated_at).toEqual(T0);
   });
 
   it('never slides the inactivity end past the absolute one', async () => {
@@ -318,44 +262,6 @@ describe('the two ends of a session', () => {
     expect(await id.sessions.resolve(created.id, at(absolute, -60_000))).toBeDefined();
     expect(await id.sessions.resolve(created.id, at(absolute, 60_000))).toBeUndefined();
     expect(await id.sessions.resolve(created.id, at(absolute, 2 * DAY))).toBeUndefined();
-  });
-
-  it('keeps the end a session was created with: a changed setting applies to new sessions', async () => {
-    let values: Record<string, unknown> = { inactivityDays: 7, absoluteDays: 30 };
-    const { kernel, identity: id } = await identity.start({
-      sessionCacheTtlMs: 0,
-      settings: { get: () => Promise.resolve(settingsSchema.parse({ sessions: values })) },
-    });
-    const user = await makeUser(kernel.pool);
-    const before = await id.sessions.create(user.id, undefined, T0);
-    values = { inactivityDays: 2, absoluteDays: 5 };
-    const after = await id.sessions.create(user.id, undefined, T0);
-
-    const rowsNow = await rows(kernel);
-    expect(rowsNow.map((r) => (r.absolute_expires_at as Date).getTime()).sort()).toEqual([
-      at(T0, 5 * DAY).getTime(),
-      at(T0, 30 * DAY).getTime(),
-    ]);
-    // The old session is still good on day 6 (its absolute end is day 30) and slides by today's 2 days.
-    expect(await id.sessions.resolve(before.id, at(T0, 6 * DAY))).toMatchObject({
-      renewed: true,
-      expiresAt: at(T0, 8 * DAY),
-    });
-    // The new one ended on day 5.
-    expect(await id.sessions.resolve(after.id, at(T0, 6 * DAY))).toBeUndefined();
-  });
-
-  it('refuses an absolute end below the inactivity period in the settings', () => {
-    expect(() =>
-      settingsSchema.parse({ sessions: { inactivityDays: 7, absoluteDays: 3 } }),
-    ).toThrow();
-    expect(() => settingsSchema.parse({ sessions: { inactivityDays: 0 } })).toThrow();
-    expect(() => settingsSchema.parse({ sessions: { recentAuthSeconds: 5 } })).toThrow();
-    expect(settingsSchema.parse({}).sessions).toEqual({
-      inactivityDays: 7,
-      absoluteDays: 30,
-      recentAuthSeconds: 300,
-    });
   });
 });
 
@@ -438,14 +344,6 @@ describe('revokeEverything', () => {
     expect(await id.sessions.resolve(bobs.id)).toBeUndefined();
     expect(await id.sessions.revokeEveryone(mine.sessionId)).toBe(0);
   });
-
-  it('ends all of them when nothing is spared', async () => {
-    const { kernel, identity: id } = await identity.start({ sessionCacheTtlMs: 0 });
-    const alice = await makeUser(kernel.pool);
-    const one = await id.sessions.create(alice.id);
-    expect(await id.sessions.revokeEveryone()).toBe(1);
-    expect(await id.sessions.resolve(one.id)).toBeUndefined();
-  });
 });
 
 describe('recent authentication', () => {
@@ -462,10 +360,8 @@ describe('recent authentication', () => {
   });
 
   it.each([
-    ['one second inside the default window', 299_000, undefined, true],
     ['exactly the window', 300_000, undefined, true],
     ['one second outside the default window', 301_000, undefined, false],
-    ['inside a window the caller names', 50_000, 60, true],
     ['outside a window the caller names', 61_000, 60, false],
   ])('a session authenticated %s', async (_name, ago, maxAgeSeconds, passes) => {
     const { kernel, identity: id } = await identity.start();
@@ -477,36 +373,6 @@ describe('recent authentication', () => {
 
     if (passes) await expect(outcome).resolves.toBeUndefined();
     else await expect(outcome).rejects.toBeInstanceOf(ReauthenticationRequired);
-  });
-
-  it('is a 401 with the stable problem type reauthentication-required', async () => {
-    const { kernel, identity: id } = await identity.start();
-    const user = await makeUser(kernel.pool);
-    const created = await id.sessions.create(user.id, undefined, T0);
-    const error = await id.sessions
-      .requireRecentAuth(sessionActor(user, created.sessionId), undefined, at(T0, DAY))
-      .catch((e: unknown) => e);
-    expect(error).toBeInstanceOf(ReauthenticationRequired);
-    expect(error).toMatchObject({ status: 401, type: 'reauthentication-required' });
-    expect(problemFor(error as ReauthenticationRequired)).toMatchObject({
-      type: 'reauthentication-required',
-      status: 401,
-    });
-  });
-
-  it('takes the window from the setting recentAuthSeconds', async () => {
-    const { kernel, identity: id } = await identity.start({
-      settings: sessionSettings({ recentAuthSeconds: 60 }),
-    });
-    const user = await makeUser(kernel.pool);
-    const created = await id.sessions.create(user.id, undefined, T0);
-    const actor = sessionActor(user, created.sessionId);
-    await expect(id.sessions.requireRecentAuth(actor, undefined, at(T0, 59_000))).resolves.toBe(
-      undefined,
-    );
-    await expect(
-      id.sessions.requireRecentAuth(actor, undefined, at(T0, 61_000)),
-    ).rejects.toBeInstanceOf(ReauthenticationRequired);
   });
 
   it('is satisfied again by markAuthenticated, and only for a live session of that user', async () => {

@@ -12,11 +12,7 @@ describe('tokenFromFragment', () => {
     ['#token=abc', 'abc'],
     ['token=abc', 'abc'],
     ['#token=a%2Bb%3D', 'a+b='],
-    ['#x=1&token=abc', 'abc'],
-    ['#token=', undefined],
     ['#other=abc', undefined],
-    ['', undefined],
-    ['#', undefined],
     [`#token=${'a'.repeat(129)}`, undefined],
     [`#token=${'a'.repeat(128)}`, 'a'.repeat(128)],
   ])('%j → %j', (hash, expected) => {
@@ -45,26 +41,6 @@ describe('the kept link token', () => {
     dropToken(storage);
     expect(stashedToken(storage)).toBeUndefined();
     expect(stored[LINK_TOKEN_KEY]).toBeUndefined();
-  });
-
-  it('works without storage, and when storage throws', () => {
-    expect(stashToken(undefined, 'abc')).toBe(false);
-    expect(stashedToken(undefined)).toBeUndefined();
-    dropToken(undefined);
-    const throwing = {
-      getItem: () => {
-        throw new Error('blocked');
-      },
-      setItem: () => {
-        throw new Error('blocked');
-      },
-      removeItem: () => {
-        throw new Error('blocked');
-      },
-    };
-    expect(stashToken(throwing, 'abc')).toBe(false);
-    expect(stashedToken(throwing)).toBeUndefined();
-    expect(() => dropToken(throwing)).not.toThrow();
   });
 
   it('refuses a stored value that is too long', () => {

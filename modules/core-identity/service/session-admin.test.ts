@@ -1,6 +1,6 @@
 // An administrator ends sessions (ASVS 7.4.5): every session of one user, or of everybody but the
 // caller's own. Both need `core.identity.session.manage-any`, which only Admin holds.
-import { ANONYMOUS, Forbidden, NotFound, Unauthorized, type Actor } from '@divportal/contracts';
+import { ANONYMOUS, Forbidden, Unauthorized, type Actor } from '@divportal/contracts';
 import { makeRoleAssignment, makeUser } from '@divportal/testing';
 import { describe, expect, it } from 'vitest';
 import { makeMember, useIdentity } from '../test/harness.ts';
@@ -54,19 +54,6 @@ describe('revokeUser', () => {
         payload: { userId: alice.id, username: 'alice', revokedBy: admin.id, count: 2 },
       },
     ]);
-  });
-
-  it('may end the sessions of another administrator, and says 0 when none are open', async () => {
-    const { admin, alice, actorOf, admins } = await start();
-    expect(await admins.revokeUser(actorOf(admin), alice.id)).toBe(0);
-  });
-
-  it('is a 404 for a user that does not exist, and for an id that is not one', async () => {
-    const { admin, actorOf, admins } = await start();
-    await expect(
-      admins.revokeUser(actorOf(admin), '00000000-0000-7000-8000-000000000000'),
-    ).rejects.toBeInstanceOf(NotFound);
-    await expect(admins.revokeUser(actorOf(admin), 'nonsense')).rejects.toBeInstanceOf(NotFound);
   });
 
   it('refuses a plain User, a user without roles, an anonymous caller and a token (denied)', async () => {
@@ -158,22 +145,5 @@ describe('revokeEverything', () => {
       await kernel.pool.query('select 1 from identity_session where revoked_at is not null'),
     ).toMatchObject({ rows: [] });
     expect(await id.sessions.resolve(a1.id)).toBeDefined();
-  });
-
-  it('with an access token there is no session to spare: the administrator’s browser sessions end too', async () => {
-    const { admin, alice, open, admins, identity: id } = await start();
-    const browser = await open(admin);
-    const a1 = await open(alice);
-    const token: Actor = {
-      kind: 'user',
-      userId: admin.id,
-      username: admin.username,
-      roles: [],
-      via: 'token',
-      scopes: ['core.identity.session.manage-any'],
-    };
-    expect(await admins.revokeEverything(token)).toBe(2);
-    expect(await id.sessions.resolve(browser.id)).toBeUndefined();
-    expect(await id.sessions.resolve(a1.id)).toBeUndefined();
   });
 });

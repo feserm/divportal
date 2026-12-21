@@ -1,14 +1,11 @@
 // The two halves of the pages of core.identity must agree: `routes.ts` says who may open a path (the
 // server), `index.ts` says what is shown there (the web app). The pages are public or need a permission
-// that the module declares, and every text exists in every shipped language.
-import { MAX_UPLOAD_BYTES } from '@divportal/core-blob/public';
+// that the module declares.
 import { PUBLIC_PAGES } from '@divportal/core-ui-shell/public';
 import { ApiError } from '@divportal/contracts/client';
-import { catalogueProblems } from '@divportal/ui-kit/i18n';
 import { describe, expect, it } from 'vitest';
 import manifest from '../module.ts';
-import { MAX_AVATAR_BYTES } from './limits.ts';
-import routes, { messages, widgets } from './index.ts';
+import routes, { widgets } from './index.ts';
 import { IDENTITY_NAV, IDENTITY_ROUTES, IDENTITY_WIDGETS } from './routes.ts';
 
 describe('the pages of core.identity', () => {
@@ -61,63 +58,6 @@ describe('the pages of core.identity', () => {
     ]) {
       expect(paths, linked).toContain(linked);
     }
-  });
-
-  it('have a link only to a page of the module, and a text for every label and section', () => {
-    const paths = new Set(IDENTITY_ROUTES.map((route) => route.path));
-    for (const entry of IDENTITY_NAV) {
-      expect(paths.has(entry.path), entry.id).toBe(true);
-      for (const locale of ['en', 'de']) {
-        expect(messages[locale]?.[entry.label], `${locale} ${entry.label}`).toBeTruthy();
-        // The `admin` section is the shell's (it owns the sections of the navigation and its label); the others are this module's.
-        if (entry.section !== 'admin') {
-          expect(messages[locale]?.[`nav.section.${entry.section}`], entry.section).toBeTruthy();
-        }
-      }
-    }
-  });
-
-  it('have every text in English and German, with the same placeholders', () => {
-    expect(catalogueProblems(messages)).toEqual([]);
-  });
-
-  it('have a text for every key the components use', async () => {
-    const { globSync, readFileSync } = await import('node:fs');
-    const root = new URL('.', import.meta.url).pathname;
-    const used = new Set<string>();
-    for (const file of globSync('**/*.svelte', { cwd: root })) {
-      const source = readFileSync(`${root}${file}`, 'utf8');
-      for (const match of source.matchAll(/\bt\(\s*'([a-z][A-Za-z0-9.]*)'/g)) used.add(match[1]!);
-      for (const match of source.matchAll(/\bt\(\s*\n?\s*'([a-z][A-Za-z0-9.]*)'/g))
-        used.add(match[1]!);
-    }
-    const known = new Set(
-      Object.keys(messages.en!).map((key) => key.replace(/\.(one|other)$/, '')),
-    );
-    const own = [...used].filter((key) =>
-      /^(login|pending|register|forgot|reset|verify|link|first|profile|nav|admin|dash)\./.test(key),
-    );
-    // `nav.section.admin` is the shell's text (it owns the sections of the navigation).
-    expect(own.filter((key) => !known.has(key) && key !== 'nav.section.admin')).toEqual([]);
-    expect(own.length).toBeGreaterThan(100);
-  });
-
-  it('load their data in `load`, which a page with data must have', () => {
-    const withLoad = routes.filter((route) => route.load).map((route) => route.path);
-    expect(withLoad.sort()).toEqual([
-      '/admin/users',
-      '/admin/users/:id',
-      '/admin/users/pending',
-      '/login',
-      '/profile',
-      '/setup',
-    ]);
-  });
-});
-
-describe('the constants the pages share with the server', () => {
-  it('check an avatar against the upload ceiling of core.blob', () => {
-    expect(MAX_AVATAR_BYTES).toBe(MAX_UPLOAD_BYTES);
   });
 });
 

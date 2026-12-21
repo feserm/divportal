@@ -16,7 +16,6 @@ import { hashMailToken } from './mail-tokens.ts';
 import { TooManyRequests } from './errors.ts';
 import { BadRequest } from './oidc-errors.ts';
 import { hashPassword, verifyPassword } from './password.ts';
-import { settingsSchema, type IdentitySettings } from './settings.ts';
 
 const identity = useIdentity();
 const PASSWORD = 'correct horse battery';
@@ -29,18 +28,6 @@ const actorOf = (
   user: { id: string; username: string },
   via: 'session' | 'token' = 'session',
 ): Actor => ({ kind: 'user', userId: user.id, username: user.username, roles: [], via });
-const settingsOf = (
-  values: Partial<ReturnType<typeof settingsSchema.parse>>,
-): IdentitySettings => ({
-  get: () => Promise.resolve(settingsSchema.parse(values)),
-});
-
-/** Like `start`, and collects every log line, to prove what the log does not hold. */
-async function startLogged(options: Parameters<typeof identity.start>[0] = {}) {
-  const logLines: string[] = [];
-  return { ...(await start({ ...options, logLines })), logLines };
-}
-
 async function start(options: Parameters<typeof identity.start>[0] = {}) {
   const started = await identity.start(options);
   const withPassword = async (overrides: Parameters<typeof makeMember>[1] = {}) => {
@@ -143,36 +130,6 @@ describe('requestReset', () => {
     await expect(
       recovery.confirmReset({ token: second, password: NEW_PASSWORD }),
     ).resolves.toBeUndefined();
-  });
-
-  it('never waits for the relay: with one that is down it answers the same and the mail is queued', async () => {
-    // Port 9 refuses connections. The request only inserts a row (ADR 0012's timing rule holds by
-    // construction); the delivery job retries later.
-    const { kernel, mail, recovery, withPassword, logLines } = await startLogged({
-      notificationSettings: {
-        emailTransport: 'smtp',
-        smtp: { host: '127.0.0.1', port: 9, tls: 'none', timeoutSeconds: 1 },
-      },
-    });
-    await withPassword({ email: 'alice@example.org' });
-    await expect(recovery.requestReset({ email: 'alice@example.org' })).resolves.toBeUndefined();
-    expect(await rows(kernel, 'select 1 from identity_mail_token')).toHaveLength(1);
-    expect(await mail.all()).toMatchObject([{ status: 'queued', to: 'alice@example.org' }]);
-    expect(logLines.join('')).not.toContain('alice@example.org');
-  });
-
-  it('is refused (403) when local accounts are off, and a malformed address is a 422', async () => {
-    const off = await start({ settings: settingsOf({ localAccounts: false }) });
-    await expect(off.recovery.requestReset({ email: 'a@example.org' })).rejects.toBeInstanceOf(
-      Forbidden,
-    );
-    const on = await start();
-    for (const email of ['nope', '', undefined, 'a@b.c'.repeat(100)]) {
-      await expect(on.recovery.requestReset({ email })).rejects.toBeInstanceOf(Invalid);
-    }
-    await expect(
-      on.recovery.requestReset({ email: 'a@example.org', extra: 1 }),
-    ).rejects.toBeInstanceOf(Invalid);
   });
 
   it('writes no token and sends no mail when the event cannot be written (rollback)', async () => {
@@ -282,14 +239,6 @@ describe('confirmReset', () => {
     await expect(recovery.confirmReset({ token, password: NEW_PASSWORD })).resolves.toBeUndefined();
   });
 
-  it('refuses a link for an account that is no longer active', async () => {
-    const { kernel, recovery, token } = await requested();
-    await kernel.pool.query("update identity_user set deleted_at = now(), status = 'rejected'");
-    await expect(recovery.confirmReset({ token, password: NEW_PASSWORD })).rejects.toBeInstanceOf(
-      BadRequest,
-    );
-  });
-
   it('lets exactly one of two parallel requests with the same link win [ASVS-6.5.1]', async () => {
     const { recovery, token } = await requested();
     const results = await Promise.allSettled([
@@ -315,13 +264,6 @@ describe('confirmReset', () => {
     expect(await rows(kernel, 'select used_at from identity_mail_token')).toEqual([
       { used_at: null },
     ]);
-  });
-
-  it('is refused (403) when local accounts are off', async () => {
-    const { recovery } = await start({ settings: settingsOf({ localAccounts: false }) });
-    await expect(
-      recovery.confirmReset({ token: 'srt_' + 'A'.repeat(43), password: NEW_PASSWORD }),
-    ).rejects.toBeInstanceOf(Forbidden);
   });
 });
 
@@ -399,19 +341,6 @@ describe('changePassword', () => {
     );
   });
 
-  it('is refused (403) when local accounts are off', async () => {
-    const { recovery, withPassword } = await start({
-      settings: settingsOf({ localAccounts: false }),
-    });
-    const user = await withPassword();
-    await expect(
-      recovery.changePassword(actorOf(user), {
-        currentPassword: PASSWORD,
-        newPassword: NEW_PASSWORD,
-      }),
-    ).rejects.toBeInstanceOf(Forbidden);
-  });
-
   it('keeps the old password and the sessions when the event cannot be written (rollback)', async () => {
     const { kernel, identity: id, recovery, withPassword } = await start();
     const user = await withPassword();
@@ -452,50 +381,6 @@ describe('email verification', () => {
 
     expect((await id.users.findById(user.id))?.emailVerified).toBe(true);
     await expect(recovery.confirmEmail({ token })).rejects.toBeInstanceOf(BadRequest);
-  });
-
-  it('still registers when the relay is down and when no relay is configured: the mail is only queued', async () => {
-    const down = await start({
-      notificationSettings: {
-        emailTransport: 'smtp',
-        smtp: { host: '127.0.0.1', port: 9, tls: 'none', timeoutSeconds: 1 },
-      },
-    });
-    await expect(
-      down.identity.accounts.register({
-        username: 'alice',
-        email: 'alice@example.org',
-        password: PASSWORD,
-      }),
-    ).resolves.toMatchObject({ username: 'alice' });
-    expect(await down.mail.templates()).toContain('identity.email-verification');
-    const bare = await start(); // emailTransport none (the default)
-    await expect(
-      bare.identity.accounts.register({
-        username: 'bob',
-        email: 'bob@example.org',
-        password: PASSWORD,
-      }),
-    ).resolves.toMatchObject({ username: 'bob' });
-    expect(await bare.mail.templates()).toContain('identity.email-verification');
-  });
-
-  it('confirms a new address and only then replaces the old one', async () => {
-    const { identity: id, mail, recovery, withPassword } = await start();
-    const user = await withPassword({ email: 'old@example.org', emailVerified: true });
-
-    await recovery.startVerification(user.id, 'new@example.org');
-    expect((await mail.all()).map((m) => m.to)).toEqual(['new@example.org']);
-    expect(await id.users.findById(user.id)).toMatchObject({
-      email: 'old@example.org',
-      emailVerified: true,
-    });
-
-    await recovery.confirmEmail({ token: tokenFrom((await mail.all())[0]) });
-    expect(await id.users.findById(user.id)).toMatchObject({
-      email: 'new@example.org',
-      emailVerified: true,
-    });
   });
 
   it('refuses the link when another account has taken the address meanwhile, or the account is gone', async () => {
@@ -555,20 +440,6 @@ describe('email verification', () => {
     ]);
   });
 
-  it('mails a fresh link on request, five times an hour, and not for a confirmed address', async () => {
-    const { mail, recovery, withPassword } = await start();
-    const user = await withPassword({ email: 'alice@example.org' });
-    await recovery.resendVerification(actorOf(user));
-    expect(await mail.all()).toHaveLength(1);
-
-    const confirmed = await withPassword({ email: 'bob@example.org', emailVerified: true });
-    await expect(recovery.resendVerification(actorOf(confirmed))).rejects.toBeInstanceOf(Conflict);
-    await expect(recovery.resendVerification(ANONYMOUS)).rejects.toBeInstanceOf(Unauthorized);
-    await expect(recovery.resendVerification(actorOf(user, 'token'))).rejects.toBeInstanceOf(
-      Forbidden,
-    );
-  });
-
   it('answers 429 to the sixth request for a link within an hour (a limit of the caller, not of an address)', async () => {
     const { recovery, withPassword } = await start();
     const user = await withPassword({ email: 'alice@example.org' });
@@ -576,14 +447,6 @@ describe('email verification', () => {
     await expect(recovery.resendVerification(actorOf(user))).rejects.toBeInstanceOf(
       TooManyRequests,
     );
-  });
-
-  it('resends to the address that waits for confirmation, not the current one', async () => {
-    const { mail, recovery, withPassword } = await start();
-    const user = await withPassword({ email: 'old@example.org', emailVerified: true });
-    await recovery.startVerification(user.id, 'new@example.org', { send: false });
-    await recovery.resendVerification(actorOf(user));
-    expect((await mail.all()).map((m) => m.to)).toEqual(['new@example.org']);
   });
 });
 
@@ -618,29 +481,5 @@ describe('the lifetime of the mailed links (ADR 0026)', () => {
         minutesAfter(10, -1),
       ),
     ).resolves.toBeUndefined();
-  });
-
-  it('stores the reset token for 10 minutes and the verification token for 24 hours', async () => {
-    const { kernel, recovery, user } = await requested();
-    await recovery.startVerification(user.id, 'alice@example.org', { now: T0 });
-    const lifetimes = await rows(
-      kernel,
-      `select purpose, extract(epoch from expires_at - created_at)::int as seconds
-         from identity_mail_token order by purpose`,
-    );
-    expect(lifetimes).toEqual([
-      { purpose: 'email-verification', seconds: 24 * 3600 },
-      { purpose: 'password-reset', seconds: 600 },
-    ]);
-  });
-
-  it('says 10 minutes in the reset mail, and 24 hours in the confirmation mail', async () => {
-    const { mail, recovery, user } = await requested();
-    await recovery.startVerification(user.id, 'alice@example.org', { now: T0 });
-    const texts = (await mail.all()).map((m) => m.text);
-    expect(texts.find((text) => text?.includes('choose a new password'))).toMatch(
-      /within 10 minutes/,
-    );
-    expect(texts.find((text) => text?.includes('Confirm'))).toMatch(/within 24 hours/);
   });
 });

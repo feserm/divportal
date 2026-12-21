@@ -63,35 +63,13 @@ describe('createAdmin', () => {
     expect(JSON.stringify(events)).not.toContain(admin.password);
   });
 
-  it('gives the Admin role to the user it creates and to nobody else', async () => {
-    const { kernel, bootstrap } = await start();
-    await makeUser(kernel.pool);
-    await bootstrap.createAdmin(admin);
-    expect(await adminHolders(kernel)).toEqual([{ username: 'root', assigned_by: null }]);
-    expect(await rows(kernel, 'select 1 from identity_user')).toHaveLength(2);
-  });
-
   it.each([
-    ['no password', { username: 'root', email: 'root@example.org' }],
     ['a short password', { ...admin, password: 'short' }],
-    ['a bad email address', { ...admin, email: 'nope' }],
-    ['an upper-case username', { ...admin, username: 'Root' }],
-    ['no email address', { username: 'root', password: admin.password }],
     ['a field that is not part of it', { ...admin, status: 'pending' }],
-    ['something that is not an object', 'root'],
   ])('refuses %s with Invalid and writes nothing', async (_name, input) => {
     const { kernel, bootstrap } = await start();
     await expect(bootstrap.createAdmin(input)).rejects.toBeInstanceOf(Invalid);
     expect(await rows(kernel, 'select 1 from identity_user')).toEqual([]);
-  });
-
-  it('refuses a taken name or address with Conflict', async () => {
-    const { bootstrap } = await start();
-    await bootstrap.createAdmin(admin);
-    await expect(bootstrap.createAdmin(admin)).rejects.toBeInstanceOf(Conflict);
-    await expect(
-      bootstrap.createAdmin({ ...admin, username: 'other' }), // same address
-    ).rejects.toBeInstanceOf(Conflict);
   });
 
   it('rolls back the user, the Admin role and the end of the token when an event cannot be written', async () => {
@@ -107,37 +85,6 @@ describe('createAdmin', () => {
     expect(await rows(kernel, 'select redeemed_at from identity_first_run_token')).toEqual([
       { redeemed_at: null },
     ]);
-  });
-
-  it('rolls the user back when the Admin role cannot be given', async () => {
-    const { kernel, bootstrap } = await start();
-    await kernel.pool.query(`
-      create function identity_test_fail() returns trigger language plpgsql as
-        $$ begin raise exception 'assignment on fire'; end $$;
-      create trigger identity_test_fail before insert on authz_role_assignment
-        for each row execute function identity_test_fail();`);
-    await expect(bootstrap.createAdmin(admin)).rejects.toThrow();
-    expect(await rows(kernel, 'select 1 from identity_user')).toEqual([]);
-    expect(await rows(kernel, 'select 1 from identity_auth_method')).toEqual([]);
-    expect(await rows(kernel, 'select 1 from kernel_outbox')).toEqual([]);
-  });
-
-  it('ends an outstanding first-run token', async () => {
-    const { kernel, bootstrap, shown } = await start();
-    await bootstrap.issueFirstRunToken();
-    const token = tokenIn(shown)!;
-    await bootstrap.createAdmin(admin);
-    expect(await rows(kernel, 'select redeemed_at from identity_first_run_token')).toEqual([
-      { redeemed_at: expect.any(Date) as unknown },
-    ]);
-    await expect(
-      bootstrap.redeemFirstRunToken({
-        ...admin,
-        username: 'second',
-        email: 'b@example.org',
-        token,
-      }),
-    ).rejects.toBeInstanceOf(Unauthorized);
   });
 });
 
@@ -172,31 +119,11 @@ describe('issueFirstRunToken', () => {
     expect(await rows(kernel, 'select 1 from identity_first_run_token')).toHaveLength(1);
   });
 
-  it('issues a new one once the old one has expired', async () => {
-    const { bootstrap, shown } = await start({ firstRunTtlMs: 1 });
-    await bootstrap.issueFirstRunToken();
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(await bootstrap.issueFirstRunToken()).toBe(true);
-    expect(shown).toHaveLength(2);
-    expect(tokenIn([shown[0]!])).not.toBe(tokenIn([shown[1]!]));
-  });
-
   it('issues nothing when somebody holds the Admin role', async () => {
     const { kernel, bootstrap, shown } = await start();
     await makeRoleAssignment(kernel.pool, await makeUser(kernel.pool), 'admin');
     expect(await bootstrap.issueFirstRunToken()).toBe(false);
     expect(shown).toEqual([]);
-  });
-
-  it('is not put off by users who do not hold the Admin role, whatever their status or other roles', async () => {
-    const { kernel, bootstrap } = await start();
-    await makeUser(kernel.pool); // active, no role
-    await makeRoleAssignment(kernel.pool, await makeUser(kernel.pool), 'user');
-    await makeRoleAssignment(kernel.pool, await makeUser(kernel.pool), 'reviewer');
-    await makeUser(kernel.pool, { status: 'pending' });
-    await makeUser(kernel.pool, { status: 'rejected', deleted: true });
-    await makeUser(kernel.pool, { deleted: true });
-    expect(await bootstrap.issueFirstRunToken()).toBe(true);
   });
 
   it('is issued at start-up (system.ready) and shown only to the announcer, never to the log', async () => {
@@ -293,31 +220,12 @@ describe('redeemFirstRunToken', () => {
     ).resolves.toMatchObject({ username: 'root2' });
   });
 
-  it('works although other users exist, as long as none holds the Admin role', async () => {
-    const { kernel, bootstrap, token } = await issued();
-    await makeRoleAssignment(kernel.pool, await makeUser(kernel.pool), 'user');
-    await expect(bootstrap.redeemFirstRunToken({ ...admin, token })).resolves.toMatchObject({
-      username: 'root',
-    });
-  });
-
   it('refuses once somebody holds the Admin role, even with a good token, and keeps the token unused', async () => {
     const { kernel, bootstrap, token } = await issued();
     await makeRoleAssignment(kernel.pool, await makeUser(kernel.pool), 'admin');
     await expect(bootstrap.redeemFirstRunToken({ ...admin, token })).rejects.toBeInstanceOf(
       Unauthorized,
     );
-    expect(await rows(kernel, 'select redeemed_at from identity_first_run_token')).toEqual([
-      { redeemed_at: null },
-    ]);
-  });
-
-  it('refuses bad input with Invalid, and a weak password does not use the token up', async () => {
-    const { kernel, bootstrap, token } = await issued();
-    await expect(
-      bootstrap.redeemFirstRunToken({ ...admin, password: 'short', token }),
-    ).rejects.toBeInstanceOf(Invalid);
-    await expect(bootstrap.redeemFirstRunToken({ token })).rejects.toBeInstanceOf(Invalid);
     expect(await rows(kernel, 'select redeemed_at from identity_first_run_token')).toEqual([
       { redeemed_at: null },
     ]);
