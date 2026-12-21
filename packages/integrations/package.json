@@ -1,0 +1,18 @@
+{
+  "name": "@scorpion/integrations",
+  "version": "0.0.0",
+  "license": "ISC",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./fixtures/srp": "./src/fixtures/srp/index.ts",
+    "./fixtures/osiris": "./src/fixtures/osiris/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}
