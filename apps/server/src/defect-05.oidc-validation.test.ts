@@ -50,44 +50,28 @@ const login = { subject: 'attacker-sub', email: 'victim@example.org', emailVerif
 describe('defect 5: a bad id_token never logs anyone in', () => {
   const faults: [string, TokenFaults][] = [
     ['a tampered nonce', { nonce: 'not-the-nonce-we-sent' }],
-    ['no nonce at all', { nonce: null }],
     ['the wrong audience', { audience: 'another-client' }],
-    ['an audience list that does not hold us', { audience: ['a', 'b'] }],
-    ['several audiences without an azp', { audience: ['divportal-test', 'other'] }],
-    ['an azp that is not us', { azp: 'another-client' }],
     ['the wrong issuer', { issuer: 'https://evil.example.org' }],
     ['a signature made with another key', { signWith: 'other-key' }],
     ['alg none', { signWith: 'none' }],
-    [
-      'HS256 keyed with the public key (algorithm confusion)',
-      { signWith: 'hs256-with-public-key' },
-    ],
     ['an expired token', { expiresIn: -600 }],
-    ['a token that is not valid yet', { notBefore: 3600 }],
-    ['a token issued in the future', { issuedAtOffset: 3600, expiresIn: 7200 }],
-    ['no exp', { omit: ['exp'] }],
-    ['no iat', { omit: ['iat'] }],
-    ['no sub', { omit: ['sub'] }],
     ['no id_token', { omitIdToken: true }],
   ];
 
-  describe.each([
-    ['an unknown person', false],
-    ['a known active user', true],
-  ])('for %s', (_who, known) => {
-    it.each(faults)('refuses %s with 401 [ASVS-6.8.2]', async (_name, fault) => {
-      const ctx = await startApp(known);
-      idp.faults = fault;
-      try {
-        const { reply } = await ctx.web.login(login);
-        expect(reply.status).toBe(401);
-        expect(reply.res.headers.get('content-type')).toContain('application/problem+json');
-        expect(JSON.stringify(reply.body)).not.toMatch(/eyJ|nonce|signature|audience|issuer/i);
-        await expectNothingCreated(ctx, reply);
-      } finally {
-        idp.faults = {};
-      }
-    });
+  // The per-claim cases are unit tests of the token check (core-identity oidc-token.test.ts); these few go
+  // through the pipeline for a known active user, who would be signed in at once if a refusal were missing.
+  it.each(faults)('refuses %s with 401 [ASVS-6.8.2]', async (_name, fault) => {
+    const ctx = await startApp(true);
+    idp.faults = fault;
+    try {
+      const { reply } = await ctx.web.login(login);
+      expect(reply.status).toBe(401);
+      expect(reply.res.headers.get('content-type')).toContain('application/problem+json');
+      expect(JSON.stringify(reply.body)).not.toMatch(/eyJ|nonce|signature|audience|issuer/i);
+      await expectNothingCreated(ctx, reply);
+    } finally {
+      idp.faults = {};
+    }
   });
 });
 
@@ -200,11 +184,5 @@ describe('defect 5: the flow itself is sound', () => {
         }
       }
     }
-  });
-
-  it('does not need the session cookie, and a bad one does not stop the callback', async () => {
-    const ctx = await startApp(true);
-    const { reply } = await ctx.web.login(login, { session: 'C'.repeat(43) });
-    expect(reply.status).toBe(302); // a bad session cookie did not stop the callback
   });
 });

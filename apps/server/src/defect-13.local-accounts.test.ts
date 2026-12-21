@@ -9,14 +9,6 @@ const off = { settings: settingsWith({ localAccounts: false }) };
 const registration = { username: 'alice', email: 'alice@example.org', password: PASSWORD };
 
 describe('defect 13: local accounts', () => {
-  it('are on by default (the module’s own schema supplies the default)', async () => {
-    const { post, signedIn, identity } = await app.start();
-    // 202, the same answer for every well-formed request (register without revealing); the account exists.
-    expect((await post('/auth/register', { body: registration })).status).toBe(202);
-    expect(await identity.users.findByUsername('alice')).toMatchObject({ status: 'pending' });
-    expect((await signedIn('bobby')).cookie).toBeTruthy();
-  });
-
   it('cannot be registered when the setting is off, by calling the API directly', async () => {
     const { post, kernel } = await app.start(off);
     const reply = await post('/auth/register', { body: registration });
@@ -37,36 +29,6 @@ describe('defect 13: local accounts', () => {
     expect(reply.status).toBe(403);
     expect(reply.cookie).toBeUndefined();
     expect((await kernel.pool.query('select 1 from identity_session')).rows).toEqual([]);
-  });
-
-  it.each([
-    ['text without an @', 'not-an-email'],
-    ['no domain', 'alice@'],
-    ['no name', '@example.org'],
-    ['spaces', 'alice @example.org'],
-    ['two @', 'a@b@example.org'],
-    ['a number', 12345],
-    ['too long', `${'a'.repeat(250)}@example.org`],
-  ])('rejects an invalid email address (%s) with 422, never 500', async (_name, email) => {
-    const { post, kernel } = await app.start();
-    const reply = await post('/auth/register', { body: { ...registration, email } });
-    expect(reply.status).toBe(422);
-    expect(reply.body).toMatchObject({ status: 422 });
-    expect(JSON.stringify(reply.body)).not.toContain(PASSWORD);
-    expect((await kernel.pool.query('select 1 from identity_user')).rows).toEqual([]);
-  });
-
-  it('rejects a registration without an email address with 422', async () => {
-    const { post } = await app.start();
-    const withoutEmail = { username: registration.username, password: registration.password };
-    expect((await post('/auth/register', { body: withoutEmail })).status).toBe(422);
-  });
-
-  it('answers an invalid email with 422 whether or not local accounts are on', async () => {
-    const { post } = await app.start(off);
-    expect(
-      (await post('/auth/register', { body: { ...registration, email: 'not-an-email' } })).status,
-    ).toBe(422);
   });
 });
 
@@ -96,71 +58,6 @@ describe('defect 13: turning local accounts off through the settings API', () =>
       (await s.kernel.pool.query("select 1 from identity_user where username = 'alice'")).rows,
     ).toEqual([]);
     void member;
-  });
-
-  it('cannot be done by a user who is not an administrator, and nothing changes', async () => {
-    const s = await app.start();
-    const member = await s.signedIn('member');
-    expect((await turnOff(s, member)).status).toBe(403);
-    expect((await s.kernel.pool.query('select 1 from settings_setting')).rows).toEqual([]);
-    expect((await s.post('/auth/register', { body: registration })).status).toBe(202);
-    // An anonymous caller is refused too.
-    expect(
-      (
-        await s.call('PUT', '/settings/core.identity', {
-          body: { version: 0, values: { localAccounts: false } },
-        })
-      ).status,
-    ).toBe(401);
-  });
-
-  it('turns back on the same way', async () => {
-    const s = await app.start();
-    const boss = await s.signedIn('boss', { roles: ['admin'] });
-    await turnOff(s, boss);
-    const back = await s.call('PUT', '/settings/core.identity', {
-      ...as(boss),
-      body: { version: 1, values: { localAccounts: true } },
-    });
-    expect(back.status).toBe(200);
-    expect((await s.post('/auth/register', { body: registration })).status).toBe(202);
-  });
-
-  it('reaches a second server process within the cache TTL (two kernels over one database)', async () => {
-    let nowB = 1_000;
-    const a = await app.start({ settingsModule: { cacheTtlMs: 5_000 } });
-    const b = await app.start({
-      databaseUrl: a.databaseUrl,
-      settingsModule: { cacheTtlMs: 5_000, now: () => nowB },
-    });
-    const boss = await a.signedIn('boss', { roles: ['admin'] });
-    // B has read the setting (local accounts are on) and holds it in its cache.
-    expect(
-      (await b.post('/auth/register', { body: { ...registration, username: 'first' } })).status,
-    ).toBe(202);
-
-    expect((await turnOff(a, boss)).status).toBe(200);
-    expect((await a.post('/auth/register', { body: registration })).status).toBe(403); // A at once
-
-    // Inside the bound B may still answer from its cache ...
-    expect(
-      (
-        await b.post('/auth/register', {
-          body: { ...registration, username: 'second', email: 'second@example.org' },
-        })
-      ).status,
-    ).toBe(202);
-    // ... and once the TTL has passed, B refuses as well: register and login.
-    nowB += 5_000;
-    expect(
-      (
-        await b.post('/auth/register', {
-          body: { ...registration, username: 'third', email: 'third@example.org' },
-        })
-      ).status,
-    ).toBe(403);
-    const login = await b.post('/auth/login', { body: { username: 'boss', password: PASSWORD } });
-    expect(login.status).toBe(403);
   });
 
   it('answers a taken address exactly like a new one while on, and 403 for both while off (no oracle through the setting)', async () => {

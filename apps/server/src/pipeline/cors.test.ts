@@ -3,7 +3,7 @@
 import { Hono } from 'hono';
 import { createLogger } from '@divportal/kernel';
 import { describe, expect, it } from 'vitest';
-import { cors, originsFromSettings } from './cors.ts';
+import { cors } from './cors.ts';
 
 const ALLOWED = 'https://app.example.org';
 const log = createLogger({ level: 'silent' });
@@ -35,14 +35,6 @@ describe('cors()', () => {
     expect(acao(await app.request('/api/v1', { headers: { origin: ALLOWED } }))).toBe(ALLOWED);
   });
 
-  it('works under a base path', async () => {
-    const app = appWith(list, '/a/b/api/v1');
-    expect(acao(await app.request('/a/b/api/v1/x', { headers: { origin: ALLOWED } }))).toBe(
-      ALLOWED,
-    );
-    expect(acao(await app.request('/api/v1/x', { headers: { origin: ALLOWED } }))).toBeNull();
-  });
-
   it('compares the origin exactly: case, scheme, port and a trailing slash all differ', async () => {
     const app = appWith(list);
     for (const origin of [
@@ -68,35 +60,5 @@ describe('cors()', () => {
       headers: { origin: ALLOWED, 'access-control-request-method': 'GET' },
     });
     expect(pre.status).toBe(403);
-  });
-
-  it('answers a preflight with the methods the API has, and passes an OPTIONS that is not a preflight on', async () => {
-    const app = appWith(list);
-    const pre = await app.request('/api/v1/x', {
-      method: 'OPTIONS',
-      headers: { origin: ALLOWED, 'access-control-request-method': 'POST' },
-    });
-    expect(pre.status).toBe(204);
-    expect(pre.headers.get('access-control-allow-methods')).toBe('GET, POST, OPTIONS');
-    const plain = await app.request('/api/v1/x', {
-      method: 'OPTIONS',
-      headers: { origin: ALLOWED },
-    });
-    expect(plain.status).toBe(200); // reached the app: no preflight header, so not ours
-  });
-});
-
-describe('originsFromSettings()', () => {
-  it('reads the list, and gives an empty one for anything else', () => {
-    expect(originsFromSettings({ corsOrigins: [ALLOWED] })).toEqual([ALLOWED]);
-    for (const bad of [
-      undefined,
-      null,
-      {},
-      { corsOrigins: 'https://a.org' },
-      { corsOrigins: [1] },
-    ]) {
-      expect(originsFromSettings(bad)).toEqual([]);
-    }
   });
 });

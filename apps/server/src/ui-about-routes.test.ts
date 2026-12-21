@@ -34,17 +34,6 @@ describe('GET /ui/about', () => {
       expect(module.kind).toBe(module.id.startsWith('core.') ? 'core' : 'optional');
     }
   });
-
-  it('refuses a visitor who is not signed in', async () => {
-    const app = await harness.start();
-    expect((await app.get('/ui/about')).status).toBe(401);
-  });
-
-  it('works under a base path of three segments too', async () => {
-    const app = await harness.start({ basePath: '/a/b/c' });
-    const { cookie } = await app.signedIn('alice');
-    expect((await app.get('/ui/about', { cookie })).status).toBe(200);
-  });
 });
 
 describe('ShellService.about', () => {

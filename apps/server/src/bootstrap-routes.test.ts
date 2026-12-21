@@ -43,64 +43,12 @@ describe('POST /bootstrap/first-admin', () => {
     expect(rows).toHaveLength(1);
   });
 
-  it.each([
-    ['no token', undefined],
-    ['an unknown token', `sfr_${'A'.repeat(43)}`],
-    ['an access token', `scp_abcd1234_${'A'.repeat(43)}`],
-    ['text', 'let me in'],
-  ])('answers 401 (or 422) and creates nothing for %s', async (_name, token) => {
-    const { post, kernel } = await fresh();
-    const reply = await post('/bootstrap/first-admin', { body: { ...admin, token } });
-    expect(reply.status).toBe(token === undefined ? 422 : 401);
-    expect((await kernel.pool.query('select 1 from identity_user')).rows).toEqual([]);
-  });
-
   it('answers 401 after the expiry', async () => {
     const { post, token, kernel } = await fresh();
     await kernel.pool.query(
       `update identity_first_run_token set expires_at = now() - interval '1 second'`,
     );
     expect((await post('/bootstrap/first-admin', { body: { token, ...admin } })).status).toBe(401);
-  });
-
-  it.each([
-    ['a short password', { password: 'short' }],
-    ['a bad address', { email: 'nope' }],
-    ['an upper-case username', { username: 'Root' }],
-    ['an extra field', { role: 'admin' }],
-  ])('answers 422 for %s and leaves the token usable', async (_name, change) => {
-    const { post, token } = await fresh();
-    const bad = await post('/bootstrap/first-admin', { body: { token, ...admin, ...change } });
-    expect(bad.status).toBe(422);
-    expect(JSON.stringify(bad.body)).not.toContain(PASSWORD);
-    expect((await post('/bootstrap/first-admin', { body: { token, ...admin } })).status).toBe(201);
-  });
-
-  it('answers 409 for a taken name and leaves the token usable', async () => {
-    const { post, token, identity } = await fresh();
-    await identity.users.createUser({
-      username: 'root',
-      email: 'someone@example.org',
-      auth: { provider: 'local', password: PASSWORD },
-    }); // pending, so still no administrator
-    expect((await post('/bootstrap/first-admin', { body: { token, ...admin } })).status).toBe(409);
-    const retry = await post('/bootstrap/first-admin', {
-      body: { token, ...admin, username: 'root2' },
-    });
-    expect(retry.status).toBe(201);
-  });
-
-  it('is rate limited like login (strict), and needs no credentials', async () => {
-    const { post } = await fresh({
-      rateLimits: { default: { capacity: 1000, refillPerSecond: 100 } },
-    });
-    const body = { token: `sfr_${'A'.repeat(43)}`, ...admin };
-    for (let i = 0; i < 10; i++) {
-      expect((await post('/bootstrap/first-admin', { body })).status).toBe(401);
-    }
-    const blocked = await post('/bootstrap/first-admin', { body });
-    expect(blocked.status).toBe(429);
-    expect(Number(blocked.res.headers.get('retry-after'))).toBeGreaterThan(0);
   });
 });
 

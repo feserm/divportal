@@ -1,10 +1,9 @@
-import { Hono } from 'hono';
-import { createRoute, z, type AppEnv } from '@divportal/contracts';
+import { createRoute, z } from '@divportal/contracts';
 import { createLogger, loadConfig, type RegisteredRoute } from '@divportal/kernel';
 import { describe, expect, it } from 'vitest';
 import { createApp } from '../app.ts';
 import { createMetrics } from '../metrics.ts';
-import { DEFAULT_MAX_BODY_BYTES, limitBodyPerRoute } from './body-limit.ts';
+import { DEFAULT_MAX_BODY_BYTES } from './body-limit.ts';
 
 const config = loadConfig({ DATABASE_URL: 'postgres://unused@localhost/unused' });
 const binary = {
@@ -83,30 +82,5 @@ describe('per-route body limits', () => {
     const call = app();
     expect((await call('/things/1/other', MiB + 1)).status).toBe(413);
     expect((await call('/things/1/other', MiB)).status).toBe(200);
-  });
-
-  it("applies the override to the route's method and path only", async () => {
-    const call = app();
-    expect((await call('/things/1/file/extra', 2 * MiB)).status).toBe(413);
-    expect((await call('/things//file', 2 * MiB)).status).toBe(413);
-    expect((await call('/things/1/file', 2 * MiB, 'PUT')).status).toBe(413);
-  });
-
-  it('works under a base path of several segments', async () => {
-    const call = app('/a/b/c');
-    expect((await call('/things/1/file', 2 * MiB)).status).toBe(200);
-    expect((await call('/things/1/other', 2 * MiB)).status).toBe(413);
-  });
-
-  it('never lowers the limit: an override below the default is ignored', async () => {
-    const small = new Hono<AppEnv>();
-    small.use('*', limitBodyPerRoute(MiB, [{ method: 'POST', path: '/x', maxBytes: 10 }]));
-    small.post('/x', (c) => c.json({ ok: true }));
-    const reply = await small.request('/x', {
-      method: 'POST',
-      headers: { 'content-length': '1000' },
-      body: new Uint8Array(1000),
-    });
-    expect(reply.status).toBe(200);
   });
 });

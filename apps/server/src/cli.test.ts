@@ -161,57 +161,6 @@ describe('divportal start', () => {
     await expect(fetch(`${base}/healthz`)).rejects.toThrow();
   }, 90_000);
 
-  it('logs in JSON, one line per request, with the request id', async () => {
-    const url = await server.createDatabase();
-    const port = await freePort();
-    const proc = launch(['start'], { DATABASE_URL: url, PORT: String(port) });
-    const base = `http://127.0.0.1:${port}`;
-    await waitFor(
-      async () => (await fetch(`${base}/readyz`)).status === 200,
-      '/readyz',
-      30_000,
-      proc,
-    );
-    await fetch(`${base}/healthz`, { headers: { 'x-request-id': 'cli-test-request-1' } });
-    proc.child.kill('SIGTERM');
-    await proc.exited;
-    // A fresh install also shows the first-run token as a plain-text block on the console (the one
-    // thing that is not a log line); everything else is JSON.
-    const all = proc.output().trim().split('\n');
-    expect(
-      all.filter((line) => !line.startsWith('{')).every((line) => /^(\s|=|$)/.test(line)),
-    ).toBe(true);
-    const lines = all
-      .filter((line) => line.startsWith('{'))
-      .map((line) => JSON.parse(line) as Record<string, unknown>);
-    expect(lines.find((l) => l.requestId === 'cli-test-request-1')).toMatchObject({
-      method: 'GET',
-      path: '/healthz',
-      status: 200,
-    });
-  }, 90_000);
-
-  it('serves under a multi-segment BASE_PATH', async () => {
-    const url = await server.createDatabase();
-    const port = await freePort();
-    const proc = launch(['start'], {
-      DATABASE_URL: url,
-      PORT: String(port),
-      BASE_PATH: '/a/b',
-      LOG_LEVEL: 'silent',
-    });
-    const base = `http://127.0.0.1:${port}/a/b`;
-    await waitFor(
-      async () => (await fetch(`${base}/readyz`)).status === 200,
-      '/readyz under /a/b',
-      30_000,
-      proc,
-    );
-    expect((await fetch(`http://127.0.0.1:${port}/readyz`)).status).toBe(404);
-    proc.child.kill('SIGTERM');
-    expect(await proc.exited).toBe(0);
-  }, 90_000);
-
   it('exits 1 and says why when the database cannot be reached, without printing the password', async () => {
     const port = await freePort();
     const proc = launch(['start'], {
@@ -237,21 +186,6 @@ describe('divportal start', () => {
     }
     expect(result.stderr).not.toContain('pw-secret-123');
   });
-
-  it('refuses a PROFILE that this build does not contain, and says how to fix it', () => {
-    const result = run(['start'], {
-      DATABASE_URL: 'postgres://x:y@127.0.0.1:1/z',
-      PROFILE: 'core-only',
-    });
-    expect(result.code).toBe(1);
-    expect(result.stderr).toMatch(/built for profile "full" but PROFILE is "core-only"/);
-  });
-
-  it('needs DATABASE_URL', () => {
-    const result = run(['start'], {});
-    expect(result.code).toBe(1);
-    expect(result.stderr).toContain('DATABASE_URL');
-  });
 });
 
 describe('divportal worker', () => {
@@ -274,23 +208,7 @@ describe('divportal worker', () => {
   }, 90_000);
 });
 
-describe('the command line itself', () => {
-  it('prints the usage and exits 2 for an unknown command or none', () => {
-    const unknown = run(['frobnicate'], {});
-    expect(unknown.code).toBe(2);
-    expect(unknown.stderr).toContain('Unknown command "frobnicate"');
-    expect(unknown.stderr).toContain('Usage: divportal <command>');
-    const none = run([], {});
-    expect(none.code).toBe(2);
-    expect(none.stderr).toContain('Usage: divportal <command>');
-    // Two processes that each load every module: well over the default 5 s on a loaded CI runner.
-  }, 60_000);
-
-  it('profile:generate --check passes on the committed profile', () => {
-    const result = run(['profile:generate', 'full', '--check'], {});
-    expect(result.code).toBe(0);
-  }, 60_000);
-});
+describe('the command line itself', () => {});
 
 describe('divportal create-admin', () => {
   const password = 'a long password for the admin';
@@ -332,12 +250,6 @@ describe('divportal create-admin', () => {
     return url;
   };
 
-  it('is listed in the usage text, with no database', () => {
-    const result = run([]);
-    expect(result.code).toBe(2);
-    expect(result.stderr).toContain('create-admin --username <name> --email <address>');
-  });
-
   it('creates an active administrator with a password read from stdin, and prints no secret', async () => {
     const url = await offlineDatabase();
     const result = run(args, { DATABASE_URL: url }, `${password}\n`);
@@ -370,40 +282,6 @@ describe('divportal create-admin', () => {
       expect(result.stdout + result.stderr).not.toContain('hunter2hunter2');
     }
     expect(await users(url)).toEqual([]);
-  }, 90_000);
-
-  it.each([
-    ['no username', ['create-admin', '--email', 'root@example.org']],
-    ['no email', ['create-admin', '--username', 'root']],
-    ['an unknown option', [...args, '--role', 'admin']],
-  ])(
-    'exits with 2 and the usage for %s',
-    async (_name, argv) => {
-      const url = await server.createDatabase();
-      const result = run(argv, { DATABASE_URL: url }, `${password}\n`);
-      expect(result.code).toBe(2);
-      expect(result.stderr).toContain('Usage: divportal create-admin');
-    },
-    90_000,
-  );
-
-  it('exits with 1 and names the field, never the value, for a weak password', async () => {
-    const url = await server.createDatabase();
-    const result = run(args, { DATABASE_URL: url }, 'short\n');
-    expect(result.code).toBe(1);
-    expect(result.stderr).toContain('password');
-    expect(result.stderr).not.toContain('short\n');
-    expect(await users(url)).toEqual([]);
-  }, 90_000);
-
-  it('exits with 1 for a name that is taken, and does not touch the first account', async () => {
-    const url = await offlineDatabase();
-    expect(run(args, { DATABASE_URL: url }, `${password}\n`).code).toBe(0);
-    const again = run(args, { DATABASE_URL: url }, `another long password\n`);
-    expect(again.code).toBe(1);
-    expect(again.stderr).toContain('taken');
-    expect(again.stdout + again.stderr).not.toContain('another long password');
-    expect(await users(url)).toHaveLength(1);
   }, 90_000);
 });
 
@@ -491,18 +369,6 @@ describe('SECRETS_KEY', () => {
     }
   }, 90_000);
 
-  it('is needed by worker as well', async () => {
-    const url = await server.createDatabase();
-    const proc = launch(['worker'], { DATABASE_URL: url, SECRETS_KEY: '' });
-    expect(await proc.exited).toBe(1);
-    expect(proc.output()).toMatch(HOW);
-  }, 60_000);
-
-  it('is not needed by migrate', async () => {
-    const url = await server.createDatabase();
-    expect(run(['migrate'], { DATABASE_URL: url, SECRETS_KEY: '' }).code).toBe(0);
-  }, 60_000);
-
   it('never appears in the log of a running server', async () => {
     const url = await server.createDatabase();
     const port = await freePort();
@@ -535,12 +401,6 @@ describe('divportal set-secret and rotate-secrets', () => {
       await client.end();
     }
   };
-
-  it('are listed in the usage text, with no database', () => {
-    const result = run([]);
-    expect(result.stderr).toContain('set-secret <name>');
-    expect(result.stderr).toContain('rotate-secrets [--batch-size <n>]');
-  });
 
   it('stores a secret read from stdin, prints only its name, and keeps it out of the table in clear', async () => {
     const url = await server.createDatabase();

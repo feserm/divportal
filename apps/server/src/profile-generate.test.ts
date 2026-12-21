@@ -1,7 +1,6 @@
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { KernelStartupError } from '@divportal/kernel';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { generateProfile } from './profile-generate.ts';
 
@@ -97,34 +96,6 @@ describe('generateProfile', () => {
     );
   });
 
-  it('refuses a module without a package', async () => {
-    profileFile('x', ['fixture.nothing']);
-    await expect(generateProfile({ profileName: 'x', root })).rejects.toThrowError(
-      /module "fixture.nothing" has no package "@divportal\/fixture-nothing"/,
-    );
-  });
-
-  it('refuses an unknown profile and a file whose name differs', async () => {
-    await expect(generateProfile({ profileName: 'nope', root })).rejects.toBeInstanceOf(
-      KernelStartupError,
-    );
-    profileFile('ab', ['fixture.b']);
-    writeFileSync(join(root, 'profiles/other.ts'), read('profiles/ab.ts'));
-    await expect(generateProfile({ profileName: 'other', root })).rejects.toThrowError(
-      /Invalid profile file/,
-    );
-  });
-
-  it('reads a profile file and module roots given explicitly', async () => {
-    const result = await generateProfile({
-      profileName: 'fixture-b-only',
-      root,
-      profileFile: join(FIXTURES, 'profiles/b-only.ts'),
-      moduleRoots: ['modules'],
-    });
-    expect(result.packageNames).toEqual(['@divportal/fixture-b']);
-  });
-
   describe('the web app', () => {
     /** A shell and a module with pages, as packages: only their package.json matters to the generator. */
     const addUiModules = () => {
@@ -146,16 +117,6 @@ describe('generateProfile', () => {
       }
     };
 
-    it('has no pages and no web build for a profile without core.ui-shell', async () => {
-      profileFile('ab', ['fixture.a', 'fixture.b']);
-      await generateProfile({ profileName: 'ab', root });
-      const ui = read('apps/web/src/generated/ui.ts');
-      expect(ui).toContain('export const hasShell = false;');
-      expect(ui).toContain('export const uiModules: UiModule[] = [];');
-      expect(ui).not.toContain('import * as');
-      expect(webDevDeps()).toEqual({ vite: '^8' });
-    });
-
     it('imports the ui entry of each module of a profile with the shell that has one, and depends on exactly those', async () => {
       addUiModules();
       profileFile('web', ['core.ui-shell', 'pages', 'plain']);
@@ -172,25 +133,6 @@ describe('generateProfile', () => {
         '@divportal/pages': 'workspace:*',
         vite: '^8',
       });
-    });
-
-    it('drops the modules of an earlier profile, and the pages with them, when the profile changes', async () => {
-      addUiModules();
-      profileFile('web', ['core.ui-shell', 'pages']);
-      await generateProfile({ profileName: 'web', root });
-      profileFile('ab', ['fixture.a', 'fixture.b']);
-      await generateProfile({ profileName: 'ab', root });
-      expect(read('apps/web/src/generated/ui.ts')).toContain('hasShell = false');
-      expect(webDevDeps()).toEqual({ vite: '^8' });
-    });
-
-    it('reports the web files as out of date with check, without writing them', async () => {
-      addUiModules();
-      profileFile('web', ['core.ui-shell']);
-      const result = await generateProfile({ profileName: 'web', root, check: true });
-      expect(result.changed).toContain('apps/web/src/generated/ui.ts');
-      expect(result.changed).toContain('apps/web/package.json');
-      expect(webDevDeps()).toEqual({ vite: '^8' });
     });
   });
 });

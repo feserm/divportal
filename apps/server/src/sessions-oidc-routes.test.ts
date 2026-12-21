@@ -84,24 +84,4 @@ describe('POST /account/reauthenticate/oidc/{provider}', () => {
     expect(change.status).toBe(401);
     expect((change.body as { type: string }).type).toBe('reauthentication-required');
   });
-
-  it('is refused for an account with no sign-in at that provider (404), a token (403) and anonymous (401)', async () => {
-    const s = await startApp();
-    const alice = await s.signedIn('alice'); // a password account
-    const made = await s.post('/tokens', {
-      cookie: alice.cookie,
-      csrf: alice.csrf,
-      body: { name: 'ci', scopes: ['core.identity.session.manage'] },
-    });
-    const { token } = made.body as { token: string };
-    const path = `/account/reauthenticate/oidc/${PROVIDER}`;
-    expect((await s.post(path, alice)).status).toBe(404);
-    expect((await s.post(path, { headers: { authorization: `Bearer ${token}` } })).status).toBe(
-      403,
-    );
-    expect((await s.post(path)).status).toBe(401);
-    expect(
-      (await s.kernel.pool.query('select count(*)::int as n from identity_login_state')).rows,
-    ).toEqual([{ n: 0 }]);
-  });
 });

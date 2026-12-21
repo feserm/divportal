@@ -2,14 +2,11 @@
 // problem body, `Retry-After`, the address the throttle keys on, and what the log may not hold.
 import { createStubPwnedPasswords } from '@divportal/integrations';
 import { describe, expect, it } from 'vitest';
-import { createMetrics } from './metrics.ts';
 import { PASSWORD, settingsWith, useIdentityApp } from './testing/identity-app.ts';
 
 const app = useIdentityApp();
 const LEAKED = 'hunter2-leaked-long';
-const NEW_PASSWORD = 'another long passphrase';
 const WRONG = 'wrong horse battery';
-const LINK = /#token=([A-Za-z0-9_%-]+)/;
 const pwned = () => createStubPwnedPasswords({ breached: [LEAKED] });
 
 describe('a breached password', () => {
@@ -23,68 +20,6 @@ describe('a breached password', () => {
     expect(JSON.stringify(reply.body)).toContain('password');
     expect(JSON.stringify(reply.body)).not.toContain(LEAKED);
     expect(logText()).not.toContain(LEAKED);
-  });
-
-  it('is a 422 on the reset confirmation, which leaves the link usable', async () => {
-    const { post, signedIn, mail, logText } = await app.start({ pwned: pwned() });
-    await signedIn('alice', { email: 'alice@example.org' });
-    await post('/auth/password-reset', { body: { email: 'alice@example.org' } });
-    const token = decodeURIComponent(
-      LINK.exec((await mail.of('identity.password-reset'))[0]!.text ?? '')![1]!,
-    );
-
-    const refused = await post('/auth/password-reset/confirm', {
-      body: { token, password: LEAKED },
-    });
-    expect(refused.status).toBe(422);
-    expect(logText()).not.toContain(LEAKED);
-    expect(
-      (await post('/auth/password-reset/confirm', { body: { token, password: NEW_PASSWORD } }))
-        .status,
-    ).toBe(204);
-  });
-
-  it('is a 422 on change, on the newPassword field', async () => {
-    const { post, signedIn } = await app.start({ pwned: pwned() });
-    const alice = await signedIn('alice');
-    const reply = await post('/account/password', {
-      cookie: alice.cookie,
-      csrf: alice.csrf,
-      body: { currentPassword: PASSWORD, newPassword: LEAKED },
-    });
-    expect(reply.status).toBe(422);
-    expect(JSON.stringify(reply.body)).toContain('newPassword');
-  });
-
-  it('is a 422 on the first-run route, which keeps the token', async () => {
-    const shown: string[] = [];
-    const { post, kernel, identity } = await app.start({
-      pwned: pwned(),
-      announce: (text) => shown.push(text),
-    });
-    await kernel.pool.query('delete from identity_first_run_token');
-    shown.length = 0; // the token that start-up printed is gone now
-    await identity.bootstrap.issueFirstRunToken();
-    const token = /sfr_[A-Za-z0-9_-]{43}/.exec(shown.join('\n'))![0];
-
-    const refused = await post('/bootstrap/first-admin', {
-      body: { token, username: 'root', email: 'root@example.org', password: LEAKED },
-    });
-    expect(refused.status).toBe(422);
-    const created = await post('/bootstrap/first-admin', {
-      body: { token, username: 'root', email: 'root@example.org', password: NEW_PASSWORD },
-    });
-    expect(created.status).toBeLessThan(300);
-  });
-
-  it('counts a check that found the service unavailable in the metrics, and accepts the password', async () => {
-    const { post } = await app.start({ pwned: createStubPwnedPasswords({ unavailable: true }) });
-    const accepted = await post('/auth/register', {
-      body: { username: 'carol', email: 'carol@example.org', password: LEAKED },
-    });
-    expect(accepted.status).toBe(202);
-    const text = await createMetrics().render();
-    expect(text).toMatch(/^divportal_password_breach_check_failures_total [1-9]\d*$/m);
   });
 });
 

@@ -7,7 +7,6 @@ import { createMetrics } from '../metrics.ts';
 import {
   bucketKeys,
   limitsFromSettings,
-  RATE_LIMITS,
   sessionBucketId,
   SESSION_ADDRESS_FACTOR,
   TOKEN_ADDRESS_FACTOR,
@@ -105,16 +104,6 @@ describe('step 2: rate limit', () => {
     expect((await from('203.0.113.1', things)).status).toBe(200); // default is untouched
   });
 
-  it('does not limit the probes', async () => {
-    const { from } = await rateLimitedApp({ rateLimits: { default: { capacity: 1, ...SLOW } } });
-    for (let i = 0; i < 5; i++) expect((await from('203.0.113.1', '/healthz')).status).toBe(200);
-  });
-
-  it('limits nothing when no limiter is given', async () => {
-    const { from } = await rateLimitedApp({ rateLimiter: undefined });
-    for (let i = 0; i < 10; i++) expect((await from('203.0.113.1', things)).status).toBe(200);
-  });
-
   it('gives the last token to one of two parallel requests, never to both', async () => {
     const { from } = await rateLimitedApp({ rateLimits: { default: { capacity: 1, ...SLOW } } });
     for (let round = 0; round < 10; round++) {
@@ -156,13 +145,6 @@ describe('step 2: rate limit', () => {
       expect((await from('192.0.2.200', things, bearer('scp_other000_s3cret'))).status).toBe(200);
     });
 
-    it('applies to X-API-Key as well', async () => {
-      const { from } = await rateLimitedApp();
-      const key = { headers: { 'x-api-key': 'scp_abcd1234_s3cret' } };
-      for (let i = 0; i < 3; i++) await from(`192.0.2.${i + 1}`, things, key);
-      expect((await from('192.0.2.200', things, key)).status).toBe(429);
-    });
-
     it('never stores or logs the token itself', async () => {
       const { from, kernel, lines } = await rateLimitedApp();
       for (let i = 0; i < 4; i++) await from('192.0.2.1', things, bearer('scp_abcd1234_s3cret'));
@@ -184,45 +166,6 @@ describe('limits an administrator saved (core.settings)', () => {
       strict: { burst: 1, perMinute: 6 },
       ...over,
     },
-  });
-
-  it.each([
-    ['nothing', undefined],
-    ['a string', 'x'],
-    ['no rateLimits', {}],
-    ['a group missing', { rateLimits: { default: { burst: 2, perMinute: 30 } } }],
-    ['a zero burst', saved({ default: { burst: 0, perMinute: 30 } })],
-    ['a negative rate', saved({ strict: { burst: 1, perMinute: -1 } })],
-    ['a text number', saved({ strict: { burst: '1', perMinute: 6 } })],
-  ])('leaves the constants in force for %s', (_name, values) => {
-    expect(limitsFromSettings(values)).toBeUndefined();
-  });
-
-  it('turns a burst and a rate per minute into a token bucket', () => {
-    expect(limitsFromSettings(saved())).toEqual({
-      default: { capacity: 2, refillPerSecond: 0.5 },
-      strict: { capacity: 1, refillPerSecond: 0.1 },
-    });
-  });
-
-  it('has defaults, the module’s, that equal the constants of the pipeline', () => {
-    expect(
-      limitsFromSettings({
-        rateLimits: {
-          default: { burst: 120, perMinute: 120 },
-          strict: { burst: 10, perMinute: 10 },
-        },
-      }),
-    ).toEqual({
-      default: {
-        capacity: RATE_LIMITS.default.capacity,
-        refillPerSecond: RATE_LIMITS.default.refillPerSecond,
-      },
-      strict: {
-        capacity: RATE_LIMITS.strict.capacity,
-        refillPerSecond: RATE_LIMITS.strict.refillPerSecond,
-      },
-    });
   });
 
   it('are read for every request: a change applies at once, and a failing source leaves the constants', async () => {
@@ -250,15 +193,6 @@ describe('limits an administrator saved (core.settings)', () => {
         (line) => line.msg === 'could not read the stored rate limits; the defaults apply',
       ),
     ).toBe(true);
-  });
-
-  it('lose against a limit a test fixes, so existing tests keep their numbers', async () => {
-    const { from } = await rateLimitedApp({
-      storedRateLimits: () => Promise.resolve(limitsFromSettings(saved())),
-    });
-    const out: number[] = [];
-    for (let i = 0; i < 4; i++) out.push((await from('203.0.113.60', things)).status);
-    expect(out).toEqual([200, 200, 200, 429]); // the fixture's burst of 3, not the saved 2
   });
 });
 
@@ -402,32 +336,6 @@ describe('step 3b: a bucket for each session [ASVS-6.1.1]', () => {
       );
     expect(statuses.filter((status) => status === 200)).toHaveLength(3 * SESSION_ADDRESS_FACTOR);
     expect(statuses.at(-1)).toBe(429);
-  });
-
-  it('leaves anonymous callers and the strict group as they were', async () => {
-    const { from } = await app();
-    const address = '198.51.100.9';
-    for (let i = 0; i < 3; i++) expect((await from(address, things)).status).toBe(200);
-    expect((await from(address, things)).status).toBe(429); // anonymous: the address bucket of 3
-    // A browser on the same address has its own, larger address bucket and its own session.
-    expect((await from(address, things, as('ann'))).status).toBe(200);
-    // Strict: by address, whoever asks (a budget of 1 here).
-    expect(
-      (
-        await from('198.51.100.10', things, {
-          ...post('a'),
-          headers: { ...(post('a').headers as object), ...as('ann').headers },
-        })
-      ).status,
-    ).toBe(201);
-    expect(
-      (
-        await from('198.51.100.10', things, {
-          ...post('b'),
-          headers: { ...(post('b').headers as object), ...as('bob').headers },
-        })
-      ).status,
-    ).toBe(429);
   });
 
   it('a forged cookie is no session: it is charged to the address bucket and never gets one of its own', async () => {

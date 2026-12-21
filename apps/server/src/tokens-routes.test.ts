@@ -1,10 +1,10 @@
-// The access-token routes through the whole pipeline, on real Postgres: PATs end to end, the
-// denied requests, bad input, the secret that is shown once, and what the log may not hold.
+// The access-token routes through the whole pipeline, on real Postgres: PATs end to end, the secret
+// that is shown once, the rate limit on failed tokens, and what the log may not hold. The denied
+// requests are in defect-01.privilege-escalation.test.ts.
 import { describe, expect, it } from 'vitest';
 import { ALL_USER_SCOPES, PASSWORD, useIdentityApp } from './testing/identity-app.ts';
 
 const app = useIdentityApp();
-const GOOD = ['core.identity.me.read'];
 const UNKNOWN_ID = '019a0000-0000-7000-8000-000000000000';
 const bearer = (token: string) => ({ authorization: `Bearer ${token}` });
 
@@ -49,12 +49,6 @@ describe('using a token', () => {
     const { get, call, session, created } = await withToken({ tokenCacheTtlMs: 60_000 });
     expect((await get('/auth/me', { headers: bearer(created.token) })).status).toBe(200);
     expect((await call('DELETE', `/tokens/${created.id}`, session)).status).toBe(204);
-    expect((await get('/auth/me', { headers: bearer(created.token) })).status).toBe(401);
-  });
-
-  it('is refused when its owner is no longer active', async () => {
-    const { get, kernel, created } = await withToken();
-    await kernel.pool.query(`update identity_user set status = 'rejected', deleted_at = now()`);
     expect((await get('/auth/me', { headers: bearer(created.token) })).status).toBe(401);
   });
 
@@ -133,133 +127,6 @@ describe('the token routes', () => {
     expect((await call('DELETE', `/tokens/${created.id}`, session)).status).toBe(204);
     expect((await call('DELETE', `/tokens/${UNKNOWN_ID}`, session)).status).toBe(404);
   });
-
-  it('one user cannot list, revoke or rotate another’s token, and is told the same as for an unknown id', async () => {
-    const { get, post, call, signedIn, created } = await withToken();
-    const bob = await signedIn('bobby');
-
-    expect(JSON.stringify((await get('/tokens', bob)).body)).not.toContain(created.prefix);
-    const revoke = await call('DELETE', `/tokens/${created.id}`, bob);
-    const revokeUnknown = await call('DELETE', `/tokens/${UNKNOWN_ID}`, bob);
-    const rotate = await post(`/tokens/${created.id}/rotate`, { ...bob, body: {} });
-    const rotateUnknown = await post(`/tokens/${UNKNOWN_ID}/rotate`, { ...bob, body: {} });
-    for (const reply of [revoke, revokeUnknown, rotate, rotateUnknown]) {
-      expect(reply.status).toBe(404);
-    }
-    const strip = (body: unknown) => {
-      return { ...(body as Record<string, unknown>), requestId: undefined };
-    };
-    expect(strip(revoke.body)).toEqual(strip(revokeUnknown.body));
-    expect(strip(rotate.body)).toEqual(strip(rotateUnknown.body));
-    expect((await get('/auth/me', { headers: bearer(created.token) })).status).toBe(200);
-  });
-
-  describe('denied requests', () => {
-    const routes: [string, string, (id: string) => string, unknown][] = [
-      ['GET', 'list', () => '/tokens', undefined],
-      ['POST', 'create', () => '/tokens', { name: 'x', scopes: ['core.identity.me.read'] }],
-      ['DELETE', 'revoke', (id) => `/tokens/${id}`, undefined],
-      ['POST', 'rotate', (id) => `/tokens/${id}/rotate`, {}],
-    ];
-
-    it.each(routes)('%s (%s): 401 without credentials', async (method, _name, path, body) => {
-      const { call } = await app.start();
-      const reply = await call(method, path(UNKNOWN_ID), { body });
-      expect(reply.status).toBe(401);
-    });
-
-    it.each(routes)('%s (%s): 403 without the permission', async (method, _name, path, body) => {
-      const { call, signedIn } = await app.start({
-        permissions: ['core.identity.session.manage', 'core.identity.me.read'],
-      });
-      const session = await signedIn('alice');
-      expect((await call(method, path(UNKNOWN_ID), { ...session, body })).status).toBe(403);
-    });
-
-    it.each(routes)(
-      '%s (%s): 403 for a caller who uses a token',
-      async (method, _name, path, body) => {
-        const { call, created } = await withToken();
-        const reply = await call(method, path(created.id), {
-          headers: bearer(created.token),
-          body,
-        });
-        expect(reply.status).toBe(403);
-      },
-    );
-
-    it('a token cannot mint, list or remove tokens, so a stolen one stays what it was', async () => {
-      const { get, kernel, created } = await withToken();
-      expect((await get('/tokens', { headers: bearer(created.token) })).status).toBe(403);
-      const { rows } = await kernel.pool.query('select count(*)::int as n from identity_token');
-      expect(rows).toEqual([{ n: 1 }]);
-    });
-  });
-
-  describe('bad input is 422, never 500', () => {
-    it.each([
-      ['no name', { scopes: GOOD }],
-      ['no scopes', { name: 'a' }],
-      ['an empty scope list', { name: 'a', scopes: [] }],
-      ['an empty name', { name: '', scopes: GOOD }],
-      ['an unknown scope shape', { name: 'a', scopes: ['superuser'] }],
-      ['a legacy scope', { name: 'a', scopes: ['read:germplasm'] }],
-      ['a permission that no module declares', { name: 'a', scopes: ['core.identity.nothing'] }],
-      ['a wildcard scope', { name: 'a', scopes: ['core.identity.*'] }],
-      ['an expiry in the past', { name: 'a', scopes: GOOD, expiresAt: '2001-01-01T00:00:00Z' }],
-      ['an expiry that is not a date', { name: 'a', scopes: GOOD, expiresAt: 'tomorrow' }],
-      ['an extra field', { name: 'a', scopes: GOOD, userId: 'someone-else' }],
-      ['a name of the wrong type', { name: 7, scopes: GOOD }],
-    ])('create: %s', async (_name, body) => {
-      const { post, session } = await withToken();
-      const reply = await post('/tokens', { ...session, body });
-      expect(reply.status).toBe(422);
-      expect(reply.res.headers.get('content-type')).toContain('application/problem+json');
-    });
-
-    it('create and rotate: accept a future expiry through the whole pipeline (the form of the profile page sends one) and echo it', async () => {
-      const { post, session, created } = await withToken();
-      const day = new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10);
-      const made = await post('/tokens', {
-        ...session,
-        body: { name: 'with-expiry', scopes: GOOD, expiresAt: `${day}T23:59:59Z` },
-      });
-      expect(made.status, JSON.stringify(made.body)).toBe(201);
-      expect((made.body as { expiresAt: string }).expiresAt).toBe(`${day}T23:59:59.000Z`);
-      const rotated = await post(`/tokens/${created.id}/rotate`, {
-        ...session,
-        body: { expiresAt: `${day}T12:00:00Z` },
-      });
-      expect(rotated.status, JSON.stringify(rotated.body)).toBe(200);
-      expect((rotated.body as { expiresAt: string }).expiresAt).toBe(`${day}T12:00:00.000Z`);
-    });
-
-    it('create: 409 for a taken name', async () => {
-      const { post, session } = await withToken();
-      expect(
-        (await post('/tokens', { ...session, body: { name: 'ci', scopes: GOOD } })).status,
-      ).toBe(409);
-    });
-
-    it('rotate: an expiry in the past, and an id that is not a UUID', async () => {
-      const { post, session, created } = await withToken();
-      expect(
-        (await post(`/tokens/${created.id}/rotate`, { ...session, body: { expiresAt: 'soon' } }))
-          .status,
-      ).toBe(422);
-      expect((await post('/tokens/not-a-uuid/rotate', { ...session, body: {} })).status).toBe(422);
-    });
-
-    it('refuses a body that is not JSON', async () => {
-      const { post, session } = await withToken();
-      const reply = await post('/tokens', {
-        ...session,
-        body: 'name=x',
-        headers: { 'content-type': 'application/x-www-form-urlencoded' },
-      });
-      expect([415, 422]).toContain(reply.status);
-    });
-  });
 });
 
 describe('failed token attempts are rate limited', () => {
@@ -289,14 +156,6 @@ describe('failed token attempts are rate limited', () => {
     for (let i = 0; i < 10; i++) await post('/auth/login', { headers: wrong, body });
     const blocked = await post('/auth/login', { headers: wrong, body });
     expect(blocked.status).toBe(429);
-  });
-
-  it('does not charge good tokens, or requests that carry none', async () => {
-    const { get, created } = await withToken({ rateLimits: limits });
-    for (let i = 0; i < 15; i++) {
-      expect((await get('/auth/me', { headers: bearer(created.token) })).status).toBe(200);
-    }
-    for (let i = 0; i < 15; i++) expect((await get('/auth/me')).status).toBe(401);
   });
 });
 

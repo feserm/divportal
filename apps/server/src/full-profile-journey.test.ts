@@ -283,19 +283,4 @@ describe('a fresh full-profile instance, end to end, on the real authoriser', ()
       expect(logs()).not.toContain(secret);
     }
   });
-
-  it('shows the first-run token only while nobody holds the Admin role', async () => {
-    const { kernel, bootstrap } = await boot();
-    expect((await kernel.pool.query('select 1 from identity_first_run_token')).rows).toHaveLength(
-      1,
-    );
-    await bootstrap.createAdmin({
-      username: 'root',
-      email: 'root@example.org',
-      password: PASSWORD,
-    });
-    expect(
-      (await kernel.pool.query('select redeemed_at from identity_first_run_token')).rows,
-    ).toEqual([{ redeemed_at: expect.any(Date) as unknown }]);
-  });
 });

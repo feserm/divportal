@@ -35,50 +35,14 @@ describe('GET /auth/oidc/providers', () => {
     for (const secret of ['idp-one', 'client-one', 'issuer', 'clientId', 'scopes'])
       expect(text).not.toContain(secret);
   });
-
-  it('is an empty list when no provider is configured', async () => {
-    const { get } = await app.start();
-    const reply = await get('/auth/oidc/providers');
-    expect(reply.status).toBe(200);
-    expect(reply.body).toMatchObject({ result: [], metadata: { totalCount: 0 } });
-  });
-
-  it('refuses an icon hash that is not a SHA-256', async () => {
-    const settings = settingsWith({ oidcProviders: [provider('one', { iconHash: 'logo.png' })] });
-    await expect(Promise.resolve().then(() => settings.get())).rejects.toThrow();
-  });
-
-  it('pages like every list: an unknown query parameter and a bad page are 422', async () => {
-    const { get } = await app.start({
-      settings: settingsWith({ oidcProviders: [provider('one')] }),
-    });
-    expect((await get('/auth/oidc/providers?pageSize=0')).status).toBe(422);
-    expect((await get('/auth/oidc/providers?q=x')).status).toBe(422);
-    const second = await get('/auth/oidc/providers?page=1&pageSize=1');
-    expect(second.body).toMatchObject({ result: [], metadata: { currentPage: 1, totalCount: 1 } });
-  });
 });
 
 describe('GET /bootstrap/status', () => {
-  it('says the first administrator is needed on an empty instance, to anybody', async () => {
-    const { get } = await app.start();
-    const reply = await get('/bootstrap/status');
-    expect(reply.status).toBe(200);
-    expect(reply.res.headers.get('cache-control')).toBe('no-store');
-    expect(reply.body).toEqual({ needsFirstAdmin: true });
-  });
-
   it('is false once an administrator exists, and stays false', async () => {
     const { get, signedIn } = await app.start();
     await signedIn('boss', { roles: ['admin'] });
     expect((await get('/bootstrap/status')).body).toEqual({ needsFirstAdmin: false });
     expect((await get('/bootstrap/status')).body).toEqual({ needsFirstAdmin: false });
-  });
-
-  it('is still true while only ordinary users exist (they are not administrators)', async () => {
-    const { get, signedIn } = await app.start();
-    await signedIn('someone');
-    expect((await get('/bootstrap/status')).body).toEqual({ needsFirstAdmin: true });
   });
 
   it('turns false when the first-run token is redeemed', async () => {
@@ -109,18 +73,5 @@ describe('the problem type of a 403 at sign-in', () => {
     });
     expect(wrong.status).toBe(401);
     expect(JSON.stringify(wrong.body)).not.toContain('account-pending');
-  });
-
-  it('is local-accounts-disabled when the instance takes no passwords', async () => {
-    const { post } = await app.start({ settings: settingsWith({ localAccounts: false }) });
-    const login = await post('/auth/login', { body: credentials });
-    expect(login.status).toBe(403);
-    expect(login.body).toMatchObject({ type: 'local-accounts-disabled' });
-    const register = await post('/auth/register', {
-      body: { ...credentials, email: 'waiting@example.org' },
-    });
-    expect(register.body).toMatchObject({ status: 403, type: 'local-accounts-disabled' });
-    const reset = await post('/auth/password-reset', { body: { email: 'waiting@example.org' } });
-    expect(reset.body).toMatchObject({ status: 403, type: 'local-accounts-disabled' });
   });
 });

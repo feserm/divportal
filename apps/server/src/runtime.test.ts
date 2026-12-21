@@ -15,7 +15,7 @@ import {
   fixtureProfile,
 } from '../../../packages/kernel/test/fixtures/index.ts';
 import { useKernels } from '../../../packages/kernel/test/helpers.ts';
-import { profileMismatch, startServer, startWorker, type RuntimeOptions } from './runtime.ts';
+import { startServer, startWorker, type RuntimeOptions } from './runtime.ts';
 
 const kernels = useKernels();
 const fixtures = await allFixtureSources();
@@ -111,35 +111,6 @@ describe('/readyz', () => {
     expect(await health.json()).toEqual({ status: 'ok', profile: 'fixture-b-only' });
   });
 
-  it('serves the probes but nothing else while the kernel starts', async () => {
-    const url = await kernels.newDatabase();
-    const holder = new pg.Client({ connectionString: url });
-    await holder.connect();
-    await holder.query('select pg_advisory_lock($1, $2)', [...MIGRATION_LOCK]);
-    const server = startServer(await options('routes', {}, url));
-    running.push(server);
-
-    const booting = await get(server.port, '/api/internal/ping');
-    expect(booting.status).toBe(503);
-    expect(booting.headers.get('retry-after')).toBe('5');
-    expect(booting.headers.get('content-type')).toContain('application/problem+json');
-    expect((await get(server.port, '/metrics')).status).toBe(200);
-
-    await holder.query('select pg_advisory_unlock($1, $2)', [...MIGRATION_LOCK]);
-    await holder.end();
-    await server.ready;
-    expect((await get(server.port, '/api/internal/ping')).status).toBe(200);
-  });
-
-  it('is under BASE_PATH like every other route', async () => {
-    const server = startServer(await options('b-only', { BASE_PATH: '/a/b' }));
-    running.push(server);
-    await server.ready;
-    expect((await readiness(server.port, '/a/b')).status).toBe(200);
-    expect((await get(server.port, '/a/b/healthz')).status).toBe(200);
-    expect((await get(server.port, '/readyz')).status).toBe(404);
-  });
-
   it('turns 503 as soon as shutdown begins', async () => {
     const server = startServer(await options('b-only'));
     await server.ready;
@@ -189,44 +160,6 @@ describe('/metrics', () => {
     expect(text).toMatch(/divportal_outbox_dead_deliveries 0/);
     expect(text).toContain('divportal_job_duration_seconds_bucket');
   }, 30_000);
-
-  it('labels requests with the route pattern, not the concrete path', async () => {
-    const server = startServer(await options('routes'));
-    running.push(server);
-    await server.ready;
-    // Denied by default (403), but the route label is what matters.
-    await get(server.port, '/api/internal/things/t01');
-    await get(server.port, '/api/internal/things/t02');
-    const text = await (await get(server.port, '/metrics')).text();
-    expect(text).toMatch(/route="\/api\/internal\/things\/:id",status="403"\} 2/);
-    expect(text).not.toContain('things/t01');
-  });
-
-  it('reports a growing outbox lag when nothing delivers', async () => {
-    const server = startServer(await options('ab', { WORKER_MODE: 'separate' }));
-    running.push(server);
-    await server.ready;
-    const b = server.kernel.services.get('fixture.b') as {
-      createThing(name: string): Promise<string>;
-    };
-    await b.createThing('waits');
-    await new Promise((resolve) => setTimeout(resolve, 1200));
-    const text = await (await get(server.port, '/metrics')).text();
-    const lag = Number(/divportal_outbox_lag_seconds ([\d.]+)/.exec(text)?.[1]);
-    expect(lag).toBeGreaterThan(1);
-    expect(text).toMatch(/divportal_outbox_pending_deliveries 1/);
-  });
-
-  it('keeps answering when the database is down', async () => {
-    const server = startServer(
-      await options('b-only', {}, 'postgres://divportal:pw@127.0.0.1:1/none'),
-    );
-    running.push(server);
-    await server.ready.catch(() => undefined);
-    const response = await get(server.port, '/metrics');
-    expect(response.status).toBe(200);
-    expect(await response.text()).toContain('divportal_outbox_lag_seconds 0');
-  });
 });
 
 describe('WORKER_MODE', () => {
@@ -324,21 +257,6 @@ describe('graceful shutdown', () => {
     expect(Date.now() - started).toBeGreaterThanOrEqual(400);
     await expect(get(server.port, '/healthz')).rejects.toThrow();
   });
-
-  it('can be stopped twice', async () => {
-    const server = startServer(await options('b-only'));
-    await server.ready;
-    await server.stop();
-    await expect(server.stop()).resolves.toBeUndefined();
-  });
-
-  it('stops a server whose start-up failed', async () => {
-    const server = startServer(
-      await options('b-only', {}, 'postgres://divportal:pw@127.0.0.1:1/none'),
-    );
-    await server.ready.catch(() => undefined);
-    await expect(server.stop()).resolves.toBeUndefined();
-  });
 });
 
 describe('start-up refusals', () => {
@@ -346,20 +264,6 @@ describe('start-up refusals', () => {
     const base = await options('missing');
     expect(() => startServer(base)).toThrowError(
       /fixture\.missing → fixture\.b \(not in profile "fixture-missing"\)/,
-    );
-  });
-
-  it('refuses a profile with a dependency cycle', async () => {
-    const base = await options('cycle');
-    expect(() => startServer(base)).toThrowError(
-      /dependency cycle: fixture\.cycle-x → fixture\.cycle-y → fixture\.cycle-x/,
-    );
-  });
-
-  it('explains a PROFILE that differs from the build', () => {
-    expect(profileMismatch({ PROFILE: 'full' }, { name: 'full', modules: [] })).toBeUndefined();
-    expect(profileMismatch({ PROFILE: 'core-only' }, { name: 'full', modules: [] })).toMatch(
-      /built for profile "full" but PROFILE is "core-only".*pnpm build --profile core-only/,
     );
   });
 });

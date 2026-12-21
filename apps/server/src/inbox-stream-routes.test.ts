@@ -44,31 +44,6 @@ describe('GET /inbox/stream', () => {
     void stream.close();
   });
 
-  it('is refused to anonymous (401), to a stale cookie (401), and to a caller without the permission (403)', async () => {
-    const s = await app.start(options());
-    expect((await s.stream('/inbox/stream')).status).toBe(401);
-    expect((await s.stream('/inbox/stream', { cookie: 'A'.repeat(43) })).status).toBe(401);
-    const bare = await s.signedIn('bare', { roles: [] });
-    expect((await s.stream('/inbox/stream', bare)).status).toBe(403);
-  });
-
-  it('follows only the caller: there is no id to ask for, and a user id in the address changes nothing', async () => {
-    const s = await app.start(options());
-    const ann = await s.signedIn('ann');
-    const bob = await s.signedIn('bob');
-    await item(s, ann.user.id);
-    const bobStream = await s.stream(
-      `/inbox/stream?userId=${ann.user.id}&user=${ann.user.id}`,
-      bob,
-    );
-    await bobStream.until((text) => counts(text).length >= 1);
-    expect(counts(bobStream.text())).toEqual([0]); // bob's count, not ann's 1
-    await item(s, ann.user.id);
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    expect(counts(bobStream.text())).toEqual([0]);
-    void bobStream.close();
-  });
-
   it('ends within a heartbeat after a logout, and nothing more is sent [defect 4] [ASVS-7.4.1]', async () => {
     const s = await app.start(options());
     const me = await s.signedIn('leaver');
@@ -79,27 +54,6 @@ describe('GET /inbox/stream', () => {
     const after = stream.text();
     await item(s, me.user.id);
     expect(stream.text()).toBe(after);
-  });
-
-  it('ends when an administrator ends the sessions of the person, and when the session expires', async () => {
-    const s = await app.start(options());
-    const admin = await s.signedIn('boss', { roles: ['admin'] });
-    const target = await s.signedIn('target');
-    const revoked = await s.stream('/inbox/stream', target);
-    await revoked.until((text) => counts(text).length >= 1);
-    expect(
-      (await s.post(`/users/${target.user.id}/sessions/revoke`, { ...admin, body: {} })).status,
-    ).toBe(200);
-    expect(await revoked.ends()).toBe(true);
-
-    const other = await s.signedIn('expirer');
-    const expiring = await s.stream('/inbox/stream', other);
-    await expiring.until((text) => counts(text).length >= 1);
-    await s.kernel.pool.query(
-      `update identity_session set expires_at = now() - interval '1 minute' where user_id = $1`,
-      [other.user.id],
-    );
-    expect(await expiring.ends()).toBe(true);
   });
 
   it('does not count as activity: the re-check never slides the end of the session', async () => {

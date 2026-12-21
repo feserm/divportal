@@ -1,11 +1,10 @@
 // The OIDC flow against a real Keycloak (a pinned image, one container for this file): the full
-// login, and the failures a real provider can produce or a hostile browser can attempt. It adds
-// about a minute to CI (image start-up); the stub-provider tests cover the same checks quickly.
+// login, an unverified address, linking by mail, and real re-authentication. It adds about a minute to
+// CI (image start-up); the stub-provider tests cover the validation checks quickly.
 import {
   KEYCLOAK_CLIENT_ID,
   KEYCLOAK_CLIENT_SECRET,
   KEYCLOAK_USERS,
-  KEYCLOAK_WRONG_AUDIENCE_CLIENT_ID,
   makeRoleAssignment,
   makeUser,
   startKeycloak,
@@ -102,58 +101,6 @@ describe('against Keycloak', { timeout: 60_000 }, () => {
     expect(await count('identity_user')).toBe(1);
   });
 
-  it('refuses a tampered nonce with 401 and creates no session and no user [ASVS-10.5.1]', async () => {
-    const { web, count, logText } = await startApp();
-    const started = await web.start();
-    const url = new URL(started.authorizationUrl);
-    url.searchParams.set('nonce', 'a-nonce-the-attacker-chose');
-    const back = await web.provider({ ...started, authorizationUrl: url.toString() }, alice);
-    const reply = await web.callback(back, started);
-    expect(reply.status).toBe(401);
-    expect(reply.res.headers.get('content-type')).toContain('application/problem+json');
-    expect(logText()).toContain('"reason":"nonce"');
-    expect(reply.setCookie).toBeUndefined();
-    expect(await count('identity_session')).toBe(0);
-    expect(await count('identity_user')).toBe(0);
-  });
-
-  it('refuses an id_token meant for another audience with 401 [ASVS-10.5.4]', async () => {
-    const { web, count } = await startApp({
-      settings: settings(KEYCLOAK_WRONG_AUDIENCE_CLIENT_ID),
-    });
-    const { reply } = await web.login(alice);
-    expect(reply.status).toBe(401);
-    expect(reply.setCookie).toBeUndefined();
-    expect(await count('identity_session')).toBe(0);
-    expect(await count('identity_user')).toBe(0);
-  });
-
-  it('refuses a replayed state with 400', async () => {
-    const { web, count } = await startApp();
-    const started = await web.start();
-    const back = await web.provider(started, alice);
-    expect((await web.callback(back, started)).status).toBe(403); // pending: the state is used up
-    const users = await count('identity_user');
-    const replay = await web.callback(back, started);
-    expect(replay.status).toBe(400);
-    expect(replay.setCookie).toBeUndefined();
-    expect(await count('identity_session')).toBe(0);
-    expect(await count('identity_user')).toBe(users);
-  });
-
-  it('refuses an expired state with 400', async () => {
-    const { kernel, web, count } = await startApp();
-    const started = await web.start();
-    const back = await web.provider(started, alice);
-    await kernel.pool.query(
-      "update identity_login_state set expires_at = now() - interval '1 second'",
-    );
-    const reply = await web.callback(back, started);
-    expect(reply.status).toBe(400);
-    expect(await count('identity_session')).toBe(0);
-    expect(await count('identity_user')).toBe(0);
-  });
-
   it('does not link a verified-looking login to an account by an address Keycloak did not verify', async () => {
     const { kernel, web, count } = await startApp();
     await makeUser(kernel.pool, { email: mallory.email, emailVerified: true });
@@ -238,13 +185,6 @@ describe('against Keycloak', { timeout: 60_000 }, () => {
     expect((await get('/auth/me', { cookie: login.reply.cookie })).body).toMatchObject({
       user: { id: owner.user.id },
     });
-  });
-
-  it('sends no link mail for an address Keycloak did not verify', async () => {
-    const { kernel, web, mail } = await startApp();
-    await makeUser(kernel.pool, { email: mallory.email, emailVerified: true });
-    await web.login(mallory);
-    expect(await mail.of('identity.oidc-link')).toEqual([]);
   });
 
   it('re-authenticates for real: prompt=login and max_age=0 make Keycloak ask for the password again, and auth_time is checked (ADR 0025)', async () => {

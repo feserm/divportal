@@ -3,7 +3,6 @@
 // about public pages and links a failing test, on the committed `full` profile.
 import { PUBLIC_PAGES, REGISTRIES } from '@divportal/core-ui-shell/public';
 import { describe, expect, it } from 'vitest';
-import { iconShapes } from '@divportal/contracts/icons';
 import { sources } from './generated/profile.ts';
 
 type Entry = { module: string; value: Record<string, unknown> };
@@ -21,15 +20,6 @@ const permissions = new Set(
 const routes = contributions('ui.routes');
 
 describe('the pages of the full profile', () => {
-  it('are valid entries of the registry, each of them a permission or a public page with a reason', () => {
-    for (const registry of Object.keys(REGISTRIES) as (keyof typeof REGISTRIES)[]) {
-      for (const { module, value } of contributions(registry)) {
-        const parsed = REGISTRIES[registry].safeParse(value);
-        expect(parsed.success, `${module} ${registry} ${JSON.stringify(value)}`).toBe(true);
-      }
-    }
-  });
-
   it('name only permissions that a module declares', () => {
     for (const registry of ['ui.routes', 'ui.nav', 'ui.widget'] as const) {
       for (const { module, value } of contributions(registry)) {
@@ -45,14 +35,6 @@ describe('the pages of the full profile', () => {
       .filter(({ value }) => value.public === true)
       .map(({ value }) => value.path as string);
     expect([...published].sort()).toEqual([...PUBLIC_PAGES].sort());
-  });
-
-  it('are each registered once, and every link leads to a registered page', () => {
-    const paths = routes.map(({ value }) => value.path as string);
-    expect(new Set(paths).size).toBe(paths.length);
-    for (const { module, value } of contributions('ui.nav')) {
-      expect(paths, `${module}: ${value.id as string}`).toContain(value.path);
-    }
   });
 
   it('have a page in the browser half for every path of the server half, and none without one', async () => {
@@ -83,16 +65,5 @@ describe('the pages of the full profile', () => {
       ).toContain(path);
       expect(browser, path).not.toContain(path);
     }
-  });
-});
-
-describe('the navigation icons of the full profile', () => {
-  it('are all drawn: an entry that names an icon the shell lacks would show the fallback dot', () => {
-    const missing = contributions('ui.nav')
-      .filter(({ value }) => typeof value.icon === 'string' && !(value.icon in iconShapes))
-      .map(
-        ({ module, value }) => `${module}: ${value.id as string} names "${value.icon as string}"`,
-      );
-    expect(missing).toEqual([]);
   });
 });

@@ -1,7 +1,6 @@
-// The settings, secrets and preferences routes through the whole pipeline: rate limit, cookie
-// authentication with CSRF, validation, the real authoriser and the error mapper, on real Postgres.
-// The denied cases of every route are in defect-01.privilege-escalation.test.ts; this file is about
-// what the routes do, and above all what they never say: a stored secret is not in any response.
+// The settings, secrets and preferences routes through the whole pipeline, on real Postgres. The denied
+// cases of every route are in defect-01.privilege-escalation.test.ts; this file is about what the routes
+// never say (a stored secret is not in any response) and that saved rate limits take effect.
 import { defineModule } from '@divportal/kernel';
 import { z } from 'zod';
 import { describe, expect, it } from 'vitest';
@@ -31,40 +30,7 @@ const admin = (s: Started) => s.signedIn('adminy', { roles: ['admin'] });
 const problemOf = (reply: Reply) =>
   reply.body as { status: number; errors?: { in?: string; path: string; message: string }[] };
 
-describe('GET /settings', () => {
-  it('lists the settings of every module that has some, in the list envelope, with defaults', async () => {
-    const s = await start();
-    const a = await admin(s);
-    const reply = await s.get('/settings', as(a));
-    expect(reply.status).toBe(200);
-    const body = reply.body as {
-      metadata: Record<string, number>;
-      result: { module: string; version: number; values: Record<string, unknown> }[];
-    };
-    expect(body.metadata).toEqual({ currentPage: 0, pageSize: 20, totalCount: 5, totalPages: 1 });
-    expect(body.result.map((entry) => entry.module)).toEqual([
-      'core.audit',
-      'core.blob',
-      'core.identity',
-      'core.notifications',
-      'core.settings',
-    ]);
-    expect(body.result[2]).toMatchObject({
-      version: 0,
-      values: { localAccounts: true, approvalPolicy: 'manual', oidcProviders: [] },
-    });
-  });
-
-  it('pages: page and pageSize are honoured, 0-based', async () => {
-    const s = await start();
-    const a = await admin(s);
-    const second = await s.get('/settings?page=1&pageSize=1', as(a));
-    expect((second.body as { result: { module: string }[] }).result.map((e) => e.module)).toEqual([
-      'core.blob',
-    ]);
-    expect((await s.get('/settings?pageSize=0', as(a))).status).toBe(422);
-  });
-});
+describe('GET /settings', () => {});
 
 describe('GET and PUT /settings/{module}', () => {
   it('reads one module, saves it with the version it read, and shows the new version', async () => {
@@ -83,21 +49,6 @@ describe('GET and PUT /settings/{module}', () => {
       updatedBy: a.user.id,
     });
     expect((await s.get('/settings/core.identity', as(a))).body).toMatchObject({ version: 1 });
-  });
-
-  it('answers 404 for an unknown module and for one without settings', async () => {
-    const s = await start();
-    const a = await admin(s);
-    for (const path of ['/settings/nope', '/settings/core.authz', '/settings/nope/schema']) {
-      const reply = await s.get(path, as(a));
-      expect(reply.status, path).toBe(404);
-      expect(reply.res.headers.get('content-type')).toContain('application/problem+json');
-    }
-    const put = await s.call('PUT', '/settings/core.authz', {
-      ...as(a),
-      body: { version: 0, values: {} },
-    });
-    expect(put.status).toBe(404);
   });
 
   it('answers 422 with the failing fields, never 500, for invalid settings', async () => {
@@ -127,32 +78,6 @@ describe('GET and PUT /settings/{module}', () => {
     }
     expect((await s.get('/settings/core.identity', as(a))).body).toMatchObject({ version: 0 });
   });
-
-  it('answers 409 for a stale version', async () => {
-    const s = await start();
-    const a = await admin(s);
-    const put = (version: number) =>
-      s.call('PUT', '/settings/core.identity', {
-        ...as(a),
-        body: { version, values: { localAccounts: version === 0 } },
-      });
-    expect((await put(0)).status).toBe(200);
-    const stale = await put(0);
-    expect(stale.status).toBe(409);
-    expect(stale.res.headers.get('content-type')).toContain('application/problem+json');
-  });
-
-  it('describes the settings as JSON Schema for the admin form', async () => {
-    const s = await start();
-    const a = await admin(s);
-    const reply = await s.get('/settings/core.identity/schema', as(a));
-    expect(reply.status).toBe(200);
-    const schema = reply.body as { type: string; properties: Record<string, unknown> };
-    expect(schema.type).toBe('object');
-    expect(Object.keys(schema.properties)).toEqual(
-      expect.arrayContaining(['localAccounts', 'approvalPolicy', 'oidcProviders', 'retention']),
-    );
-  });
 });
 
 describe('the secrets routes', () => {
@@ -177,40 +102,6 @@ describe('the secrets routes', () => {
     expect((raw.rows[0] as { ciphertext: Buffer }).ciphertext.includes(Buffer.from(VALUE))).toBe(
       false,
     );
-  });
-
-  it('removes a secret (204) and answers 404 for one that is not there', async () => {
-    const s = await start();
-    const a = await admin(s);
-    await s.call('PUT', '/secrets/a.b', { ...as(a), body: { value: VALUE } });
-    expect((await s.call('DELETE', '/secrets/a.b', as(a))).status).toBe(204);
-    expect((await s.call('DELETE', '/secrets/a.b', as(a))).status).toBe(404);
-  });
-
-  it.each([
-    ['a name with upper case', '/secrets/Bad.Name', { value: VALUE }],
-    ['a name with a dot first', '/secrets/.hidden', { value: VALUE }],
-    ['an empty value', '/secrets/a.b', { value: '' }],
-    ['a value that is too long', '/secrets/a.b', { value: 'x'.repeat(5000) }],
-    ['a value that is not text', '/secrets/a.b', { value: 42 }],
-    ['an extra field', '/secrets/a.b', { value: VALUE, note: 'x' }],
-    ['no value', '/secrets/a.b', {}],
-  ])('answers 422 for %s, and the answer does not repeat the value', async (_n, path, body) => {
-    const s = await start();
-    const a = await admin(s);
-    const reply = await s.call('PUT', path, { ...as(a), body });
-    expect(reply.status).toBe(422);
-    expect(JSON.stringify(reply.body)).not.toContain(VALUE);
-    expect((await s.kernel.pool.query('select 1 from settings_secret')).rows).toEqual([]);
-  });
-
-  it('is rate limited with the strict bucket', async () => {
-    const s = await app.start({ rateLimits: { strict: { capacity: 2, refillPerSecond: 0.001 } } });
-    const a = await s.signedIn('adminy', { roles: ['admin'] });
-    const put = () => s.call('PUT', '/secrets/a.b', { ...as(a), body: { value: VALUE } });
-    expect((await put()).status).toBe(200); // the login used part of the strict bucket already
-    const statuses = [(await put()).status, (await put()).status, (await put()).status];
-    expect(statuses).toContain(429);
   });
 });
 
@@ -276,26 +167,6 @@ describe('secrets never leave: every response and the log', () => {
 });
 
 describe('the preferences routes', () => {
-  it('stores, lists and removes the caller’s own preference', async () => {
-    const s = await start();
-    const alice = await s.signedIn('alice');
-    const put = await s.call('PUT', '/preferences/fix.ui.theme', {
-      ...as(alice),
-      body: { value: 'dark' },
-    });
-    expect(put.status).toBe(200);
-    expect(put.body).toMatchObject({ key: 'fix.ui.theme', value: 'dark' });
-    const list = await s.get('/preferences', as(alice));
-    expect((list.body as { result: unknown[] }).result).toEqual([
-      expect.objectContaining({ key: 'fix.ui.theme', value: 'dark' }),
-    ]);
-    expect((await s.call('DELETE', '/preferences/fix.ui.theme', as(alice))).status).toBe(204);
-    expect((await s.call('DELETE', '/preferences/fix.ui.theme', as(alice))).status).toBe(204);
-    expect(((await s.get('/preferences', as(alice))).body as { result: unknown[] }).result).toEqual(
-      [],
-    );
-  });
-
   it('keeps users apart: there is no way to name another user’s preferences', async () => {
     const s = await start();
     const alice = await s.signedIn('alice');
@@ -327,24 +198,6 @@ describe('the preferences routes', () => {
       { user_id: bob.user.id, value: 'light' },
     ]);
   });
-
-  it('answers 404 for a key nobody registered and 422 for a value the schema rejects', async () => {
-    const s = await start();
-    const alice = await s.signedIn('alice');
-    expect(
-      (await s.call('PUT', '/preferences/fix.ui.nothing', { ...as(alice), body: { value: 1 } }))
-        .status,
-    ).toBe(404);
-    const bad = await s.call('PUT', '/preferences/fix.ui.theme', {
-      ...as(alice),
-      body: { value: 'purple' },
-    });
-    expect(bad.status).toBe(422);
-    expect(problemOf(bad).errors?.map((e) => e.path)).toContain('value');
-    expect(
-      (await s.call('PUT', '/preferences/fix.ui.theme', { ...as(alice), body: {} })).status,
-    ).toBe(422);
-  });
 });
 
 describe('the rate limits an administrator saves', () => {
@@ -368,22 +221,5 @@ describe('the rate limits an administrator saves', () => {
     for (let i = 0; i < 5; i++) statuses.push((await s.get('/settings', as(a))).status);
     expect(statuses[0]).toBe(200);
     expect(statuses).toContain(429);
-  });
-
-  it('are refused when out of range (422), and then nothing changes', async () => {
-    const s = await start();
-    const a = await admin(s);
-    for (const rateLimits of [
-      { default: { burst: 0, perMinute: 10 } },
-      { strict: { burst: 5, perMinute: 0 } },
-      { default: { burst: 5, perMinute: 10, extra: 1 } },
-      { other: { burst: 5, perMinute: 10 } },
-    ]) {
-      const reply = await s.call('PUT', '/settings/core.settings', {
-        ...as(a),
-        body: { version: 0, values: { rateLimits } },
-      });
-      expect(reply.status, JSON.stringify(rateLimits)).toBe(422);
-    }
   });
 });

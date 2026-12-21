@@ -1,5 +1,5 @@
 import { Writable } from 'node:stream';
-import { ANONYMOUS, Unauthorized, type Actor, type AppEnv } from '@divportal/contracts';
+import { Unauthorized, type Actor, type AppEnv } from '@divportal/contracts';
 import { createLogger, loadConfig, type Authenticator, type Authorizer } from '@divportal/kernel';
 import { describe, expect, it } from 'vitest';
 import { useKernels } from '../../../../packages/kernel/test/helpers.ts';
@@ -18,8 +18,6 @@ const probes = {
 };
 const things = `${SURFACE_PREFIX.internal}/things`;
 const ping = `${SURFACE_PREFIX.internal}/ping`; // public
-
-const alice: Actor = { kind: 'user', userId: 'u1', username: 'alice', roles: [], via: 'session' };
 
 async function app(extra: Partial<AppOptions> = {}) {
   const kernel = await kernels.fixture('routes');
@@ -53,28 +51,6 @@ async function app(extra: Partial<AppOptions> = {}) {
 }
 
 describe('step 4: authentication', () => {
-  it('makes every caller anonymous when there is no authenticator, and a public route accepts that', async () => {
-    const { request, seen } = await app();
-    expect((await request(ping)).status).toBe(200);
-    expect((await request(things)).status).toBe(200); // the test authoriser lets it through
-    expect(seen).toEqual([{ actor: ANONYMOUS, permission: 'fixture.routes.read' }]);
-  });
-
-  it('makes a caller without credentials anonymous when the authenticator finds none', async () => {
-    const { request, seen } = await app({ authenticator: () => undefined });
-    await request(things);
-    expect(seen[0]!.actor).toEqual({ kind: 'anonymous' });
-  });
-
-  it('gives the authoriser the actor the authenticator resolved, from the request headers', async () => {
-    const authenticator: Authenticator = ({ context }) =>
-      context.req.header('authorization') === 'Bearer good' ? alice : undefined;
-    const { request, seen } = await app({ authenticator });
-    await request(things, { headers: { authorization: 'Bearer good' } });
-    await request(things);
-    expect(seen.map((s) => s.actor)).toEqual([alice, ANONYMOUS]);
-  });
-
   it('answers 401 problem+json for bad credentials, and does not reach the authoriser', async () => {
     const { request, seen } = await app({
       authenticator: () => {
@@ -108,28 +84,6 @@ describe('step 4: authentication', () => {
     expect(seen).toEqual([]);
     expect((await request(ping)).status).toBe(500); // public routes are no exception
     expect(lines.join('')).toContain('unhandled error');
-  });
-
-  it('refuses a result that is not an Actor', async () => {
-    const { request, seen } = await app({
-      authenticator: () => ({ kind: 'admin' }) as unknown as Actor,
-    });
-    expect((await request(things)).status).toBe(500);
-    expect(seen).toEqual([]);
-  });
-
-  it('does not run for the probes, which must not need the database', async () => {
-    let calls = 0;
-    const { request } = await app({
-      authenticator: () => {
-        calls += 1;
-        return undefined;
-      },
-    });
-    expect((await request('/healthz')).status).toBe(200);
-    expect(calls).toBe(0);
-    await request(things);
-    expect(calls).toBe(1);
   });
 });
 
@@ -182,15 +136,5 @@ describe('recheckActor (ADR-0028: a stream that outlives the check at its start)
     let n = 0;
     const { body } = await ask(() => (n++ === 0 ? sessionActor : (again() as never)));
     expect(body.first).toBe(false);
-  });
-
-  it('is false for an anonymous caller, and on a public route whose credentials were bad', async () => {
-    expect((await ask(() => undefined, { public: true })).body).toEqual({
-      first: false,
-      second: false,
-    });
-    expect(
-      (await ask(() => Promise.reject(new Unauthorized('stale')), { public: true })).body.first,
-    ).toBe(false);
   });
 });

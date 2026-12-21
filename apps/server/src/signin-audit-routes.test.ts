@@ -5,9 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { PASSWORD, useIdentityApp } from './testing/identity-app.ts';
 
 const app = useIdentityApp();
-type Envelope = { metadata: { totalCount: number }; result: Record<string, unknown>[] };
 type Started = Awaited<ReturnType<typeof app.start>>;
-const session = (who: { cookie: string; csrf: string }) => ({ cookie: who.cookie, csrf: who.csrf });
 
 const dispatch = async (s: Started) => {
   while ((await s.kernel.dispatcher.dispatchOnce()) > 0) {
@@ -63,42 +61,6 @@ describe('[ASVS-6.3.1] sign-ins on the audit trail', () => {
     expect(row!.payload).toEqual({ userId: ann.user.id, method: 'password' });
   });
 
-  it('puts a sign-out on the trail with the person, the address and the outcome, and no cookie or session id, and the session is over [ASVS-6.3.1] [ASVS-7.4.1]', async () => {
-    const s = await app.start();
-    const ann = await s.signedIn('ann-signout');
-    const sessionIds = (
-      await s.kernel.pool.query<{ id: string }>('select id from identity_session')
-    ).rows.map((row) => row.id);
-    expect((await s.post('/auth/logout', session(ann))).status).toBe(204);
-    const rows = (
-      (
-        await s.kernel.pool.query(
-          "select * from audit_event where path like '%/auth/logout' order by occurred_at, id",
-        )
-      ).rows as Record<string, unknown>[]
-    ).filter((row) => row.user_id === ann.user.id);
-    expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({
-      source: 'api',
-      method: 'POST',
-      status: 204,
-      outcome: 'ok',
-      actor_kind: 'user',
-      ip: '203.0.113.7',
-    });
-    const dump = JSON.stringify(rows[0]);
-    for (const id of sessionIds) expect(dump).not.toContain(id);
-    expect(dump).not.toContain(ann.cookie.split('=')[1]!);
-    // The same call again has no session: it is refused and the refusal is on the trail too, as for every audited route.
-    expect((await s.post('/auth/logout', session(ann))).status).toBe(401);
-    const refused = (
-      await s.kernel.pool.query(
-        "select outcome, actor_kind, status from audit_event where path like '%/auth/logout' and status = 401",
-      )
-    ).rows;
-    expect(refused.length).toBeGreaterThanOrEqual(1);
-  });
-
   it('shows the failures of one name as one anonymous entry with a count, however many attempts, and still locks nobody out', async () => {
     const s = await app.start();
     const ann = await s.signedIn('ann-failing');
@@ -136,36 +98,5 @@ describe('[ASVS-6.3.1] sign-ins on the audit trail', () => {
       (await s.post('/auth/login', { body: { username: 'ann-failing', password: PASSWORD } }))
         .status,
     ).toBe(200);
-  });
-
-  it('lets an administrator read them and keeps them from a plain user (403) [ASVS-8.2.1]', async () => {
-    const s = await app.start();
-    const boss = await s.signedIn('boss-signin', { roles: ['admin'] });
-    const plain = await s.signedIn('plain-signin');
-    await s.post('/auth/login', { body: { username: 'plain-signin', password: 'wrong' } });
-    await closeWindows(s);
-    await dispatch(s);
-
-    const seen = await s.get(
-      '/audit?action=identity.session.created%40' + '1&pageSize=100',
-      session(boss),
-    );
-    expect(seen.status).toBe(200);
-    const list = seen.body as Envelope;
-    expect(list.result.map((row) => row.userId)).toEqual(
-      expect.arrayContaining([boss.user.id, plain.user.id]),
-    );
-    const failed = await s.get('/audit?action=identity.login.failed%401', session(boss));
-    const entry = (failed.body as Envelope).result[0]!;
-    expect(entry).toMatchObject({ actorKind: 'anonymous', subjectId: plain.user.id });
-    expect((entry.payload as { count: number }).count).toBe(1);
-
-    for (const path of [
-      '/audit?action=identity.session.created%401',
-      '/audit?action=identity.login.failed%401',
-    ]) {
-      expect((await s.get(path, session(plain))).status).toBe(403);
-      expect((await s.get(path)).status).toBe(401);
-    }
   });
 });

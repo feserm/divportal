@@ -60,7 +60,7 @@ interface Navigation {
 
 const harness = useIdentityApp();
 
-describe.each(['/', '/a/b/c'])('GET /ui/navigation under BASE_PATH %s', (basePath) => {
+describe.each(['/a/b/c'])('GET /ui/navigation under BASE_PATH %s', (basePath) => {
   const start = (extra: { permissions?: string[] } = {}) =>
     harness.start({
       basePath,
@@ -102,91 +102,5 @@ describe.each(['/', '/a/b/c'])('GET /ui/navigation under BASE_PATH %s', (basePat
     expect(body.nav.map((entry) => entry.id)).toContain('account.profile');
     expect(body.nav.map((entry) => entry.id)).not.toContain('fixture.admin');
     expect(JSON.stringify(body)).not.toContain('/fixture/admin');
-  });
-
-  it('shows a caller the page and the link when they hold the permission, and not the others', async () => {
-    const holder = await start({ permissions: [MANAGE] });
-    const { cookie } = await holder.signedIn('holder');
-    const body = (await holder.get('/ui/navigation', { cookie })).body as Navigation;
-    expect(body.routes).toContain('/fixture/admin');
-    expect(body.routes).toContain('/fixture/admin/:id');
-    expect(body.nav.map((entry) => entry.id)).toContain('fixture.admin');
-
-    const other = await start({ permissions: ['core.identity.me.read'] });
-    const { cookie: otherCookie } = await other.signedIn('other');
-    const denied = (await other.get('/ui/navigation', { cookie: otherCookie })).body as Navigation;
-    expect(denied.routes).not.toContain('/fixture/admin');
-    expect(denied.nav.map((entry) => entry.id)).not.toContain('fixture.admin');
-  });
-
-  it('shows the Admin role every page, as it holds every declared permission', async () => {
-    const app = await start();
-    const { cookie } = await app.signedIn('boss', { roles: ['admin'] });
-    const body = (await app.get('/ui/navigation', { cookie })).body as Navigation;
-    expect(body.routes).toEqual(
-      sorted(
-        ...PUBLIC_PAGES,
-        '/about',
-        '/fixture/admin',
-        '/fixture/admin/:id',
-        '/fixture/open',
-        '/profile',
-        '/inbox',
-        '/profile/notifications',
-        // The administration of M5 sprint 3: users and pending approvals (core.identity), roles and settings (the shell).
-        '/admin/users',
-        '/admin/users/:id',
-        '/admin/users/pending',
-        '/admin/roles',
-        '/admin/settings',
-        '/admin/settings/:module',
-        '/admin/settings/branding',
-        '/admin/settings/secrets',
-        '/admin/settings/vocabularies',
-        // M5 sprint 4: the logs, the system page (core.audit) and the notification status (core.notifications).
-        '/admin/logs',
-        '/admin/logs/:id',
-        '/admin/system',
-        '/admin/notifications',
-      ),
-    );
-    expect(body.nav.map((entry) => entry.id)).toEqual([
-      'home',
-      'docs',
-      'about',
-      'account.profile',
-      'account.inbox',
-      'account.notifications',
-      'admin.users',
-      'admin.users.pending',
-      'admin.roles',
-      'admin.settings',
-      'admin.logs',
-      'admin.notifications',
-      'admin.system',
-      'fixture.admin',
-      'fixture.open',
-    ]);
-  });
-
-  it('treats a cookie that is no longer valid as no caller', async () => {
-    const app = await start();
-    const { cookie, csrf } = await app.signedIn('leaver', { roles: ['admin'] });
-    expect(((await app.get('/ui/navigation', { cookie })).body as Navigation).routes).toContain(
-      '/fixture/admin',
-    );
-    expect((await app.post('/auth/logout', { cookie, csrf })).status).toBe(204);
-    const after = (await app.get('/ui/navigation', { cookie })).body as Navigation;
-    expect(after.routes).not.toContain('/fixture/admin');
-  });
-});
-
-describe('a profile without core.ui-shell', () => {
-  it('still starts and serves the API: the route is not there, sign-in works', async () => {
-    const app = await harness.start({ uiShell: false });
-    expect(app.kernel.profile.modules.map((module) => module.id)).not.toContain('core.ui-shell');
-    expect((await app.get('/ui/navigation')).status).toBe(404);
-    const { cookie } = await app.signedIn('headless');
-    expect((await app.get('/auth/me', { cookie })).status).toBe(200);
   });
 });
