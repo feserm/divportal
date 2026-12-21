@@ -1,0 +1,812 @@
+[
+  {
+    "observationUnitDbId": "study-1-plot-1",
+    "observationUnitName": "Plot 1",
+    "studyDbId": "study-1",
+    "studyName": "Core 2024 North",
+    "trialDbId": "trial-1",
+    "locationDbId": "loc-1",
+    "programDbId": "prog-1",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "1",
+        "levelOrder": 2
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "rep",
+          "levelCode": "1",
+          "levelOrder": 1
+        }
+      ],
+      "positionCoordinateX": "1",
+      "positionCoordinateY": "1"
+    }
+  },
+  {
+    "observationUnitDbId": "study-1-plot-2",
+    "observationUnitName": "Plot 2",
+    "studyDbId": "study-1",
+    "studyName": "Core 2024 North",
+    "trialDbId": "trial-1",
+    "locationDbId": "loc-1",
+    "programDbId": "prog-1",
+    "germplasmDbId": "germ-002",
+    "germplasmName": "HOR 1001",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "2",
+        "levelOrder": 2
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "rep",
+          "levelCode": "2",
+          "levelOrder": 1
+        }
+      ],
+      "positionCoordinateX": "2",
+      "positionCoordinateY": "1"
+    }
+  },
+  {
+    "observationUnitDbId": "study-1-plot-3",
+    "observationUnitName": "Plot 3",
+    "studyDbId": "study-1",
+    "studyName": "Core 2024 North",
+    "trialDbId": "trial-1",
+    "locationDbId": "loc-1",
+    "programDbId": "prog-1",
+    "germplasmDbId": "germ-003",
+    "germplasmName": "HOR 1002",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "3",
+        "levelOrder": 2
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "rep",
+          "levelCode": "1",
+          "levelOrder": 1
+        }
+      ],
+      "positionCoordinateX": "3",
+      "positionCoordinateY": "1"
+    }
+  },
+  {
+    "observationUnitDbId": "study-1-plot-4",
+    "observationUnitName": "Plot 4",
+    "studyDbId": "study-1",
+    "studyName": "Core 2024 North",
+    "trialDbId": "trial-1",
+    "locationDbId": "loc-1",
+    "programDbId": "prog-1",
+    "germplasmDbId": "germ-004",
+    "germplasmName": "HOR 1003",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "4",
+        "levelOrder": 2
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "rep",
+          "levelCode": "2",
+          "levelOrder": 1
+        }
+      ],
+      "positionCoordinateX": "4",
+      "positionCoordinateY": "1"
+    }
+  },
+  {
+    "observationUnitDbId": "study-1-plot-5",
+    "observationUnitName": "Plot 5",
+    "studyDbId": "study-1",
+    "studyName": "Core 2024 North",
+    "trialDbId": "trial-1",
+    "locationDbId": "loc-1",
+    "programDbId": "prog-1",
+    "germplasmDbId": "germ-005",
+    "germplasmName": "HOR 1004",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "5",
+        "levelOrder": 2
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "rep",
+          "levelCode": "1",
+          "levelOrder": 1
+        }
+      ],
+      "positionCoordinateX": "5",
+      "positionCoordinateY": "1"
+    }
+  },
+  {
+    "observationUnitDbId": "study-1-plot-6",
+    "observationUnitName": "Plot 6",
+    "studyDbId": "study-1",
+    "studyName": "Core 2024 North",
+    "trialDbId": "trial-1",
+    "locationDbId": "loc-1",
+    "programDbId": "prog-1",
+    "germplasmDbId": "germ-006",
+    "germplasmName": "HOR 1005",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "6",
+        "levelOrder": 2
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "rep",
+          "levelCode": "2",
+          "levelOrder": 1
+        }
+      ],
+      "positionCoordinateX": "6",
+      "positionCoordinateY": "1"
+    }
+  },
+  {
+    "observationUnitDbId": "study-1-plot-7",
+    "observationUnitName": "Plot 7",
+    "studyDbId": "study-1",
+    "studyName": "Core 2024 North",
+    "trialDbId": "trial-1",
+    "locationDbId": "loc-1",
+    "programDbId": "prog-1",
+    "germplasmDbId": "germ-007",
+    "germplasmName": "HOR 1006",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "7",
+        "levelOrder": 2
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "rep",
+          "levelCode": "1",
+          "levelOrder": 1
+        }
+      ],
+      "positionCoordinateX": "7",
+      "positionCoordinateY": "1"
+    }
+  },
+  {
+    "observationUnitDbId": "study-1-plot-8",
+    "observationUnitName": "Plot 8",
+    "studyDbId": "study-1",
+    "studyName": "Core 2024 North",
+    "trialDbId": "trial-1",
+    "locationDbId": "loc-1",
+    "programDbId": "prog-1",
+    "germplasmDbId": "germ-008",
+    "germplasmName": "HOR 1007",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "8",
+        "levelOrder": 2
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "rep",
+          "levelCode": "2",
+          "levelOrder": 1
+        }
+      ],
+      "positionCoordinateX": "8",
+      "positionCoordinateY": "1"
+    }
+  },
+  {
+    "observationUnitDbId": "study-1-plot-9",
+    "observationUnitName": "Plot 9",
+    "studyDbId": "study-1",
+    "studyName": "Core 2024 North",
+    "trialDbId": "trial-1",
+    "locationDbId": "loc-1",
+    "programDbId": "prog-1",
+    "germplasmDbId": "germ-009",
+    "germplasmName": "HOR 1008",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "9",
+        "levelOrder": 2
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "rep",
+          "levelCode": "1",
+          "levelOrder": 1
+        }
+      ],
+      "positionCoordinateX": "9",
+      "positionCoordinateY": "1"
+    }
+  },
+  {
+    "observationUnitDbId": "study-1-plot-10",
+    "observationUnitName": "Plot 10",
+    "studyDbId": "study-1",
+    "studyName": "Core 2024 North",
+    "trialDbId": "trial-1",
+    "locationDbId": "loc-1",
+    "programDbId": "prog-1",
+    "germplasmDbId": "germ-010",
+    "germplasmName": "HOR 1009",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "10",
+        "levelOrder": 2
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "rep",
+          "levelCode": "2",
+          "levelOrder": 1
+        }
+      ],
+      "positionCoordinateX": "10",
+      "positionCoordinateY": "1"
+    }
+  },
+  {
+    "observationUnitDbId": "study-2-plot-1",
+    "observationUnitName": "Plot 1",
+    "studyDbId": "study-2",
+    "studyName": "Core 2024 South",
+    "trialDbId": "trial-1",
+    "locationDbId": "loc-2",
+    "programDbId": "prog-1",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "1",
+        "levelOrder": 2
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "rep",
+          "levelCode": "1",
+          "levelOrder": 1
+        }
+      ],
+      "positionCoordinateX": "1",
+      "positionCoordinateY": "1"
+    }
+  },
+  {
+    "observationUnitDbId": "study-2-plot-2",
+    "observationUnitName": "Plot 2",
+    "studyDbId": "study-2",
+    "studyName": "Core 2024 South",
+    "trialDbId": "trial-1",
+    "locationDbId": "loc-2",
+    "programDbId": "prog-1",
+    "germplasmDbId": "germ-002",
+    "germplasmName": "HOR 1001",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "2",
+        "levelOrder": 2
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "rep",
+          "levelCode": "2",
+          "levelOrder": 1
+        }
+      ],
+      "positionCoordinateX": "2",
+      "positionCoordinateY": "1"
+    }
+  },
+  {
+    "observationUnitDbId": "study-2-plot-3",
+    "observationUnitName": "Plot 3",
+    "studyDbId": "study-2",
+    "studyName": "Core 2024 South",
+    "trialDbId": "trial-1",
+    "locationDbId": "loc-2",
+    "programDbId": "prog-1",
+    "germplasmDbId": "germ-003",
+    "germplasmName": "HOR 1002",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "3",
+        "levelOrder": 2
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "rep",
+          "levelCode": "1",
+          "levelOrder": 1
+        }
+      ],
+      "positionCoordinateX": "3",
+      "positionCoordinateY": "1"
+    }
+  },
+  {
+    "observationUnitDbId": "study-2-plot-4",
+    "observationUnitName": "Plot 4",
+    "studyDbId": "study-2",
+    "studyName": "Core 2024 South",
+    "trialDbId": "trial-1",
+    "locationDbId": "loc-2",
+    "programDbId": "prog-1",
+    "germplasmDbId": "germ-004",
+    "germplasmName": "HOR 1003",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "4",
+        "levelOrder": 2
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "rep",
+          "levelCode": "2",
+          "levelOrder": 1
+        }
+      ],
+      "positionCoordinateX": "4",
+      "positionCoordinateY": "1"
+    }
+  },
+  {
+    "observationUnitDbId": "study-2-plot-5",
+    "observationUnitName": "Plot 5",
+    "studyDbId": "study-2",
+    "studyName": "Core 2024 South",
+    "trialDbId": "trial-1",
+    "locationDbId": "loc-2",
+    "programDbId": "prog-1",
+    "germplasmDbId": "germ-005",
+    "germplasmName": "HOR 1004",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "5",
+        "levelOrder": 2
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "rep",
+          "levelCode": "1",
+          "levelOrder": 1
+        }
+      ],
+      "positionCoordinateX": "5",
+      "positionCoordinateY": "1"
+    }
+  },
+  {
+    "observationUnitDbId": "study-2-plot-6",
+    "observationUnitName": "Plot 6",
+    "studyDbId": "study-2",
+    "studyName": "Core 2024 South",
+    "trialDbId": "trial-1",
+    "locationDbId": "loc-2",
+    "programDbId": "prog-1",
+    "germplasmDbId": "germ-006",
+    "germplasmName": "HOR 1005",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "6",
+        "levelOrder": 2
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "rep",
+          "levelCode": "2",
+          "levelOrder": 1
+        }
+      ],
+      "positionCoordinateX": "6",
+      "positionCoordinateY": "1"
+    }
+  },
+  {
+    "observationUnitDbId": "study-2-plot-7",
+    "observationUnitName": "Plot 7",
+    "studyDbId": "study-2",
+    "studyName": "Core 2024 South",
+    "trialDbId": "trial-1",
+    "locationDbId": "loc-2",
+    "programDbId": "prog-1",
+    "germplasmDbId": "germ-007",
+    "germplasmName": "HOR 1006",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "7",
+        "levelOrder": 2
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "rep",
+          "levelCode": "1",
+          "levelOrder": 1
+        }
+      ],
+      "positionCoordinateX": "7",
+      "positionCoordinateY": "1"
+    }
+  },
+  {
+    "observationUnitDbId": "study-2-plot-8",
+    "observationUnitName": "Plot 8",
+    "studyDbId": "study-2",
+    "studyName": "Core 2024 South",
+    "trialDbId": "trial-1",
+    "locationDbId": "loc-2",
+    "programDbId": "prog-1",
+    "germplasmDbId": "germ-008",
+    "germplasmName": "HOR 1007",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "8",
+        "levelOrder": 2
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "rep",
+          "levelCode": "2",
+          "levelOrder": 1
+        }
+      ],
+      "positionCoordinateX": "8",
+      "positionCoordinateY": "1"
+    }
+  },
+  {
+    "observationUnitDbId": "study-2-plot-9",
+    "observationUnitName": "Plot 9",
+    "studyDbId": "study-2",
+    "studyName": "Core 2024 South",
+    "trialDbId": "trial-1",
+    "locationDbId": "loc-2",
+    "programDbId": "prog-1",
+    "germplasmDbId": "germ-009",
+    "germplasmName": "HOR 1008",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "9",
+        "levelOrder": 2
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "rep",
+          "levelCode": "1",
+          "levelOrder": 1
+        }
+      ],
+      "positionCoordinateX": "9",
+      "positionCoordinateY": "1"
+    }
+  },
+  {
+    "observationUnitDbId": "study-2-plot-10",
+    "observationUnitName": "Plot 10",
+    "studyDbId": "study-2",
+    "studyName": "Core 2024 South",
+    "trialDbId": "trial-1",
+    "locationDbId": "loc-2",
+    "programDbId": "prog-1",
+    "germplasmDbId": "germ-010",
+    "germplasmName": "HOR 1009",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "10",
+        "levelOrder": 2
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "rep",
+          "levelCode": "2",
+          "levelOrder": 1
+        }
+      ],
+      "positionCoordinateX": "10",
+      "positionCoordinateY": "1"
+    }
+  },
+  {
+    "observationUnitDbId": "study-3-plot-1",
+    "observationUnitName": "Plot 1",
+    "studyDbId": "study-3",
+    "studyName": "Core 2025 North",
+    "trialDbId": "trial-2",
+    "locationDbId": "loc-1",
+    "programDbId": "prog-1",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "1",
+        "levelOrder": 2
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "rep",
+          "levelCode": "1",
+          "levelOrder": 1
+        }
+      ],
+      "positionCoordinateX": "1",
+      "positionCoordinateY": "1"
+    }
+  },
+  {
+    "observationUnitDbId": "study-3-plot-2",
+    "observationUnitName": "Plot 2",
+    "studyDbId": "study-3",
+    "studyName": "Core 2025 North",
+    "trialDbId": "trial-2",
+    "locationDbId": "loc-1",
+    "programDbId": "prog-1",
+    "germplasmDbId": "germ-002",
+    "germplasmName": "HOR 1001",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "2",
+        "levelOrder": 2
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "rep",
+          "levelCode": "2",
+          "levelOrder": 1
+        }
+      ],
+      "positionCoordinateX": "2",
+      "positionCoordinateY": "1"
+    }
+  },
+  {
+    "observationUnitDbId": "study-3-plot-3",
+    "observationUnitName": "Plot 3",
+    "studyDbId": "study-3",
+    "studyName": "Core 2025 North",
+    "trialDbId": "trial-2",
+    "locationDbId": "loc-1",
+    "programDbId": "prog-1",
+    "germplasmDbId": "germ-003",
+    "germplasmName": "HOR 1002",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "3",
+        "levelOrder": 2
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "rep",
+          "levelCode": "1",
+          "levelOrder": 1
+        }
+      ],
+      "positionCoordinateX": "3",
+      "positionCoordinateY": "1"
+    }
+  },
+  {
+    "observationUnitDbId": "study-3-plot-4",
+    "observationUnitName": "Plot 4",
+    "studyDbId": "study-3",
+    "studyName": "Core 2025 North",
+    "trialDbId": "trial-2",
+    "locationDbId": "loc-1",
+    "programDbId": "prog-1",
+    "germplasmDbId": "germ-004",
+    "germplasmName": "HOR 1003",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "4",
+        "levelOrder": 2
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "rep",
+          "levelCode": "2",
+          "levelOrder": 1
+        }
+      ],
+      "positionCoordinateX": "4",
+      "positionCoordinateY": "1"
+    }
+  },
+  {
+    "observationUnitDbId": "study-3-plot-5",
+    "observationUnitName": "Plot 5",
+    "studyDbId": "study-3",
+    "studyName": "Core 2025 North",
+    "trialDbId": "trial-2",
+    "locationDbId": "loc-1",
+    "programDbId": "prog-1",
+    "germplasmDbId": "germ-005",
+    "germplasmName": "HOR 1004",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "5",
+        "levelOrder": 2
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "rep",
+          "levelCode": "1",
+          "levelOrder": 1
+        }
+      ],
+      "positionCoordinateX": "5",
+      "positionCoordinateY": "1"
+    }
+  },
+  {
+    "observationUnitDbId": "study-3-plot-6",
+    "observationUnitName": "Plot 6",
+    "studyDbId": "study-3",
+    "studyName": "Core 2025 North",
+    "trialDbId": "trial-2",
+    "locationDbId": "loc-1",
+    "programDbId": "prog-1",
+    "germplasmDbId": "germ-006",
+    "germplasmName": "HOR 1005",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "6",
+        "levelOrder": 2
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "rep",
+          "levelCode": "2",
+          "levelOrder": 1
+        }
+      ],
+      "positionCoordinateX": "6",
+      "positionCoordinateY": "1"
+    }
+  },
+  {
+    "observationUnitDbId": "study-3-plot-7",
+    "observationUnitName": "Plot 7",
+    "studyDbId": "study-3",
+    "studyName": "Core 2025 North",
+    "trialDbId": "trial-2",
+    "locationDbId": "loc-1",
+    "programDbId": "prog-1",
+    "germplasmDbId": "germ-007",
+    "germplasmName": "HOR 1006",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "7",
+        "levelOrder": 2
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "rep",
+          "levelCode": "1",
+          "levelOrder": 1
+        }
+      ],
+      "positionCoordinateX": "7",
+      "positionCoordinateY": "1"
+    }
+  },
+  {
+    "observationUnitDbId": "study-3-plot-8",
+    "observationUnitName": "Plot 8",
+    "studyDbId": "study-3",
+    "studyName": "Core 2025 North",
+    "trialDbId": "trial-2",
+    "locationDbId": "loc-1",
+    "programDbId": "prog-1",
+    "germplasmDbId": "germ-008",
+    "germplasmName": "HOR 1007",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "8",
+        "levelOrder": 2
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "rep",
+          "levelCode": "2",
+          "levelOrder": 1
+        }
+      ],
+      "positionCoordinateX": "8",
+      "positionCoordinateY": "1"
+    }
+  },
+  {
+    "observationUnitDbId": "study-3-plot-9",
+    "observationUnitName": "Plot 9",
+    "studyDbId": "study-3",
+    "studyName": "Core 2025 North",
+    "trialDbId": "trial-2",
+    "locationDbId": "loc-1",
+    "programDbId": "prog-1",
+    "germplasmDbId": "germ-009",
+    "germplasmName": "HOR 1008",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "9",
+        "levelOrder": 2
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "rep",
+          "levelCode": "1",
+          "levelOrder": 1
+        }
+      ],
+      "positionCoordinateX": "9",
+      "positionCoordinateY": "1"
+    }
+  },
+  {
+    "observationUnitDbId": "study-3-plot-10",
+    "observationUnitName": "Plot 10",
+    "studyDbId": "study-3",
+    "studyName": "Core 2025 North",
+    "trialDbId": "trial-2",
+    "locationDbId": "loc-1",
+    "programDbId": "prog-1",
+    "germplasmDbId": "germ-010",
+    "germplasmName": "HOR 1009",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "10",
+        "levelOrder": 2
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "rep",
+          "levelCode": "2",
+          "levelOrder": 1
+        }
+      ],
+      "positionCoordinateX": "10",
+      "positionCoordinateY": "1"
+    }
+  }
+]

@@ -1,0 +1,842 @@
+[
+  {
+    "observationDbId": "obs-1",
+    "observationUnitDbId": "study-1-plot-1",
+    "studyDbId": "study-1",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationVariableDbId": "var-1",
+    "observationVariableName": "Plant height",
+    "value": "81",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-2",
+    "observationUnitDbId": "study-1-plot-1",
+    "studyDbId": "study-1",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationVariableDbId": "var-2",
+    "observationVariableName": "Heading date",
+    "value": "52",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-3",
+    "observationUnitDbId": "study-1-plot-2",
+    "studyDbId": "study-1",
+    "germplasmDbId": "germ-002",
+    "germplasmName": "HOR 1001",
+    "observationVariableDbId": "var-1",
+    "observationVariableName": "Plant height",
+    "value": "90",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-4",
+    "observationUnitDbId": "study-1-plot-2",
+    "studyDbId": "study-1",
+    "germplasmDbId": "germ-002",
+    "germplasmName": "HOR 1001",
+    "observationVariableDbId": "var-2",
+    "observationVariableName": "Heading date",
+    "value": "57",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-5",
+    "observationUnitDbId": "study-1-plot-3",
+    "studyDbId": "study-1",
+    "germplasmDbId": "germ-003",
+    "germplasmName": "HOR 1002",
+    "observationVariableDbId": "var-1",
+    "observationVariableName": "Plant height",
+    "value": "99",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-6",
+    "observationUnitDbId": "study-1-plot-3",
+    "studyDbId": "study-1",
+    "germplasmDbId": "germ-003",
+    "germplasmName": "HOR 1002",
+    "observationVariableDbId": "var-2",
+    "observationVariableName": "Heading date",
+    "value": "62",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-7",
+    "observationUnitDbId": "study-1-plot-4",
+    "studyDbId": "study-1",
+    "germplasmDbId": "germ-004",
+    "germplasmName": "HOR 1003",
+    "observationVariableDbId": "var-1",
+    "observationVariableName": "Plant height",
+    "value": "108",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-8",
+    "observationUnitDbId": "study-1-plot-4",
+    "studyDbId": "study-1",
+    "germplasmDbId": "germ-004",
+    "germplasmName": "HOR 1003",
+    "observationVariableDbId": "var-2",
+    "observationVariableName": "Heading date",
+    "value": "67",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-9",
+    "observationUnitDbId": "study-1-plot-5",
+    "studyDbId": "study-1",
+    "germplasmDbId": "germ-005",
+    "germplasmName": "HOR 1004",
+    "observationVariableDbId": "var-1",
+    "observationVariableName": "Plant height",
+    "value": "87",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-10",
+    "observationUnitDbId": "study-1-plot-5",
+    "studyDbId": "study-1",
+    "germplasmDbId": "germ-005",
+    "germplasmName": "HOR 1004",
+    "observationVariableDbId": "var-2",
+    "observationVariableName": "Heading date",
+    "value": "52",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-11",
+    "observationUnitDbId": "study-1-plot-6",
+    "studyDbId": "study-1",
+    "germplasmDbId": "germ-006",
+    "germplasmName": "HOR 1005",
+    "observationVariableDbId": "var-1",
+    "observationVariableName": "Plant height",
+    "value": "96",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-12",
+    "observationUnitDbId": "study-1-plot-6",
+    "studyDbId": "study-1",
+    "germplasmDbId": "germ-006",
+    "germplasmName": "HOR 1005",
+    "observationVariableDbId": "var-2",
+    "observationVariableName": "Heading date",
+    "value": "57",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-13",
+    "observationUnitDbId": "study-1-plot-7",
+    "studyDbId": "study-1",
+    "germplasmDbId": "germ-007",
+    "germplasmName": "HOR 1006",
+    "observationVariableDbId": "var-1",
+    "observationVariableName": "Plant height",
+    "value": "105",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-14",
+    "observationUnitDbId": "study-1-plot-7",
+    "studyDbId": "study-1",
+    "germplasmDbId": "germ-007",
+    "germplasmName": "HOR 1006",
+    "observationVariableDbId": "var-2",
+    "observationVariableName": "Heading date",
+    "value": "62",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-15",
+    "observationUnitDbId": "study-1-plot-8",
+    "studyDbId": "study-1",
+    "germplasmDbId": "germ-008",
+    "germplasmName": "HOR 1007",
+    "observationVariableDbId": "var-1",
+    "observationVariableName": "Plant height",
+    "value": "84",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-16",
+    "observationUnitDbId": "study-1-plot-8",
+    "studyDbId": "study-1",
+    "germplasmDbId": "germ-008",
+    "germplasmName": "HOR 1007",
+    "observationVariableDbId": "var-2",
+    "observationVariableName": "Heading date",
+    "value": "67",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-17",
+    "observationUnitDbId": "study-1-plot-9",
+    "studyDbId": "study-1",
+    "germplasmDbId": "germ-009",
+    "germplasmName": "HOR 1008",
+    "observationVariableDbId": "var-1",
+    "observationVariableName": "Plant height",
+    "value": "93",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-18",
+    "observationUnitDbId": "study-1-plot-9",
+    "studyDbId": "study-1",
+    "germplasmDbId": "germ-009",
+    "germplasmName": "HOR 1008",
+    "observationVariableDbId": "var-2",
+    "observationVariableName": "Heading date",
+    "value": "52",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-19",
+    "observationUnitDbId": "study-1-plot-10",
+    "studyDbId": "study-1",
+    "germplasmDbId": "germ-010",
+    "germplasmName": "HOR 1009",
+    "observationVariableDbId": "var-1",
+    "observationVariableName": "Plant height",
+    "value": "102",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-20",
+    "observationUnitDbId": "study-1-plot-10",
+    "studyDbId": "study-1",
+    "germplasmDbId": "germ-010",
+    "germplasmName": "HOR 1009",
+    "observationVariableDbId": "var-2",
+    "observationVariableName": "Heading date",
+    "value": "57",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-21",
+    "observationUnitDbId": "study-2-plot-1",
+    "studyDbId": "study-2",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationVariableDbId": "var-1",
+    "observationVariableName": "Plant height",
+    "value": "101",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-22",
+    "observationUnitDbId": "study-2-plot-1",
+    "studyDbId": "study-2",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationVariableDbId": "var-2",
+    "observationVariableName": "Heading date",
+    "value": "52",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-23",
+    "observationUnitDbId": "study-2-plot-2",
+    "studyDbId": "study-2",
+    "germplasmDbId": "germ-002",
+    "germplasmName": "HOR 1001",
+    "observationVariableDbId": "var-1",
+    "observationVariableName": "Plant height",
+    "value": "80",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-24",
+    "observationUnitDbId": "study-2-plot-2",
+    "studyDbId": "study-2",
+    "germplasmDbId": "germ-002",
+    "germplasmName": "HOR 1001",
+    "observationVariableDbId": "var-2",
+    "observationVariableName": "Heading date",
+    "value": "57",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-25",
+    "observationUnitDbId": "study-2-plot-3",
+    "studyDbId": "study-2",
+    "germplasmDbId": "germ-003",
+    "germplasmName": "HOR 1002",
+    "observationVariableDbId": "var-1",
+    "observationVariableName": "Plant height",
+    "value": "89",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-26",
+    "observationUnitDbId": "study-2-plot-3",
+    "studyDbId": "study-2",
+    "germplasmDbId": "germ-003",
+    "germplasmName": "HOR 1002",
+    "observationVariableDbId": "var-2",
+    "observationVariableName": "Heading date",
+    "value": "62",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-27",
+    "observationUnitDbId": "study-2-plot-4",
+    "studyDbId": "study-2",
+    "germplasmDbId": "germ-004",
+    "germplasmName": "HOR 1003",
+    "observationVariableDbId": "var-1",
+    "observationVariableName": "Plant height",
+    "value": "98",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-28",
+    "observationUnitDbId": "study-2-plot-4",
+    "studyDbId": "study-2",
+    "germplasmDbId": "germ-004",
+    "germplasmName": "HOR 1003",
+    "observationVariableDbId": "var-2",
+    "observationVariableName": "Heading date",
+    "value": "67",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-29",
+    "observationUnitDbId": "study-2-plot-5",
+    "studyDbId": "study-2",
+    "germplasmDbId": "germ-005",
+    "germplasmName": "HOR 1004",
+    "observationVariableDbId": "var-1",
+    "observationVariableName": "Plant height",
+    "value": "107",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-30",
+    "observationUnitDbId": "study-2-plot-5",
+    "studyDbId": "study-2",
+    "germplasmDbId": "germ-005",
+    "germplasmName": "HOR 1004",
+    "observationVariableDbId": "var-2",
+    "observationVariableName": "Heading date",
+    "value": "52",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-31",
+    "observationUnitDbId": "study-2-plot-6",
+    "studyDbId": "study-2",
+    "germplasmDbId": "germ-006",
+    "germplasmName": "HOR 1005",
+    "observationVariableDbId": "var-1",
+    "observationVariableName": "Plant height",
+    "value": "86",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-32",
+    "observationUnitDbId": "study-2-plot-6",
+    "studyDbId": "study-2",
+    "germplasmDbId": "germ-006",
+    "germplasmName": "HOR 1005",
+    "observationVariableDbId": "var-2",
+    "observationVariableName": "Heading date",
+    "value": "57",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-33",
+    "observationUnitDbId": "study-2-plot-7",
+    "studyDbId": "study-2",
+    "germplasmDbId": "germ-007",
+    "germplasmName": "HOR 1006",
+    "observationVariableDbId": "var-1",
+    "observationVariableName": "Plant height",
+    "value": "95",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-34",
+    "observationUnitDbId": "study-2-plot-7",
+    "studyDbId": "study-2",
+    "germplasmDbId": "germ-007",
+    "germplasmName": "HOR 1006",
+    "observationVariableDbId": "var-2",
+    "observationVariableName": "Heading date",
+    "value": "62",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-35",
+    "observationUnitDbId": "study-2-plot-8",
+    "studyDbId": "study-2",
+    "germplasmDbId": "germ-008",
+    "germplasmName": "HOR 1007",
+    "observationVariableDbId": "var-1",
+    "observationVariableName": "Plant height",
+    "value": "104",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-36",
+    "observationUnitDbId": "study-2-plot-8",
+    "studyDbId": "study-2",
+    "germplasmDbId": "germ-008",
+    "germplasmName": "HOR 1007",
+    "observationVariableDbId": "var-2",
+    "observationVariableName": "Heading date",
+    "value": "67",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-37",
+    "observationUnitDbId": "study-2-plot-9",
+    "studyDbId": "study-2",
+    "germplasmDbId": "germ-009",
+    "germplasmName": "HOR 1008",
+    "observationVariableDbId": "var-1",
+    "observationVariableName": "Plant height",
+    "value": "83",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-38",
+    "observationUnitDbId": "study-2-plot-9",
+    "studyDbId": "study-2",
+    "germplasmDbId": "germ-009",
+    "germplasmName": "HOR 1008",
+    "observationVariableDbId": "var-2",
+    "observationVariableName": "Heading date",
+    "value": "52",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-39",
+    "observationUnitDbId": "study-2-plot-10",
+    "studyDbId": "study-2",
+    "germplasmDbId": "germ-010",
+    "germplasmName": "HOR 1009",
+    "observationVariableDbId": "var-1",
+    "observationVariableName": "Plant height",
+    "value": "92",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-40",
+    "observationUnitDbId": "study-2-plot-10",
+    "studyDbId": "study-2",
+    "germplasmDbId": "germ-010",
+    "germplasmName": "HOR 1009",
+    "observationVariableDbId": "var-2",
+    "observationVariableName": "Heading date",
+    "value": "57",
+    "season": {
+      "seasonDbId": "2024",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-41",
+    "observationUnitDbId": "study-3-plot-1",
+    "studyDbId": "study-3",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationVariableDbId": "var-1",
+    "observationVariableName": "Plant height",
+    "value": "91",
+    "season": {
+      "seasonDbId": "2025",
+      "year": 2025
+    }
+  },
+  {
+    "observationDbId": "obs-42",
+    "observationUnitDbId": "study-3-plot-1",
+    "studyDbId": "study-3",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationVariableDbId": "var-2",
+    "observationVariableName": "Heading date",
+    "value": "52",
+    "season": {
+      "seasonDbId": "2025",
+      "year": 2025
+    }
+  },
+  {
+    "observationDbId": "obs-43",
+    "observationUnitDbId": "study-3-plot-2",
+    "studyDbId": "study-3",
+    "germplasmDbId": "germ-002",
+    "germplasmName": "HOR 1001",
+    "observationVariableDbId": "var-1",
+    "observationVariableName": "Plant height",
+    "value": "100",
+    "season": {
+      "seasonDbId": "2025",
+      "year": 2025
+    }
+  },
+  {
+    "observationDbId": "obs-44",
+    "observationUnitDbId": "study-3-plot-2",
+    "studyDbId": "study-3",
+    "germplasmDbId": "germ-002",
+    "germplasmName": "HOR 1001",
+    "observationVariableDbId": "var-2",
+    "observationVariableName": "Heading date",
+    "value": "57",
+    "season": {
+      "seasonDbId": "2025",
+      "year": 2025
+    }
+  },
+  {
+    "observationDbId": "obs-45",
+    "observationUnitDbId": "study-3-plot-3",
+    "studyDbId": "study-3",
+    "germplasmDbId": "germ-003",
+    "germplasmName": "HOR 1002",
+    "observationVariableDbId": "var-1",
+    "observationVariableName": "Plant height",
+    "value": "109",
+    "season": {
+      "seasonDbId": "2025",
+      "year": 2025
+    }
+  },
+  {
+    "observationDbId": "obs-46",
+    "observationUnitDbId": "study-3-plot-3",
+    "studyDbId": "study-3",
+    "germplasmDbId": "germ-003",
+    "germplasmName": "HOR 1002",
+    "observationVariableDbId": "var-2",
+    "observationVariableName": "Heading date",
+    "value": "62",
+    "season": {
+      "seasonDbId": "2025",
+      "year": 2025
+    }
+  },
+  {
+    "observationDbId": "obs-47",
+    "observationUnitDbId": "study-3-plot-4",
+    "studyDbId": "study-3",
+    "germplasmDbId": "germ-004",
+    "germplasmName": "HOR 1003",
+    "observationVariableDbId": "var-1",
+    "observationVariableName": "Plant height",
+    "value": "88",
+    "season": {
+      "seasonDbId": "2025",
+      "year": 2025
+    }
+  },
+  {
+    "observationDbId": "obs-48",
+    "observationUnitDbId": "study-3-plot-4",
+    "studyDbId": "study-3",
+    "germplasmDbId": "germ-004",
+    "germplasmName": "HOR 1003",
+    "observationVariableDbId": "var-2",
+    "observationVariableName": "Heading date",
+    "value": "67",
+    "season": {
+      "seasonDbId": "2025",
+      "year": 2025
+    }
+  },
+  {
+    "observationDbId": "obs-49",
+    "observationUnitDbId": "study-3-plot-5",
+    "studyDbId": "study-3",
+    "germplasmDbId": "germ-005",
+    "germplasmName": "HOR 1004",
+    "observationVariableDbId": "var-1",
+    "observationVariableName": "Plant height",
+    "value": "97",
+    "season": {
+      "seasonDbId": "2025",
+      "year": 2025
+    }
+  },
+  {
+    "observationDbId": "obs-50",
+    "observationUnitDbId": "study-3-plot-5",
+    "studyDbId": "study-3",
+    "germplasmDbId": "germ-005",
+    "germplasmName": "HOR 1004",
+    "observationVariableDbId": "var-2",
+    "observationVariableName": "Heading date",
+    "value": "52",
+    "season": {
+      "seasonDbId": "2025",
+      "year": 2025
+    }
+  },
+  {
+    "observationDbId": "obs-51",
+    "observationUnitDbId": "study-3-plot-6",
+    "studyDbId": "study-3",
+    "germplasmDbId": "germ-006",
+    "germplasmName": "HOR 1005",
+    "observationVariableDbId": "var-1",
+    "observationVariableName": "Plant height",
+    "value": "106",
+    "season": {
+      "seasonDbId": "2025",
+      "year": 2025
+    }
+  },
+  {
+    "observationDbId": "obs-52",
+    "observationUnitDbId": "study-3-plot-6",
+    "studyDbId": "study-3",
+    "germplasmDbId": "germ-006",
+    "germplasmName": "HOR 1005",
+    "observationVariableDbId": "var-2",
+    "observationVariableName": "Heading date",
+    "value": "57",
+    "season": {
+      "seasonDbId": "2025",
+      "year": 2025
+    }
+  },
+  {
+    "observationDbId": "obs-53",
+    "observationUnitDbId": "study-3-plot-7",
+    "studyDbId": "study-3",
+    "germplasmDbId": "germ-007",
+    "germplasmName": "HOR 1006",
+    "observationVariableDbId": "var-1",
+    "observationVariableName": "Plant height",
+    "value": "85",
+    "season": {
+      "seasonDbId": "2025",
+      "year": 2025
+    }
+  },
+  {
+    "observationDbId": "obs-54",
+    "observationUnitDbId": "study-3-plot-7",
+    "studyDbId": "study-3",
+    "germplasmDbId": "germ-007",
+    "germplasmName": "HOR 1006",
+    "observationVariableDbId": "var-2",
+    "observationVariableName": "Heading date",
+    "value": "62",
+    "season": {
+      "seasonDbId": "2025",
+      "year": 2025
+    }
+  },
+  {
+    "observationDbId": "obs-55",
+    "observationUnitDbId": "study-3-plot-8",
+    "studyDbId": "study-3",
+    "germplasmDbId": "germ-008",
+    "germplasmName": "HOR 1007",
+    "observationVariableDbId": "var-1",
+    "observationVariableName": "Plant height",
+    "value": "94",
+    "season": {
+      "seasonDbId": "2025",
+      "year": 2025
+    }
+  },
+  {
+    "observationDbId": "obs-56",
+    "observationUnitDbId": "study-3-plot-8",
+    "studyDbId": "study-3",
+    "germplasmDbId": "germ-008",
+    "germplasmName": "HOR 1007",
+    "observationVariableDbId": "var-2",
+    "observationVariableName": "Heading date",
+    "value": "67",
+    "season": {
+      "seasonDbId": "2025",
+      "year": 2025
+    }
+  },
+  {
+    "observationDbId": "obs-57",
+    "observationUnitDbId": "study-3-plot-9",
+    "studyDbId": "study-3",
+    "germplasmDbId": "germ-009",
+    "germplasmName": "HOR 1008",
+    "observationVariableDbId": "var-1",
+    "observationVariableName": "Plant height",
+    "value": "103",
+    "season": {
+      "seasonDbId": "2025",
+      "year": 2025
+    }
+  },
+  {
+    "observationDbId": "obs-58",
+    "observationUnitDbId": "study-3-plot-9",
+    "studyDbId": "study-3",
+    "germplasmDbId": "germ-009",
+    "germplasmName": "HOR 1008",
+    "observationVariableDbId": "var-2",
+    "observationVariableName": "Heading date",
+    "value": "52",
+    "season": {
+      "seasonDbId": "2025",
+      "year": 2025
+    }
+  },
+  {
+    "observationDbId": "obs-59",
+    "observationUnitDbId": "study-3-plot-10",
+    "studyDbId": "study-3",
+    "germplasmDbId": "germ-010",
+    "germplasmName": "HOR 1009",
+    "observationVariableDbId": "var-1",
+    "observationVariableName": "Plant height",
+    "value": "82",
+    "season": {
+      "seasonDbId": "2025",
+      "year": 2025
+    }
+  },
+  {
+    "observationDbId": "obs-60",
+    "observationUnitDbId": "study-3-plot-10",
+    "studyDbId": "study-3",
+    "germplasmDbId": "germ-010",
+    "germplasmName": "HOR 1009",
+    "observationVariableDbId": "var-2",
+    "observationVariableName": "Heading date",
+    "value": "57",
+    "season": {
+      "seasonDbId": "2025",
+      "year": 2025
+    }
+  }
+]

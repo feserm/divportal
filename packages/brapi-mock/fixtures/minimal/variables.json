@@ -1,0 +1,36 @@
+[
+  {
+    "observationVariableDbId": "var-1",
+    "observationVariableName": "Plant height",
+    "trait": {
+      "traitDbId": "trait-1",
+      "traitName": "Plant height"
+    },
+    "method": {
+      "methodDbId": "m-1",
+      "methodName": "Measured"
+    },
+    "scale": {
+      "scaleDbId": "s-1",
+      "scaleName": "cm",
+      "dataType": "Numerical"
+    }
+  },
+  {
+    "observationVariableDbId": "var-2",
+    "observationVariableName": "Heading date",
+    "trait": {
+      "traitDbId": "trait-2",
+      "traitName": "Heading"
+    },
+    "method": {
+      "methodDbId": "m-2",
+      "methodName": "Observed"
+    },
+    "scale": {
+      "scaleDbId": "s-2",
+      "scaleName": "days after sowing",
+      "dataType": "Numerical"
+    }
+  }
+]
