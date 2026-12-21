@@ -37,7 +37,7 @@ This file summarises how work gets into `main`.
 - Dependabot opens its pull requests from `dependabot/<ecosystem>/...` branches into `dev`
   (`.github/dependabot.yml`). The branch policy allows that and nothing else from those branches.
 - **Branch protection** for `main` and `dev` (a repository setting that the maintainer applies): changes arrive through pull requests
-  only, with the required checks **Lint, type check, test**, **Dependency audit** and **CodeQL**
+  only, with the required checks **Lint, type check, test**, **Dependency audit**
   passing; no force pushes, no deletion, and administrators are included, so nobody can bypass the
   rules. Required approvals stay at 0 while there is one maintainer. The release flow already goes
   through pull requests (`release/*` into `main`, then the merge-back into `dev`), so it needs no
@@ -123,9 +123,6 @@ The `CI` workflow runs its work as parallel jobs, so a run takes as long as its 
 | `End-to-end tests (n/4)`     | Playwright, one JUnit file per shard (the browser download is cached)                   |
 | **`Lint, type check, test`** | the gate: succeeds only when the three jobs above did; this is the required check       |
 | `Image (...)`                | builds and smoke-tests each profile image beside the tests (needs only `Static checks`) |
-
-Beside `CI`: `CodeQL` (code scanning), `Scorecard` (OpenSSF supply-chain checks) and `Screen readers` (NVDA and VoiceOver
-over the faceted search on the component harness).
 
 Branch protection requires the gate by name, so the jobs behind it can be split, renamed or
 added without a change to the ruleset. When the unit tests near the 20-minute limit of a job,

@@ -33,7 +33,7 @@ Links to Scorpion's documents in this repository point at this commit.
   - Prettier, `.editorconfig`, `.nvmrc`, `.gitignore`, `.dockerignore`, `drizzle.config.ts`;
   - the Vitest, Testcontainers and Playwright configuration, `.changeset/` and `scripts/`;
   - `docker/Dockerfile` with its `PROFILE` argument, and `docker-compose.dev.yml`;
-  - `.github/` (CI, CodeQL, Scorecard, the screen-reader gate, Dependabot, the setup action, the audit allow-list, CODEOWNERS and the pull request template);
+  - `.github/` (CI, Dependabot, the setup action, the audit allow-list, CODEOWNERS and the pull request template);
   - `LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`, `THIRD_PARTY_NOTICES.md`.
 - **Packages:** `kernel`, `contracts`, `ui-kit`, `testing`, `sanitize` and, in part, `integrations` (see below).
 - **Apps:** `apps/server` and `apps/web`.
@@ -129,7 +129,7 @@ Grouped by area. The commits on `feature/m0-bootstrap` hold the details.
 
 - The image matrix and the publish matrix are `full` and `explore`.
 - The jobs `Doc screenshots`, `Docs export`, `Release assets` and `ASVS assessments` were removed.
-- Kept: `codeql.yml`, `scorecard.yml` and `screen-reader.yml`. The screen-reader gate covers the faceted search, which DivPortal's searches will use.
+- `codeql.yml`, `scorecard.yml` and `screen-reader.yml` (with its Guidepup specs and dependencies) were dropped: the maintainer chose to keep CI to the one `ci.yml` workflow (2026-12-21).
 
 ### ADR numbers in copied code
 

@@ -1,4 +1,4 @@
-# Dependabot version updates (OpenSSF Scorecard: Dependency-Update-Tool). One grouped pull request per
+# Dependabot version updates. One grouped pull request per
 # ecosystem and week, and a low limit on open pull requests, so the batching rule of CLAUDE.md
 # ("Working style") holds. Security updates ignore these limits and groups.
 #
