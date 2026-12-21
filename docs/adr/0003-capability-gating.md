@@ -1,6 +1,6 @@
 # ADR-0003: Capability gating from /serverinfo
 
-- Status: draft
+- Status: accepted
 - Date: 2026-12-21
 - Milestone: M1
 
@@ -193,12 +193,16 @@ Other modules read states only through `ctx.modules`, never through the tables o
 
 ### 8. Testing the gating
 
-- A fixture module for tests only, `test.gating`, in `packages/testing`, is in no profile. It requires `{ service: 'studies', method: 'GET' }` and has `optional: [{ service: 'seasons', method: 'GET' }]`. It has one route, one menu entry, one widget with no optional call and one widget that needs `seasons`.
-- **Integration tests** load it beside the core modules with the static source.
-- **The E2E stack** needs it in a running server. Profiles are fixed at build time, and there must be no runtime module loading in production.
-  - So the E2E stack starts the API with a test entry point, `apps/server/src/testing/e2e-server.ts`, which adds the fixture module and a static source to the generated sources.
+- The fixture modules for tests are in `apps/server/src/testing/gating-fixture.ts` and in no profile. (The draft put them in `packages/testing`. They moved next to the server's test harness, because a module there would make `packages/testing` depend on the kernel, which already depends on it for its own tests.)
+  - `test.gating` requires `{ service: 'studies', method: 'GET' }` and has `optional: [{ service: 'seasons', method: 'GET' }]`. It has one route, one page with a menu entry, one widget with no optional call and one widget that needs `seasons`.
+  - `test.unmet` requires `{ service: 'observationunits', method: 'GET' }`, which the static source of the E2E stack never offers.
+  - `test.capabilities` contributes the static source.
+- **Integration tests** load them beside the core modules.
+- **The E2E stack** needs them in a running server. Profiles are fixed at build time, and there must be no runtime module loading in production.
+  - So a separate E2E stack, `gating`, starts its API from a test entry point, `apps/server/src/testing/e2e-gating-server.ts`. It adds the fixtures to the generated sources of `full`.
+  - Only the gating spec runs on that stack, so the other specs never see the fixtures.
   - The entry point is never part of an image or a profile.
-  - The fixture has no `./ui` entry. The E2E test checks the menu entry by its link, not by its text.
+  - The fixtures have no `./ui` entry. The E2E test finds the menu entry by its link, not by its text.
 
 ### 9. Plan wording
 
@@ -227,10 +231,12 @@ These are named so they can be offered back to Scorpion. All of them are generic
 - **core.ui-shell:** the navigation service filters by module state and by the optional calls of widgets; the About page shows states; the operator page.
 - **core.settings:** the switch table, its routes and the `kernel.moduleSwitch` reader.
 
-## Open questions for the maintainer
+## Maintainer's answers (2026-12-21)
 
-1. **Versions:** accept any `2.x` (and entries without `versions`), or require `2.1`? This depends on what MIRA 0.6.0 lists, which M2 records.
-2. **Path parameter names:** match by position only (proposed), or exactly?
-3. **Event handlers:** keep them running for modules that are not on (proposed), or skip them too?
-4. **`public-api` switchable:** it is the only switchable module of `full` in M1. Should it stay switchable, or should a manifest flag (`switchable: false`) pin it?
-5. **E2E fixture:** a test-only entry point for the API (proposed). The E2E test also needs one module that is unavailable and one that is on and switchable. Either the stack offers `studies` and a second fixture `test.gating-unmet` requires a call the static source never offers, or the stack runs `test.gating` twice with two sources. A second small fixture module is proposed.
+The draft left five questions open. The maintainer chose the proposal each time:
+
+1. **Versions:** any `2.x` counts, and so does an entry without `versions` (section 2).
+2. **Path parameter names:** matched by position only (section 2).
+3. **Event handlers** of a module that is not `on` keep running (section 5).
+4. **`public-api`** stays switchable. No manifest flag pins it.
+5. **E2E fixture:** the API of the E2E stack starts from a test-only entry point. A second fixture module, `test.unmet`, requires a call the static source never offers, so the operator page shows an unavailable module (section 8).

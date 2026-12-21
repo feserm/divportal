@@ -73,7 +73,7 @@ M3 and M4 don't depend on each other. M8 depends only on G1, so a second develop
 - The operator's settings page lists each module with its state: on, off by setting, or unavailable because of missing calls (and which ones).
 - ADR-0003 "Capability gating from /serverinfo".
 
-**Acceptance:** a test module with `requires: ['studies']` disappears when the static capability source drops `studies`, and its widget with `optional: ['seasons']` disappears on its own.
+**Acceptance:** a test module that requires `{ service: 'studies', method: 'GET' }` disappears when the static capability source drops `studies`, and its widget that needs `{ service: 'seasons', method: 'GET' }` disappears on its own.
 
 ### M2: `brapi.client` (M)
 
