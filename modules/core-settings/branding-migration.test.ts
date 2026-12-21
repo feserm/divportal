@@ -31,7 +31,8 @@ function migrationsBeforeBranding(): string {
   cpSync(folder, dir, { recursive: true });
   const journalPath = join(dir, 'meta', '_journal.json');
   const journal = JSON.parse(readFileSync(journalPath, 'utf8')) as { entries: { tag: string }[] };
-  expect(journal.entries.map((e) => e.tag).slice(-1)).toEqual(['0002_branding_from_identity']);
+  // Later migrations (0003, DivPortal ADR-0003) touch other tables and run after the ones under test.
+  expect(journal.entries.map((e) => e.tag)[2]).toBe('0002_branding_from_identity');
   journal.entries = journal.entries.slice(0, 1);
   writeFileSync(journalPath, JSON.stringify(journal));
   return dir;
