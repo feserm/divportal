@@ -4,19 +4,17 @@
 //
 // - the host is resolved once and every address must be public (`allowPrivateTargets` lifts only
 //   this check); a name that resolves to a public and a private address is refused;
-// - the connection goes to the address that was checked, through a custom `lookup`, so a second
-//   lookup (DNS rebinding) never happens; SNI and `Host` keep the name;
+// - the connection goes to the address that was checked (`pinnedRequest` of `@divportal/integrations`, shared with
+//   brapi.client), so a second lookup (DNS rebinding) never happens; SNI and `Host` keep the name;
 // - a redirect is a failure, never followed, so https cannot be downgraded to http;
 // - the response is read up to a cap and dropped, the whole call is limited to 5 seconds.
 //
 // The URL and the signing secret are never logged. Failures carry a code only.
 import { createHmac } from 'node:crypto';
 import { lookup as dnsLookup } from 'node:dns/promises';
-import http from 'node:http';
-import https from 'node:https';
 import { isIP } from 'node:net';
 import { WEBHOOK_SECRET } from '../../settings-schema.ts';
-import { classifyAddress } from '@divportal/integrations';
+import { classifyAddress, pinnedRequest, PinnedRequestError } from '@divportal/integrations';
 import { TransportError, type OutgoingMessage, type TransportEntry } from './types.ts';
 
 export const WEBHOOK_TIMEOUT_MS = 5_000;
@@ -98,75 +96,30 @@ export async function resolveTarget(
   return { url, address: addresses[0]! };
 }
 
-function post(
+/** One POST through the shared pinned request of `@divportal/integrations`. The response is read up to the cap and dropped. */
+async function post(
   target: ResolvedTarget,
   headers: Record<string, string>,
   body: string,
   timeoutMs: number,
   signal: AbortSignal | undefined,
 ): Promise<number> {
-  const { url, address } = target;
-  const secure = url.protocol === 'https:';
-  const family = isIP(address);
-  const host = url.hostname.startsWith('[') ? url.hostname.slice(1, -1) : url.hostname;
-  return new Promise<number>((resolve, reject) => {
-    let settled = false;
-    const finish = (error: Error | undefined, status?: number) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      signal?.removeEventListener('abort', onAbort);
-      if (error) reject(error);
-      else resolve(status!);
-    };
-    const request = (secure ? https : http).request(
-      {
-        method: 'POST',
-        host,
-        port: url.port === '' ? undefined : Number(url.port),
-        path: `${url.pathname}${url.search}`,
-        headers: { ...headers, 'content-length': String(Buffer.byteLength(body)) },
-        // The address that was checked is the address that is used: no second lookup.
-        lookup: (_name, options, callback) => {
-          const answer = { address, family };
-          if ((options as { all?: boolean }).all) {
-            (callback as (e: null, a: unknown) => void)(null, [answer]);
-          } else {
-            callback(null, address, family);
-          }
-        },
-        ...(secure && isIP(host) === 0 ? { servername: host } : {}),
-        agent: false, // one connection per call, never reused for another target
-      },
-      (response) => {
-        const status = response.statusCode ?? 0;
-        let received = 0;
-        response.on('data', (chunk: Buffer) => {
-          received += chunk.length;
-          if (received > WEBHOOK_RESPONSE_CAP) {
-            response.destroy();
-            finish(undefined, status);
-          }
-        });
-        response.on('end', () => finish(undefined, status));
-        response.on('error', () => finish(undefined, status));
-        response.on('close', () => finish(undefined, status));
-      },
-    );
-    const timer = setTimeout(() => {
-      request.destroy();
-      finish(new TransportError('timeout'));
-    }, timeoutMs);
-    const onAbort = () => {
-      request.destroy();
-      finish(new TransportError('aborted'));
-    };
-    signal?.addEventListener('abort', onAbort);
-    request.on('error', (error: NodeJS.ErrnoException) =>
-      finish(error.code ? error : new TransportError('send-failed')),
-    );
-    request.end(body);
-  });
+  try {
+    const response = await pinnedRequest(target, {
+      method: 'POST',
+      headers,
+      body,
+      timeoutMs,
+      maxResponseBytes: WEBHOOK_RESPONSE_CAP,
+      overflow: 'truncate',
+      ...(signal ? { signal } : {}),
+    });
+    return response.status;
+  } catch (error) {
+    if (!(error instanceof PinnedRequestError)) throw error;
+    if (error.code === 'network') throw new TransportError(error.systemCode ?? 'send-failed');
+    throw new TransportError(error.code);
+  }
 }
 
 export function createWebhookTransport(
