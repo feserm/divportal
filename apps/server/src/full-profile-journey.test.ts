@@ -130,6 +130,7 @@ describe('a fresh full-profile instance, end to end, on the real authoriser', ()
       'core.identity',
       'core.audit',
       'core.ui-shell',
+      'public-api',
     ]);
 
     // 1. The first administrator, as `divportal create-admin` makes it: Admin, given by the system.

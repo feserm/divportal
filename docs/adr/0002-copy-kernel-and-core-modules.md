@@ -37,7 +37,7 @@ Links to Scorpion's documents in this repository point at this commit.
   - `LICENSE`, `SECURITY.md`, `CONTRIBUTING.md`, `THIRD_PARTY_NOTICES.md`.
 - **Packages:** `kernel`, `contracts`, `ui-kit`, `testing`, `sanitize` and, in part, `integrations` (see below).
 - **Apps:** `apps/server` and `apps/web`.
-- **Modules:** `core-identity`, `core-authz`, `core-settings`, `core-audit`, `core-ui-shell`, `core-notifications` and `core-blob`, with their tests and migrations.
+- **Modules:** `core-identity`, `core-authz`, `core-settings`, `core-audit`, `core-ui-shell`, `core-notifications`, `core-blob` and `public-api`, with their tests and migrations.
 
 #### Why `core-notifications`, `core-blob` and part of `integrations` came too
 
@@ -51,11 +51,15 @@ The plan left `core.notifications` and `core.blob` out. During the M0 mapping, t
 
 Dropping any of them would have removed features from identity, so the maintainer chose to copy them (2026-12-21). Because `core.notifications` sends mail, the development compose file keeps Mailpit beside Postgres. `docs/implementation.md` (M0) is updated to match.
 
+#### Why `public-api` came too
+
+The plan listed `public-api` among Scorpion's domain modules, but it holds no domain: no table, no data and no permission. It serves `GET /api/v1/openapi.json`, the document of whatever v1 routes the loaded modules register, and holds the settings for the v1 CORS allow-list and the document's title, description and contact. The copied pipeline (`apps/server/src/pipeline/cors.ts`) reads its `corsOrigins` setting, and the copied `/docs/reference` page (Scalar) loads its document. Without it the reference page could not load and v1 CORS would be fixed to same-origin. The maintainer chose to copy it as is (2026-12-21), with its contract test, the v1 contract-test harness of `packages/testing` and the walker test that requires a contract test for every v1 route. Both profiles carry it. Its route test keeps the fixture route `fix.v1` and no longer expects Scorpion's registry routes.
+
 ### Left out
 
 | Left out                                                                                                                                              | Why                                                                                                                                                   |
 | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Scorpion's domain modules: `bibliometrics`, `denbi-srp`, `kpi-*`, `matomo`, `osiris`, `public-api`, `registry-*`                                      | Scorpion's domain                                                                                                                                     |
+| Scorpion's domain modules: `bibliometrics`, `denbi-srp`, `kpi-*`, `matomo`, `osiris`, `registry-*`                                                    | Scorpion's domain                                                                                                                                     |
 | The SPDX, DOI, OpenAlex, OSIRIS and SRP adapters of `packages/integrations`                                                                           | Used only by those modules                                                                                                                            |
 | `tools/migrate-legacy`, the legacy migration and its account claim (Scorpion ADR-0052, ADR-0053)                                                      | Scorpion's import from its predecessor. DivPortal carries nothing over from its proof of concept.                                                     |
 | The demo seed (Scorpion ADR-0046): `seed` command, kernel hook `demoSeed`/`runDemoSeed`, identity's seed                                              | It seeded Scorpion's domain. Demo data for DivPortal will come from `brapi-mock` fixtures (backlog).                                                  |
@@ -113,7 +117,7 @@ Grouped by area. The commits on `feature/m0-bootstrap` hold the details.
 - Only the start page is a wide page.
 - The JSON-LD exception of the `{@html}` lint rule was removed, so the rule now holds everywhere.
 
-**Public API.** The `/api/v1` mount, scopes, CORS, `/docs` and the Scalar reference stay, but no v1 route does (they all came from domain modules). Two E2E tests that called v1 routes were removed until DivPortal has a public API (backlog).
+**Public API.** The `/api/v1` mount, scopes, CORS, `/docs`, the Scalar reference and the `public-api` module stay, but no v1 data route does (they all came from domain modules). The reference therefore shows an empty API. Two E2E tests that called v1 data routes were removed until DivPortal has a public API (backlog).
 
 **Tests.**
 

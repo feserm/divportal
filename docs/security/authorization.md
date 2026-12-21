@@ -118,5 +118,6 @@ The table is generated from the live route registry. `apps/server/src/authorizat
 | `GET /ui/navigation`                            | core.ui-shell      | **public**                             | default    | no             |
 | `POST /ui/dashboard/import`                     | core.ui-shell      | `core.ui-shell.dashboard.write`        | default    | yes            |
 | `PUT /ui/dashboard`                             | core.ui-shell      | `core.ui-shell.dashboard.write`        | default    | yes            |
+| `GET /api/v1/openapi.json`                      | public-api         | **public**                             | default    | no             |
 
 <!-- routes:end -->

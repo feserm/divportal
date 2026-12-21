@@ -30,6 +30,8 @@ import {
 } from '@divportal/core-settings/module';
 import settingsPackage from '@divportal/core-settings/package.json' with { type: 'json' };
 import uiShellModule from '@divportal/core-ui-shell/module';
+import publicApiModule from '@divportal/public-api/module';
+import publicApiPackage from '@divportal/public-api/package.json' with { type: 'json' };
 import uiShellPackage from '@divportal/core-ui-shell/package.json' with { type: 'json' };
 import {
   createKernel,
@@ -92,6 +94,8 @@ export interface AppOptionsForTest extends IdentityModuleOptions {
   }[];
   /** false: the profile has no core.ui-shell (it depends on core.authz only; default: it is there). */
   uiShell?: boolean;
+  /** true: the profile has public-api (the CORS allow-list, the runtime spec); default: it has not. */
+  publicApi?: boolean;
   /** `BASE_PATH` of the application; the routes are mounted under it. Default `/`. */
   basePath?: string;
   /** Use the limits stored in core.settings (as the server does) instead of the constants. */
@@ -182,6 +186,7 @@ export function useIdentityApp(options: { shared?: boolean } = {}) {
             'core.identity',
             ...(options.audit === false ? [] : ['core.audit']),
             ...(options.uiShell === false ? [] : ['core.ui-shell']),
+            ...(options.publicApi ? ['public-api'] : []),
             ...(options.extraModules ?? []).map((extra) => extra.id),
           ] as never,
         },
@@ -209,6 +214,9 @@ export function useIdentityApp(options: { shared?: boolean } = {}) {
           ...(options.uiShell === false
             ? []
             : [{ manifest: uiShellModule, packageJson: uiShellPackage }]),
+          ...(options.publicApi
+            ? [{ manifest: publicApiModule, packageJson: publicApiPackage }]
+            : []),
           ...(options.extraModules ?? []).map((extra) => ({
             manifest: extra.manifest,
             packageJson: {
@@ -228,6 +236,7 @@ export function useIdentityApp(options: { shared?: boolean } = {}) {
           'core.identity': '@divportal/core-identity',
           'core.audit': '@divportal/core-audit',
           'core.ui-shell': '@divportal/core-ui-shell',
+          'public-api': '@divportal/public-api',
           ...Object.fromEntries(
             (options.extraModules ?? []).map((extra) => [
               extra.id,

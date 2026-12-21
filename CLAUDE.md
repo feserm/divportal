@@ -36,6 +36,7 @@ packages/integrations  the breached-password check and the address-range table (
 packages/testing       Testcontainers setup, factories, contract-test helpers
 packages/brapi-mock    (M2) mock BrAPI 2.1 server with recorded fixtures, calls switchable on and off
 modules/core-*         identity, authz, settings, audit, notifications, blob, ui-shell (copied from Scorpion)
+modules/public-api     the shell of /api/v1: its OpenAPI document and CORS settings (copied from Scorpion)
 tools/eslint-plugin    the module boundary rule and the UI lint rules
 modules/brapi-client   (M2) the only code that talks to a BrAPI server
 modules/brapi-core     (M3) programs, trials, studies, locations

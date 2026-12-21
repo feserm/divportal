@@ -8,6 +8,7 @@ export const WORKSPACE_MODULES = {
   'core.notifications': '@divportal/core-notifications',
   'core.settings': '@divportal/core-settings',
   'core.ui-shell': '@divportal/core-ui-shell',
+  'public-api': '@divportal/public-api',
 } as const satisfies Record<string, string>;
 
 export type ModuleId = keyof typeof WORKSPACE_MODULES;
