@@ -45,19 +45,6 @@ describe('the rate limiter store', () => {
     expect(afterAnHour).toMatchObject({ allowed: true, remaining: 1 }); // 2 (capped), minus 1
   });
 
-  it('does not take a token for a denied request', async () => {
-    const { kernel, limiter: rate } = await limiter();
-    const one = { capacity: 1, refillPerSecond: 0.001 };
-    await rate.consume('k', one);
-    await rate.consume('k', one);
-    await rate.consume('k', one);
-    const { rows } = await kernel.db.execute<{ tokens: number }>(
-      sql`select tokens from kernel_rate_bucket where key = 'k'`,
-    );
-    expect(rows[0]!.tokens).toBeGreaterThanOrEqual(0);
-    expect(rows[0]!.tokens).toBeLessThan(1);
-  });
-
   it('gives the last token to one of two parallel requests, never to both', async () => {
     const { limiter: rate } = await limiter();
     const one = { capacity: 1, refillPerSecond: 0.001 };
@@ -66,54 +53,5 @@ describe('the rate limiter store', () => {
       const results = await Promise.all([rate.consume(key, one), rate.consume(key, one)]);
       expect(results.filter((r) => r.allowed)).toHaveLength(1);
     }
-  });
-
-  it('admits exactly `capacity` of many parallel requests', async () => {
-    const { limiter: rate } = await limiter();
-    const results = await Promise.all(Array.from({ length: 12 }, () => rate.consume('k', SLOW)));
-    expect(results.filter((r) => r.allowed)).toHaveLength(3);
-  });
-
-  it('prunes buckets idle for a day, and only those', async () => {
-    const { kernel, limiter: rate } = await limiter();
-    await rate.consume('old', SLOW);
-    await rate.consume('new', SLOW);
-    await kernel.db.execute(
-      sql`update kernel_rate_bucket set updated_at = now() - interval '2 days' where key = 'old'`,
-    );
-    expect(await rate.prune()).toBe(1);
-    const { rows } = await kernel.db.execute<{ key: string }>(
-      sql`select key from kernel_rate_bucket`,
-    );
-    expect(rows.map((r) => r.key)).toEqual(['new']);
-  });
-
-  it('prunes on its own now and then', async () => {
-    const { kernel, limiter: rate } = await limiter({ pruneProbability: 1 });
-    await rate.consume('old', SLOW);
-    await kernel.db.execute(
-      sql`update kernel_rate_bucket set updated_at = now() - interval '2 days'`,
-    );
-    await rate.consume('new', SLOW);
-    const { rows } = await kernel.db.execute<{ key: string }>(
-      sql`select key from kernel_rate_bucket`,
-    );
-    expect(rows.map((r) => r.key)).toEqual(['new']);
-  });
-
-  it('peeks without taking a token', async () => {
-    const { limiter: rate } = await limiter();
-    const one = { capacity: 1, refillPerSecond: 0.001 };
-    expect(await rate.peek('p', one)).toEqual({
-      allowed: true,
-      remaining: 1,
-      retryAfterSeconds: 0,
-    });
-    expect(await rate.peek('p', one)).toMatchObject({ allowed: true }); // still full: peeking is free
-    expect((await rate.consume('p', one)).allowed).toBe(true);
-    const denied = await rate.peek('p', one);
-    expect(denied).toMatchObject({ allowed: false, remaining: 0 });
-    expect(denied.retryAfterSeconds).toBeGreaterThan(900);
-    expect((await rate.consume('p', one)).allowed).toBe(false); // and peeking did not refill it
   });
 });

@@ -108,7 +108,7 @@ export const AA_TEXT = 4.5;
 export const AA_NON_TEXT = 3;
 
 /** The relative luminance of a `#rrggbb` colour (WCAG 2.x, sRGB). */
-export function relativeLuminance(hex: string): number {
+function relativeLuminance(hex: string): number {
   if (!isHexColor(hex)) throw new TypeError(`not a #rrggbb colour: ${String(hex).slice(0, 20)}`);
   const channel = (offset: number) => {
     const value = Number.parseInt(hex.slice(offset, offset + 2), 16) / 255;
@@ -207,7 +207,7 @@ const BLACK = '#000000';
 const WHITE = '#ffffff';
 
 /** Black or white, whichever has the higher contrast on the worst of `backgrounds` (black on a tie). */
-export function deriveContent(backgrounds: readonly string[]): string {
+function deriveContent(backgrounds: readonly string[]): string {
   const worst = (text: string) => Math.min(...backgrounds.map((bg) => contrastRatio(text, bg)));
   return worst(WHITE) > worst(BLACK) ? WHITE : BLACK;
 }

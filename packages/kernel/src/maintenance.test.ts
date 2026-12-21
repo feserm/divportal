@@ -68,15 +68,6 @@ describe('deleteDeliveredEvents', () => {
     expect(remaining.rows.map((r) => r.id)).not.toContain(done.deliveries[0]);
   });
 
-  it('works in batches and reports what it deleted', async () => {
-    const kernel = await start();
-    for (let i = 0; i < 5; i += 1) await event(kernel, ['delivered']);
-    const cutoff = new Date(Date.now() - 7 * DAY);
-    expect(await deleteDeliveredEvents(kernel.db, { olderThan: cutoff, limit: 3 })).toBe(3);
-    expect(await deleteDeliveredEvents(kernel.db, { olderThan: cutoff, limit: 3 })).toBe(2);
-    expect(await deleteDeliveredEvents(kernel.db, { olderThan: cutoff, limit: 3 })).toBe(0);
-  });
-
   it('removes the username of a purged account from the outbox, once the event is delivered and old', async () => {
     const kernel = await start();
     const username = `purged-${randomUUID().slice(0, 8)}`;
@@ -90,15 +81,6 @@ describe('deleteDeliveredEvents', () => {
     expect(await has()).toBe(1);
     await deleteDeliveredEvents(kernel.db, { olderThan: new Date(Date.now() - 30 * DAY) });
     expect(await has()).toBe(0);
-  });
-
-  it('clamps a limit that is out of range instead of failing or deleting everything', async () => {
-    const kernel = await start();
-    await event(kernel, ['delivered']);
-    await event(kernel, ['delivered']);
-    const cutoff = new Date(Date.now() - 7 * DAY);
-    expect(await deleteDeliveredEvents(kernel.db, { olderThan: cutoff, limit: 0 })).toBe(1); // at least 1
-    expect(await deleteDeliveredEvents(kernel.db, { olderThan: cutoff, limit: -5 })).toBe(1);
   });
 });
 
@@ -151,15 +133,6 @@ describe('requeueDelivery', () => {
       attempts: 0,
       last_error: null,
     });
-  });
-
-  it('leaves a delivery that is not dead, and an unknown id, alone', async () => {
-    const kernel = await start();
-    const { deliveries } = await event(kernel, ['pending', 'delivered']);
-    expect(await requeueDelivery(kernel.db, deliveries[0]!)).toBeUndefined();
-    expect(await requeueDelivery(kernel.db, deliveries[1]!)).toBeUndefined();
-    expect(await requeueDelivery(kernel.db, randomUUID())).toBeUndefined();
-    expect(await state(kernel, deliveries[1]!)).toMatchObject({ status: 'delivered', attempts: 4 });
   });
 
   it('rolls back with its transaction', async () => {

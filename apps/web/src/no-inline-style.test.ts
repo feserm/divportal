@@ -21,15 +21,15 @@ describe('the components', () => {
     .filter((file) => !ALLOWED.has(file))
     .sort();
 
-  it('are found', () => {
+  it('set no inline style', () => {
     expect(files.length).toBeGreaterThan(50);
-  });
-
-  it.each(files)('%s sets no inline style', (file) => {
-    const lines = readFileSync(resolve(repo, file), 'utf8').split('\n');
-    const found = lines
-      .map((text, index) => ({ line: index + 1, text: text.trim() }))
-      .filter(({ text }) => /(^|\s)style[:=]/.test(text) && !text.startsWith('//'));
-    expect(found.map(({ line, text }) => `${file}:${line} ${text}`)).toEqual([]);
+    const found = files.flatMap((file) =>
+      readFileSync(resolve(repo, file), 'utf8')
+        .split('\n')
+        .map((text, index) => ({ line: index + 1, text: text.trim() }))
+        .filter(({ text }) => /(^|\s)style[:=]/.test(text) && !text.startsWith('//'))
+        .map(({ line, text }) => `${file}:${line} ${text}`),
+    );
+    expect(found).toEqual([]);
   });
 });

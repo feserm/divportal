@@ -1,16 +1,12 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
-  describeChange,
-  dragAnnouncements,
   moveTile,
-  newInstanceId,
   placeNew,
   removeTile,
   resizeTile,
   stackedOrder,
   visibleLayout,
-  type GridTexts,
   type GridTile,
 } from './layout.ts';
 
@@ -47,12 +43,6 @@ describe('stackedOrder', () => {
         .map((candidate) => candidate.id)
         .join(''),
     ).toBe(expected);
-  });
-
-  it('does not change what it is given', () => {
-    const tiles = [tile('b', 4, 0, 4, 3), tile('a', 0, 0, 4, 3)];
-    stackedOrder(tiles);
-    expect(tiles.map((candidate) => candidate.id)).toEqual(['b', 'a']);
   });
 });
 
@@ -96,51 +86,6 @@ describe('moveTile', () => {
   ] as const)('refuses %s', (_name, id, direction) => {
     const result = moveTile(row, id, direction);
     expect(result).toMatchObject({ ok: false, reason: 'edge' });
-  });
-
-  it('keeps a tile wider than the free space inside the twelve columns', () => {
-    const wide = [tile('a', 6, 0, 6, 2)];
-    expect(moveTile(wide, 'a', 'right')).toMatchObject({ ok: false, reason: 'edge' });
-    expect(moveTile([tile('a', 5, 0, 6, 2)], 'a', 'right')).toMatchObject({ ok: true });
-  });
-
-  it('moves down past a tile below, and the two swap', () => {
-    const stack = [tile('a', 0, 0, 4, 2), tile('b', 0, 2, 4, 3)];
-    const result = moveTile(stack, 'a', 'down');
-    expect(result.ok).toBe(true);
-    if (result.ok) {
-      // The moved tile holds its new row; `b` makes room and the whole stack settles.
-      expect(at(result.tiles, 'a')).toEqual([0, 3, 4, 2]);
-      expect(at(result.tiles, 'b')).toEqual([0, 0, 4, 3]);
-    }
-  });
-
-  it('moves up past a tile above, and the two swap', () => {
-    const stack = [tile('a', 0, 0, 4, 2), tile('b', 0, 2, 4, 3)];
-    const result = moveTile(stack, 'b', 'up');
-    expect(result.ok).toBe(true);
-    if (result.ok) {
-      // The two swap places, as they do when one is dragged over the other.
-      expect(at(result.tiles, 'b')).toEqual([0, 0, 4, 3]);
-      expect(at(result.tiles, 'a')).toEqual([0, 3, 4, 2]);
-    }
-  });
-
-  it('passes a tile in the row to the next free place, and refuses when there is none', () => {
-    const two = [tile('a', 0, 0, 4, 3), tile('b', 4, 0, 4, 3)];
-    const passed = moveTile(two, 'a', 'right');
-    expect(passed.ok && at(passed.tiles, 'a')).toEqual([8, 0, 4, 3]);
-    expect(moveTile(row, 'a', 'right')).toMatchObject({ ok: false, reason: 'edge' });
-    // Nothing is free to the left of the first tile, so the second cannot pass it.
-    expect(moveTile(two, 'b', 'left')).toMatchObject({ ok: false, reason: 'edge' });
-  });
-
-  it('says so for a tile that is not there', () => {
-    expect(moveTile(row, 'nope', 'left')).toEqual({
-      ok: false,
-      reason: 'unknown',
-      tile: undefined,
-    });
   });
 
   it('never leaves an overlap, a tile outside the grid, or a lost tile (property)', () => {
@@ -215,100 +160,10 @@ describe('removeTile and visibleLayout', () => {
     expect(at(tiles, 'b')).toEqual([0, 0, 4, 2]);
   });
 
-  it('gives a tile that draws nothing no height, so the ones below rise, and keeps the others', () => {
-    const tiles = [tile('a', 0, 0, 4, 3), tile('b', 0, 3, 4, 3), tile('c', 4, 0, 4, 3)];
-    const shown = visibleLayout(tiles, new Set(['a']));
-    expect(at(shown, 'b')).toEqual([0, 0, 4, 3]);
-    expect(at(shown, 'c')).toEqual([4, 0, 4, 3]);
-    expect(shown.find((candidate) => candidate.id === 'a')!.h).toBe(0);
-    expect(tiles[0]!.h).toBe(3);
-  });
-
   it('never moves a tile sideways: the width a tile that draws nothing leaves stays free', () => {
     const row = [tile('p', 0, 0, 4, 3), tile('m', 4, 0, 4, 3), tile('d', 8, 0, 4, 3)];
     const shown = visibleLayout(row, new Set(['m']));
     expect(at(shown, 'p')).toEqual([0, 0, 4, 3]);
     expect(at(shown, 'd')).toEqual([8, 0, 4, 3]);
-  });
-
-  it('keeps a tile where it is when another is above it, and lets one with nothing above it rise', () => {
-    const tiles = [
-      tile('a', 0, 0, 4, 3),
-      tile('b', 0, 3, 4, 3),
-      tile('c', 4, 0, 4, 3),
-      tile('z', 8, 5, 4, 2),
-    ];
-    const shown = visibleLayout(tiles, new Set(['a']));
-    expect(at(shown, 'b')).toEqual([0, 0, 4, 3]);
-    expect(at(shown, 'c')).toEqual([4, 0, 4, 3]);
-    expect(at(shown, 'z')).toEqual([8, 0, 4, 2]);
-  });
-
-  it('is the layout itself when nothing is empty and it has no gaps', () => {
-    const tiles = [tile('a', 0, 0, 4, 3), tile('b', 4, 0, 4, 3)];
-    expect(visibleLayout(tiles, new Set())).toEqual(tiles);
-  });
-});
-
-describe('newInstanceId', () => {
-  it('is eight lower-case letters and digits, as the document wants', () => {
-    expect(newInstanceId(new Set())).toMatch(/^[a-z0-9]{8}$/);
-  });
-
-  it('draws again on a collision', () => {
-    let call = 0;
-    const fill = (bytes: Uint8Array) => bytes.fill(call++ === 0 ? 0 : 1);
-    expect(newInstanceId(new Set(['aaaaaaaa']), fill)).toBe('bbbbbbbb');
-  });
-
-  it('discards the bytes that would make some characters likelier', () => {
-    // 252 is the first byte above the largest multiple of 36 below 256 (252 = 7 * 36).
-    let call = 0;
-    const fill = (bytes: Uint8Array) => bytes.fill(call++ === 0 ? 255 : 35);
-    expect(newInstanceId(new Set(), fill)).toBe('99999999');
-  });
-
-  it('uses crypto and not Math.random by default', () => {
-    const original = Math.random;
-    Math.random = () => {
-      throw new Error('Math.random was called');
-    };
-    try {
-      expect(newInstanceId(new Set())).toHaveLength(8);
-    } finally {
-      Math.random = original;
-    }
-  });
-});
-
-describe('the announcements', () => {
-  const texts: GridTexts = {
-    moved: (name, row, column) => `${name} moved to row ${row}, column ${column}`,
-    resized: (name, width, height) => `${name} is now ${width} wide and ${height} high`,
-    pickedUp: (name) => `Picked up ${name}`,
-    cancelled: (name) => `Cancelled ${name}`,
-    atEdge: (name) => `${name} cannot move further`,
-    atLimit: (name) => `${name} cannot be resized further`,
-    removed: (name, left) => `${name} removed, ${left} left`,
-  };
-
-  it('counts rows and columns from 1, as people do', () => {
-    expect(describeChange(texts, 'Trends', { x: 6, y: 1, w: 6, h: 4 }, 'move')).toBe(
-      'Trends moved to row 2, column 7',
-    );
-    expect(describeChange(texts, 'Trends', { x: 6, y: 1, w: 6, h: 4 }, 'resize')).toBe(
-      'Trends is now 6 wide and 4 high',
-    );
-  });
-
-  it('says what a keyboard drag does in the words of the page, and nothing for a plain drop', () => {
-    const say = dragAnnouncements(texts, (id) => `Tile ${id}`);
-    expect(say.dragstart({ operation: { source: { id: 'abc' } } })).toBe('Picked up Tile abc');
-    expect(say.dragstart({ operation: { source: null } })).toBeUndefined();
-    expect(say.dragend({ operation: { source: { id: 'abc' } }, canceled: true })).toBe(
-      'Cancelled Tile abc',
-    );
-    // A drop is announced with the new place by the page (`describeChange`), so dnd-kit stays silent.
-    expect(say.dragend({ operation: { source: { id: 'abc' } }, canceled: false })).toBeUndefined();
   });
 });

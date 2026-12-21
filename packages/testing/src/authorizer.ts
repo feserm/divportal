@@ -22,8 +22,3 @@ export function testAuthorizer(allowed: Iterable<string>) {
     if (!permissions.has('*') && !permissions.has(permission)) throw new Forbidden();
   };
 }
-
-/** The same as a `kernel.authorizer` registry entry, for a fixture module's `contributes`. */
-export function testAuthorizerEntry(allowed: Iterable<string>) {
-  return { authorize: testAuthorizer(allowed) };
-}

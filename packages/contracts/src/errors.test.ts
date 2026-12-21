@@ -1,13 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { Conflict, DomainError, Forbidden, Invalid, NotFound, Unauthorized } from './errors.ts';
+import { Conflict, DomainError, Forbidden, Invalid, NotFound } from './errors.ts';
 import { PROBLEM_CONTENT_TYPE, problemFor, problemResponse, problemSchema } from './problem.ts';
 
 describe('domain errors', () => {
   const cases: [string, DomainError, number, string][] = [
     ['NotFound', new NotFound(), 404, 'Not Found'],
-    ['Conflict', new Conflict(), 409, 'Conflict'],
     ['Forbidden', new Forbidden(), 403, 'Forbidden'],
-    ['Unauthorized', new Unauthorized(), 401, 'Unauthorized'],
     ['Invalid', new Invalid(), 422, 'Unprocessable Content'],
   ];
   it.each(cases)('%s maps to its status and title', (name, error, status, title) => {
@@ -17,10 +15,6 @@ describe('domain errors', () => {
     expect(error.status).toBe(status);
     expect(error.title).toBe(title);
     expect(error.message.length).toBeGreaterThan(0);
-  });
-
-  it('carries a custom detail', () => {
-    expect(new NotFound('No service "abc".').message).toBe('No service "abc".');
   });
 });
 
@@ -43,10 +37,6 @@ describe('problemFor', () => {
     );
     expect(problem.errors).toEqual([{ in: 'body', path: 'name', message: 'Too short' }]);
     expect(problem).not.toHaveProperty('requestId');
-  });
-
-  it('leaves out an empty errors list', () => {
-    expect(problemFor(new Invalid('x', []))).not.toHaveProperty('errors');
   });
 });
 

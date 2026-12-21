@@ -1,9 +1,5 @@
 export { POSTGRES_IMAGE, startPostgres, type StartedPostgres } from './postgres.ts';
-export {
-  testAuthorizer,
-  testAuthorizerEntry,
-  type TestAuthorizationRequest,
-} from './authorizer.ts';
+export { testAuthorizer, type TestAuthorizationRequest } from './authorizer.ts';
 export { JPEG_EXIF_MARK, makeJpegWithExif, makePng } from './images.ts';
 export { makeAuditEvent, type AuditEventRow, type MakeAuditEvent } from './audit.ts';
 export { makeRole, makeRoleAssignment, type MakeRole, type MakeRoleAssignment } from './authz.ts';
@@ -25,13 +21,11 @@ export {
 export {
   makePreference,
   makeSecret,
-  makeVocabulary,
   makeSecretsKey,
   makeSetting,
   type MakePreference,
   type MakeSecret,
   type MakeSetting,
-  type MakeVocabulary,
 } from './settings.ts';
 export {
   hashSecret,
@@ -58,7 +52,7 @@ export {
   type KeycloakUser,
   type StartedKeycloak,
 } from './keycloak.ts';
-export { HOSTILE_STRINGS, templateProblems, type TemplateLike } from './templates.ts';
+export { templateProblems, type TemplateLike } from './templates.ts';
 export {
   MAILPIT_IMAGE,
   startMailpit,

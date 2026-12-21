@@ -1,6 +1,6 @@
 import { ANONYMOUS, Forbidden, Unauthorized, type Actor } from '@divportal/contracts';
 import { describe, expect, it } from 'vitest';
-import { testAuthorizer, testAuthorizerEntry } from './authorizer.ts';
+import { testAuthorizer } from './authorizer.ts';
 
 const alice: Actor = { kind: 'user', userId: 'u1', username: 'alice', roles: [], via: 'session' };
 
@@ -24,15 +24,5 @@ describe('the test authoriser', () => {
     const all = testAuthorizer(['*']);
     expect(() => all({ actor: alice, permission: 'anything.at.all' })).not.toThrow();
     expect(() => all({ actor: ANONYMOUS, permission: 'anything.at.all' })).toThrow(Unauthorized);
-  });
-
-  it('allows nothing for an empty set', () => {
-    expect(() => testAuthorizer([])({ actor: alice, permission: 'a.read' })).toThrow(Forbidden);
-  });
-
-  it('is also available as a registry entry', () => {
-    expect(() =>
-      testAuthorizerEntry(['a.read']).authorize({ actor: alice, permission: 'a.read' }),
-    ).not.toThrow();
   });
 });

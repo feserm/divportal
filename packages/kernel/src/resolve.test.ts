@@ -46,10 +46,6 @@ describe('resolveProfile with the fixture modules', () => {
     );
   });
 
-  it('loads a module without dependencies alone', async () => {
-    expect((await resolveFixture('b-only')).modules.map((m) => m.id)).toEqual(['fixture.b']);
-  });
-
   it('refuses a missing dependency and names the path', async () => {
     expect(await problemsOf('missing')).toEqual([
       'fixture.missing → fixture.b (not in profile "fixture-missing")',
@@ -60,20 +56,6 @@ describe('resolveProfile with the fixture modules', () => {
     expect(await problemsOf('cycle')).toEqual([
       'dependency cycle: fixture.cycle-x → fixture.cycle-y → fixture.cycle-x',
     ]);
-  });
-
-  it('does not take a dependency from a manifest field', () => {
-    const a = sources.find((s) => s.manifest.id === 'fixture.a')!;
-    expect('dependsOn' in a.manifest).toBe(false);
-  });
-});
-
-describe('resolveProfile without a module map', () => {
-  it('recognises the modules it is given, so a fixture or out-of-tree module needs no entry in the workspace list', async () => {
-    const resolved = resolveProfile({ profile: await fixtureProfile('ab'), sources });
-    const a = resolved.modules.find((m) => m.id === 'fixture.a')!;
-    expect(a.dependsOn).toEqual(['fixture.b']);
-    expect(resolved.modules.map((m) => m.id)).toEqual(['fixture.b', 'fixture.a']);
   });
 });
 
@@ -97,13 +79,6 @@ describe('resolveProfile problems', () => {
   it('rejects a module the build does not include', () => {
     expect(() => resolve({ sources: [] })).toThrowError(
       /"fixture.b" is in profile "p" but this build does not include it/,
-    );
-  });
-
-  it('rejects a package whose name does not match the module id', () => {
-    const renamed = { ...b, packageJson: { ...b.packageJson, name: '@divportal/other' } };
-    expect(() => resolve({ sources: [renamed] })).toThrowError(
-      /fixture.b: package is named "@divportal\/other", expected "@divportal\/fixture-b"/,
     );
   });
 

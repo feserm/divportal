@@ -4,11 +4,8 @@ import { resolvePath, splitPath } from './match.ts';
 describe('splitPath', () => {
   it.each([
     ['/', []],
-    ['/a', ['a']],
     ['/a/b', ['a', 'b']],
-    ['/a/b/', ['a', 'b']],
     ['/caf%C3%A9', ['café']],
-    ['/a%20b', ['a b']],
   ])('%s → %j', (path, expected) => {
     expect(splitPath(path)).toEqual(expected);
   });

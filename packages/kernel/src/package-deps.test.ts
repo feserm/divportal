@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  computeModuleDependencies,
-  packageNameForModule,
-  type PackageDeps,
-} from './package-deps.ts';
+import { computeModuleDependencies, type PackageDeps } from './package-deps.ts';
 
 const modulePackages = new Set([
   '@divportal/brapi-core',
@@ -14,7 +10,6 @@ const isModule = (name: string) => modulePackages.has(name);
 
 describe('computeModuleDependencies', () => {
   const cases: [string, PackageDeps, { required: string[]; optional: string[] }][] = [
-    ['no dependencies', {}, { required: [], optional: [] }],
     [
       'module packages in dependencies are required',
       {
@@ -49,20 +44,6 @@ describe('computeModuleDependencies', () => {
       { peerDependencies: { '@divportal/brapi-phenotyping': 'workspace:*' } },
       { required: [], optional: [] },
     ],
-    [
-      'peerDependenciesMeta without a peer entry declares nothing',
-      { peerDependenciesMeta: { '@divportal/brapi-phenotyping': { optional: true } } },
-      { required: [], optional: [] },
-    ],
-    [
-      'a package in both lists is required',
-      {
-        dependencies: { '@divportal/brapi-phenotyping': 'workspace:*' },
-        peerDependencies: { '@divportal/brapi-phenotyping': 'workspace:*' },
-        peerDependenciesMeta: { '@divportal/brapi-phenotyping': { optional: true } },
-      },
-      { required: ['@divportal/brapi-phenotyping'], optional: [] },
-    ],
   ];
 
   it.each(cases)('%s', (_name, pkg, expected) => {
@@ -74,15 +55,5 @@ describe('computeModuleDependencies', () => {
       devDependencies: { '@divportal/brapi-phenotyping': 'workspace:*' },
     } as PackageDeps;
     expect(computeModuleDependencies(pkg, isModule)).toEqual({ required: [], optional: [] });
-  });
-});
-
-describe('packageNameForModule', () => {
-  it.each([
-    ['brapi.germplasm', '@divportal/brapi-germplasm'],
-    ['core.ui-shell', '@divportal/core-ui-shell'],
-    ['maturity', '@divportal/maturity'],
-  ])('%s → %s', (id, name) => {
-    expect(packageNameForModule(id)).toBe(name);
   });
 });

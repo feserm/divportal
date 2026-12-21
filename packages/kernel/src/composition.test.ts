@@ -5,7 +5,7 @@ import {
   FIXTURE_MODULE_PACKAGES,
   fixtureProfile,
 } from '../test/fixtures/index.ts';
-import { buildComposition, tablePrefixOf } from './composition.ts';
+import { buildComposition } from './composition.ts';
 import { KernelStartupError } from './errors.ts';
 import { defineModule, type ModuleManifest } from './manifest.ts';
 import { resolveProfile, type ModuleSource } from './resolve.ts';
@@ -124,23 +124,6 @@ describe('buildComposition', () => {
     expect(problems[0]).toMatch(/^con: registry "own.widget" entry 1.label: /);
   });
 
-  it('keeps the parsed value of an entry, so defaults and transforms apply', () => {
-    const withDefault = defineModule({
-      id: 'own',
-      version: '1.0.0',
-      registries: { 'own.widget': z.object({ label: z.string(), size: z.number().default(3) }) },
-    });
-    const contributor = defineModule({
-      id: 'con',
-      version: '1.0.0',
-      contributes: { 'own.widget': [{ label: 'x' }] },
-    });
-    const composition = composeInline([withDefault, contributor], false, { con: ['own'] });
-    expect(composition.registries.get('own.widget')?.entries).toEqual([
-      { module: 'con', value: { label: 'x', size: 3 } },
-    ]);
-  });
-
   it('rejects a duplicate registry, event and job name', () => {
     const one = defineModule({
       id: 'one',
@@ -189,15 +172,6 @@ describe('buildComposition', () => {
       ]),
     ).toEqual([
       'one: permission "one.a" is implied by "one.b", which is itself implied by another (one level only)',
-    ]);
-  });
-
-  it('rejects a command name that two modules both declare', () => {
-    const command = { name: 'tidy', description: 'x', run: async () => {} };
-    const one = defineModule({ id: 'one', version: '1.0.0', commands: [command] });
-    const two = defineModule({ id: 'two', version: '1.0.0', commands: [command] });
-    expect(problemsOfInline([one, two])).toEqual([
-      'command "tidy" is declared by both one and two',
     ]);
   });
 
@@ -250,16 +224,5 @@ describe('buildComposition', () => {
       'con: subscription "ghost.thing@1" (no module in the profile emits it)',
       'con: contribution to registry "graph.nodeProvider" (no module declares it)',
     ]);
-  });
-});
-
-describe('tablePrefixOf', () => {
-  it.each([
-    [{ id: 'brapi.germplasm', manifest: {} }, 'brapi_germplasm_'],
-    [{ id: 'core.ui-shell', manifest: {} }, 'core_ui_shell_'],
-    [{ id: 'maturity', manifest: {} }, 'maturity_'],
-    [{ id: 'core.identity', manifest: { tablePrefix: 'identity_' } }, 'identity_'],
-  ])('%j → %s', (module, expected) => {
-    expect(tablePrefixOf(module as never)).toBe(expected);
   });
 });

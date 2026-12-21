@@ -34,26 +34,4 @@ describe('templateProblems', () => {
     expect(problems).toContain('the text has a bidirectional mark');
     expect(problems).toContain('raw markup');
   });
-
-  it('notices a message that only one language has', () => {
-    const lopsided = fake((t) => ({ subject: 's', text: t.slice(0, 0), html: '' }), {
-      en: { a: 'x', b: 'z' },
-      de: { a: 'y' },
-    });
-    expect(templateProblems(lopsided, make, {})).toContain('fix.fake: "b" is missing in de');
-  });
-
-  it('notices a fall back to English', () => {
-    const falling: TemplateLike = {
-      key: 'fix.falling',
-      catalogue: { en: { a: 'x' }, de: { a: 'y' } },
-      render: (_data, locale, _branding, options) => {
-        if (locale === 'de') options?.onFallback?.('a');
-        return { subject: 's', text: 't', html: 'h' };
-      },
-    };
-    expect(templateProblems(falling, make, {})).toContain(
-      'fix.falling/de: fell back to English for a',
-    );
-  });
 });

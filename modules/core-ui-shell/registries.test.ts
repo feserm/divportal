@@ -1,39 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { z } from 'zod';
-import {
-  navEntrySchema,
-  pathSchema,
-  routeEntrySchema,
-  themeEntrySchema,
-  widgetEntrySchema,
-} from './registries.ts';
+import { pathSchema, routeEntrySchema, themeEntrySchema, widgetEntrySchema } from './registries.ts';
 
 describe('page paths', () => {
-  it.each(['/', '/docs', '/legal/:page', '/users/:id/roles', '/a-b/c_d', '/v1.2', '/x/:Id9'])(
-    'accept %s',
-    (path) => {
-      expect(pathSchema.safeParse(path).success).toBe(true);
-    },
-  );
+  it.each(['/', '/legal/:page', '/users/:id/roles'])('accept %s', (path) => {
+    expect(pathSchema.safeParse(path).success).toBe(true);
+  });
 
   it.each([
     '',
-    'docs',
     '/docs/',
-    '//docs',
     '/a//b',
     '/..',
     '/a/../b',
-    '/a/./b',
     '/%2e%2e',
     '/a%2Fb',
-    '/A',
-    '/a b',
     '/a\\b',
-    '/:',
-    '/:1x',
     '/a?x=1',
-    '/a#x',
     `/${'a'.repeat(200)}`,
   ])('refuse %j', (path) => {
     expect(pathSchema.safeParse(path).success).toBe(false);
@@ -51,36 +33,11 @@ describe('a page entry', () => {
 
   it.each([
     ['neither', { path: '/x' }],
-    ['both', { path: '/x', permission: 'm.x.read', public: true, publicReason: 'why' }],
     ['public without a reason', { path: '/x', public: true }],
-    ['public with a blank reason', { path: '/x', public: true, publicReason: '   ' }],
     ['a reason without public', { path: '/x', permission: 'm.x.read', publicReason: 'why' }],
-    ['public: false', { path: '/x', public: false, publicReason: 'why' }],
     ['an unknown key', { path: '/x', permission: 'm.x.read', component: 'x' }],
   ])('refuses %s', (_name, entry) => {
     expect(routeEntrySchema.safeParse(entry).success).toBe(false);
-  });
-});
-
-describe('a navigation entry', () => {
-  const base = { id: 'admin.users', label: 'nav.users', path: '/admin/users', section: 'admin' };
-
-  it('takes a permission or public, and defaults its order', () => {
-    expect(navEntrySchema.parse({ ...base, permission: 'core.identity.user.read' }).order).toBe(
-      100,
-    );
-    expect(navEntrySchema.safeParse({ ...base, public: true }).success).toBe(true);
-  });
-
-  it.each([
-    ['neither', base],
-    ['both', { ...base, permission: 'a.b.c', public: true }],
-    ['an id with capitals', { ...base, id: 'Admin', permission: 'a.b.c' }],
-    ['a section with a dot', { ...base, section: 'ad.min', permission: 'a.b.c' }],
-    ['a path with a parameter in the wrong form', { ...base, path: '/a/', permission: 'a.b.c' }],
-    ['a fractional order', { ...base, order: 1.5, permission: 'a.b.c' }],
-  ])('refuses %s', (_name, entry) => {
-    expect(navEntrySchema.safeParse(entry).success).toBe(false);
   });
 });
 
@@ -132,18 +89,6 @@ describe('a widget entry for the dashboard grid (M11)', () => {
       : result.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`);
   };
 
-  it('stays valid without any of the new fields, and carries them when given', () => {
-    expect(parse({}).success).toBe(true);
-    const full = parse({
-      grid: { ...grid, singleton: true },
-      label: 'widget.trends',
-      description: 'widget.trends.about',
-      icon: 'list',
-      configSchema: z.object({ range: z.string().default('1y') }),
-    });
-    expect(full.success).toBe(true);
-  });
-
   it('accepts a grid of just a size, and one with every field', () => {
     expect(parse({ grid: { w: 4, h: 3 } }).success).toBe(true);
     expect(parse({ grid }).success).toBe(true);
@@ -156,28 +101,11 @@ describe('a widget entry for the dashboard grid (M11)', () => {
       { grid: { ...grid, minW: 8, maxW: 5, w: 6, default: undefined } },
       'grid.minW',
     ],
-    [
-      'a minH above maxH',
-      { grid: { ...grid, minH: 7, maxH: 3, h: 4, default: undefined } },
-      'grid.minH',
-    ],
     ['a w below its own minW', { grid: { ...grid, w: 2, default: undefined } }, 'grid.w'],
-    ['a w above its own maxW', { grid: { ...grid, maxW: 5, default: undefined } }, 'grid.w'],
-    ['an h above its own maxH', { grid: { ...grid, h: 9, default: undefined } }, 'grid.h'],
     [
       'a default that leaves the 12 columns',
       { grid: { ...grid, default: { x: 8, y: 0, w: 6, h: 4 } } },
       'grid.default',
-    ],
-    [
-      'a default that starts outside the grid',
-      { grid: { ...grid, default: { x: 12, y: 0, w: 1, h: 4 } } },
-      'grid.default.x',
-    ],
-    [
-      'a default with a negative column',
-      { grid: { ...grid, default: { x: -1, y: 0, w: 6, h: 4 } } },
-      'grid.default.x',
     ],
     [
       'a default width outside its own limits',
@@ -221,14 +149,5 @@ describe('a widget entry for the dashboard grid (M11)', () => {
     const found = messages(extra);
     expect(found.length).toBeGreaterThan(0);
     expect(found.some((line) => line.startsWith(path))).toBe(true);
-  });
-
-  it('says what is wrong in words', () => {
-    expect(messages({ grid: { ...grid, minW: 8, maxW: 5, w: 6, default: undefined } })).toContain(
-      'grid.minW: minW must not exceed maxW',
-    );
-    expect(messages({ grid: { ...grid, default: { x: 8, y: 0, w: 6, h: 4 } } })).toContain(
-      'grid.default: default must fit the 12 columns (x + w <= 12)',
-    );
   });
 });

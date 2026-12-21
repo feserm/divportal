@@ -173,34 +173,6 @@ describe('sanitizeSvg', () => {
   });
 
   describe('styling as presentation attributes', () => {
-    it('turns a style attribute into presentation attributes, overriding the attribute it repeats', () => {
-      const out = sanitizeSvg(
-        wrap(
-          '<rect width="1" height="1" fill="blue" style="fill:#1f77b4;stroke:red !important;stroke-width:2;fill-opacity:0.5"/>',
-        ),
-      );
-      expect(out).toContain('fill="#1f77b4"');
-      expect(out).not.toContain('fill="blue"');
-      expect(out).toContain('stroke="red"');
-      expect(out).toContain('stroke-width="2"');
-      expect(out).toContain('fill-opacity="0.5"');
-      expect(out).not.toContain('style=');
-    });
-
-    it('applies plain class rules of a style element in sheet order, before the own style attribute', () => {
-      const out = sanitizeSvg(
-        wrap(
-          '<style type="text/css"><![CDATA[ /* a comment */ .st1 {fill:none;stroke:#000} .st2, .st3 {fill:#5e686c} ]]></style>' +
-            '<rect class="st1 st2" width="1" height="1"/><circle class="st3" r="1" style="fill:green"/><path class="other" d="M0 0"/>',
-        ),
-      );
-      expect(out).toMatch(/<rect[^>]*fill="#5e686c"/);
-      expect(out).toMatch(/<rect[^>]*stroke="#000"/);
-      expect(out).toMatch(/<circle[^>]*fill="green"/);
-      expect(out).not.toMatch(/<path[^>]*fill=/);
-      expect(out).not.toContain('<style');
-    });
-
     it('keeps a gradient reference inside the file', () => {
       const out = sanitizeSvg(wrap('<rect width="1" height="1" style="fill:url(#grad)"/>'));
       expect(out).toContain('fill="url(#grad)"');

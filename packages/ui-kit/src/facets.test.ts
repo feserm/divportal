@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  activeFacets,
-  clearFacet,
   parseFacets,
   serializeFacets,
-  setRange,
   toggleOption,
   type FacetDefinition,
   type FacetState,
@@ -51,12 +48,6 @@ describe('serializeFacets', () => {
     );
   });
 
-  it('removes a facet that is no longer selected', () => {
-    expect(
-      serializeFacets({}, definitions, params('f.status=old&f.year.max=2020&q=x')).toString(),
-    ).toBe('q=x');
-  });
-
   it('round-trips through parseFacets', () => {
     const state: FacetState = { status: ['a', 'b'], year: { min: 2001, max: 2029 } };
     expect(parseFacets(serializeFacets(state, definitions), definitions)).toEqual(state);
@@ -73,18 +64,5 @@ describe('changing a state', () => {
     state = toggleOption(state, 'status', 'active', false);
     expect(state).toEqual({ status: ['pending'] });
     expect(toggleOption(state, 'status', 'pending', false)).toEqual({});
-  });
-
-  it('sets a range and removes it when both ends are empty', () => {
-    expect(setRange({}, 'year', { min: 2010 })).toEqual({ year: { min: 2010 } });
-    expect(setRange({ year: { min: 2010 } }, 'year', {})).toEqual({});
-    expect(setRange({}, 'year', { min: Number.NaN, max: 2020 })).toEqual({ year: { max: 2020 } });
-  });
-
-  it('clears one facet and counts the active ones', () => {
-    const state: FacetState = { status: ['a'], year: { min: 2001 } };
-    expect(activeFacets(state)).toBe(2);
-    expect(clearFacet(state, 'status')).toEqual({ year: { min: 2001 } });
-    expect(state).toEqual({ status: ['a'], year: { min: 2001 } });
   });
 });

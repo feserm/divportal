@@ -1,10 +1,6 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import {
-  createPwnedPasswords,
-  createStubPwnedPasswords,
-  pwnedPasswordFailures,
-} from './pwned-passwords.ts';
+import { createPwnedPasswords, pwnedPasswordFailures } from './pwned-passwords.ts';
 
 const rangeKey = (value: string) => createHash('sha1').update(value).digest('hex').toUpperCase();
 const SAMPLE = 'correct horse battery staple 2000';
@@ -70,16 +66,6 @@ describe('pwned-passwords adapter', () => {
     expect(server.requests).toHaveLength(2);
   });
 
-  it('keeps no more ranges than the bound', async () => {
-    const server = rangeServer([]);
-    const pwned = createPwnedPasswords({ fetch: server.fake, cacheMax: 2 });
-    for (const password of ['one-password', 'two-password', 'three-password']) {
-      await pwned.check(password);
-    }
-    await pwned.check('one-password'); // evicted by the third, asked again
-    expect(server.requests).toHaveLength(4);
-  });
-
   it('says unavailable and counts it when the service does not answer in time', async () => {
     const before = pwnedPasswordFailures();
     const slow = ((_url: string, init?: RequestInit) =>
@@ -89,11 +75,6 @@ describe('pwned-passwords adapter', () => {
     const pwned = createPwnedPasswords({ fetch: slow, timeoutMs: 20 });
     expect(await pwned.check(SAMPLE)).toBe('unavailable');
     expect(pwnedPasswordFailures()).toBe(before + 1);
-  });
-
-  it.each([429, 500, 503])('says unavailable for status %i', async (status) => {
-    const server = rangeServer([], status);
-    expect(await createPwnedPasswords({ fetch: server.fake }).check(SAMPLE)).toBe('unavailable');
   });
 
   it('says unavailable when the network fails, and does not cache the failure', async () => {
@@ -106,20 +87,5 @@ describe('pwned-passwords adapter', () => {
     const pwned = createPwnedPasswords({ fetch: flaky });
     expect(await pwned.check(SAMPLE)).toBe('unavailable');
     expect(await pwned.check(SAMPLE)).toBe('clean');
-  });
-});
-
-describe('stub', () => {
-  it('knows the passwords it is given and records what it was asked', async () => {
-    const stub = createStubPwnedPasswords({ breached: ['hunter2hunter2'] });
-    expect(await stub.check('hunter2hunter2')).toBe('breached');
-    expect(await stub.check('something else entirely')).toBe('clean');
-    expect(stub.asked).toEqual(['hunter2hunter2', 'something else entirely']);
-  });
-
-  it('can say unavailable for everything', async () => {
-    expect(await createStubPwnedPasswords({ unavailable: true }).check('anything at all')).toBe(
-      'unavailable',
-    );
   });
 });

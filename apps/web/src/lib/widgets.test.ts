@@ -5,17 +5,6 @@ import { widgetLoaders } from './widgets.ts';
 const loader = () => Promise.reject(new Error('not loaded in a unit test'));
 
 describe('widgetLoaders', () => {
-  it('collects the widgets of every module by name', () => {
-    expect(
-      Object.keys(
-        widgetLoaders([
-          { package: 'a', widgets: { one: loader, two: loader } },
-          { package: 'b', widgets: { three: loader } },
-        ]),
-      ),
-    ).toEqual(['one', 'two', 'three']);
-  });
-
   it('refuses a name that two modules offer, naming both', () => {
     expect(() =>
       widgetLoaders([

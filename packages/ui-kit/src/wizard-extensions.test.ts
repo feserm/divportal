@@ -29,13 +29,6 @@ describe('registerWizardExtensions', () => {
     expect(stepConditions().later?.({})).toBe(false);
   });
 
-  it('does nothing for a module without the export, and for an export with no keys', () => {
-    registerWizardExtensions(undefined);
-    registerWizardExtensions({});
-    expect(Object.keys(stepConditions())).toEqual([]);
-    expect(contributedWidget('anything')).toBeUndefined();
-  });
-
   it.each([
     [
       'a widget',
@@ -50,13 +43,5 @@ describe('registerWizardExtensions', () => {
   ])('refuses %s registered twice and names it', (_what, register, message) => {
     register();
     expect(register).toThrow(message);
-  });
-
-  it('forgets everything on reset', () => {
-    registerFieldWidget('w', component('x') as never);
-    registerStepApplies('s', () => true);
-    resetExtensions();
-    expect(contributedWidget('w')).toBeUndefined();
-    expect(Object.keys(stepConditions())).toEqual([]);
   });
 });

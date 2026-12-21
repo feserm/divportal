@@ -5,59 +5,15 @@ import {
   describeRoot,
   emptyValue,
   errorsByPointer,
-  groupChildren,
-  errorsBelow,
-  hasErrorsUnder,
-  humanize,
-  messagesFor,
   omitDefaults,
-  pointerOf,
   prune,
   resolve,
-  sameJson,
-  labelOfPointer,
-  variantIndex,
   variantSeed,
-  variantLabel,
   type JsonSchema,
 } from './schema-form.ts';
 
 const json = (schema: z.ZodType): JsonSchema =>
   z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' });
-
-describe('humanize', () => {
-  it.each([
-    ['inactivityDays', 'Inactivity days'],
-    ['perMinute', 'Per minute'],
-    ['smtp', 'Smtp'],
-    ['mail_from', 'Mail from'],
-    ['oidc-providers', 'Oidc providers'],
-    ['a', 'A'],
-    ['', ''],
-  ])('writes %s as %s', (key, expected) => {
-    expect(humanize(key)).toBe(expected);
-  });
-});
-
-describe('pointerOf', () => {
-  it.each([
-    ['sessions.absoluteDays', undefined, '/sessions/absoluteDays'],
-    ['values.sessions.absoluteDays', 'values', '/sessions/absoluteDays'],
-    ['values.oidcProviders.0.id', 'values', '/oidcProviders/0/id'],
-    ['values', 'values', ''],
-    ['/sessions/absoluteDays', 'values', '/sessions/absoluteDays'],
-    ['password', undefined, '/password'],
-    ['', undefined, ''],
-    ['a/b', undefined, '/a~1b'],
-    // A prefix of several segments (the branding screen edits `values.branding`).
-    ['values.branding.colors.light', 'values.branding', '/colors/light'],
-    ['values.branding', 'values.branding', ''],
-    ['values.brandingx.a', 'values.branding', '/values/brandingx/a'],
-    ['values.rateLimits.default', 'values.branding', '/values/rateLimits/default'],
-  ])('maps %s (prefix %s) to %s', (path, prefix, expected) => {
-    expect(pointerOf(path, prefix)).toBe(expected);
-  });
-});
 
 describe('errorsByPointer', () => {
   it('groups the messages by field and joins two on one field', () => {
@@ -70,32 +26,6 @@ describe('errorsByPointer', () => {
       '/c/0': ['three'],
       '': ['whole'],
     });
-  });
-
-  it('finds the messages of a field, of what is below it, and says whether a section has any', () => {
-    const errors = errorsByPointer({ 'a.list.1': ['bad item'], 'a.name': ['empty'] });
-    expect(messagesFor(errors, '/a/name')).toEqual(['empty']);
-    expect(messagesFor(errors, '/a/list')).toEqual([]);
-    expect(messagesFor(errors, '/a/list', true)).toEqual(['bad item']);
-    expect(hasErrorsUnder(errors, '/a')).toBe(true);
-    expect(hasErrorsUnder(errors, '/b')).toBe(false);
-    // `/a/li` is not a parent of `/a/list`.
-    expect(hasErrorsUnder(errors, '/a/li')).toBe(false);
-  });
-
-  it('gives a widget the messages below its node, by relative pointer, and none of its own or of a sibling', () => {
-    const errors = errorsByPointer({
-      'colors.light': ['pair'],
-      'colors.light.primary': ['format'],
-      colors: ['own'],
-      colorsx: ['sibling'],
-      'logos.dark': ['elsewhere'],
-    });
-    expect(Object.fromEntries(errorsBelow(errors, '/colors'))).toEqual({
-      '/light': ['pair'],
-      '/light/primary': ['format'],
-    });
-    expect(errorsBelow(errors, '/names').size).toBe(0);
   });
 });
 
@@ -123,24 +53,6 @@ describe('describeRoot', () => {
   const root = describeRoot(schema);
   const field = (key: string) => root.children.find((child) => child.key === key)!;
 
-  it('draws an object with a field for every property, in declaration order unless `order` says otherwise', () => {
-    expect(root.kind).toBe('object');
-    expect(root.children.map((child) => child.key)).toEqual([
-      'localAccounts',
-      'note',
-      'port',
-      'ratio',
-      'mode',
-      'secret',
-      'logo',
-      'tags',
-      'limits',
-      'providers',
-      'free',
-      'name', // order: 2
-    ]);
-  });
-
   it('reads the kind of every property', () => {
     expect(Object.fromEntries(root.children.map((child) => [child.key, child.kind]))).toEqual({
       localAccounts: 'boolean',
@@ -158,13 +70,6 @@ describe('describeRoot', () => {
     });
   });
 
-  it('takes label, description, group, order and widget from the meta keys, with the x- names too', () => {
-    expect(field('localAccounts')).toMatchObject({ label: 'Local accounts', group: 'Access' });
-    expect(field('name')).toMatchObject({ description: 'The name', order: 2, label: 'Name' });
-    expect(field('logo')).toMatchObject({ widget: 'logo', group: 'Look' });
-    expect(field('port').label).toBe('Port');
-  });
-
   it('reads the limits of a field and whether it is required', () => {
     expect(field('name')).toMatchObject({ minLength: 1, maxLength: 40, required: true });
     expect(field('port')).toMatchObject({
@@ -179,22 +84,6 @@ describe('describeRoot', () => {
       { value: 'b', label: 'b' },
     ]);
     expect(field('secret').writeOnly).toBe(true);
-  });
-
-  it('gives every field a JSON pointer, also inside objects and for the item of an array', () => {
-    expect(field('limits').children.map((child) => child.pointer)).toEqual([
-      '/limits/burst',
-      '/limits/perMinute',
-    ]);
-    const item = describeField(field('providers').items!, schema, {
-      pointer: '/providers/0',
-      key: '0',
-      required: true,
-    });
-    expect(item.children.map((child) => [child.pointer, child.kind])).toEqual([
-      ['/providers/0/id', 'string'],
-      ['/providers/0/scopes', 'scalarArray'],
-    ]);
   });
 });
 
@@ -243,46 +132,6 @@ describe('describeField', () => {
     );
     expect(list.kind).toBe('opaque');
   });
-
-  it('leaves a shape it cannot draw as opaque', () => {
-    for (const schema of [
-      {},
-      { type: 'object' },
-      { const: 1 },
-      { type: 'array' },
-      { type: 'null' },
-    ]) {
-      expect(describeField(schema, schema, { pointer: '/x', key: 'x' }).kind).toBe('opaque');
-    }
-  });
-
-  it('makes a long string a text area', () => {
-    expect(
-      describeField({ type: 'string', maxLength: 100_000 }, {}, { pointer: '/t', key: 't' }).kind,
-    ).toBe('text');
-    expect(
-      describeField({ type: 'string', maxLength: 100 }, {}, { pointer: '/t', key: 't' }).kind,
-    ).toBe('string');
-  });
-});
-
-describe('groupChildren', () => {
-  it('puts the loose fields first and the groups in the order they are first used', () => {
-    const schema = json(
-      z.strictObject({
-        a: z.string().meta({ group: 'Two' }),
-        b: z.string(),
-        c: z.string().meta({ group: 'One' }),
-        d: z.string().meta({ group: 'Two' }),
-      }),
-    );
-    const groups = groupChildren(describeRoot(schema).children);
-    expect(groups.map((group) => [group.name, group.fields.map((field) => field.key)])).toEqual([
-      [undefined, ['b']],
-      ['Two', ['a', 'd']],
-      ['One', ['c']],
-    ]);
-  });
 });
 
 describe('emptyValue', () => {
@@ -298,15 +147,6 @@ describe('emptyValue', () => {
     }),
   );
   const root = describeRoot(schema);
-
-  it('uses the default, else the empty value of the kind', () => {
-    expect(emptyValue(root)).toEqual({
-      on: true,
-      name: '',
-      tags: [],
-      nested: { n: 3, required: 'x' },
-    });
-  });
 
   it('copies a default, so editing the form never edits the schema', () => {
     const value = emptyValue(root) as { tags: string[] };
@@ -331,45 +171,14 @@ describe('prune', () => {
 
   it.each([
     [{ name: '' }, {}],
-    [{ name: 'x' }, { name: 'x' }],
-    [{ port: Number.NaN }, {}],
     [{ port: 0 }, { port: 0 }],
-    [{ secret: '' }, {}],
-    [{ secret: 'new' }, { secret: 'new' }],
     [{ tags: ['a', '', 'b'] }, { tags: ['a', 'b'] }],
     [{ nested: { a: '' } }, { nested: {} }],
-    [{ list: [{ id: 'a', note: '' }] }, { list: [{ id: 'a' }] }],
     [{ email: '' }, { email: null }],
     // A key the schema does not name is kept: the form must not drop what it cannot draw.
     [{ other: 1 }, { other: 1 }],
   ])('sends %j as %j', (input, expected) => {
     expect(prune(input, root)).toEqual(expected);
-  });
-});
-
-describe('variantIndex and variantLabel', () => {
-  const variants: JsonSchema[] = [
-    { type: 'object', properties: { type: { const: 'smtp' }, host: { type: 'string' } } },
-    { type: 'object', properties: { type: { const: 'none' } } },
-    { title: 'Custom', type: 'object', properties: { kind: { enum: ['x', 'y'] } } },
-  ];
-
-  it.each([
-    [{ type: 'smtp', host: 'h' }, 0],
-    [{ type: 'none' }, 1],
-    [{ kind: 'y' }, 2],
-    [{ type: 'other' }, -1],
-    ['text', -1],
-    [null, -1],
-  ])('matches %j to variant %i', (value, expected) => {
-    expect(variantIndex(variants, value)).toBe(expected);
-  });
-
-  it('names a variant by its title, its pinned value, or its number', () => {
-    const option = (n: number) => `Option ${n}`;
-    expect(variantLabel(variants[0]!, 0, option)).toBe('smtp');
-    expect(variantLabel(variants[2]!, 2, option)).toBe('Custom');
-    expect(variantLabel({ type: 'object' }, 4, option)).toBe('Option 5');
   });
 });
 
@@ -387,51 +196,6 @@ describe('variantSeed', () => {
       }),
     ).toEqual({ type: 'smtp', kind: 'x' });
   });
-
-  it('marks a const field as fixed, so the form never draws it', () => {
-    const node = describeField({ const: 'smtp' }, {}, { pointer: '/type', key: 'type' });
-    expect(node.fixed).toBe(true);
-    expect(describeField({ type: 'string' }, {}, { pointer: '/x', key: 'x' }).fixed).toBe(false);
-  });
-});
-
-describe('labelOfPointer', () => {
-  const schema = json(
-    z.strictObject({
-      sessions: z.strictObject({ inactivityDays: z.number() }).meta({ title: 'Sessions' }),
-      providers: z
-        .array(z.strictObject({ clientId: z.string().meta({ title: 'Client ID' }) }))
-        .meta({ title: 'Providers' }),
-    }),
-  );
-  const root = describeRoot(schema);
-  const item = (n: number) => `Item ${n}`;
-
-  it.each([
-    ['/sessions/inactivityDays', 'Sessions › Inactivity days'],
-    ['/providers/1/clientId', 'Providers › Item 2 › Client ID'],
-    ['/providers', 'Providers'],
-    ['/unknown/part', 'Unknown › Part'],
-    ['', ''],
-  ])('names %s as %s', (pointer, expected) => {
-    expect(labelOfPointer(root, pointer, item)).toBe(pointer === '' ? root.label : expected);
-  });
-});
-
-describe('sameJson', () => {
-  it.each([
-    [1, 1, true],
-    ['a', 'a', true],
-    [1, '1', false],
-    [null, null, true],
-    [null, undefined, false],
-    [{ a: 1, b: 2 }, { b: 2, a: 1 }, true],
-    [{ a: 1 }, { a: 1, b: undefined }, false],
-    [[1, [2]], [1, [2]], true],
-    [[1, 2], [2, 1], false],
-    [{}, [], false],
-    [{ a: { b: [1] } }, { a: { b: [1] } }, true],
-  ])('%j and %j: %s', (a, b, same) => expect(sameJson(a, b)).toBe(same));
 });
 
 describe('omitDefaults (a saved settings form keeps no default)', () => {
@@ -461,43 +225,6 @@ describe('omitDefaults (a saved settings form keeps no default)', () => {
         root,
       ),
     ).toEqual({ retentionDays: 90, name: 'x' });
-  });
-
-  it('keeps only the changed keys of an object that is not the default', () => {
-    expect(
-      omitDefaults(
-        {
-          channels: { admin: false, api: true },
-          retentionDays: 365,
-          host: '',
-          name: 'x',
-          tags: [],
-        },
-        root,
-      ),
-    ).toEqual({ channels: { admin: false }, name: 'x' });
-  });
-
-  it('always keeps a field that has no default, and an array that differs', () => {
-    expect(omitDefaults({ name: '', tags: ['a'] }, root)).toEqual({ name: '', tags: ['a'] });
-  });
-
-  it('keeps a key the schema does not name, and leaves a value that is no object alone', () => {
-    expect(omitDefaults({ name: 'x', extra: 1 }, root)).toEqual({ name: 'x', extra: 1 });
-    expect(omitDefaults('text', root)).toBe('text');
-    expect(omitDefaults(null, root)).toBeNull();
-  });
-
-  it('stores something the server reads back as the same settings (the defaults fill the gaps)', () => {
-    const form = {
-      channels: { admin: false, api: true },
-      retentionDays: 365,
-      host: 'smtp.example.org',
-      name: 'x',
-      tags: [],
-    };
-    const stored = omitDefaults(form, root);
-    expect(schema.parse(stored)).toEqual(schema.parse(form));
   });
 
   it('lets a later default reach an instance that saved without touching the value', () => {

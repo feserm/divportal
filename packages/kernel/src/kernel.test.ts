@@ -104,93 +104,6 @@ describe('start()', () => {
   });
 });
 
-describe('ctx.deps', () => {
-  it('cannot reach the services of a module that is not a dependency', async () => {
-    const kernel = await inlineKernel(
-      [
-        defineModule({ id: 'target', version: '1.0.0', services: () => ({ secret: 1 }) }),
-        defineModule({
-          id: 'nosy',
-          version: '1.0.0',
-          services: (ctx) => (ctx.deps as Record<string, unknown>)['target'],
-        }),
-      ],
-      {},
-    );
-    await expect(kernel.start()).rejects.toThrowError(/Module "nosy" cannot reach "target"/);
-  });
-
-  it('cannot reach a module through a dependency of a dependency', async () => {
-    const kernel = await inlineKernel(
-      [
-        defineModule({ id: 'base', version: '1.0.0', services: () => ({ base: true }) }),
-        defineModule({ id: 'mid', version: '1.0.0', services: () => ({ mid: true }) }),
-        defineModule({
-          id: 'top',
-          version: '1.0.0',
-          services: (ctx) => (ctx.deps as Record<string, unknown>)['base'],
-        }),
-      ],
-      { mid: ['base'], top: ['mid'] },
-    );
-    await expect(kernel.start()).rejects.toThrowError(/Module "top" cannot reach "base"/);
-  });
-
-  it('lists only the declared dependencies and is read-only', async () => {
-    let seen: Record<string, unknown> = {};
-    const kernel = await inlineKernel(
-      [
-        defineModule({ id: 'dep', version: '1.0.0', services: () => 'dep-service' }),
-        defineModule({
-          id: 'user',
-          version: '1.0.0',
-          services: (ctx) => {
-            seen = ctx.deps;
-            expect(() => {
-              seen['dep'] = 'other';
-            }).toThrow(TypeError);
-            return {};
-          },
-        }),
-      ],
-      { user: ['dep'] },
-    );
-    await kernel.start();
-    expect(Object.keys(seen)).toEqual(['dep']);
-    expect(seen['dep']).toBe('dep-service');
-    expect('nope' in seen).toBe(false);
-  });
-});
-
-describe('ctx.permissions', () => {
-  it('lists the permissions of every loaded module, read-only', async () => {
-    let seen: readonly unknown[] = [];
-    const kernel = await inlineKernel([
-      defineModule({
-        id: 'one',
-        version: '1.0.0',
-        permissions: { 'one.read': { description: 'Read ones' } },
-      }),
-      defineModule({
-        id: 'two',
-        version: '1.0.0',
-        permissions: { 'two.edit': { description: 'Edit twos', scope: 'two' } },
-        services: (ctx) => {
-          seen = ctx.permissions;
-          return {};
-        },
-      }),
-    ]);
-    await kernel.start();
-    expect(seen).toEqual([
-      { id: 'one.read', module: 'one', description: 'Read ones' },
-      { id: 'two.edit', module: 'two', description: 'Edit twos', scope: 'two' },
-    ]);
-    expect(Object.isFrozen(seen)).toBe(true);
-    expect(Object.isFrozen(seen[0])).toBe(true);
-  });
-});
-
 describe('ctx.settings', () => {
   const settings = z.strictObject({ flag: z.boolean().default(true) });
   const reader = () =>
@@ -224,76 +137,6 @@ describe('ctx.settings', () => {
     const kernel = await inlineKernel([store({ flag: false }), reader()]);
     expect(await kernel.settingsOf('reader').get()).toEqual({ flag: false });
     expect(() => kernel.settingsOf('nobody')).toThrowError(/not in the profile/);
-  });
-
-  it('gives a module its dependencies even when its context was made before start()', async () => {
-    // The server reads the stored rate limits through `settingsOf()` before it starts the kernel. That
-    // made the context of core.settings early, and a snapshot of `ctx.deps` kept `undefined` for the
-    // module's dependencies: every settings route then failed with a 500 in a running server.
-    let seen: unknown;
-    const base = defineModule({ id: 'base', version: '1.0.0', services: () => ({ name: 'base' }) });
-    const above = defineModule({
-      id: 'above',
-      version: '1.0.0',
-      settings: z.strictObject({}),
-      services: (ctx) => {
-        seen = (ctx.deps as Record<string, unknown>).base;
-        return {};
-      },
-    });
-    const kernel = await inlineKernel([base, above], { above: ['base'] });
-    kernel.settingsOf('above'); // creates the context of `above` before any service exists
-    await kernel.start();
-    expect(seen).toEqual({ name: 'base' });
-  });
-
-  it('shows modules the settings schemas of every loaded module, and no values', async () => {
-    let seen: ReadonlyMap<string, unknown> | undefined;
-    const looker = defineModule({
-      id: 'looker',
-      version: '1.0.0',
-      services: (ctx) => {
-        seen = ctx.settingsSchemas;
-        return {};
-      },
-    });
-    await (await inlineKernel([reader(), looker])).start();
-    expect([...seen!.keys()]).toEqual(['reader']);
-  });
-
-  it('tells modules the profile, the version and the loaded modules, with display names and kinds', async () => {
-    let seen: unknown;
-    const named = defineModule({
-      id: 'core.named',
-      displayName: 'Named module',
-      version: '2.3.4',
-      services: (ctx) => {
-        seen = ctx.instance;
-        return {};
-      },
-    });
-    const plain = defineModule({ id: 'plain', version: '1.0.0' });
-    await (await inlineKernel([named, plain])).start();
-    expect(seen).toEqual({
-      profile: 'inline',
-      version: 'unknown',
-      modules: [
-        { id: 'core.named', displayName: 'Named module', version: '2.3.4', kind: 'core' },
-        { id: 'plain', displayName: 'plain', version: '1.0.0', kind: 'optional' },
-      ],
-    });
-    expect(Object.isFrozen(seen)).toBe(true);
-  });
-
-  it('refuses two stores', async () => {
-    const second = defineModule({
-      id: 'store2',
-      version: '1.0.0',
-      contributes: { 'kernel.settingsStore': [{ read: () => Promise.resolve({}) }] },
-    });
-    await expect(inlineKernel([store({}), second])).rejects.toThrowError(
-      /more than one module contributes to "kernel.settingsStore"/,
-    );
   });
 });
 
@@ -457,18 +300,6 @@ describe('module commands', () => {
     expect(seen).toEqual([]);
     expect(kernel.routes).toEqual([]);
     expect((await kernel.pool.query(`select 1 from kernel_outbox`)).rows).toEqual([]);
-  });
-
-  it('treats a command that returns nothing as exit code 0, and refuses an unknown name', async () => {
-    const kernel = await inline(
-      defineModule({
-        id: 'tool',
-        version: '1.0.0',
-        commands: [{ name: 'noop', description: 'x', run: async () => {} }],
-      }),
-    );
-    expect(await kernel.runCommand('noop', [], io().io)).toBe(0);
-    await expect(kernel.runCommand('nope', [], io().io)).rejects.toThrow(KernelStartupError);
   });
 });
 

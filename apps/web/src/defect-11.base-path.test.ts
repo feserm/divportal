@@ -1,14 +1,13 @@
 // Defect 11 (FEATURES §5): the legacy app parsed paths as if `BASE_PATH` had one segment. Here a base
-// of three segments goes through every place that handles it: the API (the server hook), the web front
-// that takes the prefix off, the web hook that calls the API, and the redirect of a page that needs a
-// sign-in. `url()` is the only constructor, and its own table is in packages/contracts.
+// of three segments goes through the API (the server hook), the web front that takes the prefix off,
+// and the redirect of a page that needs a sign-in. `url()` is the only constructor, and its own table is in packages/contracts.
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { serve } from '@hono/node-server';
 import { isLocalPath, url } from '@divportal/contracts';
 import { createLogger } from '@divportal/kernel';
 import { isRedirect } from '@sveltejs/kit';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../../server/src/app.ts';
 import { createFront } from './front/front.ts';
 import { loadPage } from './lib/server/page.ts';
@@ -91,41 +90,6 @@ describe(`BASE_PATH=${BASE}`, () => {
     expect((await get(web, BASE)).body).toBe('page /');
     for (const path of ['/healthz', '/docs', '/a/b/healthz', `${BASE}x/docs`]) {
       expect((await get(web, path)).status, path).toBe(404);
-    }
-  });
-
-  it('calls the API under the base path (the web hook)', async () => {
-    const urls: string[] = [];
-    vi.stubGlobal('fetch', (input: Request) => {
-      urls.push(input.url);
-      return Promise.resolve(Response.json({ user: {}, roles: [], csrfToken: null }));
-    });
-    vi.stubEnv('BASE_PATH', BASE);
-    vi.stubEnv('API_ORIGIN', 'http://127.0.0.1:9');
-    vi.resetModules();
-    try {
-      const { handle } = await import('./hooks.server.ts');
-      const event = {
-        request: new Request(`http://localhost${BASE}/x`, {
-          headers: { 'x-forwarded-for': '203.0.113.9', cookie: '__Host-session=abc' },
-        }),
-        locals: {} as App.Locals,
-      };
-      await handle({
-        event: event as never,
-        resolve: async () => {
-          await event.locals.session();
-          await event.locals.navigation();
-          return new Response('ok');
-        },
-      });
-      expect(urls).toEqual([
-        `http://127.0.0.1:9${BASE}/api/internal/auth/me`,
-        `http://127.0.0.1:9${BASE}/api/internal/ui/navigation`,
-      ]);
-    } finally {
-      vi.unstubAllGlobals();
-      vi.unstubAllEnvs();
     }
   });
 

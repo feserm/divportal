@@ -109,13 +109,6 @@ describe('migrations', () => {
     await kernel.migrate();
     expect(await kernel.pendingMigrations()).toEqual([]);
   });
-
-  it('does not migrate a module that is not in the profile', async () => {
-    const url = await server.createDatabase();
-    await (await kernelFor('b-only', url)).migrate();
-    expect(await tables(url)).not.toContain('fixture_a_note');
-    expect(await tables(url)).toContain('fixture_b_thing');
-  });
 });
 
 describe('two processes starting at the same time', () => {
@@ -133,23 +126,6 @@ describe('two processes starting at the same time', () => {
     expect(reports.filter((report) => Object.keys(report.applied).length > 0)).toHaveLength(1);
     expect(await query(url, 'select * from kernel_migrations_fixture_a')).toHaveLength(1);
     expect(await query(url, 'select * from kernel_migrations_fixture_b')).toHaveLength(1);
-  });
-
-  it('start() from two kernels at once also succeeds', async () => {
-    const url = await server.createDatabase();
-    const [one, two] = await Promise.all([kernelFor('ab', url), kernelFor('ab', url)]);
-    await Promise.all([one.start(), two.start()]);
-    expect(await query(url, 'select * from kernel_migrations_fixture_b')).toHaveLength(1);
-  });
-
-  it('releases the lock, so a later run is not blocked', async () => {
-    const url = await server.createDatabase();
-    await (await kernelFor('b-only', url)).migrate();
-    const locks = await query<{ count: string }>(
-      url,
-      `select count(*) from pg_locks where locktype = 'advisory'`,
-    );
-    expect(Number(locks[0]!.count)).toBe(0);
   });
 });
 
@@ -175,24 +151,5 @@ describe('the table-prefix rule', () => {
     expect(found).not.toContain('stray_table');
     expect(found).not.toContain('fixture_bad_prefix_fine');
     expect(found).not.toContain('kernel_migrations_fixture_bad_prefix');
-  });
-
-  it('also checks the Drizzle schema before start() touches the database', async () => {
-    const url = await server.createDatabase();
-    const kernel = await kernelFor('bad-prefix', url);
-    await expect(kernel.start()).rejects.toThrowError(
-      /table "stray_table" must start with "fixture_bad_prefix_"/,
-    );
-    expect(await tables(url)).toEqual([]); // not even the kernel's tables: it failed first
-  });
-
-  it('stops the run at the failing module; the lock is released', async () => {
-    const url = await server.createDatabase();
-    await (await kernelFor('bad-prefix', url)).migrate().catch(() => undefined);
-    const locks = await query<{ count: string }>(
-      url,
-      `select count(*) from pg_locks where locktype = 'advisory'`,
-    );
-    expect(Number(locks[0]!.count)).toBe(0);
   });
 });

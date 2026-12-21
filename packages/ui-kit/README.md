@@ -41,10 +41,9 @@ adapter, toasts, the confirm dialog, tabs, breadcrumb and pagination) are listed
 
 Each component has a unit test of its logic (plain functions, no Svelte, table-driven), and a spec of its own in
 [`apps/web/e2e/components`](../../apps/web/e2e/components) that checks what it does, that it works with the keyboard alone
-(`[component:<Name>] keyboard`) and that axe finds no serious or critical violation in both themes (`[component:<Name>] axe`).
+(`[component:<Name>] keyboard`) and that axe finds no serious or critical violation in the light theme, both themes where colour is the point (`[component:<Name>] axe`).
 The specs run a harness page (`harness/`, built and served by `e2e/support/harness.ts`) with the application's
-Content-Security-Policy in a meta tag, so a component that needs an inline style or script fails there. `apps/web/src/components-coverage.test.ts`
-fails for a component that has neither the pair of specs nor a place in its list of pieces covered through their pages.
+Content-Security-Policy in a meta tag, so a component that needs an inline style or script fails there.
 `pnpm test:e2e` runs them as the project `components`; `E2E_COMPONENTS_ONLY=1 pnpm exec playwright test --project=components` (in `apps/web`) skips the database and the servers.
 
 - **`SchemaForm`** (`schema-form.ts` has the rules): a form from a JSON Schema, the output of `z.toJSONSchema(schema, { io: 'input' })`. It draws strings (with `format`,

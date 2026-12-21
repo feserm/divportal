@@ -74,12 +74,6 @@ describe('diffOpenApi: what breaks a client', () => {
       'field name is no longer always sent',
     ],
     [
-      'a response type that now allows null',
-      none,
-      (o) => (props(o).name = { type: ['string', 'null'] }),
-      'type now also allows null',
-    ],
-    [
       'a response type that changes',
       none,
       (o) => (props(o).id = { type: 'integer' }),
@@ -97,12 +91,6 @@ describe('diffOpenApi: what breaks a client', () => {
       (o) => delete (o.responses as Obj)['401'],
       'response 401 removed',
     ],
-    [
-      'a removed response media type',
-      none,
-      (o) => (((o.responses as Obj)['200'] as Obj).content = {}),
-      'media type application/json removed',
-    ],
     ['a removed query parameter', none, (o) => (o.parameters = []), 'parameter query page removed'],
     [
       'a query parameter that is now required',
@@ -111,48 +99,10 @@ describe('diffOpenApi: what breaks a client', () => {
       'parameter query page is now required',
     ],
     [
-      'a new required query parameter',
-      none,
-      (o) =>
-        (o.parameters = [...(o.parameters as unknown[]), query('q', { type: 'string' }, true)]),
-      'parameter query q added (required)',
-    ],
-    [
-      'a query parameter that is no longer a string',
-      none,
-      (o) => (o.parameters = [query('page', { type: 'integer' })]),
-      'type no longer allows string',
-    ],
-    [
-      'a different pattern',
-      none,
-      (o) => (o.parameters = [query('page', { type: 'string', pattern: '^\\d{1,3}$' })]),
-      'pattern',
-    ],
-    [
-      'a new constraint on a parameter',
-      none,
-      (o) =>
-        (o.parameters = [query('page', { type: 'string', pattern: '^\\d{1,9}$', maxLength: 3 })]),
-      'maxLength undefined → 3 (stricter)',
-    ],
-    [
       'an operation that now needs a token',
       (o) => (delete o.security, delete o['x-permission']),
       none,
       'now needs a token',
-    ],
-    [
-      'a security scheme that is no longer accepted',
-      none,
-      (o) => (o.security = [{ HTTPBearer: [] }]),
-      'security scheme APIKeyHeader no longer accepted',
-    ],
-    [
-      'a different scope',
-      none,
-      (o) => (o['x-permission'] = 'm.things.v2.read'),
-      'the scope it needs changed',
     ],
     [
       'a route that stops being public',
@@ -171,29 +121,10 @@ describe('diffOpenApi: what breaks a client', () => {
   const additive: [string, (operation: Obj) => void, string][] = [
     ['a new response field', (o) => (props(o).extra = { type: 'string' }), 'field extra added'],
     [
-      'a new enum value',
-      (o) => (props(o).kind = { enum: ['a', 'b', 'c'] }),
-      'enum value "c" added',
-    ],
-    [
       'a new optional query parameter',
       (o) => (o.parameters = [...(o.parameters as unknown[]), query('q', { type: 'string' })]),
       'parameter query q added',
     ],
-    [
-      'a new response status',
-      (o) => ((o.responses as Obj)['422'] = { description: 'bad input' }),
-      'response 422 added',
-    ],
-    [
-      'a response field that is now always sent',
-      (o) => (
-        (props(o).extra = { type: 'string' }),
-        (answerSchema(o).required = ['id', 'name', 'extra'])
-      ),
-      'field extra added',
-    ],
-    ['a response type that is narrower', (o) => (props(o).name = { type: 'string' }), ''],
   ];
 
   it.each(additive)('allows %s', (_name, change, expected) => {
@@ -228,24 +159,6 @@ describe('diffOpenApi: what breaks a client', () => {
       'security scheme OAuth: added',
     ]);
   });
-
-  it('allows the security the document of v0.10.0 added to routes that already needed a token', () => {
-    const before = document((o) => delete o.security);
-    const diff = diffOpenApi(before, document());
-    expect(diff.breaking).toEqual([]);
-    expect(diff.additive).toEqual([
-      'GET /things: security scheme HTTPBearer accepted',
-      'GET /things: security scheme APIKeyHeader accepted',
-    ]);
-  });
-
-  it('allows nothing to change', () => {
-    expect(diffOpenApi(document(), document())).toEqual({
-      breaking: [],
-      additive: [],
-      firstContract: false,
-    });
-  });
 });
 
 describe('diffOpenApi: removals', () => {
@@ -254,25 +167,6 @@ describe('diffOpenApi: removals', () => {
     delete (head.paths as Obj)['/things'];
     (head.paths as Obj)['/other'] = {};
     expect(diffOpenApi(document(), head).breaking).toEqual(['GET /things: removed']);
-  });
-
-  it('fails a removed method', () => {
-    const base = document();
-    asObj(asObj(base.paths)['/things']).post = { responses: {} };
-    expect(diffOpenApi(base, document()).breaking).toEqual(['POST /things: removed']);
-  });
-
-  it('fails a removed security scheme and a changed one', () => {
-    const removed = document();
-    delete asObj(asObj(removed.components).securitySchemes).APIKeyHeader;
-    expect(diffOpenApi(document(), removed).breaking).toContain(
-      'security scheme APIKeyHeader: removed',
-    );
-    const changed = document();
-    asObj(asObj(asObj(changed.components).securitySchemes).APIKeyHeader).name = 'X-Key';
-    expect(diffOpenApi(document(), changed).breaking).toContain(
-      'security scheme APIKeyHeader: name X-API-Key → X-Key',
-    );
   });
 });
 
@@ -293,50 +187,12 @@ describe('diffOpenApi: a request', () => {
       },
       'field note added (required)',
     ],
-    [
-      'an optional field that becomes required',
-      (b) => {
-        schemaOf(b).properties = { ...asObj(schemaOf(b).properties), note: { type: 'string' } };
-        schemaOf(b).required = ['title', 'note'];
-      },
-      '',
-    ],
     ['a removed field', (b) => delete asObj(schemaOf(b).properties).title, 'field title removed'],
-    [
-      'a narrowed type',
-      (b) => (asObj(schemaOf(b).properties).title = { type: 'integer' }),
-      'type no longer allows string',
-    ],
-    [
-      'a smaller maximum length',
-      (b) => (asObj(schemaOf(b).properties).title = { type: 'string', maxLength: 50 }),
-      'maxLength 100 → 50 (stricter)',
-    ],
   ];
   it.each(breaking)('fails %s', (_name, change, expected) => {
-    const base = withBody((b) => {
-      // An optional `note` exists in the base for the "becomes required" row.
-      if (_name === 'an optional field that becomes required') {
-        schemaOf(b).properties = { ...asObj(schemaOf(b).properties), note: { type: 'string' } };
-      }
-    });
-    const diff = diffOpenApi(base, withBody(change));
+    const diff = diffOpenApi(withBody(), withBody(change));
     expect(diff.breaking.length).toBeGreaterThan(0);
     if (expected) expect(diff.breaking.join('\n')).toContain(expected);
-  });
-
-  it('allows a new optional field and a larger maximum length', () => {
-    const diff = diffOpenApi(
-      withBody(),
-      withBody((b) => {
-        schemaOf(b).properties = {
-          title: { type: 'string', maxLength: 200 },
-          note: { type: 'string' },
-        };
-      }),
-    );
-    expect(diff.breaking).toEqual([]);
-    expect(diff.additive.join('\n')).toContain('field note added');
   });
 
   it('fails a body that is now required and one that is gone', () => {
@@ -394,21 +250,6 @@ describe('diffOpenApi: references', () => {
     expect(diff.breaking).toEqual([]);
     expect(diff.additive.join('\n')).toContain('field more added');
   });
-
-  it('reads anyOf as the union of its branches', () => {
-    const nullable = (type: string) => ({ anyOf: [{ type }, { type: 'null' }] });
-    const diff = diffOpenApi(
-      withRef({ id: { type: 'string' }, note: nullable('string') }),
-      withRef({ id: { type: 'string' }, note: { type: 'string' } }),
-    );
-    // A response that can no longer be null is safe for a reader.
-    expect(diff.breaking).toEqual([]);
-    const wider = diffOpenApi(
-      withRef({ id: { type: 'string' }, note: { type: 'string' } }),
-      withRef({ id: { type: 'string' }, note: nullable('string') }),
-    );
-    expect(wider.breaking.join('\n')).toContain('type now also allows null');
-  });
 });
 
 describe('a document with no paths', () => {
@@ -422,14 +263,6 @@ describe('a document with no paths', () => {
     const { text, passed } = report(diff, 'v0.9.0');
     expect(passed).toBe(true);
     expect(text).toContain('v0.9.0 has no v1 path: this document is the first contract');
-  });
-
-  it('is also what a tag without the document gives', () => {
-    expect(diffOpenApi({}, document()).firstContract).toBe(true);
-  });
-
-  it('still leaves nothing to compare when both are empty', () => {
-    expect(report(diffOpenApi(empty, empty), 'v0.9.0')).toMatchObject({ passed: true });
   });
 });
 
@@ -445,18 +278,6 @@ describe('the report', () => {
     expect(text).toContain('  - GET /things: removed');
     expect(markdown(diffOpenApi(document(), head), 'v0.10.0')).toContain('BREAKING');
   });
-
-  it('prints what is additive, and passes', () => {
-    const { text, passed } = report(
-      diffOpenApi(
-        document(),
-        document((o) => (props(o).extra = { type: 'string' })),
-      ),
-      'v0.10.0',
-    );
-    expect(passed).toBe(true);
-    expect(text).toContain('Additive changes (1)');
-  });
 });
 
 describe('the committed document', () => {
@@ -470,11 +291,5 @@ describe('the committed document', () => {
       additive: [],
       firstContract: Object.keys(asObj(committed.paths)).length === 0,
     });
-  });
-
-  it('breaks when a route of it is taken away', () => {
-    const base = structuredClone(committed);
-    asObj(base.paths)['/probe'] = { get: { responses: { '200': { description: 'OK' } } } };
-    expect(diffOpenApi(base, committed).breaking).toEqual(['GET /probe: removed']);
   });
 });

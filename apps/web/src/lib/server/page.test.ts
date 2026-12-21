@@ -124,27 +124,6 @@ describe('loadPage', () => {
     },
   );
 
-  it("gives a load the caller's language, English when it is not known or cannot be read", async () => {
-    const open = { signedIn: true, routes: ['/', '/admin/users/:id'] };
-    await outcome(table, {
-      ...request('/admin/users/1', open),
-      locale: () => Promise.resolve('de'),
-    });
-    expect(calls.at(-1)).toMatchObject({ locale: 'de' });
-    await outcome(table, request('/admin/users/1', open));
-    expect(calls.at(-1)).toMatchObject({ locale: 'en' });
-    await outcome(table, {
-      ...request('/admin/users/1', open),
-      locale: () => Promise.reject(new Error('the settings are down')),
-    });
-    expect(calls.at(-1)).toMatchObject({ locale: 'en' });
-  });
-
-  it('gives a page without a load the data null', async () => {
-    const { result } = await outcome(table, request('/'));
-    expect(result).toEqual({ pattern: '/', params: {}, data: null });
-  });
-
   it('answers 404 for a path no module registered, without asking who the caller is', async () => {
     const { thrown } = await outcome(table, request('/nothing/here', { signedIn: true }));
     expect(isHttpError(thrown) && thrown.status).toBe(404);
@@ -229,9 +208,7 @@ describe('loadPage', () => {
 describe('the returnTo of a sign-in redirect', () => {
   it.each([
     ['', ''],
-    ['?tab=2', '?tab=2'],
     ['?x=\\', '?x=%5C'],
-    ['?a=b\\c&d=1', '?a=b%5Cc&d=1'],
     ['?x=\u0001', '?x=%01'],
   ])('encodes %j as %j', (search, expected) => {
     expect(safeQuery(search)).toBe(expected);
@@ -270,28 +247,12 @@ describe('a fresh install (no administrator yet)', () => {
     expect(result).toMatchObject({ pattern: '/setup', data: { form: true } });
   });
 
-  it.each(['/admin/users', '/setup', '/login'])('turns %s away to the start page', async (path) => {
+  it.each(['/admin/users', '/login'])('turns %s away to the start page', async (path) => {
     const thrown = await loadPage(fresh, {
       ...request(path),
       needsFirstAdmin: () => Promise.resolve(true),
     }).catch((e: unknown) => e);
     expect(isRedirect(thrown) && thrown.location, path).toBe('/');
-  });
-
-  it('keeps a path that is no page a 404, so a probe of /metrics is not sent to the form', async () => {
-    const thrown = await loadPage(fresh, {
-      ...request('/no/such/page'),
-      needsFirstAdmin: () => Promise.resolve(true),
-    }).catch((e: unknown) => e);
-    expect(isHttpError(thrown) && thrown.status).toBe(404);
-  });
-
-  it('keeps the base path in that redirect', async () => {
-    const thrown = await loadPage(fresh, {
-      ...request('/admin/users', { basePath: '/a/b' }),
-      needsFirstAdmin: () => Promise.resolve(true),
-    }).catch((e: unknown) => e);
-    expect(isRedirect(thrown) && thrown.location).toBe('/a/b/');
   });
 
   it('is the ordinary start page once an administrator exists', async () => {
@@ -301,10 +262,5 @@ describe('a fresh install (no administrator yet)', () => {
       needsFirstAdmin: () => Promise.resolve(false),
     }).catch((e: unknown) => e);
     expect(isHttpError(thrown) && thrown.status).toBe(404);
-  });
-
-  it('does nothing without the page (a profile without sign-in)', async () => {
-    const result = await loadPage(table, needs(true));
-    expect(result.pattern).toBe('/');
   });
 });

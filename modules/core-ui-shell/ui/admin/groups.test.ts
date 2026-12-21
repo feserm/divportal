@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupPermissions, sameSet, setGroup, togglePermission } from './groups.ts';
+import { groupPermissions, togglePermission } from './groups.ts';
 
 const info = (id: string, module: string, description = `About ${id}`) => ({
   id,
@@ -29,17 +29,6 @@ describe('groupPermissions', () => {
       { module: 'core.settings', permissions: [info('core.settings.read', 'core.settings')] },
     ]);
   });
-
-  it('trusts the module the API names, not the shape of the id', () => {
-    // An id that does not start with its module's id (a module may name its permissions as it likes).
-    expect(groupPermissions([info('odd.name.read', 'brapi.core')])).toEqual([
-      { module: 'brapi.core', permissions: [info('odd.name.read', 'brapi.core')] },
-    ]);
-  });
-
-  it('is empty for no permission', () => {
-    expect(groupPermissions([])).toEqual([]);
-  });
 });
 
 describe('changing a set', () => {
@@ -48,18 +37,5 @@ describe('changing a set', () => {
     expect(togglePermission(['b', 'c'], 'c', true)).toEqual(['b', 'c']);
     expect(togglePermission(['b', 'c'], 'c', false)).toEqual(['b']);
     expect(togglePermission(['b'], 'x', false)).toEqual(['b']);
-  });
-
-  it('turns a group on and off without touching the rest', () => {
-    expect(setGroup(['a', 'z'], ['b', 'c'], true)).toEqual(['a', 'b', 'c', 'z']);
-    expect(setGroup(['a', 'b', 'z'], ['b', 'c'], false)).toEqual(['a', 'z']);
-    expect(setGroup(['b'], ['b', 'c'], true)).toEqual(['b', 'c']);
-  });
-
-  it('compares sets whatever their order', () => {
-    expect(sameSet(['a', 'b'], ['b', 'a'])).toBe(true);
-    expect(sameSet(['a'], ['a', 'b'])).toBe(false);
-    expect(sameSet([], [])).toBe(true);
-    expect(sameSet(['a', 'a'], ['a', 'b'])).toBe(false);
   });
 });

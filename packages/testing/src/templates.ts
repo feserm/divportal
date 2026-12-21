@@ -3,7 +3,7 @@
 // the shape of a template entry structurally and imports no module (`packages/testing` cannot).
 
 /** The strings an attacker would type into a name. The escape sequences are written out, never pasted. */
-export const HOSTILE_STRINGS = {
+const HOSTILE_STRINGS = {
   markup: '<script>alert(1)</script>',
   attribute: '"><img src=x onerror=alert(1)>',
   bidi: 'evil\u202Egnp.exe\u2066',

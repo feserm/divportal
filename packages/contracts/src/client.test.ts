@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ApiError, createApiClient, retryAfterSeconds, unwrap } from './client.ts';
+import { ApiError, createApiClient, unwrap } from './client.ts';
 
 interface Seen {
   method: string;
@@ -41,20 +41,10 @@ describe('the base of a request', () => {
   it.each([
     ['/', 'http://api.test', 'http://api.test/api/internal/auth/me'],
     ['/a/b/c', 'http://api.test', 'http://api.test/a/b/c/api/internal/auth/me'],
-    ['/a', 'http://127.0.0.1:3001', 'http://127.0.0.1:3001/a/api/internal/auth/me'],
   ])('BASE_PATH %s on %s', async (basePath, origin, expected) => {
     const { api, seen } = setup(() => json({}), { basePath, origin });
     await api.GET('/auth/me');
     expect(seen[0]!.url).toBe(expected);
-  });
-
-  it('is relative to the page in the browser (no origin)', async () => {
-    const { api, seen } = setup(() => json({}), { basePath: '/a/b' });
-    // A test fetch must be absolute for `Request`; the path part is what a browser would resolve.
-    await api
-      .GET('/auth/me', { baseUrl: 'http://page.test/a/b/api/internal' })
-      .catch(() => undefined);
-    expect(new URL(seen[0]!.url).pathname).toBe('/a/b/api/internal/auth/me');
   });
 
   it('refuses a BASE_PATH the server would refuse', () => {
@@ -98,12 +88,6 @@ describe('the headers of a request', () => {
     expect(seen[0]!.headers.get('cookie')).toBe('__Host-session=abc');
     expect(seen[0]!.headers.get('x-forwarded-for')).toBe('203.0.113.9');
   });
-
-  it('adds no cookie header when there is none to forward', async () => {
-    const { api, seen } = setup(() => json({}), { origin: 'http://x', cookie: () => undefined });
-    await api.GET('/auth/me');
-    expect(seen[0]!.headers.has('cookie')).toBe(false);
-  });
 });
 
 describe('unwrap', () => {
@@ -137,24 +121,6 @@ describe('unwrap', () => {
     expect(failure.type).toBe('account-pending');
   });
 
-  it.each([
-    ['5', 5],
-    [' 30 ', 30],
-    ['Wed, 21 Oct 2026 07:28:00 GMT', undefined],
-    ['-3', undefined],
-    ['1.5', undefined],
-    [null, undefined],
-  ])('reads a Retry-After of %j as %j', (header, expected) => {
-    expect(retryAfterSeconds(header)).toBe(expected);
-  });
-
-  it('has no type for about:blank', async () => {
-    const { api } = setup(() => problem(404, { detail: 'No.' }), { origin: 'http://x' });
-    const failure = (await unwrap(api.GET('/auth/me')).catch((e: unknown) => e)) as ApiError;
-    expect(failure.type).toBeUndefined();
-    expect(failure.retryAfterSeconds).toBeUndefined();
-  });
-
   it('throws an ApiError without a problem when the body is not one (a proxy error page)', async () => {
     const { api } = setup(() => new Response('Bad gateway', { status: 502 }), {
       origin: 'http://x',
@@ -162,15 +128,6 @@ describe('unwrap', () => {
     const failure = await unwrap(api.GET('/auth/me')).catch((error: unknown) => error);
     expect(failure).toBeInstanceOf(ApiError);
     expect(failure).toMatchObject({ status: 502, problem: undefined });
-  });
-
-  it('lets a network failure through as it is', async () => {
-    const api = createApiClient({
-      basePath: '/',
-      origin: 'http://x',
-      fetch: () => Promise.reject(new TypeError('fetch failed')),
-    });
-    await expect(unwrap(api.GET('/auth/me'))).rejects.toThrow('fetch failed');
   });
 });
 

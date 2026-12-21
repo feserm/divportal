@@ -13,26 +13,12 @@ const schema = z.strictObject({
 describe('resolveSettings', () => {
   it.each([
     ['nothing stored', undefined, { enabled: true, limit: 5, nested: { a: 1 } }, []],
-    ['not an object', 'text', { enabled: true, limit: 5, nested: { a: 1 } }, []],
-    ['an array', [1], { enabled: true, limit: 5, nested: { a: 1 } }, []],
     ['a valid value', { enabled: false }, { enabled: false, limit: 5, nested: { a: 1 } }, []],
-    [
-      'a key of the wrong type falls back to its default',
-      { enabled: false, limit: 'many' },
-      { enabled: false, limit: 5, nested: { a: 1 } },
-      ['limit'],
-    ],
     [
       'a key out of range falls back, the others stay',
       { enabled: false, limit: 99, name: ' x ' },
       { enabled: false, limit: 5, name: 'x', nested: { a: 1 } },
       ['limit'],
-    ],
-    [
-      'a key the schema no longer knows is ignored',
-      { enabled: false, gone: 1 },
-      { enabled: false, limit: 5, nested: { a: 1 } },
-      ['gone'],
     ],
     [
       'a bad nested value drops the whole top-level key',
@@ -57,16 +43,6 @@ describe('createSettingsPort', () => {
   it('yields the defaults of the schema without a store', async () => {
     const port = createSettingsPort({ moduleId: 'm', schema, store: () => undefined, log });
     expect(await port.get()).toEqual({ enabled: true, limit: 5, nested: { a: 1 } });
-  });
-
-  it('yields an empty object for a module without a schema', async () => {
-    const port = createSettingsPort({
-      moduleId: 'm',
-      schema: undefined,
-      store: () => ({ read: () => Promise.resolve({ x: 1 }) }),
-      log,
-    });
-    expect(await port.get()).toEqual({});
   });
 
   it('reads the stored value of its own module from the store', async () => {

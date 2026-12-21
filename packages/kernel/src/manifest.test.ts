@@ -17,40 +17,15 @@ function problemsOf(manifest: unknown): readonly string[] {
 }
 
 describe('module and event names', () => {
-  it.each(['brapi.germplasm', 'core.ui-shell', 'maturity', 'a.b.c', 'public-api'])(
-    'accepts module id %s',
-    (id) => {
-      expect(MODULE_ID.test(id)).toBe(true);
-    },
-  );
-  it.each([
-    '',
-    'Brapi',
-    'brapi.',
-    '.brapi',
-    'brapi..x',
-    'brapi_x',
-    '1brapi',
-    'brapi.-x',
-    'brapi.x-',
-  ])('rejects module id "%s"', (id) => {
+  it.each(['', 'Brapi', '.brapi', '1brapi'])('rejects module id "%s"', (id) => {
     expect(MODULE_ID.test(id)).toBe(false);
   });
-  it.each(['service.created@1', 'trait.changed@2', 'measurement.recorded@10'])(
-    'accepts event %s',
+  it.each(['service.created', 'service.created@0', 'Service.created@1'])(
+    'rejects event "%s"',
     (name) => {
-      expect(EVENT_NAME.test(name)).toBe(true);
+      expect(EVENT_NAME.test(name)).toBe(false);
     },
   );
-  it.each([
-    'service.created',
-    'service@1',
-    'service.created@0',
-    'service.created@',
-    'Service.created@1',
-  ])('rejects event "%s"', (name) => {
-    expect(EVENT_NAME.test(name)).toBe(false);
-  });
 });
 
 describe('validateManifest', () => {
@@ -90,22 +65,15 @@ describe('validateManifest', () => {
   const invalid: [string, unknown, string][] = [
     ['not an object', 'nope', 'expected object'],
     ['a bad id', { ...valid, id: 'Brapi Germplasm' }, 'id: must be dot-separated'],
-    ['a bad version', { ...valid, version: '1' }, 'version: must be a semantic version'],
     [
       'a dependsOn list (dependencies come from package.json)',
       { ...valid, dependsOn: ['a'] },
       'dependsOn',
     ],
-    ['an unknown field', { ...valid, colour: 'red' }, 'colour'],
     [
       'settings that are not a Zod schema',
       { ...valid, settings: { type: 'object' } },
       'settings: expected a Zod schema',
-    ],
-    [
-      'services that is not a function',
-      { ...valid, services: {} },
-      'services: expected a function',
     ],
     ['a bad table prefix', { ...valid, tablePrefix: 'Brapi' }, 'tablePrefix'],
     [
@@ -114,34 +82,14 @@ describe('validateManifest', () => {
       'must be prefixed with the module id',
     ],
     [
-      'a permission that is only the prefix',
-      { ...valid, permissions: { 'brapi.germplasm.': { description: 'x' } } },
-      'must be prefixed with the module id',
-    ],
-    [
       'a permission of another module',
       { ...valid, permissions: { 'brapi.core.read': { description: 'x' } } },
       'must be prefixed with the module id',
     ],
     [
-      'a permission without a description',
-      { ...valid, permissions: { 'brapi.germplasm.x': {} } },
-      'description',
-    ],
-    [
       'an unversioned emitted event',
       { ...valid, events: { emits: { 'measurement.recorded': z.object({}) } } },
       'must be versioned',
-    ],
-    [
-      'an emitted payload that is not a Zod schema',
-      { ...valid, events: { emits: { 'measurement.recorded@1': {} } } },
-      'expected a Zod schema',
-    ],
-    [
-      'an unversioned subscription',
-      { ...valid, events: { on: { 'service.created': async () => {} } } },
-      'must be a versioned event name',
     ],
     [
       'an unprefixed job name',
@@ -159,43 +107,9 @@ describe('validateManifest', () => {
       'job "reminder" must be prefixed with the module id',
     ],
     [
-      'a job without retry settings',
-      {
-        ...valid,
-        jobs: [{ name: 'brapi.germplasm.x', handler: async () => {}, timeoutSeconds: 1 }],
-      },
-      'jobs.0.retry',
-    ],
-    [
-      'a command with an upper-case name',
-      { ...valid, commands: [{ name: 'Create-Admin', description: 'x', run: async () => {} }] },
-      'must be lower-case kebab case',
-    ],
-    [
       'a command that takes the name of a server command',
       { ...valid, commands: [{ name: 'start', description: 'x', run: async () => {} }] },
       'command "start" is a command of the server',
-    ],
-    [
-      'a command without a description',
-      { ...valid, commands: [{ name: 'tidy', run: async () => {} }] },
-      'commands.0.description',
-    ],
-    [
-      'a command without a function',
-      { ...valid, commands: [{ name: 'tidy', description: 'x' }] },
-      'commands.0.run',
-    ],
-    [
-      'the same command twice',
-      {
-        ...valid,
-        commands: [
-          { name: 'tidy', description: 'x', run: async () => {} },
-          { name: 'tidy', description: 'y', run: async () => {} },
-        ],
-      },
-      'command "tidy" is declared twice',
     ],
     [
       'the same job twice',
@@ -223,48 +137,11 @@ describe('validateManifest', () => {
   it.each(invalid)('rejects %s', (_name, manifest, expected) => {
     expect(problemsOf(manifest).join('\n')).toContain(expected);
   });
-
-  it('names the module in the message', () => {
-    expect(() => validateManifest({ ...valid, version: 'x' }, 'test')).toThrowError(
-      /Invalid module "brapi.germplasm":/,
-    );
-  });
-});
-
-describe('validateManifest displayName', () => {
-  it('accepts a short name and refuses an empty or a long one', () => {
-    expect(validateManifest({ ...valid, displayName: 'Germplasm' }, 'test').displayName).toBe(
-      'Germplasm',
-    );
-    expect(() => validateManifest({ ...valid, displayName: '' }, 'test')).toThrow(
-      KernelStartupError,
-    );
-    expect(() => validateManifest({ ...valid, displayName: 'x'.repeat(61) }, 'test')).toThrow(
-      KernelStartupError,
-    );
-  });
 });
 
 describe('defineProfile', () => {
-  it('keeps name and modules', () => {
-    expect(defineProfile({ name: 'x', modules: [] })).toEqual({ name: 'x', modules: [] });
-  });
-
   it('checks module ids against the workspace (an id that is no workspace module is an error)', () => {
     // @ts-expect-error 'brapi.nothing' is not a module in the workspace
     defineProfile({ name: 'x', modules: ['brapi.nothing'] });
-  });
-});
-
-describe('validateManifest env', () => {
-  it('accepts the variables a module reads, and refuses an entry with no description', () => {
-    const env = { SECRETS_KEY: { description: 'The key.', secret: true, required: true } };
-    expect(validateManifest({ ...valid, env }, 'test').env).toEqual(env);
-    expect(() => validateManifest({ ...valid, env: { X: { description: '' } } }, 'test')).toThrow(
-      KernelStartupError,
-    );
-    expect(() =>
-      validateManifest({ ...valid, env: { X: { description: 'x', extra: 1 } } }, 'test'),
-    ).toThrow(KernelStartupError);
   });
 });

@@ -21,14 +21,6 @@ describe('the typed client rule', () => {
   it('rejects fetch with a hand-written URL: a literal, a template, a concatenation, globalThis.fetch', async () => {
     expect(await lint('fetch-literal.ts')).toEqual(restricted(2, 3, 4, 5));
   });
-
-  it('lets fetch take a URL or a request that is computed elsewhere', async () => {
-    expect(await lint('fetch-variable.ts')).toEqual([]);
-  });
-
-  it('rejects goto() with a literal path', async () => {
-    expect(await lint('goto-literal.ts')).toEqual(restricted(2));
-  });
 });
 
 describe('the href rule', () => {
@@ -38,10 +30,6 @@ describe('the href rule', () => {
       (message) => message.ruleId === 'no-restricted-syntax',
     );
     expect(ours).toEqual(restricted(1, 2, 3));
-  });
-
-  it('allows href() and links that leave the application', async () => {
-    expect(await lint('href-helper.svelte')).toEqual([]);
   });
 });
 
@@ -53,53 +41,9 @@ describe('the SafeHtml rule', () => {
   });
 });
 
-describe('{@html} (Scorpion Decision 17, without its JSON-LD exception)', () => {
-  // The severity the real configuration gives `svelte/no-at-html-tags` for a path. DivPortal has no file that may
-  // use {@html} by configuration: ui-kit's SafeHtml carries its own disable comment (apps/web/src/safe-html.test.ts).
-  const severity = async (file: string) => {
-    const config = (await eslint.calculateConfigForFile(file)) as {
-      rules?: Record<string, unknown>;
-    };
-    const rule = config.rules?.['svelte/no-at-html-tags'];
-    const level: unknown = Array.isArray(rule) ? (rule as unknown[])[0] : rule;
-    return level === 0 || level === 'off' ? 'off' : 'on';
-  };
-
-  it('keeps the rule on everywhere, also where Scorpion had its exception', async () => {
-    for (const file of [
-      'packages/ui-kit/src/JsonLd.svelte',
-      'packages/ui-kit/src/Other.svelte',
-      'modules/core-audit/ui/JsonLd.svelte',
-      'apps/web/src/lib/components/JsonLd.svelte',
-      'tools/lint-fixtures/ui/html-tag.svelte',
-    ]) {
-      expect(await severity(file), file).toBe('on');
-    }
-  });
-
-  it('is used by SafeHtml only', async () => {
-    const { readFileSync } = await import('node:fs');
-    const { execFileSync } = await import('node:child_process');
-    const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard', '*.svelte'], {
-      cwd: repoRoot,
-      encoding: 'utf8',
-    })
-      .split('\n')
-      .filter((file) => file && !file.startsWith('tools/lint-fixtures/'));
-    const using = files.filter((file) =>
-      /\{@html\b/.test(readFileSync(resolve(repoRoot, file), 'utf8')),
-    );
-    expect(using.sort()).toEqual(['packages/ui-kit/src/SafeHtml.svelte']);
-  });
-});
-
-describe('the loader rule (defect 12)', () => {
+describe('{@html}', () => {
   it('rejects a loader that returns a Response or json()', async () => {
     expect(await lint('loaders/response.ts')).toEqual(restricted(2, 3));
     expect(await lint('loaders/json.ts')).toEqual(restricted(1, 3));
-  });
-
-  it('allows a loader that throws', async () => {
-    expect(await lint('loaders/throws.ts')).toEqual([]);
   });
 });

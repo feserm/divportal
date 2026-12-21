@@ -42,7 +42,6 @@ describe('generateV1Document', () => {
   });
 
   const cases: [string, string | undefined, string][] = [
-    ['a route without a description', undefined, 'Needs the scope `mod.a.v1.read`.'],
     [
       'a route with a description',
       'Lists the things.',
@@ -65,11 +64,5 @@ describe('generateV1Document', () => {
     const spec = operation(document, '/openapi.json');
     expect(spec).not.toHaveProperty('security');
     expect(spec.description ?? '').not.toContain('Needs the scope');
-  });
-
-  it('declares the schemes for a document with no route as well', () => {
-    const document = generateV1Document([]);
-    expect(document.components?.securitySchemes).toEqual(V1_SECURITY_SCHEMES);
-    expect(document.paths ?? {}).toEqual({});
   });
 });

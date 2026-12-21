@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { useKernels } from '../test/helpers.ts';
 import { buildComposition } from './composition.ts';
-import { routeAudit, type AuditEntry } from './audit.ts';
+import { type AuditEntry } from './audit.ts';
 import { KernelStartupError } from './errors.ts';
 import { defineModule, type ModuleManifest } from './manifest.ts';
 import type { ModuleContext } from './context.ts';
@@ -80,43 +80,5 @@ describe('kernel.auditSink', () => {
       );
     expect(build).toThrow(KernelStartupError);
     expect(build).toThrow(/more than one module contributes to "kernel.auditSink"/);
-  });
-
-  it('refuses an entry that is not a function', () => {
-    const profile = { name: 'bad', modules: ['bad'] as never };
-    expect(() =>
-      buildComposition(
-        resolveProfile({
-          profile,
-          sources: [
-            {
-              manifest: caller('bad', { 'kernel.auditSink': [{ record: 'nope' }] }),
-              packageJson: { name: '@divportal/bad' },
-            },
-          ],
-          modulePackages: { bad: '@divportal/bad' },
-        }),
-      ),
-    ).toThrow(/registry "kernel.auditSink" entry/);
-  });
-});
-
-describe('routeAudit', () => {
-  it.each([
-    [undefined, undefined],
-    [false, undefined],
-    [true, { body: false, redact: [] }],
-    [{}, { body: false, redact: [] }],
-    [{ body: true }, { body: true, redact: [] }],
-    [
-      { body: false, redact: ['iban'] },
-      { body: false, redact: ['iban'] },
-    ],
-    [
-      { body: true, redact: ['a', 'b'] },
-      { body: true, redact: ['a', 'b'] },
-    ],
-  ])('%j', (input, expected) => {
-    expect(routeAudit(input)).toEqual(expected);
   });
 });

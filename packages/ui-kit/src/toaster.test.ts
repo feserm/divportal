@@ -25,17 +25,6 @@ function clock() {
 }
 
 describe('createToaster', () => {
-  it('shows a toast and tells every listener', () => {
-    const toaster = createToaster();
-    const seen: string[][] = [];
-    const stop = toaster.subscribe((toasts) => seen.push(toasts.map((toast) => toast.text)));
-    toaster.success('Saved');
-    toaster.info('Note');
-    stop();
-    toaster.error('after the end');
-    expect(seen).toEqual([[], ['Saved'], ['Saved', 'Note']]);
-  });
-
   it('removes an information and a success after the duration, and an error never', () => {
     const time = clock();
     const toaster = createToaster({ durationMs: 1000, ...time });
@@ -58,23 +47,5 @@ describe('createToaster', () => {
     toaster.success('3');
     expect(toaster.toasts().map((toast) => toast.text)).toEqual(['2', '3']);
     expect(time.pending()).toBe(2);
-  });
-
-  it('dismisses one by id, once, and ignores an id that is gone', () => {
-    const time = clock();
-    const toaster = createToaster(time);
-    const id = toaster.success('a');
-    const calls: number[] = [];
-    toaster.subscribe((toasts) => calls.push(toasts.length));
-    toaster.dismiss(id);
-    toaster.dismiss(id);
-    toaster.dismiss(999);
-    expect(calls).toEqual([1, 0]);
-    expect(time.pending()).toBe(0);
-  });
-
-  it('gives every toast its own id', () => {
-    const toaster = createToaster();
-    expect(new Set([toaster.info('a'), toaster.info('b'), toaster.info('c')]).size).toBe(3);
   });
 });

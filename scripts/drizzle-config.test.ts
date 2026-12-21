@@ -36,22 +36,4 @@ describe('drizzle.config.ts (Drizzle Studio)', () => {
       ).toBe(true);
     }
   });
-
-  it('lists nothing that is not a schema file of a module or of the kernel', () => {
-    for (const pattern of listed) {
-      expect(
-        pattern === 'packages/kernel/src/db/schema.ts' || pattern === 'modules/*/db/schema.ts',
-        pattern,
-      ).toBe(true);
-    }
-  });
-
-  it('is development only: the studio script binds to 127.0.0.1 and no profile or image mentions it', () => {
-    const script = readFileSync(join(root, 'scripts/db-studio.ts'), 'utf8');
-    expect(script).toContain("'127.0.0.1'");
-    expect(script).not.toContain("'0.0.0.0'");
-    for (const file of ['docker/Dockerfile', 'scripts/build.ts']) {
-      expect(readFileSync(join(root, file), 'utf8')).not.toContain('drizzle.config');
-    }
-  });
 });

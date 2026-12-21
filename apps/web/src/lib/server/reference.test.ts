@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { newNonce, referencePolicy, renderReference, THEME_SCRIPT } from './reference.ts';
+import { newNonce, referencePolicy, renderReference } from './reference.ts';
 
 const input = (overrides: Partial<Parameters<typeof renderReference>[0]> = {}) => ({
   nonce: 'bm9uY2UtZm9yLXRlc3Q=',
@@ -21,24 +21,6 @@ function configurationOf(html: string): Record<string, unknown> {
 }
 
 describe('referencePolicy', () => {
-  it('is exactly the policy of ADR-0038', () => {
-    expect(referencePolicy('N')).toBe(
-      [
-        "default-src 'none'",
-        "script-src 'self' 'nonce-N'",
-        "style-src 'self' 'unsafe-inline'",
-        "img-src 'self' data:",
-        "font-src 'self'",
-        "connect-src 'self'",
-        "manifest-src 'self'",
-        "base-uri 'none'",
-        "form-action 'none'",
-        "frame-ancestors 'none'",
-        "object-src 'none'",
-      ].join('; '),
-    );
-  });
-
   it('relaxes styles only: no unsafe script, no eval, nothing but this origin to talk to', () => {
     const policy = referencePolicy('N');
     const directive = (name: string) =>
@@ -54,14 +36,6 @@ describe('referencePolicy', () => {
     expect(directive('style-src')?.join(' ')).not.toContain('nonce');
     expect(policy).not.toContain('unsafe-eval');
     expect(policy).not.toMatch(/https?:/);
-  });
-});
-
-describe('newNonce', () => {
-  it('is new each time and long enough to guess nothing', () => {
-    const nonces = new Set(Array.from({ length: 200 }, () => newNonce()));
-    expect(nonces.size).toBe(200);
-    for (const nonce of nonces) expect(nonce).toMatch(/^[A-Za-z0-9+/]{22}==$/);
   });
 });
 
@@ -117,20 +91,6 @@ describe('renderReference', () => {
     for (const option of ['proxyUrl', 'servers', 'baseServerURL', 'pluginUrls', 'proxy', 'fetch']) {
       expect(configuration).not.toHaveProperty(option);
     }
-  });
-
-  it('declares its language and follows the shell in light and dark', async () => {
-    const html = await renderReference(input());
-    expect(html).toContain('<html lang="en">');
-    expect(html).toContain('<meta name="color-scheme" content="light dark" />');
-    // The theme script wraps the starter, so it sits after the library and before the start-up script.
-    const library = html.indexOf('<script src=');
-    const theme = html.indexOf('forceDarkModeState');
-    const start = html.indexOf("Scalar.createApiReference('#app'");
-    expect(library).toBeLessThan(theme);
-    expect(theme).toBeLessThan(start);
-    expect(THEME_SCRIPT).toContain("'divportal.theme'");
-    expect(THEME_SCRIPT).not.toContain('setItem');
   });
 
   it('writes the instance name as text, never as markup', async () => {

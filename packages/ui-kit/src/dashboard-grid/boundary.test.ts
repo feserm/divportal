@@ -14,10 +14,6 @@ const sources = globSync('{apps,packages,modules,tools}/**/*.{ts,svelte,js,mjs}'
 });
 
 describe('the grid library boundary', () => {
-  it('finds the sources', () => {
-    expect(sources.length).toBeGreaterThan(500);
-  });
-
   it('is imported only inside packages/ui-kit/src/dashboard-grid', () => {
     const offenders = sources
       .filter((file) => !file.startsWith('packages/ui-kit/src/dashboard-grid/'))

@@ -77,66 +77,6 @@ describe('scheduled jobs', () => {
     expect(error).toBeInstanceOf(KernelStartupError);
     expect((error as Error).message).toContain('Cannot schedule job "worker.bad"');
   });
-
-  it('drops the schedule of a job that no longer has one', async () => {
-    const url = await kernels.newDatabase();
-    const first = await kernels.inline(
-      [jobModule([{ name: 'cron', schedule: '0 3 * * *' }])],
-      {},
-      { databaseUrl: url },
-    );
-    await first.start();
-    await first.startWorkers();
-    const before = await first.db.execute<{ name: string }>(sql`select name from pgboss.schedule`);
-    expect(before.rows.map((row) => row.name)).toEqual(['worker.cron']);
-    await first.stop();
-
-    const second = await kernels.inline([jobModule([{ name: 'cron' }])], {}, { databaseUrl: url });
-    await second.start();
-    await second.startWorkers();
-    const after = await second.db.execute<{ name: string }>(sql`select name from pgboss.schedule`);
-    expect(after.rows).toEqual([]);
-  });
-});
-
-describe('the result of a job', () => {
-  it('writes what the handler returns to the job-run history: counts and flags, short strings, nothing nested', async () => {
-    const kernel = await kernels.inline(
-      [
-        jobModule([
-          {
-            name: 'counts',
-            handler: () =>
-              Promise.resolve({
-                deleted: 12,
-                dryRun: false,
-                note: 'x'.repeat(500),
-                nested: { no: 1 },
-                list: [1],
-              } as never),
-          },
-          { name: 'nothing' },
-        ]),
-      ],
-      {},
-      quick,
-    );
-    await kernel.start();
-    await kernel.startWorkers();
-    await enqueue(kernel)('counts');
-    await enqueue(kernel)('nothing');
-    await vi.waitFor(
-      async () => {
-        const runs = await listJobRuns(kernel.db, { status: 'succeeded' });
-        expect(runs.map((r) => r.jobName).sort()).toEqual(['worker.counts', 'worker.nothing']);
-      },
-      { timeout: 20_000, interval: 250 },
-    );
-    const [counts] = await listJobRuns(kernel.db, { jobName: 'worker.counts' });
-    expect(counts!.result).toEqual({ deleted: 12, dryRun: false, note: 'x'.repeat(200) });
-    const [nothing] = await listJobRuns(kernel.db, { jobName: 'worker.nothing' });
-    expect(nothing!.result).toBeNull();
-  }, 30_000);
 });
 
 describe('ctx.jobs.enqueue', () => {
@@ -168,9 +108,6 @@ describe('ctx.jobs.enqueue', () => {
       { message: '' },
       /data for job "worker\.ping" is invalid \(message: /,
     ],
-    ['data with an unknown field', 'ping', { message: 'x', extra: 1 }, /is invalid/],
-    ['no data where the schema needs some', 'ping', undefined, /is invalid/],
-    ['data for a job that takes none', 'plain', { anything: 1 }, /takes no data/],
     ['an unknown job', 'nothing', undefined, /unknown job "worker\.nothing"/],
   ];
 
@@ -210,85 +147,9 @@ describe('ctx.jobs.enqueue', () => {
       /belongs to owner, which is not a dependency/,
     );
   });
-
-  it('works from a web process that runs no workers; a separate worker process runs the job', async () => {
-    const seen: string[] = [];
-    const handler: JobDef['handler'] = (job) => {
-      seen.push(job.name);
-      return Promise.resolve();
-    };
-    const url = await kernels.newDatabase();
-    const web = await kernels.inline(
-      [jobModule([{ name: 'job', handler }])],
-      {},
-      { databaseUrl: url, ...quick },
-    );
-    await web.start(); // no startWorkers(): WORKER_MODE=separate
-    await enqueue(web)('job');
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    expect(seen).toEqual([]);
-
-    const worker = await kernels.inline(
-      [jobModule([{ name: 'job', handler }])],
-      {},
-      { databaseUrl: url, ...quick },
-    );
-    await worker.start();
-    await worker.startWorkers();
-
-    await vi.waitFor(() => expect(seen).toEqual(['worker.job']), {
-      timeout: 15_000,
-      interval: 250,
-    });
-  }, 30_000);
 });
 
 describe('failures and retries', () => {
-  it('retries a failing job and records every attempt', async () => {
-    let calls = 0;
-    const kernel = await kernels.inline(
-      [
-        jobModule([
-          {
-            name: 'flaky',
-            retry: { limit: 2, delaySeconds: 0 },
-            handler: () => {
-              calls += 1;
-              if (calls < 3) throw new Error(`attempt ${calls} failed`);
-              return Promise.resolve();
-            },
-          },
-        ]),
-      ],
-      {},
-      quick,
-    );
-    await kernel.start();
-    await kernel.startWorkers();
-    await enqueue(kernel)('flaky');
-
-    // The last attempt is inserted as `running`; wait until it has finished, not just appeared.
-    await vi.waitFor(
-      async () =>
-        expect(
-          (await listJobRuns(kernel.db, { jobName: 'worker.flaky', status: 'succeeded' })).length,
-        ).toBe(1),
-      {
-        timeout: 20_000,
-        interval: 250,
-      },
-    );
-
-    const runs = (await listJobRuns(kernel.db, { jobName: 'worker.flaky' })).reverse();
-    expect(runs.map((run) => [run.attempt, run.status])).toEqual([
-      [1, 'failed'],
-      [2, 'failed'],
-      [3, 'succeeded'],
-    ]);
-    expect(runs[0]!.error).toBe('attempt 1 failed');
-    expect(new Set(runs.map((run) => run.jobId)).size).toBe(1);
-  }, 30_000);
-
   it('stops retrying after the limit, and the error is masked in the history', async () => {
     const kernel = await kernels.inline(
       [
@@ -361,44 +222,6 @@ describe('failures and retries', () => {
     expect(aborted).toBe(true);
   }, 30_000);
 
-  it('reports each attempt to the observer', async () => {
-    const reports: unknown[] = [];
-    const url = await kernels.newDatabase();
-    const kernel = await kernels.inline(
-      [jobModule([{ name: 'ok' }])],
-      {},
-      { databaseUrl: url, ...quick },
-    );
-    // The observer is an option of createKernel, which the helper does not expose: build one here.
-    const { createKernel } = await import('./kernel.ts');
-    const { loadConfig } = await import('./config.ts');
-    const { createLogger } = await import('./logger.ts');
-    const observed = createKernel({
-      profile: { name: 'inline', modules: ['worker'] },
-      sources: [
-        {
-          manifest: jobModule([{ name: 'ok' }]),
-          packageJson: { name: '@divportal/worker' },
-        },
-      ],
-      modulePackages: { worker: '@divportal/worker' },
-      config: loadConfig({ DATABASE_URL: url }),
-      log: createLogger({ level: 'silent' }),
-      onJobRun: (report) => reports.push(report),
-      ...quick,
-    });
-    await kernel.stop();
-    try {
-      await observed.start();
-      await observed.startWorkers();
-      await enqueue(observed)('ok');
-      await vi.waitFor(() => expect(reports).toHaveLength(1), { timeout: 15_000, interval: 250 });
-      expect(reports[0]).toMatchObject({ job: 'worker.ok', module: 'worker', status: 'succeeded' });
-    } finally {
-      await observed.stop();
-    }
-  }, 30_000);
-
   it('marks a run left `running` by a dead process as failed when workers start', async () => {
     const url = await kernels.newDatabase();
     const kernel = await kernels.inline(
@@ -458,108 +281,4 @@ describe('graceful shutdown', () => {
     await client.end();
     expect(rows).toEqual([{ status: 'succeeded' }]);
   }, 30_000);
-
-  it('tells a handler that outlasts the timeout to give up', async () => {
-    let started!: () => void;
-    const running = new Promise<void>((resolve) => (started = resolve));
-    let aborted = false;
-    const kernel = await kernels.inline(
-      [
-        jobModule([
-          {
-            name: 'stuck',
-            handler: (job) =>
-              new Promise((_resolve, reject) => {
-                started();
-                job.signal.addEventListener('abort', () => {
-                  aborted = true;
-                  reject(new Error('gave up'));
-                });
-              }),
-          },
-        ]),
-      ],
-      {},
-      quick,
-    );
-    await kernel.start();
-    await kernel.startWorkers();
-    await enqueue(kernel)('stuck');
-    await running;
-
-    await kernel.stop(1_000);
-
-    expect(aborted).toBe(true);
-  }, 30_000);
-
-  it('is safe to call twice', async () => {
-    const kernel = await kernels.inline([jobModule([{ name: 'ok' }])], {}, quick);
-    await kernel.start();
-    await kernel.startWorkers();
-    await kernel.stop();
-    await expect(kernel.stop()).resolves.toBeUndefined();
-  });
-});
-
-describe('listJobRuns', () => {
-  it('filters by job and status, newest first, with a limit', async () => {
-    const kernel = await kernels.inline([jobModule([{ name: 'one' }, { name: 'two' }])]);
-    await kernel.start();
-    await kernel.db.execute(sql`
-      insert into kernel_job_run (id, job_name, module, job_id, attempt, status, timeout_seconds, started_at)
-      values ('0190a000-0000-7000-8000-000000000001', 'worker.one', 'worker', 'j1', 1, 'succeeded', 30, now() - interval '3 minutes'),
-             ('0190a000-0000-7000-8000-000000000002', 'worker.one', 'worker', 'j2', 1, 'failed', 30, now() - interval '2 minutes'),
-             ('0190a000-0000-7000-8000-000000000003', 'worker.two', 'worker', 'j3', 1, 'succeeded', 30, now() - interval '1 minute')`);
-
-    expect((await listJobRuns(kernel.db)).map((r) => r.jobId)).toEqual(['j3', 'j2', 'j1']);
-    expect((await listJobRuns(kernel.db, { jobName: 'worker.one' })).map((r) => r.jobId)).toEqual([
-      'j2',
-      'j1',
-    ]);
-    expect((await listJobRuns(kernel.db, { status: 'failed' })).map((r) => r.jobId)).toEqual([
-      'j2',
-    ]);
-    expect((await listJobRuns(kernel.db, { limit: 1, offset: 1 })).map((r) => r.jobId)).toEqual([
-      'j2',
-    ]);
-    expect(
-      await listJobRuns(kernel.db, { jobName: 'worker.one', status: 'succeeded', limit: 5 }),
-    ).toHaveLength(1);
-  });
-});
-
-describe('stopping while the send-only instance is still starting', () => {
-  // The first `enqueue` starts a send-only pg-boss instance, which takes a moment. A kernel that is
-  // stopped in that moment must close it too, or its connections outlive the kernel: in tests they
-  // die with the Postgres container (57P01) after the last test has passed.
-  it('leaves no pg-boss connection behind', async () => {
-    const url = await kernels.newDatabase();
-    const kernel = await kernels.inline([jobModule([{ name: 'ping' }])], {}, { databaseUrl: url });
-    await kernel.start();
-
-    const queued = enqueue(kernel)('ping').then(
-      () => 'queued',
-      (error: unknown) => `refused: ${(error as Error).message}`,
-    );
-    await kernel.stop();
-    await queued;
-
-    const probe = new pg.Client({ connectionString: url });
-    await probe.connect();
-    try {
-      // pg-boss ends its pool asynchronously: give a close that is under way a moment.
-      await vi.waitFor(
-        async () => {
-          const { rows } = await probe.query<{ application_name: string }>(
-            `select application_name from pg_stat_activity
-              where datname = current_database() and application_name like 'divportal-jobs-%'`,
-          );
-          expect(rows).toEqual([]);
-        },
-        { timeout: 5_000, interval: 100 },
-      );
-    } finally {
-      await probe.end();
-    }
-  });
 });

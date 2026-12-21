@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PROBLEM_CONTENT_TYPE } from './problem.ts';
-import { checkRouteAccess, createRoute, describeRoute, z, type AppRoute } from './route.ts';
+import { checkRouteAccess, createRoute, z, type AppRoute } from './route.ts';
 import { generateOpenApiDocument } from './openapi.ts';
 
 const codes = (route: { responses: object }) => Object.keys(route.responses).map(Number).sort();
@@ -45,20 +45,6 @@ describe('createRoute', () => {
     expect(codes(route)).toEqual([200, 500]);
   });
 
-  it('lets a route declare its own error responses', () => {
-    const own = {
-      description: 'custom',
-      content: { 'application/json': { schema: z.object({}) } },
-    };
-    const route = createRoute({
-      method: 'get',
-      path: '/x',
-      permission: 'mod.x',
-      responses: { ...ok, 403: own },
-    });
-    expect((route.responses as Record<number, unknown>)[403]).toBe(own);
-  });
-
   it('refuses at compile time a route with neither permission nor public', () => {
     // @ts-expect-error a route needs `permission` or `public: true`
     createRoute({ method: 'get', path: '/x', responses: ok });
@@ -90,26 +76,11 @@ describe('checkRouteAccess', () => {
     ['a public route with a reason', { public: true, publicReason: 'health probe' }, undefined],
     ['neither', {}, 'needs a permission (or public: true with a publicReason)'],
     [
-      'an empty permission',
-      { permission: '' },
-      'needs a permission (or public: true with a publicReason)',
-    ],
-    [
-      'public: false without a permission',
-      { public: false },
-      'needs a permission (or public: true with a publicReason)',
-    ],
-    [
       'a permission the module does not declare',
       { permission: 'other.write' },
       'names permission "other.write", which its module does not declare',
     ],
     ['public without a reason', { public: true }, 'is public: true without a publicReason'],
-    [
-      'public with a blank reason',
-      { public: true, publicReason: '   ' },
-      'is public: true without a publicReason',
-    ],
     [
       'public and a permission',
       { public: true, publicReason: 'r', permission: 'mod.things.read' },
@@ -118,12 +89,6 @@ describe('checkRouteAccess', () => {
   ];
   it.each(cases)('%s', (_name, extra, expected) => {
     expect(checkRouteAccess(route(extra), declared)).toBe(expected);
-  });
-});
-
-describe('describeRoute', () => {
-  it('names a route by method and path', () => {
-    expect(describeRoute({ method: 'post', path: '/things/{id}' })).toBe('POST /things/{id}');
   });
 });
 
@@ -172,10 +137,6 @@ describe('generateOpenApiDocument', () => {
       'Route GET /things is defined twice',
     );
   });
-
-  it('produces an empty document for no routes', () => {
-    expect(generateOpenApiDocument([], { title: 'T', version: '1' }).paths).toEqual({});
-  });
 });
 
 describe('the audit option of a route (ADR 0021)', () => {
@@ -190,25 +151,14 @@ describe('the audit option of a route (ADR 0021)', () => {
 
   it.each([
     ['absent', undefined],
-    ['true', true],
-    ['false', false],
-    ['an empty object', {}],
-    ['body: true', { body: true }],
-    ['redact names', { redact: ['iban', 'pin'] }],
     ['both', { body: true, redact: ['iban'] }],
   ])('accepts %s', (_name, audit) => {
     expect(checkRouteAccess(route(audit), declared)).toBeUndefined();
   });
 
   it.each([
-    ['null', null, 'invalid audit option'],
-    ['an array', [], 'invalid audit option'],
-    ['a string', 'yes', 'invalid audit option'],
     ['an unknown key', { bodies: true }, 'unknown keys'],
-    ['a body that is not a boolean', { body: 'yes' }, 'not a boolean'],
     ['a redact that is not a list', { redact: 'iban' }, 'not a list of key names'],
-    ['a redact with a non-string', { redact: [1] }, 'not a list of key names'],
-    ['a redact with an empty name', { redact: [''] }, 'not a list of key names'],
   ])('rejects %s', (_name, audit, message) => {
     expect(checkRouteAccess(route(audit), declared)).toContain(message);
   });

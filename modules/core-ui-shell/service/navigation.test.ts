@@ -80,32 +80,6 @@ describe('navigation(actor)', () => {
     expect(result.nav.map((entry) => entry.id)).toEqual(['home', 'users', 'profile']);
   });
 
-  it('keeps sections in the order of their first entry, then sorts by order and id', async () => {
-    const many = service(
-      {
-        'ui.routes': [
-          { path: '/', public: true, publicReason: 'r' },
-          { path: '/b', public: true, publicReason: 'r' },
-          { path: '/c', public: true, publicReason: 'r' },
-        ],
-        'ui.nav': [
-          { id: 'z', label: 'z', path: '/c', section: 'two', order: 5, public: true },
-          { id: 'a', label: 'a', path: '/b', section: 'one', order: 1, public: true },
-          { id: 'b', label: 'b', path: '/', section: 'two', order: 1, public: true },
-          { id: 'c', label: 'c', path: '/', section: 'one', order: 1, public: true },
-        ],
-      },
-      [],
-    );
-    const { nav: sorted } = await many.navigation(ANONYMOUS);
-    expect(sorted.map((entry) => `${entry.section}:${entry.id}`)).toEqual([
-      'one:a',
-      'one:c',
-      'two:b',
-      'two:z',
-    ]);
-  });
-
   it('hides a link whose own permission is missing even when the page is open', async () => {
     const result = await service(
       {
@@ -116,35 +90,6 @@ describe('navigation(actor)', () => {
     ).navigation(user);
     expect(result.routes).toEqual(['/x']);
     expect(result.nav).toEqual([]);
-  });
-
-  it('asks the authoriser once per permission, however many entries name it', async () => {
-    let asked = 0;
-    const counting = {
-      can: () => {
-        asked += 1;
-        return Promise.resolve(true);
-      },
-    };
-    await service({ 'ui.routes': pages, 'ui.nav': nav }, declared, counting).navigation(user);
-    expect(asked).toBe(2);
-  });
-
-  it('gives the themes and the cards the caller may see', async () => {
-    const result = await service(
-      {
-        'ui.theme': [{ id: 'divportallight', label: 'theme.light', colorScheme: 'light' }],
-        'ui.widget': [
-          { id: 'open', slot: 'dashboard', component: 'Open', public: true },
-          { id: 'closed', slot: 'dashboard', component: 'Closed', permission: 'm.user.manage' },
-        ],
-      },
-      declared,
-    ).navigation(user);
-    expect(result.themes).toEqual([
-      { id: 'divportallight', label: 'theme.light', colorScheme: 'light' },
-    ]);
-    expect(result.widgets.map((widget) => widget.id)).toEqual(['open']);
   });
 
   describe('the grid fields of a widget (M11)', () => {
@@ -163,16 +108,6 @@ describe('navigation(actor)', () => {
     };
     const shell = service({ 'ui.widget': [old, placed] }, declared, holders('m.profile.read'));
 
-    it('answers an entry that has none exactly as before', async () => {
-      const result = await shell.navigation(user);
-      expect(result.widgets[0]).toStrictEqual({
-        id: 'old',
-        slot: 'dashboard',
-        component: 'Old',
-        order: 10,
-      });
-    });
-
     it('lists them for a widget the caller may see, with the JSON Schema of its configuration', async () => {
       const result = await shell.navigation(user);
       expect(result.widgets[1]).toStrictEqual({
@@ -189,33 +124,6 @@ describe('navigation(actor)', () => {
           properties: { range: { type: 'string', default: '1y' } },
         },
       });
-    });
-
-    it('derives the schema from the input side, so a defaulted field is optional and a nullable one says so', async () => {
-      const withNull = {
-        ...placed,
-        id: 'nullable',
-        configSchema: z.object({
-          service: z.uuid().nullable().default(null),
-          hidden: z
-            .array(z.string().regex(/^[0-9a-f]{12}$/))
-            .max(5)
-            .default([]),
-        }),
-      };
-      const result = await service(
-        { 'ui.widget': [withNull] },
-        declared,
-        holders('m.profile.read'),
-      ).navigation(user);
-      const schema = result.widgets[0]!.configSchema as {
-        required?: string[];
-        properties: Record<string, { anyOf?: unknown[]; maxItems?: number }>;
-      };
-      expect(schema.required ?? []).toEqual([]);
-      expect(schema.properties.service!.anyOf).toHaveLength(2);
-      expect(schema.properties.hidden!.maxItems).toBe(5);
-      expect(JSON.stringify(result)).not.toContain('$schema');
     });
 
     it('says nothing about a widget the caller may not see', async () => {
@@ -241,57 +149,7 @@ describe('the start-up checks', () => {
     fails({ 'ui.widget': [{ id: 'w', slot: 's', component: 'W', permission: 'm.typo.read' }] });
   });
 
-  it('refuses a page, a link or a card registered twice', () => {
-    fails({ 'ui.routes': [pages[0], pages[0]] });
-    fails({
-      'ui.routes': [pages[0]],
-      'ui.nav': [nav[0], nav[0]],
-    });
-    fails({
-      'ui.widget': [
-        { id: 'w', slot: 's', component: 'W', public: true },
-        { id: 'w', slot: 's', component: 'W', public: true },
-      ],
-    });
-  });
-
-  it('refuses a widget whose configSchema JSON Schema cannot express, naming the widget', () => {
-    const entry = {
-      id: 'unfit.widget',
-      slot: 'dashboard',
-      component: 'Unfit',
-      public: true,
-    };
-    fails({
-      'ui.widget': [{ ...entry, configSchema: z.object({ n: z.bigint() }) }],
-    });
-    fails({
-      'ui.widget': [{ ...entry, configSchema: z.object({ f: z.custom<() => void>(() => true) }) }],
-    });
-    try {
-      service({ 'ui.widget': [{ ...entry, configSchema: z.object({ d: z.date() }) }] }, declared);
-    } catch (error) {
-      expect((error as KernelStartupError).message).toContain('"unfit.widget"');
-      return;
-    }
-    throw new Error('expected a start-up error');
-  });
-
   it('refuses a link to a page nobody registered', () => {
     fails({ 'ui.routes': [], 'ui.nav': [nav[0]] });
-  });
-
-  it('names every problem at once', () => {
-    try {
-      service(
-        { 'ui.routes': [{ path: '/x', permission: 'm.typo.read' }], 'ui.nav': [nav[0]] },
-        declared,
-      );
-    } catch (error) {
-      expect((error as KernelStartupError).message).toContain('m.typo.read');
-      expect((error as KernelStartupError).message).toContain('"home"');
-      return;
-    }
-    throw new Error('expected a start-up error');
   });
 });

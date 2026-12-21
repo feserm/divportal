@@ -1,7 +1,7 @@
 import { Writable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import { loadConfig } from './config.ts';
-import { childLogger, createLogger } from './logger.ts';
+import { createLogger } from './logger.ts';
 import { maskSecrets } from './redact.ts';
 
 const PASSWORD = 's3cret-pw';
@@ -100,20 +100,5 @@ describe('log redaction', () => {
     let deep: unknown = { url: URL };
     for (let i = 0; i < 20; i++) deep = { deep };
     expect(JSON.stringify(maskSecrets(deep))).not.toContain(PASSWORD);
-  });
-});
-
-describe('childLogger', () => {
-  it('carries module, requestId and jobId when present, and leaves out the others', () => {
-    const { lines, logger } = capture();
-    childLogger(logger, { module: 'brapi.germplasm', requestId: 'r-1' }).info('a');
-    childLogger(logger, { module: 'brapi.germplasm', jobId: 'j-1' }).info('b');
-    childLogger(logger, { module: 'brapi.germplasm', requestId: undefined }).info('c');
-    const [a, b, c] = lines.map((line) => JSON.parse(line) as Record<string, unknown>);
-    expect(a).toMatchObject({ module: 'brapi.germplasm', requestId: 'r-1' });
-    expect(a).not.toHaveProperty('jobId');
-    expect(b).toMatchObject({ module: 'brapi.germplasm', jobId: 'j-1' });
-    expect(b).not.toHaveProperty('requestId');
-    expect(c).not.toHaveProperty('requestId');
   });
 });

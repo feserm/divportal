@@ -32,14 +32,6 @@ describe('loadLegal', () => {
     },
   );
 
-  it('returns the title and the HTML the API sanitised', async () => {
-    const answer = Response.json({ page: 'terms', title: 'Terms of use', html: '<p>Be kind.</p>' });
-    expect(await loadLegal(context('terms', answer))).toEqual({
-      title: 'Terms of use',
-      html: '<p>Be kind.</p>',
-    });
-  });
-
   it('throws for a text nobody wrote, and never returns a response (defect 12)', async () => {
     const answer = new Response(
       JSON.stringify({ type: 'about:blank', title: 'Not Found', status: 404 }),

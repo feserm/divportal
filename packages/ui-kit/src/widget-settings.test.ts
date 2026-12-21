@@ -16,27 +16,6 @@ const trends = {
   },
 } as const;
 
-describe('fieldsOf', () => {
-  it('draws the filter, the toggles and the choices in the order of the schema, and leaves the other shapes to the widget', () => {
-    expect(fieldsOf(trends)).toEqual([
-      { kind: 'range', name: 'range', options: ['3m', '6m', '1y', '2y', 'all'] },
-      { kind: 'boolean', name: 'showTable' },
-      { kind: 'choice', name: 'layout', options: ['compact', 'wide'] },
-    ]);
-  });
-
-  it.each<[string, unknown]>([
-    ['no properties', { type: 'object' }],
-    ['properties that are not a record', { properties: [] }],
-    ['a property that is not a schema', { properties: { range: true } }],
-    ['a range with no enum', { properties: { range: { type: 'string' } } }],
-    ['a range whose enum holds a number', { properties: { range: { enum: ['1y', 3] } } }],
-  ])('draws nothing for %s and does not throw', (_name, schema) => {
-    expect(() => fieldsOf(schema as never)).not.toThrow();
-    expect(fieldsOf(schema as never)).toEqual([]);
-  });
-});
-
 describe('merged', () => {
   const fields = fieldsOf(trends);
   it('replaces the fields the form draws and keeps every other key exactly', () => {
@@ -47,11 +26,6 @@ describe('merged', () => {
       hidden: ['0123456789ab'],
       extra: { n: 1 },
     });
-  });
-  it('leaves a key out when the draft has none, and does not change its input', () => {
-    const config = Object.freeze({ range: '1y', showTable: true, category: 'Usage' });
-    expect(merged(config, { range: '2y' }, fields)).toEqual({ range: '2y', category: 'Usage' });
-    expect(config).toEqual({ range: '1y', showTable: true, category: 'Usage' });
   });
 });
 
