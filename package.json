@@ -29,10 +29,11 @@
     "audit:check": "node scripts/audit-check.ts",
     "pinned:check": "node scripts/pinned-dependencies.ts",
     "modules:sync": "node scripts/sync-workspace-modules.ts",
-    "generated:check": "node scripts/sync-workspace-modules.ts --check && node apps/server/src/cli.ts profile:generate full --check && node apps/server/src/openapi-generate.ts --check && node scripts/icons-generate.ts --check",
+    "generated:check": "node scripts/sync-workspace-modules.ts --check && node apps/server/src/cli.ts profile:generate full --check && node apps/server/src/openapi-generate.ts --check && node scripts/icons-generate.ts --check && node scripts/brapi-types.ts --check",
     "openapi:generate": "node apps/server/src/openapi-generate.ts",
     "openapi:diff": "node scripts/openapi-diff.ts",
-    "icons:generate": "node scripts/icons-generate.ts"
+    "icons:generate": "node scripts/icons-generate.ts",
+    "brapi:types": "node scripts/brapi-types.ts"
   },
   "devDependencies": {
     "@changesets/cli": "^3.1.0",
