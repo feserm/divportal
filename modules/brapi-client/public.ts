@@ -14,6 +14,8 @@ import type { components, paths } from './generated/brapi.ts';
 
 export type { BrapiClient, Page, PagingOptions, SearchFilter } from './service/client.ts';
 export { BrapiError, BRAPI_ERROR_KINDS, type BrapiErrorKind } from './service/errors.ts';
+/** The name of the token in the secrets store (`divportal set-secret brapi.client.token`). Never the token itself. */
+export { TOKEN_SECRET } from './settings-schema.ts';
 
 /** The paths of BrAPI 2.1, generated from the vendored specification (`pnpm brapi:types`). */
 export type BrapiPaths = paths;

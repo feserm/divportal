@@ -27,7 +27,7 @@ describe('the limiter', () => {
     const web = await harness.start();
     await web.configure({ rate: { perMinute: 6000, burst: 100 } });
     const worker = await harness.start({ databaseUrl: web.kernel.config.DATABASE_URL, token: '' });
-    worker.offerMock();
+    await worker.offerMock();
     const mock = web.mock;
     mock.switches.refuse = { status: 429, retryAfterSeconds: 2, count: 1 };
 

@@ -1,11 +1,13 @@
 // The tables of brapi.client. Every name starts with `brapi_client_` (the default table prefix of the id).
 // Create a migration after a change: `pnpm db:generate --filter @divportal/brapi-client`.
+import type { ServerCall } from '@divportal/kernel';
 import {
   boolean,
   customType,
   doublePrecision,
   index,
   integer,
+  jsonb,
   pgTable,
   text,
   timestamp,
@@ -51,3 +53,23 @@ export const cache = pgTable(
     index('brapi_client_cache_created_idx').on(table.createdAt),
   ],
 );
+
+/**
+ * The latest `/serverinfo` of a base URL (DivPortal ADR-0004, section 8): what the capability source answers. `calls`
+ * and `taken_at` are the last good answer and are kept when a later read fails; `checked_at` and `last_error` describe
+ * the last attempt. Only the row of the current base URL counts; the others are deleted when the base URL changes.
+ */
+export const serverinfo = pgTable('brapi_client_serverinfo', {
+  baseUrl: text('base_url').primaryKey(),
+  /** The `calls` of the last good answer, as the server wrote them (validated). */
+  calls: jsonb().$type<ServerCall[]>(),
+  /** For display only, never in logic (BrAPI rule 3). */
+  serverName: text('server_name'),
+  /** When the last good answer was read; `null` until there is one. */
+  takenAt: timestamptz('taken_at'),
+  /** When the server was last asked. */
+  checkedAt: timestamptz('checked_at').notNull(),
+  /** The kind of the last attempt's failure (`network`, `http`), `null` when it succeeded. Never a body. */
+  lastError: text('last_error'),
+  lastStatus: integer('last_status'),
+});

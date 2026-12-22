@@ -29,6 +29,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@divportal/brapi-mock": "workspace:*",
     "@divportal/testing": "workspace:*",
     "@types/pg": "^8.23.1",
     "pg": "^8.23.1",

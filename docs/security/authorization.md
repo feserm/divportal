@@ -32,6 +32,8 @@ The table is generated from the live route registry. `apps/server/src/authorizat
 
 | Route                                           | Module             | Permission                             | Rate limit | Audited        |
 | ----------------------------------------------- | ------------------ | -------------------------------------- | ---------- | -------------- |
+| `GET /brapi/status`                             | brapi.client       | `brapi.client.status.read`             | default    | no             |
+| `POST /brapi/serverinfo/check`                  | brapi.client       | `brapi.client.check`                   | strict     | yes            |
 | `GET /audit`                                    | core.audit         | `core.audit.read`                      | default    | no             |
 | `GET /audit/{id}`                               | core.audit         | `core.audit.read`                      | default    | yes            |
 | `GET /audit/export.csv`                         | core.audit         | `core.audit.export`                    | default    | yes, with body |
