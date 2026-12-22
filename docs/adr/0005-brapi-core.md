@@ -200,17 +200,23 @@ A `BrapiError` never reaches the browser as it is. The routes map it to problem+
 
 ### 11. The nightly smoke test, against the BrAPI test server
 
-`pnpm test:smoke` runs one Playwright spec, `apps/web/e2e/smoke/study-by-location.spec.ts`, against a stack that it starts with the `full` profile and connects to a real server: the base URL from `SMOKE_BRAPI_URL`, the token from `SMOKE_BRAPI_TOKEN`, piped into `divportal set-secret` (never an argument). It is excluded from `pnpm test:e2e` and never runs on a pull request.
+`pnpm test:smoke` runs one Playwright spec, `apps/web/e2e/smoke/study-by-location.spec.ts`, against a stack that it starts with the `full` profile and connects to a real server: the base URL from `SMOKE_BRAPI_URL`, and a token only if `SMOKE_BRAPI_TOKEN` is set, piped into `divportal set-secret` (never an argument). It is excluded from `pnpm test:e2e` and never runs on a pull request.
 
 **The server is the official BrAPI test server**, `https://test-server.brapi.org/brapi/v2` (maintainer's answer 2), not MIRA. The plan's acceptance names MIRA, but MIRA is on a private address at IPK that GitHub's runners cannot reach, and the repository is public, so a self-hosted runner is not an option. The test server is public, so the smoke test runs in GitHub Actions. What it gives, checked on 2026-12-22:
 
 - 148 calls, among them every call `brapi.core` declares, the optional ones MIRA lacks included (`seasons`, the four single-item calls), so the smoke test covers the paths MIRA does not.
-- 3 programs, 50 trials, 50 studies, 3 locations (one with a `Polygon`), 57 seasons. Reading is open; it accepts its public test tokens (`XXXX`, `YYYY`, `ZZZZ`) and answers `401` to any other token. `brapi.client` always sends a token, so the smoke test uses `XXXX`.
+- 3 programs, 50 trials, 50 studies, 3 locations (one with a `Polygon`), 57 seasons. Reading needs no token: it answers anonymous requests and its public test tokens, and `401` to any other token.
 - **It is a shared, writable sandbox.** 47 of its studies have no name, type or location, presumably written by other users. So the journey makes no assumption about the data: open Locations, take the first location with a study, filter the studies by it, open the first, and check that the study page shows the name (or DbId) from the list. A failure is retried once, and the report says whether the server answered at all.
 
 MIRA itself stays covered by the recorded `mira-0.6.0` set in every pull request, and the recorder remains the manual check against a new MIRA version.
 
-**Where it runs:** a scheduled GitHub Actions job, nightly on `dev`, and by hand (`workflow_dispatch`). The token, although public, is a repository secret `SMOKE_BRAPI_TOKEN`, so no token is ever written into the repository.
+**Where it runs:** its own workflow, `.github/workflows/smoke.yml` (maintainer, 2026-12-22), nightly on `dev` and by hand (`workflow_dispatch`), never on a pull request, so it cannot block one. No token and no secret: the test server is public.
+
+**A token is optional in `brapi.client`.** ADR-0004 sent `Authorization: Bearer` on every request, and without a token every request failed as `not-configured`. A public server such as the test server needs none, so:
+
+- with no token stored, requests go **without** an `Authorization` header; only a missing base URL is `not-configured`;
+- a server that needs a token answers `401`, which is the error `http` like any other refusal, and the operator page shows "no token set" beside it;
+- everything else stays: the token, when set, goes only to the base URL, and a change of it empties the cache.
 
 ### 12. Delivery: two pull requests
 
@@ -226,6 +232,11 @@ Both go into `dev` before `release/0.4.0`.
 - Later modules add study sections through a registry entry and a widget component, with no change to `brapi.core`.
 - The first chart type that is not a chart: the adapter grows a map, still behind the adapter.
 
+### Changes to `brapi.client`
+
+- The token is optional (section 11).
+- A test that a `3xx` answer is refused as `redirect` and never followed (found at Gate 1).
+
 ### Changes to copied Scorpion code
 
 - **ui-kit:** the chart adapter's type `map` with a choose callback, and the bundled outline.
@@ -238,7 +249,7 @@ Both are generic and can be offered back.
 The draft left five questions open:
 
 1. **Very large servers:** the catalogue limit is accepted, editable by the operator in `brapi.core`'s settings. The page-by-page mode goes to the backlog (section 2).
-2. **Smoke test:** against the official BrAPI test server, `https://test-server.brapi.org/brapi/v2`, which GitHub's runners can reach (section 11). This replaces "against MIRA" in the plan's acceptance for M3.
+2. **Smoke test:** against the official BrAPI test server, `https://test-server.brapi.org/brapi/v2`, which GitHub's runners can reach, without a token, in its own workflow `smoke.yml` (section 11). This replaces "against MIRA" in the plan's acceptance for M3, and makes the token optional in `brapi.client`.
 3. **Map base:** the bundled Natural Earth outline (section 7).
 4. **Gate 1, a fresh sign-in before replacing a secret:** stays in the backlog, not in M3.
 5. **Gate 1, is the MIRA token read-only?** Yes: the token is limited to reading (`GET` and the `POST` of `search/*`) on MIRA's side. Recorded in `docs/security/brapi-token.md`. DivPortal's own `write-refused` stays as the second line.
