@@ -1,0 +1,158 @@
+[
+  {
+    "studyDbId": "0cb9a137-4a3a-5b22-9446-de82bb687491",
+    "studyName": "Phenosphere Average Simulation Trial",
+    "studyDescription": null,
+    "studyCode": "phenosphereAvg",
+    "studyPUI": null,
+    "studyType": "plant phenotyping protocol",
+    "commonCropName": null,
+    "active": null,
+    "startDate": "2018-10-15",
+    "endDate": "2019-02-07",
+    "culturalPractices": null,
+    "documentationURL": null,
+    "license": null,
+    "observationUnitsDescription": null,
+    "observationLevels": [],
+    "observationVariableDbIds": [
+      "1655b258-5e32-5fb6-8b81-f4874b3fc89e",
+      "60ec59a9-37ff-5081-b0b9-69146b105183",
+      "7da1073e-1376-55ea-918b-e984f137499a",
+      "baa09857-0b8f-5f35-9dda-1db3fea55d38"
+    ],
+    "experimentalDesign": null,
+    "growthFacility": null,
+    "lastUpdate": null,
+    "trialDbId": "6dfc89a4-0e2b-58d9-8f91-889443a6ea20",
+    "trialName": "Phenosphere Maize Benchmark Experiment",
+    "locationDbId": "81871c53-a03d-56df-932a-1e4f95281f7d",
+    "locationName": "IPK Phenosphere",
+    "seasons": [],
+    "contacts": [
+      {
+        "contactDbId": "ade9dec2-a804-53f0-91b1-26b72deeb5e8",
+        "name": "Person 1",
+        "email": "person-ad6a90@example.org",
+        "instituteName": "Leibniz-Institut für Pflanzengenetik und Kulturpflanzenforschung, Breeding Research",
+        "orcid": "0000-0000-0000-0000",
+        "type": "data collector, experiment manager, field laborer, formal analysis role"
+      },
+      {
+        "contactDbId": "8247577d-e270-5b2c-9bd6-84570d2e086f",
+        "name": "Person 3",
+        "email": null,
+        "instituteName": "Leibniz-Institut für Pflanzengenetik und Kulturpflanzenforschung (IPK), Molecular Genetics",
+        "orcid": null,
+        "type": "field laborer"
+      }
+    ],
+    "dataLinks": [],
+    "environmentParameters": [],
+    "externalReferences": []
+  },
+  {
+    "studyDbId": "3808b523-a90f-506b-b418-2a0ae7996142",
+    "studyName": "Field Trial 2016",
+    "studyDescription": "Phenotypic evaluation of the growth performance of Zea mays inbred lines on the IPK field ground in the growing season 2016.",
+    "studyCode": "field2016",
+    "studyPUI": null,
+    "studyType": "plant phenotyping protocol",
+    "commonCropName": null,
+    "active": null,
+    "startDate": "2016-04-27",
+    "endDate": "2016-09-13",
+    "culturalPractices": null,
+    "documentationURL": null,
+    "license": null,
+    "observationUnitsDescription": null,
+    "observationLevels": [],
+    "observationVariableDbIds": [
+      "1655b258-5e32-5fb6-8b81-f4874b3fc89e",
+      "60ec59a9-37ff-5081-b0b9-69146b105183",
+      "7da1073e-1376-55ea-918b-e984f137499a",
+      "baa09857-0b8f-5f35-9dda-1db3fea55d38"
+    ],
+    "experimentalDesign": null,
+    "growthFacility": null,
+    "lastUpdate": null,
+    "trialDbId": "6dfc89a4-0e2b-58d9-8f91-889443a6ea20",
+    "trialName": "Phenosphere Maize Benchmark Experiment",
+    "locationDbId": "2e349583-6ce5-59e3-9439-50205a9e05b5",
+    "locationName": "IPK field site",
+    "seasons": [],
+    "contacts": [
+      {
+        "contactDbId": "ade9dec2-a804-53f0-91b1-26b72deeb5e8",
+        "name": "Person 1",
+        "email": "person-ad6a90@example.org",
+        "instituteName": "Leibniz-Institut für Pflanzengenetik und Kulturpflanzenforschung, Breeding Research",
+        "orcid": "0000-0000-0000-0000",
+        "type": "data collector, experiment manager, field laborer, formal analysis role"
+      },
+      {
+        "contactDbId": "8247577d-e270-5b2c-9bd6-84570d2e086f",
+        "name": "Person 3",
+        "email": null,
+        "instituteName": "Leibniz-Institut für Pflanzengenetik und Kulturpflanzenforschung (IPK), Molecular Genetics",
+        "orcid": null,
+        "type": "field laborer"
+      }
+    ],
+    "dataLinks": [],
+    "environmentParameters": [],
+    "externalReferences": []
+  },
+  {
+    "studyDbId": "65feb627-b439-59d5-b631-5f28153d76f3",
+    "studyName": "Field Trial 2019",
+    "studyDescription": "Phenotypic evaluation of the growth performance of Zea mays inbred lines on the IPK field ground in the growing season 2019.",
+    "studyCode": "field2019",
+    "studyPUI": null,
+    "studyType": "plant phenotyping protocol",
+    "commonCropName": null,
+    "active": null,
+    "startDate": "2019-04-25",
+    "endDate": "2019-09-04",
+    "culturalPractices": null,
+    "documentationURL": null,
+    "license": null,
+    "observationUnitsDescription": null,
+    "observationLevels": [],
+    "observationVariableDbIds": [
+      "1655b258-5e32-5fb6-8b81-f4874b3fc89e",
+      "60ec59a9-37ff-5081-b0b9-69146b105183",
+      "7da1073e-1376-55ea-918b-e984f137499a",
+      "baa09857-0b8f-5f35-9dda-1db3fea55d38"
+    ],
+    "experimentalDesign": null,
+    "growthFacility": null,
+    "lastUpdate": null,
+    "trialDbId": "6dfc89a4-0e2b-58d9-8f91-889443a6ea20",
+    "trialName": "Phenosphere Maize Benchmark Experiment",
+    "locationDbId": "2e349583-6ce5-59e3-9439-50205a9e05b5",
+    "locationName": "IPK field site",
+    "seasons": [],
+    "contacts": [
+      {
+        "contactDbId": "ade9dec2-a804-53f0-91b1-26b72deeb5e8",
+        "name": "Person 1",
+        "email": "person-ad6a90@example.org",
+        "instituteName": "Leibniz-Institut für Pflanzengenetik und Kulturpflanzenforschung, Breeding Research",
+        "orcid": "0000-0000-0000-0000",
+        "type": "data collector, experiment manager, field laborer, formal analysis role"
+      },
+      {
+        "contactDbId": "8247577d-e270-5b2c-9bd6-84570d2e086f",
+        "name": "Person 3",
+        "email": null,
+        "instituteName": "Leibniz-Institut für Pflanzengenetik und Kulturpflanzenforschung (IPK), Molecular Genetics",
+        "orcid": null,
+        "type": "field laborer"
+      }
+    ],
+    "dataLinks": [],
+    "environmentParameters": [],
+    "externalReferences": []
+  }
+]

@@ -19,3 +19,9 @@ packages/contracts/src/generated/
 **/migrations/
 
 packages/contracts/src/icons.ts
+
+# Fixture sets of brapi-mock: written by the recorder (modules/brapi-client/scripts/record-fixtures.ts), kept as written.
+packages/brapi-mock/fixtures/
+
+# The vendored BrAPI specification: byte-identical to its source (modules/brapi-client/spec/SOURCE.md).
+modules/brapi-client/spec/

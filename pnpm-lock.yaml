@@ -75,6 +75,9 @@ importers:
 
   apps/server:
     dependencies:
+      '@divportal/brapi-client':
+        specifier: workspace:*
+        version: link:../../modules/brapi-client
       '@divportal/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
@@ -218,6 +221,37 @@ importers:
       write-excel-file:
         specifier: 4.1.1
         version: 4.1.1
+
+  modules/brapi-client:
+    dependencies:
+      '@divportal/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@divportal/core-authz':
+        specifier: workspace:*
+        version: link:../core-authz
+      '@divportal/core-settings':
+        specifier: workspace:*
+        version: link:../core-settings
+      '@divportal/integrations':
+        specifier: workspace:*
+        version: link:../../packages/integrations
+      '@divportal/kernel':
+        specifier: workspace:*
+        version: link:../../packages/kernel
+      drizzle-orm:
+        specifier: ^0.45.4
+        version: 0.45.4(@opentelemetry/api@1.9.1)(@types/pg@8.23.1)(pg@8.23.1)
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@divportal/brapi-mock':
+        specifier: workspace:*
+        version: link:../../packages/brapi-mock
+      '@divportal/testing':
+        specifier: workspace:*
+        version: link:../../packages/testing
 
   modules/core-audit:
     dependencies:
@@ -487,6 +521,15 @@ importers:
       '@divportal/testing':
         specifier: workspace:*
         version: link:../../packages/testing
+
+  packages/brapi-mock:
+    dependencies:
+      '@hono/node-server':
+        specifier: ^2.1.11
+        version: 2.1.11(hono@4.13.23)
+      hono:
+        specifier: ^4.13.23
+        version: 4.13.23
 
   packages/contracts:
     dependencies:

@@ -133,6 +133,14 @@ export interface BrapiRequirements {
   optional?: readonly BrapiCall[];
 }
 
+/** Who reads a module's service through `ctx.deps` (`ModuleManifest.consumerView`). Filled by the kernel, never by the caller. */
+export interface ServiceConsumer {
+  /** The id of the module whose `ctx.deps` is read. */
+  readonly id: string;
+  /** That module's `brapi` declaration, as its manifest states it. */
+  readonly brapi: Readonly<BrapiRequirements>;
+}
+
 export interface ModuleManifest<Services = unknown, C = ModuleContext> {
   /** Dotted id. The package name is `@divportal/<id with dots as dashes>`. */
   id: string;
@@ -160,6 +168,13 @@ export interface ModuleManifest<Services = unknown, C = ModuleContext> {
   /** Folder with the module's Drizzle migrations: an absolute path or a `file:` URL. */
   migrations?: string | URL;
   services?: (ctx: C) => Services | Promise<Services>;
+  /**
+   * What another module gets for `ctx.deps['<this id>']`, instead of the service object itself: a
+   * view built once per consumer, with the consumer's id and declarations filled in by the kernel
+   * from the dependency graph (DivPortal ADR-0004, section 3). A module therefore cannot claim to be
+   * another one. Without it every consumer gets the service object.
+   */
+  consumerView?: (service: Services, consumer: ServiceConsumer) => unknown;
   routes?: (r: RouteRegistrar, ctx: C) => void;
   jobs?: JobDef<C>[];
   /** Commands of the `divportal` CLI. They run with the module's services and no web server. */
@@ -219,6 +234,7 @@ const manifestSchema = z.strictObject({
   schema: fn.optional(),
   migrations: z.union([z.string().min(1), z.instanceof(URL)]).optional(),
   services: fn.optional(),
+  consumerView: fn.optional(),
   routes: fn.optional(),
   jobs: z
     .array(

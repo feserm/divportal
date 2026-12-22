@@ -54,6 +54,12 @@
     },
     {
       "path": "./tsconfig.config.json"
+    },
+    {
+      "path": "./modules/brapi-client"
+    },
+    {
+      "path": "./packages/brapi-mock"
     }
   ]
 }

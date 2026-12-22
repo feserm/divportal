@@ -64,6 +64,9 @@ pnpm db:generate --filter @divportal/<package>   # new Drizzle migration for a m
 pnpm divportal profile:generate <name>   # compose a profile at build time
 pnpm divportal start | worker | migrate | create-admin | set-secret <name>
 pnpm build --profile <name>    # build one profile image
+pnpm brapi:types               # regenerate the BrAPI types from the vendored spec (modules/brapi-client/spec)
+pnpm --filter @divportal/brapi-client record --url <base URL>   # record a brapi-mock fixture set (token on stdin; never in CI)
+pnpm --filter @divportal/brapi-mock start --control             # run the mock BrAPI server for development
 pnpm changeset                 # describe your change for CHANGELOG.md
 ```
 

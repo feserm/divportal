@@ -1,0 +1,41 @@
+{
+  "germ-001": {
+    "germplasmDbId": "germ-001",
+    "germplasmPUI": "https://doi.org/10.25642/EXAMPLE/001",
+    "accessionNumber": "HOR 1000",
+    "commonCropName": "Barley",
+    "genus": "Hordeum",
+    "species": "vulgare",
+    "instituteCode": "XYZ001",
+    "countryOfOrigin": "DEU",
+    "biologicalStatusOfAccessionCode": "300",
+    "acquisitionSourceCode": "20",
+    "storageTypeCodes": ["13"]
+  },
+  "germ-002": {
+    "germplasmDbId": "germ-002",
+    "germplasmPUI": "https://doi.org/10.25642/EXAMPLE/002",
+    "accessionNumber": "HOR 1001",
+    "commonCropName": "Barley",
+    "genus": "Hordeum",
+    "species": "vulgare",
+    "instituteCode": "XYZ001",
+    "countryOfOrigin": "ETH",
+    "biologicalStatusOfAccessionCode": "300",
+    "acquisitionSourceCode": "20",
+    "storageTypeCodes": ["13"]
+  },
+  "germ-003": {
+    "germplasmDbId": "germ-003",
+    "germplasmPUI": "https://doi.org/10.25642/EXAMPLE/003",
+    "accessionNumber": "HOR 1002",
+    "commonCropName": "Barley",
+    "genus": "Hordeum",
+    "species": "vulgare",
+    "instituteCode": "XYZ001",
+    "countryOfOrigin": "IRN",
+    "biologicalStatusOfAccessionCode": "300",
+    "acquisitionSourceCode": "20",
+    "storageTypeCodes": ["13"]
+  }
+}

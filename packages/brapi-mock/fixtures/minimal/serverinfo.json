@@ -1,0 +1,116 @@
+{
+  "serverName": "brapi-mock",
+  "serverDescription": "A small BrAPI 2.1 server for tests (fixture set \"minimal\", fictional data).",
+  "organizationName": "Example Organisation",
+  "documentationURL": "https://example.org/brapi-mock",
+  "calls": [
+    {
+      "service": "serverinfo",
+      "methods": ["GET"],
+      "versions": ["2.1"],
+      "contentTypes": ["application/json"]
+    },
+    {
+      "service": "programs",
+      "methods": ["GET"],
+      "versions": ["2.1"],
+      "contentTypes": ["application/json"]
+    },
+    {
+      "service": "trials",
+      "methods": ["GET"],
+      "versions": ["2.1"],
+      "contentTypes": ["application/json"]
+    },
+    {
+      "service": "studies",
+      "methods": ["GET"],
+      "versions": ["2.1"],
+      "contentTypes": ["application/json"]
+    },
+    {
+      "service": "studies/{studyDbId}",
+      "methods": ["GET"],
+      "versions": ["2.1"],
+      "contentTypes": ["application/json"]
+    },
+    {
+      "service": "studytypes",
+      "methods": ["GET"],
+      "versions": ["2.1"],
+      "contentTypes": ["application/json"]
+    },
+    {
+      "service": "seasons",
+      "methods": ["GET"],
+      "versions": ["2.1"],
+      "contentTypes": ["application/json"]
+    },
+    {
+      "service": "locations",
+      "methods": ["GET"],
+      "versions": ["2.1"],
+      "contentTypes": ["application/json"]
+    },
+    {
+      "service": "germplasm",
+      "methods": ["GET"],
+      "versions": ["2.1"],
+      "contentTypes": ["application/json"]
+    },
+    {
+      "service": "germplasm/{germplasmDbId}",
+      "methods": ["GET"],
+      "versions": ["2.1"],
+      "contentTypes": ["application/json"]
+    },
+    {
+      "service": "germplasm/{germplasmDbId}/mcpd",
+      "methods": ["GET"],
+      "versions": ["2.1"],
+      "contentTypes": ["application/json"]
+    },
+    {
+      "service": "observationunits",
+      "methods": ["GET"],
+      "versions": ["2.1"],
+      "contentTypes": ["application/json"]
+    },
+    {
+      "service": "observations",
+      "methods": ["GET"],
+      "versions": ["2.1"],
+      "contentTypes": ["application/json"]
+    },
+    {
+      "service": "variables",
+      "methods": ["GET"],
+      "versions": ["2.1"],
+      "contentTypes": ["application/json"]
+    },
+    {
+      "service": "search/germplasm",
+      "methods": ["POST"],
+      "versions": ["2.1"],
+      "contentTypes": ["application/json"]
+    },
+    {
+      "service": "search/studies",
+      "methods": ["POST"],
+      "versions": ["2.1"],
+      "contentTypes": ["application/json"]
+    },
+    {
+      "service": "search/observationunits",
+      "methods": ["POST"],
+      "versions": ["2.1"],
+      "contentTypes": ["application/json"]
+    },
+    {
+      "service": "search/observations",
+      "methods": ["POST"],
+      "versions": ["2.1"],
+      "contentTypes": ["application/json"]
+    }
+  ]
+}

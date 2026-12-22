@@ -1,0 +1,482 @@
+[
+  {
+    "germplasmDbId": "14502d15-9a39-5cbb-84b7-42c5073eb0e7",
+    "germplasmName": "ZEA 324",
+    "germplasmPUI": "https://doi.org/10.25642/IPK/GBIS/33799",
+    "commonCropName": null,
+    "accessionNumber": "ZEA 324",
+    "acquisitionDate": null,
+    "biologicalStatusOfAccessionCode": null,
+    "biologicalStatusOfAccessionDescription": null,
+    "breedingMethodDbId": null,
+    "breedingMethodName": null,
+    "collection": null,
+    "countryOfOriginCode": null,
+    "defaultDisplayName": null,
+    "documentationURL": null,
+    "donors": [],
+    "genus": "Zea",
+    "germplasmOrigin": [
+      {
+        "coordinates": {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              11.272035377443189,
+              51.82758249384642,
+              112
+            ]
+          }
+        },
+        "coordinateUncertainty": "500"
+      }
+    ],
+    "germplasmPreprocessing": null,
+    "instituteCode": null,
+    "instituteName": null,
+    "pedigree": null,
+    "seedSource": null,
+    "seedSourceDescription": null,
+    "species": "Zea mays",
+    "speciesAuthority": null,
+    "storageTypes": [],
+    "subtaxa": "Zea mays subsp. mays",
+    "subtaxaAuthority": null,
+    "synonyms": [],
+    "taxonIds": [],
+    "externalReferences": []
+  },
+  {
+    "germplasmDbId": "24dd4f1e-e471-5a76-bed8-b15aef36b4c1",
+    "germplasmName": "ZEA 132",
+    "germplasmPUI": "https://doi.org/10.25642/IPK/GBIS/33630",
+    "commonCropName": null,
+    "accessionNumber": "ZEA 132",
+    "acquisitionDate": null,
+    "biologicalStatusOfAccessionCode": null,
+    "biologicalStatusOfAccessionDescription": null,
+    "breedingMethodDbId": null,
+    "breedingMethodName": null,
+    "collection": null,
+    "countryOfOriginCode": null,
+    "defaultDisplayName": null,
+    "documentationURL": null,
+    "donors": [],
+    "genus": "Zea",
+    "germplasmOrigin": [
+      {
+        "coordinates": {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              11.272035377443189,
+              51.82758249384642,
+              112
+            ]
+          }
+        },
+        "coordinateUncertainty": "500"
+      }
+    ],
+    "germplasmPreprocessing": null,
+    "instituteCode": null,
+    "instituteName": null,
+    "pedigree": null,
+    "seedSource": null,
+    "seedSourceDescription": null,
+    "species": "Zea mays",
+    "speciesAuthority": null,
+    "storageTypes": [],
+    "subtaxa": "Zea mays subsp. mays",
+    "subtaxaAuthority": null,
+    "synonyms": [],
+    "taxonIds": [],
+    "externalReferences": []
+  },
+  {
+    "germplasmDbId": "328cf98f-9475-5129-819e-e783bf2d82c0",
+    "germplasmName": "N22",
+    "germplasmPUI": null,
+    "commonCropName": null,
+    "accessionNumber": null,
+    "acquisitionDate": null,
+    "biologicalStatusOfAccessionCode": null,
+    "biologicalStatusOfAccessionDescription": null,
+    "breedingMethodDbId": null,
+    "breedingMethodName": null,
+    "collection": null,
+    "countryOfOriginCode": null,
+    "defaultDisplayName": null,
+    "documentationURL": null,
+    "donors": [],
+    "genus": "Zea",
+    "germplasmOrigin": [
+      {
+        "coordinates": {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              11.272035377443189,
+              51.82758249384642,
+              112
+            ]
+          }
+        },
+        "coordinateUncertainty": "500"
+      }
+    ],
+    "germplasmPreprocessing": null,
+    "instituteCode": null,
+    "instituteName": null,
+    "pedigree": null,
+    "seedSource": null,
+    "seedSourceDescription": null,
+    "species": "Zea mays",
+    "speciesAuthority": null,
+    "storageTypes": [],
+    "subtaxa": "Zea mays subsp. mays",
+    "subtaxaAuthority": null,
+    "synonyms": [],
+    "taxonIds": [],
+    "externalReferences": []
+  },
+  {
+    "germplasmDbId": "56e5ecc6-deb8-558c-bf2a-e556d18652cb",
+    "germplasmName": "B73",
+    "germplasmPUI": null,
+    "commonCropName": null,
+    "accessionNumber": null,
+    "acquisitionDate": null,
+    "biologicalStatusOfAccessionCode": null,
+    "biologicalStatusOfAccessionDescription": null,
+    "breedingMethodDbId": null,
+    "breedingMethodName": null,
+    "collection": null,
+    "countryOfOriginCode": null,
+    "defaultDisplayName": null,
+    "documentationURL": null,
+    "donors": [],
+    "genus": "Zea",
+    "germplasmOrigin": [
+      {
+        "coordinates": {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              11.272035377443189,
+              51.82758249384642,
+              112
+            ]
+          }
+        },
+        "coordinateUncertainty": "500"
+      }
+    ],
+    "germplasmPreprocessing": null,
+    "instituteCode": null,
+    "instituteName": null,
+    "pedigree": null,
+    "seedSource": null,
+    "seedSourceDescription": null,
+    "species": "Zea mays",
+    "speciesAuthority": null,
+    "storageTypes": [],
+    "subtaxa": "Zea mays subsp. mays",
+    "subtaxaAuthority": null,
+    "synonyms": [],
+    "taxonIds": [],
+    "externalReferences": []
+  },
+  {
+    "germplasmDbId": "6e81745d-9eed-5163-b092-5fc2bc818f65",
+    "germplasmName": "ZEA 851",
+    "germplasmPUI": "https://doi.org/10.25642/IPK/GBIS/70928",
+    "commonCropName": null,
+    "accessionNumber": "ZEA 851",
+    "acquisitionDate": null,
+    "biologicalStatusOfAccessionCode": null,
+    "biologicalStatusOfAccessionDescription": null,
+    "breedingMethodDbId": null,
+    "breedingMethodName": null,
+    "collection": null,
+    "countryOfOriginCode": null,
+    "defaultDisplayName": null,
+    "documentationURL": null,
+    "donors": [],
+    "genus": "Zea",
+    "germplasmOrigin": [
+      {
+        "coordinates": {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              11.272035377443189,
+              51.82758249384642,
+              112
+            ]
+          }
+        },
+        "coordinateUncertainty": "500"
+      }
+    ],
+    "germplasmPreprocessing": null,
+    "instituteCode": null,
+    "instituteName": null,
+    "pedigree": null,
+    "seedSource": null,
+    "seedSourceDescription": null,
+    "species": "Zea mays",
+    "speciesAuthority": null,
+    "storageTypes": [],
+    "subtaxa": "Zea mays subsp. mays",
+    "subtaxaAuthority": null,
+    "synonyms": [],
+    "taxonIds": [],
+    "externalReferences": []
+  },
+  {
+    "germplasmDbId": "8e713367-2a63-546f-b2e6-16ddccce31fa",
+    "germplasmName": "ZEA 332",
+    "germplasmPUI": "https://doi.org/10.25642/IPK/GBIS/33807",
+    "commonCropName": null,
+    "accessionNumber": "ZEA 332",
+    "acquisitionDate": null,
+    "biologicalStatusOfAccessionCode": null,
+    "biologicalStatusOfAccessionDescription": null,
+    "breedingMethodDbId": null,
+    "breedingMethodName": null,
+    "collection": null,
+    "countryOfOriginCode": null,
+    "defaultDisplayName": null,
+    "documentationURL": null,
+    "donors": [],
+    "genus": "Zea",
+    "germplasmOrigin": [
+      {
+        "coordinates": {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              11.272035377443189,
+              51.82758249384642,
+              112
+            ]
+          }
+        },
+        "coordinateUncertainty": "500"
+      }
+    ],
+    "germplasmPreprocessing": null,
+    "instituteCode": null,
+    "instituteName": null,
+    "pedigree": null,
+    "seedSource": null,
+    "seedSourceDescription": null,
+    "species": "Zea mays",
+    "speciesAuthority": null,
+    "storageTypes": [],
+    "subtaxa": "Zea mays subsp. mays",
+    "subtaxaAuthority": null,
+    "synonyms": [],
+    "taxonIds": [],
+    "externalReferences": []
+  },
+  {
+    "germplasmDbId": "a4023c70-d224-5750-958a-936a0314657e",
+    "germplasmName": "P148",
+    "germplasmPUI": null,
+    "commonCropName": null,
+    "accessionNumber": null,
+    "acquisitionDate": null,
+    "biologicalStatusOfAccessionCode": null,
+    "biologicalStatusOfAccessionDescription": null,
+    "breedingMethodDbId": null,
+    "breedingMethodName": null,
+    "collection": null,
+    "countryOfOriginCode": null,
+    "defaultDisplayName": null,
+    "documentationURL": null,
+    "donors": [],
+    "genus": "Zea",
+    "germplasmOrigin": [
+      {
+        "coordinates": {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              11.272035377443189,
+              51.82758249384642,
+              112
+            ]
+          }
+        },
+        "coordinateUncertainty": "500"
+      }
+    ],
+    "germplasmPreprocessing": null,
+    "instituteCode": null,
+    "instituteName": null,
+    "pedigree": null,
+    "seedSource": null,
+    "seedSourceDescription": null,
+    "species": "Zea mays",
+    "speciesAuthority": null,
+    "storageTypes": [],
+    "subtaxa": "Zea mays subsp. mays",
+    "subtaxaAuthority": null,
+    "synonyms": [],
+    "taxonIds": [],
+    "externalReferences": []
+  },
+  {
+    "germplasmDbId": "d2e49123-4520-5471-8ce9-ead6e427bd36",
+    "germplasmName": "ZEA 3660",
+    "germplasmPUI": "https://doi.org/10.25642/IPK/GBIS/234225",
+    "commonCropName": null,
+    "accessionNumber": "ZEA 3660",
+    "acquisitionDate": null,
+    "biologicalStatusOfAccessionCode": null,
+    "biologicalStatusOfAccessionDescription": null,
+    "breedingMethodDbId": null,
+    "breedingMethodName": null,
+    "collection": null,
+    "countryOfOriginCode": null,
+    "defaultDisplayName": null,
+    "documentationURL": null,
+    "donors": [],
+    "genus": "Zea",
+    "germplasmOrigin": [
+      {
+        "coordinates": {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              11.272035377443189,
+              51.82758249384642,
+              112
+            ]
+          }
+        },
+        "coordinateUncertainty": "500"
+      }
+    ],
+    "germplasmPreprocessing": null,
+    "instituteCode": null,
+    "instituteName": null,
+    "pedigree": null,
+    "seedSource": null,
+    "seedSourceDescription": null,
+    "species": "Zea mays",
+    "speciesAuthority": null,
+    "storageTypes": [],
+    "subtaxa": "Zea mays subsp. mays",
+    "subtaxaAuthority": null,
+    "synonyms": [],
+    "taxonIds": [],
+    "externalReferences": []
+  },
+  {
+    "germplasmDbId": "d5bce879-db5a-5da5-9e4e-6f1fbc3f3ee8",
+    "germplasmName": "ZEA 399",
+    "germplasmPUI": "https://doi.org/10.25642/IPK/GBIS/70927",
+    "commonCropName": null,
+    "accessionNumber": "ZEA 399",
+    "acquisitionDate": null,
+    "biologicalStatusOfAccessionCode": null,
+    "biologicalStatusOfAccessionDescription": null,
+    "breedingMethodDbId": null,
+    "breedingMethodName": null,
+    "collection": null,
+    "countryOfOriginCode": null,
+    "defaultDisplayName": null,
+    "documentationURL": null,
+    "donors": [],
+    "genus": "Zea",
+    "germplasmOrigin": [
+      {
+        "coordinates": {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              11.272035377443189,
+              51.82758249384642,
+              112
+            ]
+          }
+        },
+        "coordinateUncertainty": "500"
+      }
+    ],
+    "germplasmPreprocessing": null,
+    "instituteCode": null,
+    "instituteName": null,
+    "pedigree": null,
+    "seedSource": null,
+    "seedSourceDescription": null,
+    "species": "Zea mays",
+    "speciesAuthority": null,
+    "storageTypes": [],
+    "subtaxa": "Zea mays subsp. mays",
+    "subtaxaAuthority": null,
+    "synonyms": [],
+    "taxonIds": [],
+    "externalReferences": []
+  },
+  {
+    "germplasmDbId": "dbb8bb14-af82-537b-a59e-a7bfe1fcc4c9",
+    "germplasmName": "S052",
+    "germplasmPUI": null,
+    "commonCropName": null,
+    "accessionNumber": null,
+    "acquisitionDate": null,
+    "biologicalStatusOfAccessionCode": null,
+    "biologicalStatusOfAccessionDescription": null,
+    "breedingMethodDbId": null,
+    "breedingMethodName": null,
+    "collection": null,
+    "countryOfOriginCode": null,
+    "defaultDisplayName": null,
+    "documentationURL": null,
+    "donors": [],
+    "genus": "Zea",
+    "germplasmOrigin": [
+      {
+        "coordinates": {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              11.272035377443189,
+              51.82758249384642,
+              112
+            ]
+          }
+        },
+        "coordinateUncertainty": "500"
+      }
+    ],
+    "germplasmPreprocessing": null,
+    "instituteCode": null,
+    "instituteName": null,
+    "pedigree": null,
+    "seedSource": null,
+    "seedSourceDescription": null,
+    "species": "Zea mays",
+    "speciesAuthority": null,
+    "storageTypes": [],
+    "subtaxa": "Zea mays subsp. mays",
+    "subtaxaAuthority": null,
+    "synonyms": [],
+    "taxonIds": [],
+    "externalReferences": []
+  }
+]

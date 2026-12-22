@@ -1,0 +1,898 @@
+[
+  {
+    "observationUnitDbId": "0070f092-f5c3-5054-8cfb-70718c8ac6c4",
+    "observationUnitName": "ZEA 332-phenosphereAvg-1-1-R3C2",
+    "observationUnitPUI": null,
+    "crossDbId": null,
+    "crossName": null,
+    "germplasmDbId": "8e713367-2a63-546f-b2e6-16ddccce31fa",
+    "germplasmName": "ZEA 332",
+    "locationDbId": "81871c53-a03d-56df-932a-1e4f95281f7d",
+    "locationName": "IPK Phenosphere",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "Plant"
+      },
+      "positionCoordinateX": "2",
+      "positionCoordinateY": "3",
+      "positionCoordinateXType": "GRID_COL",
+      "positionCoordinateYType": "GRID_ROW",
+      "observationLevelRelationships": [
+        {
+          "levelCode": "1",
+          "levelName": "plant"
+        },
+        {
+          "levelCode": "1",
+          "levelName": "rep"
+        }
+      ]
+    },
+    "programDbId": null,
+    "programName": null,
+    "seedLotDbId": null,
+    "seedLotName": null,
+    "studyDbId": "0cb9a137-4a3a-5b22-9446-de82bb687491",
+    "studyName": "Phenosphere Average Simulation Trial",
+    "treatments": [],
+    "trialDbId": "6dfc89a4-0e2b-58d9-8f91-889443a6ea20",
+    "trialName": "Phenosphere Maize Benchmark Experiment",
+    "externalReferences": []
+  },
+  {
+    "observationUnitDbId": "01f61fba-72c5-577e-8820-25185c156e9b",
+    "observationUnitName": "ZEA 332-phenosphereAvg-2-4-R5C5",
+    "observationUnitPUI": null,
+    "crossDbId": null,
+    "crossName": null,
+    "germplasmDbId": "8e713367-2a63-546f-b2e6-16ddccce31fa",
+    "germplasmName": "ZEA 332",
+    "locationDbId": "81871c53-a03d-56df-932a-1e4f95281f7d",
+    "locationName": "IPK Phenosphere",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "Plant"
+      },
+      "positionCoordinateX": "5",
+      "positionCoordinateY": "5",
+      "positionCoordinateXType": "GRID_COL",
+      "positionCoordinateYType": "GRID_ROW",
+      "observationLevelRelationships": [
+        {
+          "levelCode": "4",
+          "levelName": "plant"
+        },
+        {
+          "levelCode": "2",
+          "levelName": "rep"
+        }
+      ]
+    },
+    "programDbId": null,
+    "programName": null,
+    "seedLotDbId": null,
+    "seedLotName": null,
+    "studyDbId": "0cb9a137-4a3a-5b22-9446-de82bb687491",
+    "studyName": "Phenosphere Average Simulation Trial",
+    "treatments": [],
+    "trialDbId": "6dfc89a4-0e2b-58d9-8f91-889443a6ea20",
+    "trialName": "Phenosphere Maize Benchmark Experiment",
+    "externalReferences": []
+  },
+  {
+    "observationUnitDbId": "04d3a105-e236-5e0b-a233-1e3465d2dcc0",
+    "observationUnitName": "ZEA 851-phenosphereAvg-3-5-R3C5",
+    "observationUnitPUI": null,
+    "crossDbId": null,
+    "crossName": null,
+    "germplasmDbId": "6e81745d-9eed-5163-b092-5fc2bc818f65",
+    "germplasmName": "ZEA 851",
+    "locationDbId": "81871c53-a03d-56df-932a-1e4f95281f7d",
+    "locationName": "IPK Phenosphere",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "Plant"
+      },
+      "positionCoordinateX": "5",
+      "positionCoordinateY": "3",
+      "positionCoordinateXType": "GRID_COL",
+      "positionCoordinateYType": "GRID_ROW",
+      "observationLevelRelationships": [
+        {
+          "levelCode": "5",
+          "levelName": "plant"
+        },
+        {
+          "levelCode": "3",
+          "levelName": "rep"
+        }
+      ]
+    },
+    "programDbId": null,
+    "programName": null,
+    "seedLotDbId": null,
+    "seedLotName": null,
+    "studyDbId": "0cb9a137-4a3a-5b22-9446-de82bb687491",
+    "studyName": "Phenosphere Average Simulation Trial",
+    "treatments": [],
+    "trialDbId": "6dfc89a4-0e2b-58d9-8f91-889443a6ea20",
+    "trialName": "Phenosphere Maize Benchmark Experiment",
+    "externalReferences": []
+  },
+  {
+    "observationUnitDbId": "056de38d-07c6-5f77-8665-33189f0a3b97",
+    "observationUnitName": "ZEA 3660-phenosphereAvg-2-3-R1C4",
+    "observationUnitPUI": null,
+    "crossDbId": null,
+    "crossName": null,
+    "germplasmDbId": "d2e49123-4520-5471-8ce9-ead6e427bd36",
+    "germplasmName": "ZEA 3660",
+    "locationDbId": "81871c53-a03d-56df-932a-1e4f95281f7d",
+    "locationName": "IPK Phenosphere",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "Plant"
+      },
+      "positionCoordinateX": "4",
+      "positionCoordinateY": "1",
+      "positionCoordinateXType": "GRID_COL",
+      "positionCoordinateYType": "GRID_ROW",
+      "observationLevelRelationships": [
+        {
+          "levelCode": "3",
+          "levelName": "plant"
+        },
+        {
+          "levelCode": "2",
+          "levelName": "rep"
+        }
+      ]
+    },
+    "programDbId": null,
+    "programName": null,
+    "seedLotDbId": null,
+    "seedLotName": null,
+    "studyDbId": "0cb9a137-4a3a-5b22-9446-de82bb687491",
+    "studyName": "Phenosphere Average Simulation Trial",
+    "treatments": [],
+    "trialDbId": "6dfc89a4-0e2b-58d9-8f91-889443a6ea20",
+    "trialName": "Phenosphere Maize Benchmark Experiment",
+    "externalReferences": []
+  },
+  {
+    "observationUnitDbId": "05dd78f1-e663-54f6-b118-de3611b27cce",
+    "observationUnitName": "ZEA 3660-phenosphereAvg-1-1-R5C1",
+    "observationUnitPUI": null,
+    "crossDbId": null,
+    "crossName": null,
+    "germplasmDbId": "d2e49123-4520-5471-8ce9-ead6e427bd36",
+    "germplasmName": "ZEA 3660",
+    "locationDbId": "81871c53-a03d-56df-932a-1e4f95281f7d",
+    "locationName": "IPK Phenosphere",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "Plant"
+      },
+      "positionCoordinateX": "1",
+      "positionCoordinateY": "5",
+      "positionCoordinateXType": "GRID_COL",
+      "positionCoordinateYType": "GRID_ROW",
+      "observationLevelRelationships": [
+        {
+          "levelCode": "1",
+          "levelName": "plant"
+        },
+        {
+          "levelCode": "1",
+          "levelName": "rep"
+        }
+      ]
+    },
+    "programDbId": null,
+    "programName": null,
+    "seedLotDbId": null,
+    "seedLotName": null,
+    "studyDbId": "0cb9a137-4a3a-5b22-9446-de82bb687491",
+    "studyName": "Phenosphere Average Simulation Trial",
+    "treatments": [],
+    "trialDbId": "6dfc89a4-0e2b-58d9-8f91-889443a6ea20",
+    "trialName": "Phenosphere Maize Benchmark Experiment",
+    "externalReferences": []
+  },
+  {
+    "observationUnitDbId": "06c346b3-b854-5ace-82a2-156b4538f8e4",
+    "observationUnitName": "S052-phenosphereAvg-4-3-R2C8",
+    "observationUnitPUI": null,
+    "crossDbId": null,
+    "crossName": null,
+    "germplasmDbId": "dbb8bb14-af82-537b-a59e-a7bfe1fcc4c9",
+    "germplasmName": "S052",
+    "locationDbId": "81871c53-a03d-56df-932a-1e4f95281f7d",
+    "locationName": "IPK Phenosphere",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "Plant"
+      },
+      "positionCoordinateX": "8",
+      "positionCoordinateY": "2",
+      "positionCoordinateXType": "GRID_COL",
+      "positionCoordinateYType": "GRID_ROW",
+      "observationLevelRelationships": [
+        {
+          "levelCode": "3",
+          "levelName": "plant"
+        },
+        {
+          "levelCode": "4",
+          "levelName": "rep"
+        }
+      ]
+    },
+    "programDbId": null,
+    "programName": null,
+    "seedLotDbId": null,
+    "seedLotName": null,
+    "studyDbId": "0cb9a137-4a3a-5b22-9446-de82bb687491",
+    "studyName": "Phenosphere Average Simulation Trial",
+    "treatments": [],
+    "trialDbId": "6dfc89a4-0e2b-58d9-8f91-889443a6ea20",
+    "trialName": "Phenosphere Maize Benchmark Experiment",
+    "externalReferences": []
+  },
+  {
+    "observationUnitDbId": "0828a630-cb73-51d7-8e5c-9b10e05a4e56",
+    "observationUnitName": "P148-phenosphereAvg-4-4-R5C9",
+    "observationUnitPUI": null,
+    "crossDbId": null,
+    "crossName": null,
+    "germplasmDbId": "a4023c70-d224-5750-958a-936a0314657e",
+    "germplasmName": "P148",
+    "locationDbId": "81871c53-a03d-56df-932a-1e4f95281f7d",
+    "locationName": "IPK Phenosphere",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "Plant"
+      },
+      "positionCoordinateX": "9",
+      "positionCoordinateY": "5",
+      "positionCoordinateXType": "GRID_COL",
+      "positionCoordinateYType": "GRID_ROW",
+      "observationLevelRelationships": [
+        {
+          "levelCode": "4",
+          "levelName": "plant"
+        },
+        {
+          "levelCode": "4",
+          "levelName": "rep"
+        }
+      ]
+    },
+    "programDbId": null,
+    "programName": null,
+    "seedLotDbId": null,
+    "seedLotName": null,
+    "studyDbId": "0cb9a137-4a3a-5b22-9446-de82bb687491",
+    "studyName": "Phenosphere Average Simulation Trial",
+    "treatments": [],
+    "trialDbId": "6dfc89a4-0e2b-58d9-8f91-889443a6ea20",
+    "trialName": "Phenosphere Maize Benchmark Experiment",
+    "externalReferences": []
+  },
+  {
+    "observationUnitDbId": "08687530-fd20-50d8-8ef9-47e9269002ab",
+    "observationUnitName": "ZEA 399-phenosphereAvg-3-2-R2C6",
+    "observationUnitPUI": null,
+    "crossDbId": null,
+    "crossName": null,
+    "germplasmDbId": "d5bce879-db5a-5da5-9e4e-6f1fbc3f3ee8",
+    "germplasmName": "ZEA 399",
+    "locationDbId": "81871c53-a03d-56df-932a-1e4f95281f7d",
+    "locationName": "IPK Phenosphere",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "Plant"
+      },
+      "positionCoordinateX": "6",
+      "positionCoordinateY": "2",
+      "positionCoordinateXType": "GRID_COL",
+      "positionCoordinateYType": "GRID_ROW",
+      "observationLevelRelationships": [
+        {
+          "levelCode": "2",
+          "levelName": "plant"
+        },
+        {
+          "levelCode": "3",
+          "levelName": "rep"
+        }
+      ]
+    },
+    "programDbId": null,
+    "programName": null,
+    "seedLotDbId": null,
+    "seedLotName": null,
+    "studyDbId": "0cb9a137-4a3a-5b22-9446-de82bb687491",
+    "studyName": "Phenosphere Average Simulation Trial",
+    "treatments": [],
+    "trialDbId": "6dfc89a4-0e2b-58d9-8f91-889443a6ea20",
+    "trialName": "Phenosphere Maize Benchmark Experiment",
+    "externalReferences": []
+  },
+  {
+    "observationUnitDbId": "01bce316-3694-5ae4-ab25-dbcb27e4dd97",
+    "observationUnitName": "N22-2016-1-1",
+    "observationUnitPUI": null,
+    "crossDbId": null,
+    "crossName": null,
+    "germplasmDbId": "328cf98f-9475-5129-819e-e783bf2d82c0",
+    "germplasmName": "N22",
+    "locationDbId": "2e349583-6ce5-59e3-9439-50205a9e05b5",
+    "locationName": "IPK field site",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "Plant"
+      },
+      "observationLevelRelationships": [
+        {
+          "levelCode": "1",
+          "levelName": "plant"
+        },
+        {
+          "levelCode": "1",
+          "levelName": "rep"
+        }
+      ]
+    },
+    "programDbId": null,
+    "programName": null,
+    "seedLotDbId": null,
+    "seedLotName": null,
+    "studyDbId": "3808b523-a90f-506b-b418-2a0ae7996142",
+    "studyName": "Field Trial 2016",
+    "treatments": [],
+    "trialDbId": "6dfc89a4-0e2b-58d9-8f91-889443a6ea20",
+    "trialName": "Phenosphere Maize Benchmark Experiment",
+    "externalReferences": []
+  },
+  {
+    "observationUnitDbId": "020a94a6-bb15-5898-a57e-6656207b3277",
+    "observationUnitName": "ZEA 399-2016-2-1",
+    "observationUnitPUI": null,
+    "crossDbId": null,
+    "crossName": null,
+    "germplasmDbId": "d5bce879-db5a-5da5-9e4e-6f1fbc3f3ee8",
+    "germplasmName": "ZEA 399",
+    "locationDbId": "2e349583-6ce5-59e3-9439-50205a9e05b5",
+    "locationName": "IPK field site",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "Plant"
+      },
+      "observationLevelRelationships": [
+        {
+          "levelCode": "1",
+          "levelName": "plant"
+        },
+        {
+          "levelCode": "2",
+          "levelName": "rep"
+        }
+      ]
+    },
+    "programDbId": null,
+    "programName": null,
+    "seedLotDbId": null,
+    "seedLotName": null,
+    "studyDbId": "3808b523-a90f-506b-b418-2a0ae7996142",
+    "studyName": "Field Trial 2016",
+    "treatments": [],
+    "trialDbId": "6dfc89a4-0e2b-58d9-8f91-889443a6ea20",
+    "trialName": "Phenosphere Maize Benchmark Experiment",
+    "externalReferences": []
+  },
+  {
+    "observationUnitDbId": "055e75cd-7c8a-5dfb-a132-9462a2d4e580",
+    "observationUnitName": "ZEA 3660-2016-1-2",
+    "observationUnitPUI": null,
+    "crossDbId": null,
+    "crossName": null,
+    "germplasmDbId": "d2e49123-4520-5471-8ce9-ead6e427bd36",
+    "germplasmName": "ZEA 3660",
+    "locationDbId": "2e349583-6ce5-59e3-9439-50205a9e05b5",
+    "locationName": "IPK field site",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "Plant"
+      },
+      "observationLevelRelationships": [
+        {
+          "levelCode": "2",
+          "levelName": "plant"
+        },
+        {
+          "levelCode": "1",
+          "levelName": "rep"
+        }
+      ]
+    },
+    "programDbId": null,
+    "programName": null,
+    "seedLotDbId": null,
+    "seedLotName": null,
+    "studyDbId": "3808b523-a90f-506b-b418-2a0ae7996142",
+    "studyName": "Field Trial 2016",
+    "treatments": [],
+    "trialDbId": "6dfc89a4-0e2b-58d9-8f91-889443a6ea20",
+    "trialName": "Phenosphere Maize Benchmark Experiment",
+    "externalReferences": []
+  },
+  {
+    "observationUnitDbId": "09dcc101-3647-53a8-be88-b71dba098523",
+    "observationUnitName": "ZEA 132-2016-2-2",
+    "observationUnitPUI": null,
+    "crossDbId": null,
+    "crossName": null,
+    "germplasmDbId": "24dd4f1e-e471-5a76-bed8-b15aef36b4c1",
+    "germplasmName": "ZEA 132",
+    "locationDbId": "2e349583-6ce5-59e3-9439-50205a9e05b5",
+    "locationName": "IPK field site",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "Plant"
+      },
+      "observationLevelRelationships": [
+        {
+          "levelCode": "2",
+          "levelName": "plant"
+        },
+        {
+          "levelCode": "2",
+          "levelName": "rep"
+        }
+      ]
+    },
+    "programDbId": null,
+    "programName": null,
+    "seedLotDbId": null,
+    "seedLotName": null,
+    "studyDbId": "3808b523-a90f-506b-b418-2a0ae7996142",
+    "studyName": "Field Trial 2016",
+    "treatments": [],
+    "trialDbId": "6dfc89a4-0e2b-58d9-8f91-889443a6ea20",
+    "trialName": "Phenosphere Maize Benchmark Experiment",
+    "externalReferences": []
+  },
+  {
+    "observationUnitDbId": "0a6f5939-eef1-5c10-adca-8cb163f66b15",
+    "observationUnitName": "ZEA 324-2016-2-2",
+    "observationUnitPUI": null,
+    "crossDbId": null,
+    "crossName": null,
+    "germplasmDbId": "14502d15-9a39-5cbb-84b7-42c5073eb0e7",
+    "germplasmName": "ZEA 324",
+    "locationDbId": "2e349583-6ce5-59e3-9439-50205a9e05b5",
+    "locationName": "IPK field site",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "Plant"
+      },
+      "observationLevelRelationships": [
+        {
+          "levelCode": "2",
+          "levelName": "plant"
+        },
+        {
+          "levelCode": "2",
+          "levelName": "rep"
+        }
+      ]
+    },
+    "programDbId": null,
+    "programName": null,
+    "seedLotDbId": null,
+    "seedLotName": null,
+    "studyDbId": "3808b523-a90f-506b-b418-2a0ae7996142",
+    "studyName": "Field Trial 2016",
+    "treatments": [],
+    "trialDbId": "6dfc89a4-0e2b-58d9-8f91-889443a6ea20",
+    "trialName": "Phenosphere Maize Benchmark Experiment",
+    "externalReferences": []
+  },
+  {
+    "observationUnitDbId": "0e060bc0-522a-53a7-ad53-5788063c7e86",
+    "observationUnitName": "ZEA 332-2016-2-1",
+    "observationUnitPUI": null,
+    "crossDbId": null,
+    "crossName": null,
+    "germplasmDbId": "8e713367-2a63-546f-b2e6-16ddccce31fa",
+    "germplasmName": "ZEA 332",
+    "locationDbId": "2e349583-6ce5-59e3-9439-50205a9e05b5",
+    "locationName": "IPK field site",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "Plant"
+      },
+      "observationLevelRelationships": [
+        {
+          "levelCode": "1",
+          "levelName": "plant"
+        },
+        {
+          "levelCode": "2",
+          "levelName": "rep"
+        }
+      ]
+    },
+    "programDbId": null,
+    "programName": null,
+    "seedLotDbId": null,
+    "seedLotName": null,
+    "studyDbId": "3808b523-a90f-506b-b418-2a0ae7996142",
+    "studyName": "Field Trial 2016",
+    "treatments": [],
+    "trialDbId": "6dfc89a4-0e2b-58d9-8f91-889443a6ea20",
+    "trialName": "Phenosphere Maize Benchmark Experiment",
+    "externalReferences": []
+  },
+  {
+    "observationUnitDbId": "0e2da0b1-a11d-5845-aacd-42fdd0be0c29",
+    "observationUnitName": "ZEA 399-2016-2-3",
+    "observationUnitPUI": null,
+    "crossDbId": null,
+    "crossName": null,
+    "germplasmDbId": "d5bce879-db5a-5da5-9e4e-6f1fbc3f3ee8",
+    "germplasmName": "ZEA 399",
+    "locationDbId": "2e349583-6ce5-59e3-9439-50205a9e05b5",
+    "locationName": "IPK field site",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "Plant"
+      },
+      "observationLevelRelationships": [
+        {
+          "levelCode": "3",
+          "levelName": "plant"
+        },
+        {
+          "levelCode": "2",
+          "levelName": "rep"
+        }
+      ]
+    },
+    "programDbId": null,
+    "programName": null,
+    "seedLotDbId": null,
+    "seedLotName": null,
+    "studyDbId": "3808b523-a90f-506b-b418-2a0ae7996142",
+    "studyName": "Field Trial 2016",
+    "treatments": [],
+    "trialDbId": "6dfc89a4-0e2b-58d9-8f91-889443a6ea20",
+    "trialName": "Phenosphere Maize Benchmark Experiment",
+    "externalReferences": []
+  },
+  {
+    "observationUnitDbId": "0e6abf05-eb05-5aa2-8954-4e0e5cb25392",
+    "observationUnitName": "ZEA 399-2016-1-5",
+    "observationUnitPUI": null,
+    "crossDbId": null,
+    "crossName": null,
+    "germplasmDbId": "d5bce879-db5a-5da5-9e4e-6f1fbc3f3ee8",
+    "germplasmName": "ZEA 399",
+    "locationDbId": "2e349583-6ce5-59e3-9439-50205a9e05b5",
+    "locationName": "IPK field site",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "Plant"
+      },
+      "observationLevelRelationships": [
+        {
+          "levelCode": "5",
+          "levelName": "plant"
+        },
+        {
+          "levelCode": "1",
+          "levelName": "rep"
+        }
+      ]
+    },
+    "programDbId": null,
+    "programName": null,
+    "seedLotDbId": null,
+    "seedLotName": null,
+    "studyDbId": "3808b523-a90f-506b-b418-2a0ae7996142",
+    "studyName": "Field Trial 2016",
+    "treatments": [],
+    "trialDbId": "6dfc89a4-0e2b-58d9-8f91-889443a6ea20",
+    "trialName": "Phenosphere Maize Benchmark Experiment",
+    "externalReferences": []
+  },
+  {
+    "observationUnitDbId": "00fc27f0-3a16-532d-a9ae-069d989a6e2b",
+    "observationUnitName": "ZEA 851-2019-1-3",
+    "observationUnitPUI": null,
+    "crossDbId": null,
+    "crossName": null,
+    "germplasmDbId": "6e81745d-9eed-5163-b092-5fc2bc818f65",
+    "germplasmName": "ZEA 851",
+    "locationDbId": "2e349583-6ce5-59e3-9439-50205a9e05b5",
+    "locationName": "IPK field site",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "Plant"
+      },
+      "observationLevelRelationships": [
+        {
+          "levelCode": "3",
+          "levelName": "plant"
+        },
+        {
+          "levelCode": "1",
+          "levelName": "rep"
+        }
+      ]
+    },
+    "programDbId": null,
+    "programName": null,
+    "seedLotDbId": null,
+    "seedLotName": null,
+    "studyDbId": "65feb627-b439-59d5-b631-5f28153d76f3",
+    "studyName": "Field Trial 2019",
+    "treatments": [],
+    "trialDbId": "6dfc89a4-0e2b-58d9-8f91-889443a6ea20",
+    "trialName": "Phenosphere Maize Benchmark Experiment",
+    "externalReferences": []
+  },
+  {
+    "observationUnitDbId": "03bd08c1-4c1b-53b7-8b69-46faab87128c",
+    "observationUnitName": "P148-2019-3-5",
+    "observationUnitPUI": null,
+    "crossDbId": null,
+    "crossName": null,
+    "germplasmDbId": "a4023c70-d224-5750-958a-936a0314657e",
+    "germplasmName": "P148",
+    "locationDbId": "2e349583-6ce5-59e3-9439-50205a9e05b5",
+    "locationName": "IPK field site",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "Plant"
+      },
+      "observationLevelRelationships": [
+        {
+          "levelCode": "5",
+          "levelName": "plant"
+        },
+        {
+          "levelCode": "3",
+          "levelName": "rep"
+        }
+      ]
+    },
+    "programDbId": null,
+    "programName": null,
+    "seedLotDbId": null,
+    "seedLotName": null,
+    "studyDbId": "65feb627-b439-59d5-b631-5f28153d76f3",
+    "studyName": "Field Trial 2019",
+    "treatments": [],
+    "trialDbId": "6dfc89a4-0e2b-58d9-8f91-889443a6ea20",
+    "trialName": "Phenosphere Maize Benchmark Experiment",
+    "externalReferences": []
+  },
+  {
+    "observationUnitDbId": "04b77c8d-554c-5553-bddf-3450708cbc73",
+    "observationUnitName": "S052-2019-2-2",
+    "observationUnitPUI": null,
+    "crossDbId": null,
+    "crossName": null,
+    "germplasmDbId": "dbb8bb14-af82-537b-a59e-a7bfe1fcc4c9",
+    "germplasmName": "S052",
+    "locationDbId": "2e349583-6ce5-59e3-9439-50205a9e05b5",
+    "locationName": "IPK field site",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "Plant"
+      },
+      "observationLevelRelationships": [
+        {
+          "levelCode": "2",
+          "levelName": "plant"
+        },
+        {
+          "levelCode": "2",
+          "levelName": "rep"
+        }
+      ]
+    },
+    "programDbId": null,
+    "programName": null,
+    "seedLotDbId": null,
+    "seedLotName": null,
+    "studyDbId": "65feb627-b439-59d5-b631-5f28153d76f3",
+    "studyName": "Field Trial 2019",
+    "treatments": [],
+    "trialDbId": "6dfc89a4-0e2b-58d9-8f91-889443a6ea20",
+    "trialName": "Phenosphere Maize Benchmark Experiment",
+    "externalReferences": []
+  },
+  {
+    "observationUnitDbId": "050595c0-77df-5d3c-bd6a-98e242ea9d36",
+    "observationUnitName": "ZEA 851-2019-1-2",
+    "observationUnitPUI": null,
+    "crossDbId": null,
+    "crossName": null,
+    "germplasmDbId": "6e81745d-9eed-5163-b092-5fc2bc818f65",
+    "germplasmName": "ZEA 851",
+    "locationDbId": "2e349583-6ce5-59e3-9439-50205a9e05b5",
+    "locationName": "IPK field site",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "Plant"
+      },
+      "observationLevelRelationships": [
+        {
+          "levelCode": "2",
+          "levelName": "plant"
+        },
+        {
+          "levelCode": "1",
+          "levelName": "rep"
+        }
+      ]
+    },
+    "programDbId": null,
+    "programName": null,
+    "seedLotDbId": null,
+    "seedLotName": null,
+    "studyDbId": "65feb627-b439-59d5-b631-5f28153d76f3",
+    "studyName": "Field Trial 2019",
+    "treatments": [],
+    "trialDbId": "6dfc89a4-0e2b-58d9-8f91-889443a6ea20",
+    "trialName": "Phenosphere Maize Benchmark Experiment",
+    "externalReferences": []
+  },
+  {
+    "observationUnitDbId": "0536715d-b936-51f2-868d-bd7623032a8d",
+    "observationUnitName": "ZEA 399-2019-2-1",
+    "observationUnitPUI": null,
+    "crossDbId": null,
+    "crossName": null,
+    "germplasmDbId": "d5bce879-db5a-5da5-9e4e-6f1fbc3f3ee8",
+    "germplasmName": "ZEA 399",
+    "locationDbId": "2e349583-6ce5-59e3-9439-50205a9e05b5",
+    "locationName": "IPK field site",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "Plant"
+      },
+      "observationLevelRelationships": [
+        {
+          "levelCode": "1",
+          "levelName": "plant"
+        },
+        {
+          "levelCode": "2",
+          "levelName": "rep"
+        }
+      ]
+    },
+    "programDbId": null,
+    "programName": null,
+    "seedLotDbId": null,
+    "seedLotName": null,
+    "studyDbId": "65feb627-b439-59d5-b631-5f28153d76f3",
+    "studyName": "Field Trial 2019",
+    "treatments": [],
+    "trialDbId": "6dfc89a4-0e2b-58d9-8f91-889443a6ea20",
+    "trialName": "Phenosphere Maize Benchmark Experiment",
+    "externalReferences": []
+  },
+  {
+    "observationUnitDbId": "05422d9c-4759-5eea-8cfe-6231632aaebd",
+    "observationUnitName": "ZEA 332-2019-3-1",
+    "observationUnitPUI": null,
+    "crossDbId": null,
+    "crossName": null,
+    "germplasmDbId": "8e713367-2a63-546f-b2e6-16ddccce31fa",
+    "germplasmName": "ZEA 332",
+    "locationDbId": "2e349583-6ce5-59e3-9439-50205a9e05b5",
+    "locationName": "IPK field site",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "Plant"
+      },
+      "observationLevelRelationships": [
+        {
+          "levelCode": "1",
+          "levelName": "plant"
+        },
+        {
+          "levelCode": "3",
+          "levelName": "rep"
+        }
+      ]
+    },
+    "programDbId": null,
+    "programName": null,
+    "seedLotDbId": null,
+    "seedLotName": null,
+    "studyDbId": "65feb627-b439-59d5-b631-5f28153d76f3",
+    "studyName": "Field Trial 2019",
+    "treatments": [],
+    "trialDbId": "6dfc89a4-0e2b-58d9-8f91-889443a6ea20",
+    "trialName": "Phenosphere Maize Benchmark Experiment",
+    "externalReferences": []
+  },
+  {
+    "observationUnitDbId": "05a88c23-a72c-5005-bfd6-e806637308a1",
+    "observationUnitName": "ZEA 324-2019-3-2",
+    "observationUnitPUI": null,
+    "crossDbId": null,
+    "crossName": null,
+    "germplasmDbId": "14502d15-9a39-5cbb-84b7-42c5073eb0e7",
+    "germplasmName": "ZEA 324",
+    "locationDbId": "2e349583-6ce5-59e3-9439-50205a9e05b5",
+    "locationName": "IPK field site",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "Plant"
+      },
+      "observationLevelRelationships": [
+        {
+          "levelCode": "2",
+          "levelName": "plant"
+        },
+        {
+          "levelCode": "3",
+          "levelName": "rep"
+        }
+      ]
+    },
+    "programDbId": null,
+    "programName": null,
+    "seedLotDbId": null,
+    "seedLotName": null,
+    "studyDbId": "65feb627-b439-59d5-b631-5f28153d76f3",
+    "studyName": "Field Trial 2019",
+    "treatments": [],
+    "trialDbId": "6dfc89a4-0e2b-58d9-8f91-889443a6ea20",
+    "trialName": "Phenosphere Maize Benchmark Experiment",
+    "externalReferences": []
+  },
+  {
+    "observationUnitDbId": "0655f67c-347f-54f7-a2f3-53cae7df66e7",
+    "observationUnitName": "B73-2019-1-1",
+    "observationUnitPUI": null,
+    "crossDbId": null,
+    "crossName": null,
+    "germplasmDbId": "56e5ecc6-deb8-558c-bf2a-e556d18652cb",
+    "germplasmName": "B73",
+    "locationDbId": "2e349583-6ce5-59e3-9439-50205a9e05b5",
+    "locationName": "IPK field site",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "Plant"
+      },
+      "observationLevelRelationships": [
+        {
+          "levelCode": "1",
+          "levelName": "plant"
+        },
+        {
+          "levelCode": "1",
+          "levelName": "rep"
+        }
+      ]
+    },
+    "programDbId": null,
+    "programName": null,
+    "seedLotDbId": null,
+    "seedLotName": null,
+    "studyDbId": "65feb627-b439-59d5-b631-5f28153d76f3",
+    "studyName": "Field Trial 2019",
+    "treatments": [],
+    "trialDbId": "6dfc89a4-0e2b-58d9-8f91-889443a6ea20",
+    "trialName": "Phenosphere Maize Benchmark Experiment",
+    "externalReferences": []
+  }
+]

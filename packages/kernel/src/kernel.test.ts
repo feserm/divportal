@@ -213,6 +213,46 @@ describe('ctx', () => {
   });
 });
 
+describe('consumerView', () => {
+  it('gives each consumer its own view, with the id and brapi declaration the kernel knows', async () => {
+    const seen: unknown[] = [];
+    const provider = defineModule({
+      id: 'provider',
+      version: '1.0.0',
+      services: () => ({ name: 'shared' }),
+      consumerView: (service: { name: string }, consumer) => {
+        seen.push(consumer);
+        return { name: service.name, for: consumer.id };
+      },
+    });
+    const consumer = (id: string) =>
+      defineModule({
+        id,
+        version: '1.0.0',
+        brapi: { requires: [{ service: 'studies', method: 'GET' }] },
+        services: (ctx) => {
+          const deps = ctx.deps as Record<string, { for: string }>;
+          return { first: deps.provider, second: deps.provider };
+        },
+      });
+    const kernel = await inlineKernel([provider, consumer('one'), consumer('two')], {
+      one: ['provider'],
+      two: ['provider'],
+    });
+    await kernel.start();
+    const one = kernel.services.get('one') as { first: { for: string }; second: unknown };
+    const two = kernel.services.get('two') as { first: { for: string } };
+    expect(one.first).toEqual({ name: 'shared', for: 'one' });
+    expect(one.second).toBe(one.first); // built once per consumer
+    expect(two.first.for).toBe('two');
+    expect(kernel.services.get('provider')).toEqual({ name: 'shared' });
+    expect(seen).toEqual([
+      { id: 'one', brapi: { requires: [{ service: 'studies', method: 'GET' }] } },
+      { id: 'two', brapi: { requires: [{ service: 'studies', method: 'GET' }] } },
+    ]);
+  });
+});
+
 describe('module commands', () => {
   const io = () => {
     const out: string[] = [];

@@ -1,0 +1,201 @@
+{
+  "serverName": "MIRA",
+  "serverDescription": "BrAPI server. Authentication: send \"Authorization: Bearer <API token>\" (create a token under /account/tokens after signing in), or use the browser session cookie. Requests without valid credentials get 401 with \"WWW-Authenticate: Bearer\"; token requests are rate limited (429, Retry-After).",
+  "documentationURL": "https://example.org/5e6b66",
+  "calls": [
+    {
+      "service": "serverinfo",
+      "methods": [
+        "GET"
+      ],
+      "versions": [
+        "2.1"
+      ],
+      "contentTypes": [
+        "application/json"
+      ]
+    },
+    {
+      "service": "germplasm",
+      "methods": [
+        "GET"
+      ],
+      "versions": [
+        "2.1"
+      ],
+      "contentTypes": [
+        "application/json"
+      ]
+    },
+    {
+      "service": "germplasm/{germplasmDbId}/mcpd",
+      "methods": [
+        "GET"
+      ],
+      "versions": [
+        "2.1"
+      ],
+      "contentTypes": [
+        "application/json"
+      ]
+    },
+    {
+      "service": "programs",
+      "methods": [
+        "GET"
+      ],
+      "versions": [
+        "2.1"
+      ],
+      "contentTypes": [
+        "application/json"
+      ]
+    },
+    {
+      "service": "trials",
+      "methods": [
+        "GET"
+      ],
+      "versions": [
+        "2.1"
+      ],
+      "contentTypes": [
+        "application/json"
+      ]
+    },
+    {
+      "service": "studies",
+      "methods": [
+        "GET"
+      ],
+      "versions": [
+        "2.1"
+      ],
+      "contentTypes": [
+        "application/json"
+      ]
+    },
+    {
+      "service": "studytypes",
+      "methods": [
+        "GET"
+      ],
+      "versions": [
+        "2.1"
+      ],
+      "contentTypes": [
+        "application/json"
+      ]
+    },
+    {
+      "service": "locations",
+      "methods": [
+        "GET"
+      ],
+      "versions": [
+        "2.1"
+      ],
+      "contentTypes": [
+        "application/json"
+      ]
+    },
+    {
+      "service": "observationunits",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "versions": [
+        "2.1"
+      ],
+      "contentTypes": [
+        "application/json"
+      ]
+    },
+    {
+      "service": "observations",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "versions": [
+        "2.1"
+      ],
+      "contentTypes": [
+        "application/json"
+      ]
+    },
+    {
+      "service": "observations/{observationDbId}",
+      "methods": [
+        "GET"
+      ],
+      "versions": [
+        "2.1"
+      ],
+      "contentTypes": [
+        "application/json"
+      ]
+    },
+    {
+      "service": "search/germplasm",
+      "methods": [
+        "POST"
+      ],
+      "versions": [
+        "2.1"
+      ],
+      "contentTypes": [
+        "application/json"
+      ]
+    },
+    {
+      "service": "search/observationunits",
+      "methods": [
+        "POST"
+      ],
+      "versions": [
+        "2.1"
+      ],
+      "contentTypes": [
+        "application/json"
+      ]
+    },
+    {
+      "service": "search/observations",
+      "methods": [
+        "POST"
+      ],
+      "versions": [
+        "2.1"
+      ],
+      "contentTypes": [
+        "application/json"
+      ]
+    },
+    {
+      "service": "variables",
+      "methods": [
+        "GET"
+      ],
+      "versions": [
+        "2.1"
+      ],
+      "contentTypes": [
+        "application/json"
+      ]
+    },
+    {
+      "service": "variables/{observationVariableDbId}",
+      "methods": [
+        "GET"
+      ],
+      "versions": [
+        "2.1"
+      ],
+      "contentTypes": [
+        "application/json"
+      ]
+    }
+  ]
+}

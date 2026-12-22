@@ -131,6 +131,7 @@ describe('a fresh full-profile instance, end to end, on the real authoriser', ()
       'core.audit',
       'core.ui-shell',
       'public-api',
+      'brapi.client',
     ]);
 
     // 1. The first administrator, as `divportal create-admin` makes it: Admin, given by the system.

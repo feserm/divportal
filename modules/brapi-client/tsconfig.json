@@ -1,0 +1,31 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist"
+  },
+  "include": ["*.ts", "package.json", "db", "service", "generated", "test", "scripts"],
+  "references": [
+    {
+      "path": "../../packages/kernel"
+    },
+    {
+      "path": "../../packages/contracts"
+    },
+    {
+      "path": "../../packages/integrations"
+    },
+    {
+      "path": "../../packages/testing"
+    },
+    {
+      "path": "../../packages/brapi-mock"
+    },
+    {
+      "path": "../core-authz"
+    },
+    {
+      "path": "../core-settings"
+    }
+  ]
+}
