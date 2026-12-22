@@ -7945,7 +7945,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description One page of the locations, with the facets counted, and the coordinates of each for the map. */
+                /** @description One page of the locations, with the facets counted, and the points of the map. */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -7974,6 +7974,291 @@ export interface paths {
                 };
                 /** @description The list has more rows than the setting `catalogueLimit` (problem `brapi-list-too-large`). */
                 409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The input is not valid. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Unexpected error. */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description The BrAPI server cannot be reached or answered wrongly (problem `brapi-unavailable`). */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The BrAPI server is busy; `Retry-After` says when to try again (problem `brapi-busy`). */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/studies/{studyDbId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description The study as the BrAPI server identifies it (server-local). */
+                    studyDbId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description One study, with its trial, program, location, seasons and contacts. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExploreStudyPage"];
+                    };
+                };
+                /** @description Not authenticated. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Not allowed. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description The BrAPI server has no study with this identifier. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The input is not valid. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Unexpected error. */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description The BrAPI server cannot be reached or answered wrongly (problem `brapi-unavailable`). */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The BrAPI server is busy; `Retry-After` says when to try again (problem `brapi-busy`). */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/studies/{studyDbId}/variables": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description The study as the BrAPI server identifies it (server-local). */
+                    studyDbId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The variables observed in the study. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExploreStudyVariables"];
+                    };
+                };
+                /** @description Not authenticated. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Not allowed. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description The BrAPI server does not offer `GET variables`. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The input is not valid. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Unexpected error. */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description The BrAPI server cannot be reached or answered wrongly (problem `brapi-unavailable`). */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The BrAPI server is busy; `Retry-After` says when to try again (problem `brapi-busy`). */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/studies/{studyDbId}/units": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description The study as the BrAPI server identifies it (server-local). */
+                    studyDbId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description How many observation units the study has, per observation level. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExploreStudyUnits"];
+                    };
+                };
+                /** @description Not authenticated. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Not allowed. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description The BrAPI server does not offer `GET observationunits`. */
+                404: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -8182,6 +8467,16 @@ export interface components {
                     count: number;
                 }[];
             }[];
+            /** @description Every matching location with coordinates (all pages), and how many have none. */
+            map: {
+                points: {
+                    locationDbId: string;
+                    name: string;
+                    latitude: number;
+                    longitude: number;
+                }[];
+                withoutCoordinates: number;
+            };
         };
         ExploreLocation: {
             locationDbId: string;
@@ -8196,6 +8491,84 @@ export interface components {
                 longitude: number;
             } | null;
             studyCount: number;
+        };
+        ExploreStudyPage: {
+            studyDbId: string;
+            studyName: string | null;
+            studyCode: string | null;
+            studyPUI: string | null;
+            studyDescription: string | null;
+            studyType: string | null;
+            startDate: string | null;
+            endDate: string | null;
+            active: boolean | null;
+            commonCropName: string | null;
+            license: string | null;
+            /** @description Only an `http` or `https` address. */
+            documentationURL: string | null;
+            culturalPractices: string | null;
+            observationUnitsDescription: string | null;
+            experimentalDesign: string | null;
+            growthFacility: string | null;
+            observationLevels: string[];
+            trial: {
+                trialDbId: string;
+                trialName: string | null;
+            } | null;
+            program: {
+                programDbId: string;
+                programName: string | null;
+            } | null;
+            location: {
+                locationDbId: string;
+                locationName: string | null;
+                countryName: string | null;
+                instituteName: string | null;
+                coordinates: {
+                    latitude: number;
+                    longitude: number;
+                } | null;
+            } | null;
+            seasons: {
+                seasonDbId: string;
+                label: string;
+            }[];
+            contacts: {
+                name: string | null;
+                type: string | null;
+                instituteName: string | null;
+                email: string | null;
+                /** @description `mailto:` only for something that looks like an address. */
+                emailLink: string | null;
+                orcid: string | null;
+                /** @description `https://orcid.org/<id>` only for an ORCID iD. */
+                orcidLink: string | null;
+            }[];
+            /** @description The sections of the registry `study.section` the caller sees, in order. */
+            sections: {
+                id: string;
+                label: string;
+                component: string;
+            }[];
+        };
+        ExploreStudyVariables: {
+            result: {
+                observationVariableDbId: string;
+                name: string | null;
+                pui: string | null;
+                trait: string | null;
+                method: string | null;
+                scale: string | null;
+                dataType: string | null;
+            }[];
+        };
+        ExploreStudyUnits: {
+            total: number;
+            /** @description Units per observation level; `null` when the study has more units than the page counts. */
+            levels: {
+                level: string | null;
+                count: number;
+            }[] | null;
         };
     };
     responses: never;

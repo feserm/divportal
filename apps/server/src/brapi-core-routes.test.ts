@@ -1,4 +1,4 @@
-// The lists of brapi.core through the whole pipeline over real Postgres, with brapi-mock as the BrAPI server
+// The lists and the study page of brapi.core through the whole pipeline over real Postgres, with brapi-mock as the BrAPI server
 // (DivPortal ADR-0005): who may read them, invalid input, capability gating with each call switched off, and BrAPI
 // failures answered as problems, never a 500.
 import { startBrapiMock, type StartedMock } from '@divportal/brapi-mock';
@@ -146,6 +146,100 @@ describe('capability gating', () => {
     expect(after.seasons).toBe(false);
     expect(after.facets.map((facet) => facet.id)).not.toContain('season');
     expect(after.metadata.totalCount).toBe(before.metadata.totalCount);
+  });
+});
+
+interface StudyAnswer {
+  studyDbId: string;
+  studyName: string | null;
+  trial: { trialDbId: string } | null;
+  program: { programDbId: string; programName: string | null } | null;
+  location: { locationDbId: string; coordinates: unknown } | null;
+  documentationURL: string | null;
+  sections: { id: string; component: string }[];
+}
+
+const studyPath = (id: string) => `/studies/${encodeURIComponent(id)}`;
+
+describe('the study page', () => {
+  it.each([
+    // `minimal` offers the single-item calls, `mira-0.6.0` does not: the filtered lists stand in.
+    ['minimal', 'study-1', 'GET studies/study-1'],
+    ['mira-0.6.0', undefined, 'GET studies'],
+  ])('reads a study from the %s set (contract)', async (set, given, firstCall) => {
+    const { list, mock } = await start(set);
+    const id = given ?? (mock.fixtures.entities.studies![0] as { studyDbId: string }).studyDbId;
+    const page = await list(studyPath(id));
+    expect(page.status).toBe(200);
+    const study = page.body as StudyAnswer;
+    expect(study.studyDbId).toBe(id);
+    expect(study.trial?.trialDbId).toBeTruthy();
+    expect(study.program?.programDbId).toBeTruthy();
+    expect(study.sections.map((section) => section.id)).toEqual([
+      'brapi.core.variables',
+      'brapi.core.units',
+    ]);
+    const asked = mock.requests.map((request) => `${request.method} ${request.path}`);
+    expect(asked[0]).toBe(firstCall);
+    for (const part of ['variables', 'units'])
+      expect((await list(`${studyPath(id)}/${part}`)).status, part).toBe(200);
+  });
+
+  it('counts the units per level, links only http addresses, and says when a study is unknown', async () => {
+    const { list } = await start();
+    const study = (await list(studyPath('study-4'))).body as StudyAnswer;
+    expect(study.location).toMatchObject({ locationDbId: 'loc:3 (greenhouse)', coordinates: null });
+    expect(study.documentationURL).toBeNull(); // `javascript:` in the fixture
+    expect((await list(`${studyPath('study-4')}/units`)).body).toEqual({
+      total: 6,
+      levels: [
+        { level: 'plant', count: 3 },
+        { level: 'plot', count: 2 },
+        { level: null, count: 1 },
+      ],
+    });
+    const unknown = await list(studyPath('no-such-study'));
+    expect(unknown.status).toBe(404);
+    expect(unknown.body).toMatchObject({ type: 'study-not-found' });
+  });
+
+  it('is refused to a caller without brapi.core.read, and to nobody signed in', async () => {
+    const { app, operator } = await start();
+    for (const path of [
+      '/studies/study-1',
+      '/studies/study-1/variables',
+      '/studies/study-1/units',
+    ]) {
+      expect((await app.call('GET', path, operator)).status, path).toBe(403);
+      expect((await app.call('GET', path)).status, path).toBe(401);
+    }
+  });
+
+  it('answers 422 for an identifier longer than any BrAPI server would give', async () => {
+    const { list } = await start();
+    expect((await list(studyPath('x'.repeat(201)))).status).toBe(422);
+  });
+
+  it.each([
+    ['GET variables', 'brapi.core.variables', 'variables'],
+    ['GET observationunits', 'brapi.core.units', 'units'],
+  ])('without %s only its section goes', async (call, section, part) => {
+    const { list, mock, recheck } = await start();
+    mock.switches.calls[call] = false;
+    await recheck();
+    const study = (await list(studyPath('study-1'))).body as StudyAnswer;
+    const ids = study.sections.map((entry) => entry.id);
+    expect(ids).not.toContain(section);
+    expect(ids).toHaveLength(1);
+    expect((await list(`${studyPath('study-1')}/${part}`)).status).toBe(404);
+  });
+
+  it('answers a busy server on the study page as 503, not 500', async () => {
+    const { list, mock } = await start();
+    mock.switches.refuse = { status: 429, retryAfterSeconds: 30, count: 10 };
+    const busy = await list(studyPath('study-1'));
+    expect(busy.status).toBe(503);
+    expect(busy.body).toMatchObject({ type: 'brapi-busy' });
   });
 });
 

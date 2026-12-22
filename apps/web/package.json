@@ -16,6 +16,7 @@
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "test": "vitest run --passWithNoTests",
     "test:e2e": "playwright test",
+    "test:smoke": "E2E_STACKS=smoke playwright test --project smoke",
     "start": "node src/front/main.ts"
   },
   "dependencies": {

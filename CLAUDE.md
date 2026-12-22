@@ -60,6 +60,7 @@ pnpm test                      # unit + integration (needs Docker for Testcontai
 pnpm test --filter @divportal/core-identity   # one package
 pnpm test:contract             # the contract tests (internal API against OpenAPI)
 pnpm test:e2e                  # Playwright against a stack the tests start (Chromium)
+pnpm test:smoke                # the smoke journey against a real BrAPI server (SMOKE_BRAPI_URL); nightly in CI
 pnpm db:generate --filter @divportal/<package>   # new Drizzle migration for a module
 pnpm divportal profile:generate <name>   # compose a profile at build time
 pnpm divportal start | worker | migrate | create-admin | set-secret <name>
@@ -110,7 +111,7 @@ Run `pnpm check` and the tests of every module you touched before you say a task
 - Every module with BrAPI requirements has a test that runs it against `brapi-mock` with each required call switched off (the module disappears) and each optional call switched off (only its widget disappears).
 - `brapi.client` has contract tests against `brapi-mock` and against recorded fixtures from MIRA.
 - Statistics (means, BLUEs, distribution summaries) get table-driven unit tests with known answers.
-- Main user journeys are covered by Playwright E2E tests against `brapi-mock`. `test:smoke` runs them against MIRA nightly, not in pull requests.
+- Main user journeys are covered by Playwright E2E tests against `brapi-mock`. `test:smoke` runs them against the public BrAPI test server nightly (ADR-0005), not in pull requests.
 - Use the factories in `packages/testing` and fixtures in `packages/brapi-mock`; don't hand-write fixture SQL or JSON in tests.
 
 ## Working style

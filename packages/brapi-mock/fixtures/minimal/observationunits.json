@@ -808,5 +808,107 @@
       "positionCoordinateX": "10",
       "positionCoordinateY": "1"
     }
+  },
+  {
+    "observationUnitDbId": "study-4-unit-1",
+    "observationUnitName": "Unit 1",
+    "studyDbId": "study-4",
+    "studyName": "Greenhouse pilot 2025",
+    "trialDbId": "trial-2",
+    "locationDbId": "loc:3 (greenhouse)",
+    "programDbId": "prog-1",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "1",
+        "levelOrder": 1
+      }
+    }
+  },
+  {
+    "observationUnitDbId": "study-4-unit-2",
+    "observationUnitName": "Unit 2",
+    "studyDbId": "study-4",
+    "studyName": "Greenhouse pilot 2025",
+    "trialDbId": "trial-2",
+    "locationDbId": "loc:3 (greenhouse)",
+    "programDbId": "prog-1",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "2",
+        "levelOrder": 1
+      }
+    }
+  },
+  {
+    "observationUnitDbId": "study-4-unit-3",
+    "observationUnitName": "Unit 3",
+    "studyDbId": "study-4",
+    "studyName": "Greenhouse pilot 2025",
+    "trialDbId": "trial-2",
+    "locationDbId": "loc:3 (greenhouse)",
+    "programDbId": "prog-1",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plant",
+        "levelCode": "3",
+        "levelOrder": 2
+      }
+    }
+  },
+  {
+    "observationUnitDbId": "study-4-unit-4",
+    "observationUnitName": "Unit 4",
+    "studyDbId": "study-4",
+    "studyName": "Greenhouse pilot 2025",
+    "trialDbId": "trial-2",
+    "locationDbId": "loc:3 (greenhouse)",
+    "programDbId": "prog-1",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plant",
+        "levelCode": "4",
+        "levelOrder": 2
+      }
+    }
+  },
+  {
+    "observationUnitDbId": "study-4-unit-5",
+    "observationUnitName": "Unit 5",
+    "studyDbId": "study-4",
+    "studyName": "Greenhouse pilot 2025",
+    "trialDbId": "trial-2",
+    "locationDbId": "loc:3 (greenhouse)",
+    "programDbId": "prog-1",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plant",
+        "levelCode": "5",
+        "levelOrder": 2
+      }
+    }
+  },
+  {
+    "observationUnitDbId": "study-4-unit-6",
+    "observationUnitName": "Unit 6",
+    "studyDbId": "study-4",
+    "studyName": "Greenhouse pilot 2025",
+    "trialDbId": "trial-2",
+    "locationDbId": "loc:3 (greenhouse)",
+    "programDbId": "prog-1",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationUnitPosition": {}
   }
 ]

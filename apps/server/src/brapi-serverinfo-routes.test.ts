@@ -81,7 +81,7 @@ describe('the /serverinfo source', () => {
     await setToken();
     const checked = await check();
     expect(checked.status).toBe(200);
-    expect((checked.body as { calls: unknown[] }).calls).toHaveLength(18);
+    expect((checked.body as { calls: unknown[] }).calls).toHaveLength(21);
     expect(await gated()).toBe(200);
 
     // The server drops `GET studies`: the job's next read hides the module.
@@ -98,7 +98,7 @@ describe('the /serverinfo source', () => {
     expect(await gated()).toBe(200);
     const failed = await status();
     expect(failed.lastError).toEqual({ kind: 'http', status: 500 });
-    expect(failed.calls).toHaveLength(18);
+    expect(failed.calls).toHaveLength(21);
 
     // A new base URL knows nothing yet: closed until its own /serverinfo is read.
     await connect(mock.url.replace('/brapi/v2', '/other/brapi/v2'));

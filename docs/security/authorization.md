@@ -37,6 +37,9 @@ The table is generated from the live route registry. `apps/server/src/authorizat
 | `GET /locations`                                | brapi.core         | `brapi.core.read`                      | default    | no             |
 | `GET /programs`                                 | brapi.core         | `brapi.core.read`                      | default    | no             |
 | `GET /studies`                                  | brapi.core         | `brapi.core.read`                      | default    | no             |
+| `GET /studies/{studyDbId}`                      | brapi.core         | `brapi.core.read`                      | default    | no             |
+| `GET /studies/{studyDbId}/units`                | brapi.core         | `brapi.core.read`                      | default    | no             |
+| `GET /studies/{studyDbId}/variables`            | brapi.core         | `brapi.core.read`                      | default    | no             |
 | `GET /trials`                                   | brapi.core         | `brapi.core.read`                      | default    | no             |
 | `GET /audit`                                    | core.audit         | `core.audit.read`                      | default    | no             |
 | `GET /audit/{id}`                               | core.audit         | `core.audit.read`                      | default    | yes            |

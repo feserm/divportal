@@ -2,7 +2,7 @@
 // no import from the web app: the translator, the typed client, `href()` (the only way to build a link,
 // ADR-0027), who is signed in, and the few things a page has to ask of the application around it.
 import { getContext, setContext, type Component } from 'svelte';
-import type { UiWidgetProps } from '@divportal/contracts';
+import type { UiSectionProps, UiWidgetProps } from '@divportal/contracts';
 import type { ApiClient, Branding, Navigation, Session } from '@divportal/contracts/client';
 import type { Translate } from './i18n.ts';
 import type { Intent } from './reauth.ts';
@@ -69,7 +69,11 @@ export interface Shell {
    * a tile's widget receives; a widget that ignores them works. `onmissing` is called, once, when this build has no
    * code for the name or loading it fails: the tile then draws nothing, and the page says so.
    */
-  Widget: Component<{ name: string; props?: UiWidgetProps; onmissing?: () => void }>;
+  Widget: Component<{
+    name: string;
+    props?: UiWidgetProps | UiSectionProps;
+    onmissing?: () => void;
+  }>;
   /**
    * Calls `listener` at once with the page on screen, and again after every navigation (a link inside the application, a
    * search that changes the query, the back button). Returns the function that stops it (call it when the component goes).

@@ -86,3 +86,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## Natural Earth
+
+The world outline of the locations map, [packages/ui-kit/src/geo/world-land.json](packages/ui-kit/src/geo/world-land.json), is
+derived from Natural Earth's 1:110m land polygons (see `SOURCE.md` beside it). Natural Earth is in the public domain:
+"All versions of Natural Earth raster + vector map data found on this website are in the public domain." Made with
+Natural Earth.

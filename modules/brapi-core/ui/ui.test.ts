@@ -8,7 +8,9 @@ import { EXPLORE_NAV, EXPLORE_ROUTES } from './routes.ts';
 describe('the pages of brapi.core', () => {
   it('are the same in both halves and need a permission the module declares', () => {
     expect(routes.map((route) => route.path)).toEqual(EXPLORE_ROUTES.map((route) => route.path));
-    expect(Object.keys(widgets)).toEqual([]);
+    // Every component of brapi.core's own study sections is served by the browser half.
+    const sections = (manifest.contributes?.['study.section'] ?? []) as { component: string }[];
+    expect(Object.keys(widgets)).toEqual(sections.map((section) => section.component));
     expect(manifest.contributes?.['ui.routes']).toEqual(EXPLORE_ROUTES);
     expect(manifest.contributes?.['ui.nav']).toEqual(EXPLORE_NAV);
     const declared = new Set(Object.keys(manifest.permissions ?? {}));
