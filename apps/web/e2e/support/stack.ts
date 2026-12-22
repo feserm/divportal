@@ -6,6 +6,7 @@ import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { resolve } from 'node:path';
+import { startBrapiMock, type StartedMock } from '@divportal/brapi-mock';
 import { startPostgres, type StartedPostgres } from '@divportal/testing';
 import pg from 'pg';
 
@@ -34,6 +35,17 @@ export interface StackSpec {
    * capability gating and a static capability source (DivPortal ADR-0003). Only the gating spec runs on it.
    */
   gating?: boolean;
+  /**
+   * `true`: the API starts from `e2e-gating-server.ts` with brapi.client as the capability source and `test.gating`,
+   * and the stack starts a brapi-mock with the recorded MIRA 0.6.0 set (DivPortal ADR-0004). Only the BrAPI spec runs on it.
+   */
+  brapi?: boolean;
+}
+
+/** The mock BrAPI server of a stack, for the spec that enters its address and token. */
+export interface StackBrapi {
+  url: string;
+  token: string;
 }
 
 export interface Stack extends StackSpec {
@@ -42,6 +54,8 @@ export interface Stack extends StackSpec {
   databaseUrl: string;
   /** The stack's `SECRETS_KEY`, for a second node that runs one piece of the product against the same database. */
   secretsKey: string;
+  /** The mock BrAPI server of the stack `brapi`. */
+  brapiMock?: StackBrapi;
   /** Everything the two processes wrote, for a failing test. */
   logs: () => string;
   stop: () => Promise<void>;
@@ -55,12 +69,18 @@ export const SPECS: StackSpec[] = [
   { name: 'fresh-root', basePath: '/', webPort: 4175, apiPort: 4185, admin: false },
   // The full profile plus the fixture modules of capability gating: only the gating spec runs on it.
   { name: 'gating', basePath: '/', webPort: 4176, apiPort: 4186, gating: true },
+  // The full profile with brapi.client and a mock BrAPI server: only the BrAPI spec runs on it.
+  { name: 'brapi', basePath: '/', webPort: 4177, apiPort: 4187, brapi: true },
 ];
 
 /** The spec that needs a fresh install; every other spec runs on the stacks that have an administrator. */
 export const FRESH_SPEC = 'bootstrap.spec.ts';
 /** The spec that needs the fixture modules of capability gating; it runs on the stack `gating` only. */
 export const GATING_SPEC = 'module-gating.spec.ts';
+/** The spec that needs brapi.client and the mock BrAPI server; it runs on the stack `brapi` only. */
+export const BRAPI_SPEC = 'brapi-server.spec.ts';
+/** The recorded set the mock of the stack `brapi` serves: MIRA 0.6.0's 16 calls. */
+export const BRAPI_FIXTURES = 'mira-0.6.0';
 
 const prefix = (basePath: string) => (basePath === '/' ? '' : basePath);
 
@@ -86,6 +106,9 @@ async function until(check: () => Promise<boolean>, what: string, logs: () => st
 
 export async function startStack(spec: StackSpec, database: StartedPostgres): Promise<Stack> {
   const url = await database.createDatabase();
+  let mock: StartedMock | undefined;
+  const brapiToken = `e2e-${randomBytes(12).toString('hex')}`;
+  if (spec.brapi) mock = await startBrapiMock({ fixtures: BRAPI_FIXTURES, token: brapiToken });
   const origin = `http://localhost:${spec.webPort}`;
   const env: NodeJS.ProcessEnv = {
     ...process.env,
@@ -97,6 +120,9 @@ export async function startStack(spec: StackSpec, database: StartedPostgres): Pr
     SECRETS_KEY: randomBytes(32).toString('base64'),
     // The web process is the API's only peer; its X-Forwarded-For tells who the caller was.
     TRUSTED_PROXIES: '127.0.0.1,::1',
+    // The mock listens on loopback over http; only this stack's deployment allows it.
+    ...(spec.brapi ? { E2E_CAPABILITIES: 'brapi', BRAPI_PRIVATE_HOSTS: '127.0.0.1' } : {}),
+    ...(spec.gating ? { E2E_CAPABILITIES: 'static' } : {}),
   };
   delete env.NODE_ENV;
 
@@ -168,11 +194,12 @@ export async function startStack(spec: StackSpec, database: StartedPostgres): Pr
     }
     children.push(child);
   };
+  const fixtureServer = spec.gating || spec.brapi;
   start(
     'api',
     [
-      spec.gating ? 'apps/server/src/testing/e2e-gating-server.ts' : 'apps/server/src/cli.ts',
-    ].concat(spec.gating ? [] : ['start']),
+      fixtureServer ? 'apps/server/src/testing/e2e-gating-server.ts' : 'apps/server/src/cli.ts',
+    ].concat(fixtureServer ? [] : ['start']),
     { PORT: String(spec.apiPort) },
   );
   start('web', ['apps/web/src/front/main.ts'], {
@@ -193,8 +220,10 @@ export async function startStack(spec: StackSpec, database: StartedPostgres): Pr
     origin,
     databaseUrl: url,
     secretsKey: env.SECRETS_KEY!,
+    ...(mock ? { brapiMock: { url: mock.url, token: brapiToken } } : {}),
     logs,
     stop: async () => {
+      await mock?.close();
       await Promise.all(
         children.map(
           (child) =>
