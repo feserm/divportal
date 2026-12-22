@@ -16,16 +16,18 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@divportal/contracts": "workspace:*",
     "@dnd-kit/dom": "0.5.3",
     "@dnd-kit/svelte": "0.5.3",
-    "@divportal/contracts": "workspace:*",
     "@snapgridjs/svelte": "0.13.0",
-    "echarts": "^6.1.0"
+    "echarts": "^6.1.0",
+    "leaflet": "1.9.4"
   },
   "peerDependencies": {
     "svelte": "^5.0.0"
   },
   "devDependencies": {
+    "@types/leaflet": "1.9.23",
     "fast-check": "4.11.0"
   }
 }

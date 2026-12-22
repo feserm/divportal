@@ -35,7 +35,7 @@
     adapter?: ChartAdapter;
     /** `fill` takes the height of the box the chart is in (a tile of the dashboard). */
     size?: 'sm' | 'md' | 'lg' | 'fill';
-    /** A category was chosen: a point of a map clicked, or Enter while the keyboard is on it. */
+    /** A category was chosen: a point clicked, or Enter while the keyboard is on it. */
     onselect?: (index: number) => void;
   } = $props();
   const { t, locale } = getShell();
@@ -100,7 +100,7 @@
   // The legend, in HTML under the chart: it wraps at any width (the library's own drew over the axis once it took two lines), and each entry
   // has the series' colour, marker and line, so a series is never told by colour alone. One series needs none: the label names it.
   const legend = $derived(
-    theme && spec.series.length > 1 && spec.type !== 'map'
+    theme && spec.series.length > 1
       ? spec.series.map((series, index) => ({
           name: series.name,
           secondary: series.secondary === true && spec.type !== 'radar',

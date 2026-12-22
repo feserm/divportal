@@ -4,10 +4,8 @@
 // chart mounts). A chart is not accessible by itself, so every one has a text alternative: the same numbers
 // as a table (`tableOf`).
 //
-// A map (`type: 'map'`, DivPortal ADR-0005, section 7) draws places as points on a world outline that ships with the
-// kit (`geo/world-land.json`, Natural Earth): no tile server, nothing loaded from a third party. Its categories are the
-// places and its two series their longitude and latitude, so the table and the keyboard work as for any chart.
-export type ChartType = 'line' | 'bar' | 'radar' | 'map';
+// Maps are not charts: `PlaceMap.svelte` draws places on OpenStreetMap with Leaflet (DivPortal ADR-0007).
+export type ChartType = 'line' | 'bar' | 'radar';
 
 export interface ChartSeries {
   name: string;
@@ -24,9 +22,8 @@ export interface ChartSeries {
 
 export interface ChartSpec {
   type: ChartType;
-  /** The categories: the x axis of a line or bar chart, the spokes of a radar chart, the places of a map. */
+  /** The categories: the x axis of a line or bar chart, the spokes of a radar chart. */
   categories: readonly string[];
-  /** A map has exactly two: the longitude, then the latitude of each place, in degrees (WGS 84). */
   series: readonly ChartSeries[];
   /** What a value is measured in, shown in the tooltip and the table (`%`, `services`). */
   unit?: string;
@@ -90,48 +87,7 @@ export function chartProblems(spec: ChartSpec): string[] {
   if (spec.type === 'radar' && spec.categories.length < 3) {
     problems.push('a radar chart needs at least three categories');
   }
-  if (spec.type === 'map') problems.push(...mapProblems(spec));
   return problems;
-}
-
-function mapProblems(spec: ChartSpec): string[] {
-  const [longitude, latitude] = spec.series;
-  if (spec.series.length !== 2 || !longitude || !latitude) {
-    return ['a map needs exactly two series: longitude and latitude'];
-  }
-  const outside = (values: readonly (number | null)[], limit: number) =>
-    values.some((value) => value === null || Math.abs(value) > limit);
-  return [
-    ...(outside(longitude.values, 180) ? ['a map has a longitude missing or outside ±180'] : []),
-    ...(outside(latitude.values, 90) ? ['a map has a latitude missing or outside ±90'] : []),
-  ];
-}
-
-/**
- * The part of the world a map shows: the box around its places with a margin (at least 5°, a fifth of the span), kept
- * inside the world. As ECharts wants it: `[[west, north], [east, south]]`.
- */
-export function mapBounds(spec: ChartSpec): [[number, number], [number, number]] {
-  const [longitude, latitude] = spec.series;
-  const lons = (longitude?.values ?? []).filter((v): v is number => v !== null);
-  const lats = (latitude?.values ?? []).filter((v): v is number => v !== null);
-  if (lons.length === 0 || lats.length === 0)
-    return [
-      [-180, 90],
-      [180, -90],
-    ];
-  const box = (values: number[], limit: number) => {
-    const low = Math.min(...values);
-    const high = Math.max(...values);
-    const margin = Math.max(5, (high - low) / 5);
-    return [Math.max(-limit, low - margin), Math.min(limit, high + margin)] as const;
-  };
-  const [west, east] = box(lons, 180);
-  const [south, north] = box(lats, 90);
-  return [
-    [west, north],
-    [east, south],
-  ];
 }
 
 const formatter = (locale?: string) => new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
