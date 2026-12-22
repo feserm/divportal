@@ -108,7 +108,7 @@ export function createBrapiCoreModule(options: BrapiCoreModuleOptions = {}) {
       });
       const authz: AuthzService = ctx.deps['core.authz'];
       const entries = ctx.registryEntries(STUDY_SECTION_REGISTRY);
-      checkSections(entries, ctx.permissions);
+      checkSections(STUDY_SECTION_REGISTRY, entries, ctx.permissions);
       service = {
         reads,
         lists: createLists({ authz, client, reads }),

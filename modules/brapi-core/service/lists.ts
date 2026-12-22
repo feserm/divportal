@@ -6,7 +6,8 @@ import type { BrapiCall } from '@divportal/contracts/brapi';
 import type { AuthzService } from '@divportal/core-authz/public';
 import type { BrapiClient } from '@divportal/brapi-client/public';
 import { runList, type ListQuery, type ListResult } from './catalogue.ts';
-import { asProblem, type Reads } from './reads.ts';
+import { asProblem } from '@divportal/brapi-client/public';
+import type { Reads } from './reads.ts';
 import {
   locationRows,
   locationSpec,
