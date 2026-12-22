@@ -43,7 +43,30 @@ export interface ListsService {
   trials(actor: Actor, query: ListQuery): Promise<ListResult<TrialRow>>;
   /** `seasons`: whether the list has a season facet (the server offers `GET seasons`). */
   studies(actor: Actor, query: ListQuery): Promise<ListResult<StudyRow> & { seasons: boolean }>;
-  locations(actor: Actor, query: ListQuery): Promise<ListResult<LocationRow>>;
+  /** `map`: every matching location with coordinates, and how many have none (ADR-0005, section 7). */
+  locations(
+    actor: Actor,
+    query: ListQuery,
+  ): Promise<ListResult<LocationRow> & { map: LocationMap }>;
+}
+
+export interface LocationMap {
+  points: { locationDbId: string; name: string; latitude: number; longitude: number }[];
+  withoutCoordinates: number;
+}
+
+/** The points of the map: the matching locations that have coordinates, named as the table names them. */
+export function locationMap(rows: readonly LocationRow[]): LocationMap {
+  const points: LocationMap['points'] = [];
+  for (const row of rows) {
+    if (!row.coordinates) continue;
+    points.push({
+      locationDbId: row.locationDbId,
+      name: row.locationName ?? row.locationDbId,
+      ...row.coordinates,
+    });
+  }
+  return { points, withoutCoordinates: rows.length - points.length };
 }
 
 export function createLists(deps: {
@@ -98,7 +121,8 @@ export function createLists(deps: {
       return asProblem(async () => {
         const [l, s] = await Promise.all([locations(), studies()]);
         const rows = locationRows({ locations: l, studies: s });
-        return runList(rows, locationSpec(rows), query);
+        const result = runList(rows, locationSpec(rows), query);
+        return { ...result, map: locationMap(result.matching) };
       });
     },
   };

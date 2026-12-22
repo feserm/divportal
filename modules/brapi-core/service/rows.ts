@@ -5,10 +5,10 @@ import { z } from 'zod';
 import type { ListSpec } from './catalogue.ts';
 
 /** A string field: anything else (missing, `null`, a number) counts as missing. */
-const text = z.string().nullish().catch(null);
-const textList = z.array(z.string()).nullish().catch(null);
+export const text = z.string().nullish().catch(null);
+export const textList = z.array(z.string()).nullish().catch(null);
 
-const programSchema = z.object({
+export const programSchema = z.object({
   programDbId: z.string().min(1),
   programName: text,
   abbreviation: text,
@@ -16,7 +16,7 @@ const programSchema = z.object({
   programType: text,
 });
 
-const trialSchema = z.object({
+export const trialSchema = z.object({
   trialDbId: z.string().min(1),
   trialName: text,
   programDbId: text,
@@ -26,7 +26,7 @@ const trialSchema = z.object({
   endDate: text,
 });
 
-const studySchema = z.object({
+export const studySchema = z.object({
   studyDbId: z.string().min(1),
   studyName: text,
   studyCode: text,
@@ -41,7 +41,7 @@ const studySchema = z.object({
   commonCropName: text,
 });
 
-const locationSchema = z.object({
+export const locationSchema = z.object({
   locationDbId: z.string().min(1),
   locationName: text,
   abbreviation: text,

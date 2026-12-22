@@ -1,17 +1,22 @@
 <script lang="ts">
   // Explore › Studies: the studies of the BrAPI server, by program, trial, location, type, season and crop. The season
-  // facet is there only when the server offers `GET seasons` (DivPortal ADR-0005, section 1).
+  // facet is there only when the server offers `GET seasons` (DivPortal ADR-0005, section 1). A study's name opens its
+  // page.
   import { getShell, type Column } from '@divportal/ui-kit';
   import ExploreList from './ExploreList.svelte';
   import Name from './Name.svelte';
   import type { StudiesData } from './loaders.ts';
 
   let { data }: { data: StudiesData } = $props();
-  const { t } = getShell();
+  const { t, href } = getShell();
   type Row = NonNullable<StudiesData['answer']>['result'][number];
 </script>
 
-{#snippet name(row: Row)}<Name name={row.studyName} id={row.studyDbId} />{/snippet}
+{#snippet name(row: Row)}
+  <a class="link" href={href(`/studies/${encodeURIComponent(row.studyDbId)}`)}>
+    <Name name={row.studyName} id={row.studyDbId} />
+  </a>
+{/snippet}
 
 <ExploreList
   title={t('explore.studies.title')}

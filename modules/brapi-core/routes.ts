@@ -218,8 +218,22 @@ export const studiesRoute = listRoute(
 export const locationsRoute = listRoute(
   '/locations',
   listQuerySchema(LOCATION_FACETS, LOCATION_SORTS),
-  answerSchema(locationSchema, 'ExploreLocations'),
-  'One page of the locations, with the facets counted, and the coordinates of each for the map.',
+  answerSchema(locationSchema, 'ExploreLocations', {
+    map: z
+      .object({
+        points: z.array(
+          z.object({
+            locationDbId: z.string(),
+            name: z.string(),
+            latitude: z.number(),
+            longitude: z.number(),
+          }),
+        ),
+        withoutCoordinates: z.int().min(0),
+      })
+      .describe('Every matching location with coordinates (all pages), and how many have none.'),
+  }),
+  'One page of the locations, with the facets counted, and the points of the map.',
 );
 
 /** The envelope of a list, with its facets. Rows are already field by field (`service/rows.ts`). */
@@ -247,6 +261,7 @@ export function registerExploreRoutes(r: RouteRegistrar, lists: () => ListsServi
 
   r.internal(locationsRoute, (async (c) => {
     const query = toListQuery(c.req.valid('query'), LOCATION_FACETS);
-    return c.json(answer(query, await lists().locations(c.get('actor'), query)), 200);
+    const result = await lists().locations(c.get('actor'), query);
+    return c.json({ ...answer(query, result), map: result.map }, 200);
   }) satisfies RouteHandler<typeof locationsRoute, AppEnv>);
 }

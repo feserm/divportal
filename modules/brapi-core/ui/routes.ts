@@ -6,10 +6,10 @@ import { PERMISSION_READ } from '../service/lists.ts';
 
 export const EXPLORE_PATHS = ['/programs', '/trials', '/studies', '/locations'] as const;
 
-export const EXPLORE_ROUTES: RouteEntry[] = EXPLORE_PATHS.map((path) => ({
-  path,
-  permission: PERMISSION_READ,
-}));
+/** The lists, and the study page (reached from the list, not the menu). */
+export const EXPLORE_ROUTES: RouteEntry[] = [...EXPLORE_PATHS, '/studies/:studyDbId'].map(
+  (path) => ({ path, permission: PERMISSION_READ }),
+);
 
 const icons: Record<(typeof EXPLORE_PATHS)[number], string> = {
   '/programs': 'list',

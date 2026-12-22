@@ -52,6 +52,8 @@ export interface ListResult<Row> {
   /** Rows that match the text and every facet. */
   total: number;
   facets: FacetView[];
+  /** Every matching row, in order: the map of the locations draws all of them, not one page. */
+  matching: Row[];
 }
 
 const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
@@ -136,5 +138,6 @@ export function runList<Row>(
     rows: sorted.slice(start, start + query.pageSize),
     total: matching.length,
     facets,
+    matching: sorted,
   };
 }
