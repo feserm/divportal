@@ -212,3 +212,11 @@ None. The map, the table and the clipboard use what exists (chart adapter, ui-ki
 5. **"Germplasm in this study":** in M4, in the second pull request (section 7).
 6. **Smoke:** the M4 journey joins the nightly smoke test, with the public test token `XXXX` as plain `env` in `smoke.yml` (section 11).
 7. **Delivery:** two pull requests (section 12).
+
+## Found while implementing (2026-12-22)
+
+- **The problem mapping moved too.** Besides `readOne()`, `brapi.core`'s `problemOf()` and `asProblem()` (ADR-0005, section 9) moved into `brapi.client`'s public API, so both feature modules answer BrAPI failures with one implementation. `brapi.core`'s public API is unchanged.
+- **Which values count as PUIs.** A URL (`https://…`), a `doi:` or `urn:` identifier, or a bare DOI (`10.<registrant>/…`). Section 2 said `scheme:`, but MCPD's own identifiers (`INSTCODE:ACCENUMB`, such as `IPK:HOR 1000`) have a colon and are names; they are searched as names and accession numbers. A PUI without any of these forms (the test server's `0000000001`) is found through `/germplasm/pui?id=`, not through the quick box.
+- **Links to the germplasm page come with the page.** The first pull request has the search and the by-PUI route; the names in the search's table, and the page `/germplasm/pui`, become links with the germplasm page in the second, so `dev` never links to a page it does not have.
+- **The menu icon** is `list`, like the other entries of Explore: the shell's icon table is closed and has no magnifier.
+- **MIRA answers an MCPD for all 11 germplasm** now; the recorded set keeps the 5 it recorded, which gives a germplasm without a passport. No re-recording.

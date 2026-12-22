@@ -41,6 +41,8 @@ The table is generated from the live route registry. `apps/server/src/authorizat
 | `GET /studies/{studyDbId}/units`                | brapi.core         | `brapi.core.read`                      | default    | no             |
 | `GET /studies/{studyDbId}/variables`            | brapi.core         | `brapi.core.read`                      | default    | no             |
 | `GET /trials`                                   | brapi.core         | `brapi.core.read`                      | default    | no             |
+| `GET /germplasm`                                | brapi.germplasm    | `brapi.germplasm.read`                 | default    | no             |
+| `GET /germplasm/by-pui`                         | brapi.germplasm    | `brapi.germplasm.read`                 | default    | no             |
 | `GET /audit`                                    | core.audit         | `core.audit.read`                      | default    | no             |
 | `GET /audit/{id}`                               | core.audit         | `core.audit.read`                      | default    | yes            |
 | `GET /audit/export.csv`                         | core.audit         | `core.audit.export`                    | default    | yes, with body |

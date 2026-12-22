@@ -113,7 +113,7 @@ An operator deploys DivPortal, enters the BrAPI URL and token, and sees which mo
 
 **Goal:** find an accession and see everything about it.
 
-- Search by name, accession number, PUI, genus and species, origin, with `POST /search/germplasm` when available.
+- Search by name, accession number, PUI, genus and species, with `POST /search/germplasm` when available. Origin is shown but not searchable: BrAPI 2.1 has no filter for it (ADR-0006, maintainer's answer 2; backlog).
 - Germplasm page: core fields, the MCPD passport (optional `germplasm/{id}/mcpd`), and the studies it was observed in (through observation units).
 - A `germplasm.section` registry, like the study page's.
 - `germplasmPUI` is shown and copyable, and used as the stable key everywhere outside the BrAPI server.
