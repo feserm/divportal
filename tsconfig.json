@@ -62,6 +62,9 @@
       "path": "./modules/brapi-core"
     },
     {
+      "path": "./modules/brapi-germplasm"
+    },
+    {
       "path": "./packages/brapi-mock"
     }
   ]

@@ -81,6 +81,9 @@ importers:
       '@divportal/brapi-core':
         specifier: workspace:*
         version: link:../../modules/brapi-core
+      '@divportal/brapi-germplasm':
+        specifier: workspace:*
+        version: link:../../modules/brapi-germplasm
       '@divportal/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
@@ -161,6 +164,9 @@ importers:
       '@divportal/brapi-core':
         specifier: workspace:*
         version: link:../../modules/brapi-core
+      '@divportal/brapi-germplasm':
+        specifier: workspace:*
+        version: link:../../modules/brapi-germplasm
       '@divportal/brapi-mock':
         specifier: workspace:*
         version: link:../../packages/brapi-mock
@@ -301,6 +307,31 @@ importers:
       '@divportal/testing':
         specifier: workspace:*
         version: link:../../packages/testing
+      '@divportal/ui-kit':
+        specifier: workspace:*
+        version: link:../../packages/ui-kit
+
+  modules/brapi-germplasm:
+    dependencies:
+      '@divportal/brapi-client':
+        specifier: workspace:*
+        version: link:../brapi-client
+      '@divportal/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
+      '@divportal/core-authz':
+        specifier: workspace:*
+        version: link:../core-authz
+      '@divportal/kernel':
+        specifier: workspace:*
+        version: link:../../packages/kernel
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@divportal/core-ui-shell':
+        specifier: workspace:*
+        version: link:../core-ui-shell
       '@divportal/ui-kit':
         specifier: workspace:*
         version: link:../../packages/ui-kit

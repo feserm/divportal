@@ -26,6 +26,7 @@
     "@axe-core/playwright": "^4.14.1",
     "@divportal/brapi-client": "workspace:*",
     "@divportal/brapi-core": "workspace:*",
+    "@divportal/brapi-germplasm": "workspace:*",
     "@divportal/brapi-mock": "workspace:*",
     "@divportal/core-audit": "workspace:*",
     "@divportal/core-identity": "workspace:*",
