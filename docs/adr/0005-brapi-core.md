@@ -1,6 +1,6 @@
 # ADR-0005: `brapi.core`, browsing programs, trials, studies and locations
 
-- Status: draft
+- Status: accepted
 - Date: 2026-12-22
 - Milestone: M3
 
@@ -47,7 +47,7 @@ Checked against the vendored specification and, read-only, against MIRA 0.6.0 (t
 
 - **Variables and unit counts** use `variables` and `observationunits`, not `observations`: the variables come with their names in one call, and counting units needs no observations, which are time series on MIRA (thousands per study).
 - The plan's required list (`studies`, `trials`, `programs`, `locations`, `studytypes`) is kept as is. `studytypes` could be optional (the types can be read from the studies themselves), but the plan names it required and every server that has studies offers it; I don't propose a change.
-- **Not declared:** `POST search/studies`, because the catalogue read (section 2) filters locally and never sends a multi-valued filter. It comes with the page-by-page mode, if that is built (open question 1).
+- **Not declared:** `POST search/studies`, because the catalogue read (section 2) filters locally and never sends a multi-valued filter. It comes with the page-by-page mode, if that is built.
 - **No `observationlevels`.** It would give the level names of a study, but MIRA doesn't offer it, and counting the units gives the names anyway (section 4).
 
 ### 2. Lists and facets: a catalogue read once, filtered locally
@@ -62,7 +62,7 @@ Why not pass the filters to BrAPI page by page:
 - **Program, through trials.** A study's program is joined from the trial list, which the study list needs anyway for trial names.
 - `brapi-mock` needs no `sortBy` or join logic.
 
-**The catalogue limit.** A new setting of `brapi.core`, `catalogueLimit` (default 5,000 rows per list, at most 20,000), bounds the read. 5,000 studies are 5 calls on a cold cache. A list with more rows than the limit (known from the first page's `totalCount`) is **not truncated**: its route answers the problem `brapi-list-too-large` and the page says so, with the hint that the operator can raise the limit. A page-by-page mode for very large servers (filters passed to `GET` or `search/studies`, sorting by `sortBy`, no counts and no free text) is **not built in M3**; it goes to the backlog until a deployment needs it (open question 1).
+**The catalogue limit.** A new setting of `brapi.core`, `catalogueLimit` (default 5,000 rows per list, at most 20,000), bounds the read. 5,000 studies are 5 calls on a cold cache. A list with more rows than the limit (known from the first page's `totalCount`) is **not truncated**: its route answers the problem `brapi-list-too-large` and the page says so, with the hint that the operator can raise the limit. A page-by-page mode for very large servers (filters passed to `GET` or `search/studies`, sorting by `sortBy`, no counts and no free text) is **not built in M3**; it goes to the backlog until a deployment needs it (maintainer's answer 1). The operator changes the limit in `brapi.core`'s settings (the generic settings form, `/admin/settings/brapi.core`).
 
 **Facets per list**, all multi-select checkboxes (`Facets`, with `FacetSearch` above 15 options), each option with its count within the other facets' selection:
 
@@ -75,6 +75,7 @@ Why not pass the filters to BrAPI page by page:
 
 - **Facet values and labels** come from the reference lists, read whole with the same limit: `programs`, `trials`, `locations`, `studytypes`, `seasons` (name and year). A value that a row carries but the reference list lacks is shown by its id. An option with a count of 0 is hidden unless it is selected. A facet with no options is hidden.
 - **Facet values in the address.** `Facets` accepts only `[A-Za-z0-9._:@/+-]{1,100}`. DbIds and study types are free strings (MIRA's type is `plant phenotyping protocol`). A value that fits is written as it is; any other is written as `b64:` plus its base64url form; a value whose form is longer than 100 characters cannot be selected (it still counts and shows). No change to `Facets`.
+- **Missing names.** A row without a name (the BrAPI test server has studies with no name, type or location) is shown by its DbId, and a row without a value for a facet counts under none of its options.
 - **Free text** is a case-insensitive substring match over the fields listed, at most 100 characters. It never goes to BrAPI.
 - **Links between lists** are facets: a program links to `/trials?f.program=<id>` and `/studies?f.program=<id>`; a trial to `/studies?f.trial=<id>`; a location to `/studies?f.location=<id>`.
 
@@ -197,14 +198,19 @@ A `BrapiError` never reaches the browser as it is. The routes map it to problem+
   - a study type with a space in it, and a DbId with characters outside the facet pattern, for the `b64:` form.
   - It keeps `seasons`, `studies/{studyDbId}` and `search/studies`. The recorder is not changed.
 
-### 11. The nightly smoke test against MIRA
+### 11. The nightly smoke test, against the BrAPI test server
 
-`pnpm test:smoke` runs one Playwright spec, `apps/web/e2e/smoke/study-by-location.spec.ts`, against a stack that it starts with the `full` profile and connects to a real server from `SMOKE_BRAPI_URL`, the token piped from `SMOKE_BRAPI_TOKEN` into `divportal set-secret` (never an argument), and `BRAPI_PRIVATE_HOSTS` from the environment. The journey makes no assumption about the data: open Locations, take the first location with a study, filter the studies by it, open the first, and check the study page shows the name from the list. It is excluded from `pnpm test:e2e` and from every CI workflow on pull requests.
+`pnpm test:smoke` runs one Playwright spec, `apps/web/e2e/smoke/study-by-location.spec.ts`, against a stack that it starts with the `full` profile and connects to a real server: the base URL from `SMOKE_BRAPI_URL`, the token from `SMOKE_BRAPI_TOKEN`, piped into `divportal set-secret` (never an argument). It is excluded from `pnpm test:e2e` and never runs on a pull request.
 
-**Where it runs.** MIRA resolves to a private address at IPK (ADR-0004, found while implementing), which GitHub's hosted runners cannot reach. A self-hosted runner inside IPK would reach it, but the repository is **public**: GitHub advises against self-hosted runners for public repositories, because a workflow change in a pull request could run on the runner. Proposal (open question 2):
+**The server is the official BrAPI test server**, `https://test-server.brapi.org/brapi/v2` (maintainer's answer 2), not MIRA. The plan's acceptance names MIRA, but MIRA is on a private address at IPK that GitHub's runners cannot reach, and the repository is public, so a self-hosted runner is not an option. The test server is public, so the smoke test runs in GitHub Actions. What it gives, checked on 2026-12-22:
 
-- **For 0.4.0: run it by hand before each release**, from a machine at IPK with the developer's `.env` (`MIRA_URL`, `MIRA_TOKEN`), and record the result in the release pull request. CONTRIBUTING.md's "Releases" gains that step.
-- **Nightly:** a systemd timer on the IPK host that runs the Gate 1 deployment checks out `dev` and runs `pnpm test:smoke` with the token from a root-only file, and reports a failure by e-mail to the maintainer. No GitHub runner, no GitHub secret. This is an operations task outside the repository, apart from a short note in `docs/`.
+- 148 calls, among them every call `brapi.core` declares, the optional ones MIRA lacks included (`seasons`, the four single-item calls), so the smoke test covers the paths MIRA does not.
+- 3 programs, 50 trials, 50 studies, 3 locations (one with a `Polygon`), 57 seasons. Reading is open; it accepts its public test tokens (`XXXX`, `YYYY`, `ZZZZ`) and answers `401` to any other token. `brapi.client` always sends a token, so the smoke test uses `XXXX`.
+- **It is a shared, writable sandbox.** 47 of its studies have no name, type or location, presumably written by other users. So the journey makes no assumption about the data: open Locations, take the first location with a study, filter the studies by it, open the first, and check that the study page shows the name (or DbId) from the list. A failure is retried once, and the report says whether the server answered at all.
+
+MIRA itself stays covered by the recorded `mira-0.6.0` set in every pull request, and the recorder remains the manual check against a new MIRA version.
+
+**Where it runs:** a scheduled GitHub Actions job, nightly on `dev`, and by hand (`workflow_dispatch`). The token, although public, is a repository secret `SMOKE_BRAPI_TOKEN`, so no token is ever written into the repository.
 
 ### 12. Delivery: two pull requests
 
@@ -227,10 +233,12 @@ Both go into `dev` before `release/0.4.0`.
 
 Both are generic and can be offered back.
 
-## Open questions for the maintainer
+## Maintainer's answers (2026-12-22)
 
-1. **Very large servers.** Accept the catalogue limit (default 5,000, the list says so above it) and leave the page-by-page mode to the backlog? Or build the page-by-page mode in M3 as well?
-2. **The smoke test.** By hand before each release from IPK, plus a nightly systemd timer on the IPK host (no GitHub runner, no GitHub secret)? Or a self-hosted runner after all, restricted to a scheduled workflow?
-3. **The map's base.** A bundled Natural Earth outline (about 100 KB, public domain), or points on a plain longitude/latitude grid with no outline at all?
-4. **Gate 1, fresh sign-in before replacing a secret** (backlog): does it belong in M3? It is a small change to `core.settings` (copied Scorpion code), outside `brapi.core`. I propose a separate small pull request before `release/0.4.0`, not part of M3's scope; or it stays in the backlog.
-5. **Gate 1, is the MIRA token read-only?** Only MIRA can enforce that. DivPortal already refuses every write itself (`write-refused`). I propose to ask MIRA's maintainers whether a token can be limited to reading, record the answer in `docs/security/brapi-token.md`, and change no code in M3.
+The draft left five questions open:
+
+1. **Very large servers:** the catalogue limit is accepted, editable by the operator in `brapi.core`'s settings. The page-by-page mode goes to the backlog (section 2).
+2. **Smoke test:** against the official BrAPI test server, `https://test-server.brapi.org/brapi/v2`, which GitHub's runners can reach (section 11). This replaces "against MIRA" in the plan's acceptance for M3.
+3. **Map base:** the bundled Natural Earth outline (section 7).
+4. **Gate 1, a fresh sign-in before replacing a secret:** stays in the backlog, not in M3.
+5. **Gate 1, is the MIRA token read-only?** Yes: the token is limited to reading (`GET` and the `POST` of `search/*`) on MIRA's side. Recorded in `docs/security/brapi-token.md`. DivPortal's own `write-refused` stays as the second line.
