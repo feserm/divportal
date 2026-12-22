@@ -57,7 +57,8 @@ export default defineConfig({
             'unsafe-hashes',
             'sha256-S8qMpvofolR8Mpjy4kQvEm7m1q8clzU4dfDH0AmvZjo=',
           ],
-          'img-src': ['self', 'data:'],
+          // OpenStreetMap's tiles for the maps (DivPortal ADR-0007); `OSM_TILE_ORIGIN` in ui-kit's place-map.ts.
+          'img-src': ['self', 'data:', 'https://tile.openstreetmap.org'],
           'font-src': ['self'],
           'connect-src': ['self'],
           'manifest-src': ['self'],

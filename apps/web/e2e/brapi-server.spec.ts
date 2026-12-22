@@ -64,8 +64,9 @@ test('find a study by location and open it', async ({ page, at }) => {
   await page.getByRole('link', { name: 'Locations' }).click();
 
   await expect(page.getByRole('heading', { name: 'Locations', level: 1 })).toBeVisible();
-  // The map of every listed location, drawn on the bundled outline; the table is its text alternative.
-  await expect(page.getByRole('img', { name: 'Map of the locations' })).toBeVisible();
+  // The map of every listed location on OpenStreetMap (ADR-0007; the tiles are stubbed), one circle per place.
+  const map = page.getByRole('region', { name: 'Map of the locations' }).first();
+  await expect(map.locator('path.leaflet-interactive').first()).toBeVisible();
   const locations = page.getByRole('table', { name: 'Locations' });
   const field = locations.getByRole('row').filter({ hasText: 'IPK field site' });
   await field.getByRole('link', { name: '2 studies' }).click();
