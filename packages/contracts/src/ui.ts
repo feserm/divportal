@@ -82,13 +82,28 @@ export interface UiWidgetProps {
 }
 
 /**
+ * What a section of a page receives from the page that draws it (a registry such as `study.section` of brapi.core,
+ * DivPortal ADR-0005, section 5): the thing it is drawn for, in the shape the owning module documents. A section loads
+ * its own data through its module's routes.
+ */
+export interface UiSectionProps<Context = unknown> {
+  context: Context;
+}
+
+/**
  * The widgets a module offers, by the `component` name of its `ui.widget` entries (registry of `core.ui-shell`):
  * the bell in the header, a card on the dashboard. A widget on the dashboard receives `UiWidgetProps` and may
  * ignore them; the others take no props. It reads what it needs through `getShell()` and the typed client, and
- * draws nothing but what its permission allows. Every `ui` entry exports `widgets` (an empty object when it has
+ * draws nothing but what its permission allows. A section of a page (`UiSectionProps`) is a widget too. Every `ui` entry exports `widgets` (an empty object when it has
  * none), and names must be unique across the modules of a profile.
  */
 export type UiWidgets = Record<
   string,
-  () => Promise<{ default: Component<Record<string, never>> | Component<UiWidgetProps> }>
+  () => Promise<{
+    default:
+      | Component<Record<string, never>>
+      | Component<UiWidgetProps>
+      // `never`: a section written for its page's context (`UiSectionProps<StudyContext>`) fits.
+      | Component<UiSectionProps<never>>;
+  }>
 >;
