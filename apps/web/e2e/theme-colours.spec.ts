@@ -40,7 +40,7 @@ test.describe('the theme stylesheet', () => {
         expect(await variable(page, '--color-base-content')).toBe('#000000'); // derived
         await page.emulateMedia({ colorScheme: 'dark' });
         expect(await variable(page, '--color-primary')).toBe(CUSTOM_COLOURS.dark.primary);
-        expect(await variable(page, '--color-info')).toBe('#00e5ff'); // not set: the built-in dark value, not a light one
+        expect(await variable(page, '--color-info')).toBe('#15847e'); // not set: the built-in dark value, not a light one
         await page.emulateMedia({ colorScheme: 'light' });
         await page.evaluate(() => (document.documentElement.dataset.theme = 'divportaldark'));
         expect(await variable(page, '--color-primary')).toBe(CUSTOM_COLOURS.dark.primary);
@@ -57,7 +57,7 @@ test.describe('the theme stylesheet', () => {
         const page2 = await after.newPage();
         await page2.goto(at('/'));
         await expect(page2.locator('link[href*="theme.css"]')).toHaveCount(0);
-        expect(await variable(page2, '--color-primary')).toBe('#006da8');
+        expect(await variable(page2, '--color-primary')).toBe('#288000');
       } finally {
         await after.close();
       }
@@ -87,13 +87,13 @@ test.describe('the theme stylesheet', () => {
       // A primary too light for text on the page: the tab and the panel say so before anything is sent.
       await panel.getByLabel('Primary', { exact: true }).fill('#29b6f6');
       await expect(tabs.getByRole('tab', { name: 'Light theme (3 to fix)' })).toBeVisible();
-      await expect(panel.getByRole('status')).toContainText('Primary on Page: 2.15:1, needs 4.5:1');
+      await expect(panel.getByRole('status')).toContainText('Primary on Page: 2.30:1, needs 4.5:1');
       await expect(panel.getByText('Derived: #000000', { exact: false }).first()).toBeVisible();
 
       // The server refuses it with the pair named (the form's summary), and the light theme's tab stays open.
       await page.getByRole('button', { name: 'Save' }).click();
       await expect(page.getByRole('alert').filter({ hasText: 'WCAG AA' })).toContainText(
-        'In the light theme, primary on base-100 is 2.15:1, needs 4.5:1 (WCAG AA).',
+        'In the light theme, primary on base-100 is 2.30:1, needs 4.5:1 (WCAG AA).',
       );
       await expect(tabs.getByRole('tab', { name: 'Light theme (3 to fix)' })).toHaveAttribute(
         'aria-selected',
@@ -105,7 +105,7 @@ test.describe('the theme stylesheet', () => {
         'aria-selected',
         'true',
       );
-      await expect(colours.getByRole('tabpanel')).toContainText('Built in: #00e5ff.');
+      await expect(colours.getByRole('tabpanel')).toContainText('Built in: #81bd00.');
       await tabs.getByRole('tab', { name: /^Light theme/ }).click();
 
       // A readable one is saved, and the page takes it at once.
@@ -124,7 +124,7 @@ test.describe('the theme stylesheet', () => {
       await expect(panel.getByLabel('Primary', { exact: true })).toHaveValue('');
       await page.getByRole('button', { name: 'Save' }).click();
       await expect(page.locator('link[href*="theme.css"]')).toHaveCount(0);
-      await expect.poll(() => variable(page, '--color-primary')).toBe('#006da8');
+      await expect.poll(() => variable(page, '--color-primary')).toBe('#288000');
     } finally {
       await restore();
       await api.dispose();

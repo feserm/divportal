@@ -174,16 +174,16 @@ function toRgb(color: string, context: CanvasRenderingContext2D | null): string 
 }
 
 /**
- * The series colours, one fixed categorical palette per colour scheme (docs/ui-style-guide.md, "Chart adapter"). The theme's own tokens were
- * the series colours before, and in the built-in themes four of the six were blues, so the lines of a chart could not be told apart. These
- * eight hues are distinct in hue and lightness, and their order keeps neighbours apart for colour-blind readers: every adjacent pair is
- * at least ΔE 8 (OKLab ×100) under protan, deutan and tritan simulation and ΔE 19 for normal vision, checked against the card colour of each
- * built-in theme. In dark every colour is at least 3:1 on the card; in light orange, aqua, yellow and pink are less, which the second cue
- * (a marker shape per series) and the table of the numbers make up for. A series is never told by colour alone (`seriesStyle`).
+ * The series colours, one fixed categorical palette per colour scheme. The first three are the data palette of IPK's style guide
+ * (docs/style-reference.md §9, DivPortal ADR-0008): Forest Green, Deep Teal and Fresh Green in light; in dark, Fresh Green first, as the
+ * dark theme's primary, then the dark teal and Forest Green. Electric Lime is the guide's highlight and never a series. Past the third,
+ * the palette keeps distinct hues (amber, violet, pink, blue, red) from the palette before, so a chart with many series stays legible.
+ * The three greens and the teal are close in hue, for colour-blind readers above all, so a series is never told by colour alone: each
+ * has its marker shape (`seriesStyle`), and the table has the numbers.
  */
 export const SERIES_PALETTE = {
-  light: ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#6250d6', '#e34948'],
-  dark: ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181', '#0ca30c', '#9085e9', '#e66767'],
+  light: ['#288000', '#006666', '#81bd00', '#eda100', '#6250d6', '#e87ba4', '#2a78d6', '#e34948'],
+  dark: ['#81bd00', '#15847e', '#288000', '#c98500', '#9085e9', '#d55181', '#3987e5', '#e66767'],
 } as const;
 
 /** The marker shapes, the second cue of a series beside its colour. Each is drawn by the library and by the legend (`Chart.svelte`). */
