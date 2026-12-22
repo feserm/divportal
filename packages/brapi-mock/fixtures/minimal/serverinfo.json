@@ -17,7 +17,19 @@
       "contentTypes": ["application/json"]
     },
     {
+      "service": "programs/{programDbId}",
+      "methods": ["GET"],
+      "versions": ["2.1"],
+      "contentTypes": ["application/json"]
+    },
+    {
       "service": "trials",
+      "methods": ["GET"],
+      "versions": ["2.1"],
+      "contentTypes": ["application/json"]
+    },
+    {
+      "service": "trials/{trialDbId}",
       "methods": ["GET"],
       "versions": ["2.1"],
       "contentTypes": ["application/json"]
@@ -48,6 +60,12 @@
     },
     {
       "service": "locations",
+      "methods": ["GET"],
+      "versions": ["2.1"],
+      "contentTypes": ["application/json"]
+    },
+    {
+      "service": "locations/{locationDbId}",
       "methods": ["GET"],
       "versions": ["2.1"],
       "contentTypes": ["application/json"]

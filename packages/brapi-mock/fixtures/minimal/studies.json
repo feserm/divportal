@@ -55,5 +55,38 @@
         "type": "Scientist"
       }
     ]
+  },
+  {
+    "studyDbId": "study-4",
+    "studyName": "Greenhouse pilot 2025",
+    "studyDescription": "A pilot in the greenhouse, counted per plot and per plant.",
+    "trialDbId": "trial-2",
+    "locationDbId": "loc:3 (greenhouse)",
+    "programDbId": "prog-1",
+    "commonCropName": "Barley",
+    "studyType": "Greenhouse Trial",
+    "seasons": ["2025"],
+    "active": true,
+    "startDate": "2025-02-01",
+    "documentationURL": "javascript:alert(1)",
+    "observationLevels": [
+      {
+        "levelName": "plot",
+        "levelOrder": 1
+      },
+      {
+        "levelName": "plant",
+        "levelOrder": 2
+      }
+    ],
+    "contacts": [
+      {
+        "contactDbId": "person-2",
+        "name": "Bo Example",
+        "email": "not an address",
+        "orcid": "0000-0002-1825-0097",
+        "type": "Technician"
+      }
+    ]
   }
 ]
