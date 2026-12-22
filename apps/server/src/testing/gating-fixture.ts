@@ -7,6 +7,9 @@
 // - `test.unmet` requires a call the static source of the E2E stack never offers, so the operator
 //   page shows a module that is unavailable.
 // - `test.capabilities` contributes the static capability source the tests change.
+// - `test.study-section` (stack `brapi` only) adds a section to brapi.core's study page through the registry
+//   `study.section` (DivPortal ADR-0005, section 5), with its own permission. It reuses a component brapi.core's
+//   browser half serves, since a fixture has no browser half of its own.
 import { createRoute, z } from '@divportal/contracts';
 import {
   createStaticCapabilitySource,
@@ -77,6 +80,39 @@ export const unmetModule: ModuleManifest = defineModule({
   version: '1.0.0',
   brapi: { requires: [OBSERVATION_UNITS] },
 });
+
+export const STUDY_SECTION_ID = 'test.study-section.fixture';
+
+export const studySectionModule: ModuleManifest = defineModule({
+  id: 'test.study-section',
+  displayName: 'Study section fixture',
+  version: '1.0.0',
+  permissions: { 'test.study-section.read': { description: 'See the fixture section' } },
+  contributes: {
+    'authz.defaultRole': [{ role: 'user', permissions: ['test.study-section.read'] }],
+    'study.section': [
+      {
+        id: STUDY_SECTION_ID,
+        order: 30,
+        label: 'test.studySection.label',
+        permission: 'test.study-section.read',
+        component: 'brapi-core-units',
+      },
+    ],
+  },
+});
+
+/** The fixture section as a source; it needs brapi.core, which declares the registry. */
+export const studySectionSource: ModuleSource = {
+  manifest: studySectionModule,
+  packageJson: {
+    name: '@divportal/test-study-section',
+    dependencies: {
+      '@divportal/brapi-core': 'workspace:*',
+      '@divportal/core-authz': 'workspace:*',
+    },
+  },
+};
 
 export function capabilitiesModule(source: StaticCapabilitySource): ModuleManifest {
   return defineModule({
