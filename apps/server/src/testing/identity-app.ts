@@ -37,6 +37,8 @@ import {
 import brapiClientPackage from '@divportal/brapi-client/package.json' with { type: 'json' };
 import { createBrapiCoreModule, type BrapiCoreModuleOptions } from '@divportal/brapi-core/module';
 import brapiCorePackage from '@divportal/brapi-core/package.json' with { type: 'json' };
+import { createBrapiGermplasmModule } from '@divportal/brapi-germplasm/module';
+import brapiGermplasmPackage from '@divportal/brapi-germplasm/package.json' with { type: 'json' };
 import publicApiModule from '@divportal/public-api/module';
 import publicApiPackage from '@divportal/public-api/package.json' with { type: 'json' };
 import uiShellPackage from '@divportal/core-ui-shell/package.json' with { type: 'json' };
@@ -108,6 +110,8 @@ export interface AppOptionsForTest extends IdentityModuleOptions {
   brapiClient?: BrapiClientModuleOptions;
   /** The profile has brapi.core with these options (it needs `brapiClient` too; DivPortal ADR-0005); default: not. */
   brapiCore?: BrapiCoreModuleOptions;
+  /** true: the profile has brapi.germplasm (it needs `brapiClient` too; DivPortal ADR-0006); default: not. */
+  brapiGermplasm?: boolean;
   /** true: the profile has public-api (the CORS allow-list, the runtime spec); default: it has not. */
   publicApi?: boolean;
   /** `BASE_PATH` of the application; the routes are mounted under it. Default `/`. */
@@ -203,6 +207,7 @@ export function useIdentityApp(options: { shared?: boolean } = {}) {
             ...(options.publicApi ? ['public-api'] : []),
             ...(options.brapiClient ? ['brapi.client'] : []),
             ...(options.brapiCore ? ['brapi.core'] : []),
+            ...(options.brapiGermplasm ? ['brapi.germplasm'] : []),
             ...(options.extraModules ?? []).map((extra) => extra.id),
           ] as never,
         },
@@ -248,6 +253,9 @@ export function useIdentityApp(options: { shared?: boolean } = {}) {
                   packageJson: brapiCorePackage,
                 },
               ]
+            : []),
+          ...(options.brapiGermplasm
+            ? [{ manifest: createBrapiGermplasmModule(), packageJson: brapiGermplasmPackage }]
             : []),
           ...(options.extraModules ?? []).map((extra) => ({
             manifest: extra.manifest,

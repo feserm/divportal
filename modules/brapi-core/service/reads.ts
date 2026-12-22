@@ -1,17 +1,15 @@
 // How brapi.core reads BrAPI (DivPortal ADR-0005, sections 2, 3 and 9): whole lists through `brapi.client`, bounded by
 // the setting `catalogueLimit`, and kept parsed in the process for a short time so a list request does not parse the
 // same thousands of objects again. `brapi.client` is the cache; this is only a memo of it.
-import { DomainError, NotFound } from '@divportal/contracts';
+import { DomainError } from '@divportal/contracts';
 import type { BrapiCall } from '@divportal/contracts/brapi';
-import { BrapiError, type BrapiClient } from '@divportal/brapi-client/public';
+import type { BrapiClient } from '@divportal/brapi-client/public';
 
 /** The largest page brapi.core asks for (the client lowers it to its own setting). */
 export const READ_PAGE_SIZE = 1000;
 /** How long a parsed whole list is kept in the process. */
 export const MEMO_MS = 30_000;
 
-export const BRAPI_BUSY = 'brapi-busy';
-export const BRAPI_UNAVAILABLE = 'brapi-unavailable';
 export const BRAPI_LIST_TOO_LARGE = 'brapi-list-too-large';
 
 /** The list has more rows than the setting `catalogueLimit`: said, never cut (ADR-0005, section 2). */
@@ -24,43 +22,6 @@ export class ListTooLarge extends DomainError {
       undefined,
       BRAPI_LIST_TOO_LARGE,
     );
-  }
-}
-
-/**
- * A `BrapiError` as the problem a route answers (ADR-0005, section 9): `busy` is a 503 with `Retry-After`; a call that
- * is not offered or not declared is the 404 of the module gate (the module is about to be gated); anything else is a
- * 502 that names the kind and nothing of the server's answer. Never a 500.
- */
-export function problemOf(error: unknown): unknown {
-  if (!(error instanceof BrapiError)) return error;
-  if (error.kind === 'busy') {
-    const problem = new DomainError(
-      503,
-      'Service Unavailable',
-      'The BrAPI server is busy. Try again in a moment.',
-      undefined,
-      BRAPI_BUSY,
-    );
-    problem.retryAfterSeconds = Math.max(1, Math.ceil(error.retryAfterSeconds ?? 10));
-    return problem;
-  }
-  if (error.kind === 'not-offered' || error.kind === 'not-declared') return new NotFound();
-  return new DomainError(
-    502,
-    'Bad Gateway',
-    `The BrAPI server cannot be reached right now (${error.kind}).`,
-    undefined,
-    BRAPI_UNAVAILABLE,
-  );
-}
-
-/** Runs `work`, answering a BrAPI failure as its problem. */
-export async function asProblem<T>(work: () => Promise<T>): Promise<T> {
-  try {
-    return await work();
-  } catch (error) {
-    throw problemOf(error);
   }
 }
 

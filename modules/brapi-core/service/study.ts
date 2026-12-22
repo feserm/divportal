@@ -6,10 +6,10 @@
 import { DomainError, NotFound, type Actor } from '@divportal/contracts';
 import type { BrapiCall } from '@divportal/contracts/brapi';
 import type { AuthzService } from '@divportal/core-authz/public';
-import { BrapiError, type BrapiClient } from '@divportal/brapi-client/public';
+import { asProblem, readOne, type BrapiClient, type Entity } from '@divportal/brapi-client/public';
 import { z } from 'zod';
 import { CALLS, PERMISSION_READ } from './lists.ts';
-import { asProblem, type Reads } from './reads.ts';
+import type { Reads } from './reads.ts';
 import {
   locationSchema,
   parseSeasons,
@@ -38,45 +38,12 @@ export const SECTION_CALLS = {
   units: { service: 'observationunits', method: 'GET' },
 } as const satisfies Record<string, BrapiCall>;
 
-/** How one entity is read: its single-item call, its list call, and the DbId's name in both. */
-export interface Entity {
-  one: BrapiCall;
-  list: BrapiCall;
-  key: string;
-}
-
 export const ENTITIES = {
   study: { one: SINGLE.study, list: CALLS.studies, key: 'studyDbId' },
   trial: { one: SINGLE.trial, list: CALLS.trials, key: 'trialDbId' },
   program: { one: SINGLE.program, list: CALLS.programs, key: 'programDbId' },
   location: { one: SINGLE.location, list: CALLS.locations, key: 'locationDbId' },
 } as const satisfies Record<string, Entity>;
-
-/**
- * One object by its DbId, or `undefined` when the server has none: the single-item call when the module may use it
- * (a `404` is "none"), else the list call filtered by the DbId. Two objects for one DbId are an `invalid-response`.
- */
-export async function readOne(
-  client: Pick<BrapiClient, 'may' | 'get' | 'list'>,
-  entity: Entity,
-  id: string,
-): Promise<unknown> {
-  if (await client.may(entity.one)) {
-    try {
-      return (await client.get(entity.one, { path: { [entity.key]: id } })).result;
-    } catch (error) {
-      if (error instanceof BrapiError && error.kind === 'http' && error.status === 404)
-        return undefined;
-      throw error;
-    }
-  }
-  const found: unknown[] = [];
-  for await (const item of client.list(entity.list, { query: { [entity.key]: id }, pageSize: 2 })) {
-    found.push(item);
-    if (found.length > 1) throw new BrapiError('invalid-response', { call: entity.list });
-  }
-  return found[0];
-}
 
 // ---- What the page shows ----
 
