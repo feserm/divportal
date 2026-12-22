@@ -87,7 +87,7 @@
       { label: nameOf(data.module) },
     ]}
   />
-  <h1 class="text-2xl font-bold">{nameOf(data.module)}</h1>
+  <h1 class="text-3xl font-bold tracking-tight">{nameOf(data.module)}</h1>
   <p class="opacity-80">
     <code>{data.module}</code> · {t('admin.settings.version', { version: data.version })}
   </p>

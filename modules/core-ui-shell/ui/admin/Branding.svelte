@@ -63,7 +63,7 @@
       { label: t('admin.settings.area.branding') },
     ]}
   />
-  <h1 class="text-2xl font-bold">{t('admin.settings.area.branding')}</h1>
+  <h1 class="text-3xl font-bold tracking-tight">{t('admin.settings.area.branding')}</h1>
   <p>{t('admin.branding.lead')}</p>
   {#if general}<p role="alert" class="text-error">{general}</p>{/if}
 

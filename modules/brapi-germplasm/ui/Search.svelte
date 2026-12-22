@@ -77,7 +77,7 @@
   <Breadcrumb
     items={[{ label: t('nav.section.explore') }, { label: t('germplasm.search.title') }]}
   />
-  <h1 class="text-2xl font-bold">{t('germplasm.search.title')}</h1>
+  <h1 class="text-3xl font-bold tracking-tight">{t('germplasm.search.title')}</h1>
   <p>{t('germplasm.search.lead')}</p>
 
   {#key data.search}

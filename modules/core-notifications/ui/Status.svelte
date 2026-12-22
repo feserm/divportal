@@ -89,7 +89,7 @@
   <Breadcrumb
     items={[{ label: t('nav.section.admin') }, { label: t('admin.notifications.title') }]}
   />
-  <h1 class="text-2xl font-bold">{t('admin.notifications.title')}</h1>
+  <h1 class="text-3xl font-bold tracking-tight">{t('admin.notifications.title')}</h1>
 
   {#if data.status.transportIsNone}
     <Alert kind="warning">
@@ -108,7 +108,9 @@
   {#if failed}<Alert kind="error">{failed}</Alert>{/if}
 
   <section class="flex flex-col gap-4" aria-labelledby="counts-title">
-    <h2 id="counts-title" class="text-xl font-semibold">{t('admin.notifications.counts.title')}</h2>
+    <h2 id="counts-title" class="text-2xl font-semibold">
+      {t('admin.notifications.counts.title')}
+    </h2>
     <dl class="stats stats-vertical sm:stats-horizontal border-base-300 border">
       {#each ['queued', 'sending', 'sent', 'dead'] as const as key (key)}
         <div class="stat">
@@ -128,7 +130,9 @@
   </section>
 
   <section class="flex flex-col gap-4" aria-labelledby="errors-title">
-    <h2 id="errors-title" class="text-xl font-semibold">{t('admin.notifications.errors.title')}</h2>
+    <h2 id="errors-title" class="text-2xl font-semibold">
+      {t('admin.notifications.errors.title')}
+    </h2>
     <p>{t('admin.notifications.errors.lead')}</p>
     {#snippet lastAt(row: StatusData['status']['lastErrors'][number])}<Time
         iso={row.lastAt}
@@ -156,7 +160,7 @@
   </section>
 
   <section class="flex flex-col gap-4" aria-labelledby="test-title">
-    <h2 id="test-title" class="text-xl font-semibold">{t('admin.notifications.test.title')}</h2>
+    <h2 id="test-title" class="text-2xl font-semibold">{t('admin.notifications.test.title')}</h2>
     <p>{t('admin.notifications.test.lead')}</p>
     <div>
       <button type="button" class="btn btn-primary" disabled={sending} onclick={sendTest}>
@@ -167,7 +171,7 @@
 
   {#if data.deliveries}
     <section class="flex flex-col gap-4" aria-labelledby="deliveries-title">
-      <h2 id="deliveries-title" class="text-xl font-semibold">
+      <h2 id="deliveries-title" class="text-2xl font-semibold">
         {t('admin.notifications.deliveries.title')}
       </h2>
       <p>{t('admin.notifications.deliveries.lead')}</p>

@@ -38,7 +38,7 @@
 </svelte:head>
 
 <div class="mx-auto flex max-w-md flex-col gap-6">
-  <h1 class="text-2xl font-bold">{t('forgot.title')}</h1>
+  <h1 class="text-3xl font-bold tracking-tight">{t('forgot.title')}</h1>
   {#if done}
     <Alert kind="success">{t('forgot.done')}</Alert>
     <a class="btn btn-primary" href={href('/login')}>{t('forgot.back')}</a>

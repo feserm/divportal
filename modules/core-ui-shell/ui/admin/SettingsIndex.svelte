@@ -20,11 +20,11 @@
 
 <div class="flex flex-col gap-6">
   <Breadcrumb items={[{ label: t('nav.section.admin') }, { label: t('admin.settings.title') }]} />
-  <h1 class="text-2xl font-bold">{t('admin.settings.title')}</h1>
+  <h1 class="text-3xl font-bold tracking-tight">{t('admin.settings.title')}</h1>
   <p>{t('admin.settings.lead')}</p>
 
   <section aria-labelledby="areas-title" class="flex flex-col gap-3">
-    <h2 id="areas-title" class="text-xl font-semibold">{t('admin.settings.areas')}</h2>
+    <h2 id="areas-title" class="text-2xl font-semibold">{t('admin.settings.areas')}</h2>
     <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {#each [{ path: '/admin/settings/branding', name: 'branding' }, { path: '/admin/settings/secrets', name: 'secrets' }, { path: '/admin/settings/vocabularies', name: 'vocabularies' }, { path: '/admin/modules', name: 'modules' }] as area (area.name)}
         <li class="card bg-base-100 border-base-300 border">
@@ -42,7 +42,7 @@
   </section>
 
   <section aria-labelledby="modules-title" class="flex flex-col gap-3">
-    <h2 id="modules-title" class="text-xl font-semibold">{t('admin.settings.modules')}</h2>
+    <h2 id="modules-title" class="text-2xl font-semibold">{t('admin.settings.modules')}</h2>
     <ul class="grid gap-3 sm:grid-cols-2">
       {#each data.modules as row (row.module)}
         <li class="card bg-base-100 border-base-300 border">

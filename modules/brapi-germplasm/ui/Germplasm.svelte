@@ -68,7 +68,7 @@
   />
 
   {#if data.failure}
-    <h1 class="text-2xl font-bold">{t('germplasm.page.title')}</h1>
+    <h1 class="text-3xl font-bold tracking-tight">{t('germplasm.page.title')}</h1>
     <Alert kind="error">
       {data.failure.kind === 'busy'
         ? t('germplasm.failure.busy', { seconds: data.failure.retryAfterSeconds })
@@ -81,7 +81,7 @@
     </div>
   {:else if g}
     <header class="flex flex-col gap-2">
-      <h1 class="text-2xl font-bold">
+      <h1 class="text-3xl font-bold tracking-tight">
         <Name name={g.germplasmName ?? g.defaultDisplayName} id={g.germplasmDbId} />
       </h1>
       {#if name}<p class="italic">{name}</p>{/if}
@@ -101,7 +101,7 @@
     </header>
 
     <section aria-labelledby="germplasm-facts" class="flex flex-col gap-2">
-      <h2 id="germplasm-facts" class="text-lg font-semibold">{t('germplasm.page.facts')}</h2>
+      <h2 id="germplasm-facts" class="text-2xl font-semibold">{t('germplasm.page.facts')}</h2>
       <dl class="grid gap-x-6 gap-y-2 sm:grid-cols-[max-content_1fr]">
         {#if g.accessionNumber}
           <dt class="font-medium">{t('germplasm.column.accessionNumber')}</dt>
@@ -206,7 +206,7 @@
 
     {#if places.length > 0 || g.origin.withoutCoordinates > 0}
       <section aria-labelledby="germplasm-origin" class="flex flex-col gap-2">
-        <h2 id="germplasm-origin" class="text-lg font-semibold">{t('germplasm.page.origin')}</h2>
+        <h2 id="germplasm-origin" class="text-2xl font-semibold">{t('germplasm.page.origin')}</h2>
         {#if places.length > 0}
           <PlaceMap {places} label={t('germplasm.map.label')} size="md" />
         {/if}
@@ -224,7 +224,7 @@
         class="flex flex-col gap-2"
         data-section={section.id}
       >
-        <h2 id={`section-${section.id}`} class="text-lg font-semibold">{t(section.label)}</h2>
+        <h2 id={`section-${section.id}`} class="text-2xl font-semibold">{t(section.label)}</h2>
         <Widget name={section.component} props={context} />
       </section>
     {/each}

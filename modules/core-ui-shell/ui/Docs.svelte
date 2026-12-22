@@ -17,7 +17,7 @@
   link to either must be a full load (`data-sveltekit-reload`): the client-side router would answer
   them with the shell's 404.
 -->
-<h1 class="mb-4 text-3xl font-bold">{t('docs.title')}</h1>
+<h1 class="mb-4 text-3xl font-bold tracking-tight">{t('docs.title')}</h1>
 <p class="mb-4 max-w-prose">{t('docs.lead')}</p>
 <p class="mb-8 max-w-prose">
   <a class="btn btn-primary" href={href('/docs/reference')} data-sveltekit-reload>

@@ -48,7 +48,9 @@
 <div class="mx-auto flex max-w-md flex-col gap-6">
   {#if done}
     <section class="flex flex-col gap-4" aria-labelledby="check-mail-title">
-      <h1 id="check-mail-title" class="text-2xl font-bold">{t('register.done.title')}</h1>
+      <h1 id="check-mail-title" class="text-3xl font-bold tracking-tight">
+        {t('register.done.title')}
+      </h1>
       <p>{t('register.done.body')}</p>
       <p>{t('register.done.approval')}</p>
       <!-- Said to everybody alike: it must not tell a declined registration from a new one. -->
@@ -60,7 +62,7 @@
       <a class="btn btn-primary" href={href('/login')}>{t('register.done.login')}</a>
     </section>
   {:else}
-    <h1 class="text-2xl font-bold">{t('register.title')}</h1>
+    <h1 class="text-3xl font-bold tracking-tight">{t('register.title')}</h1>
     <p>{t('register.lead')}</p>
 
     {#if failure}

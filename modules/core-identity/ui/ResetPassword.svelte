@@ -59,7 +59,7 @@
 </svelte:head>
 
 <div class="mx-auto flex max-w-md flex-col gap-6">
-  <h1 class="text-2xl font-bold">{t('reset.title')}</h1>
+  <h1 class="text-3xl font-bold tracking-tight">{t('reset.title')}</h1>
   {#if done}
     <Alert kind="success">{t('reset.done')}</Alert>
     <a class="btn btn-primary" href={href('/login')}>{t('reset.login')}</a>

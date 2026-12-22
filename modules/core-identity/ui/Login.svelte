@@ -65,7 +65,7 @@
   {#if pending}
     <PendingApproval viaProvider={data.error === 'account-pending'} />
   {:else}
-    <h1 class="text-2xl font-bold">{t('login.title')}</h1>
+    <h1 class="text-3xl font-bold tracking-tight">{t('login.title')}</h1>
 
     {#if data.error}
       <Alert kind="error">{t(`login.oidcError.${data.error}`)}</Alert>

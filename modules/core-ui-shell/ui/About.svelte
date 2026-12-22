@@ -16,7 +16,7 @@
   <title>{t('about.title')} · {branding().instanceName}</title>
 </svelte:head>
 
-<h1 class="mb-4 text-3xl font-bold">{t('about.title')}</h1>
+<h1 class="mb-4 text-3xl font-bold tracking-tight">{t('about.title')}</h1>
 <p class="mb-6 max-w-prose">{t('about.lead')}</p>
 
 <dl

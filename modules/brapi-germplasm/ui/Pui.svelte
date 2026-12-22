@@ -22,7 +22,7 @@
       { label: t('germplasm.byPui.title') },
     ]}
   />
-  <h1 class="text-2xl font-bold">{t('germplasm.byPui.title')}</h1>
+  <h1 class="text-3xl font-bold tracking-tight">{t('germplasm.byPui.title')}</h1>
   {#if data.pui}<p class="break-all font-mono">{data.pui}</p>{/if}
 
   {#if data.failure}

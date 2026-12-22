@@ -46,7 +46,7 @@
   />
 
   {#if data.failure}
-    <h1 class="text-2xl font-bold">{t('explore.study.title')}</h1>
+    <h1 class="text-3xl font-bold tracking-tight">{t('explore.study.title')}</h1>
     <Alert kind="error">
       {data.failure.kind === 'busy'
         ? t('explore.failure.busy', { seconds: data.failure.retryAfterSeconds })
@@ -57,7 +57,9 @@
     </div>
   {:else if study}
     <header class="flex flex-col gap-2">
-      <h1 class="text-2xl font-bold"><Name name={study.studyName} id={study.studyDbId} /></h1>
+      <h1 class="text-3xl font-bold tracking-tight">
+        <Name name={study.studyName} id={study.studyDbId} />
+      </h1>
       <p class="flex flex-wrap gap-2">
         {#if study.studyType}<span class="badge badge-outline">{study.studyType}</span>{/if}
         {#if study.studyCode}<span class="badge badge-ghost">{study.studyCode}</span>{/if}
@@ -69,7 +71,7 @@
     </header>
 
     <section aria-labelledby="study-facts" class="flex flex-col gap-2">
-      <h2 id="study-facts" class="text-lg font-semibold">{t('explore.study.facts')}</h2>
+      <h2 id="study-facts" class="text-2xl font-semibold">{t('explore.study.facts')}</h2>
       <dl class="grid gap-x-6 gap-y-2 sm:grid-cols-[max-content_1fr]">
         {#if study.program}
           <dt class="font-medium">{t('explore.column.program')}</dt>
@@ -174,7 +176,7 @@
 
     {#if study.contacts.length > 0}
       <section aria-labelledby="study-contacts" class="flex flex-col gap-2">
-        <h2 id="study-contacts" class="text-lg font-semibold">{t('explore.study.contacts')}</h2>
+        <h2 id="study-contacts" class="text-2xl font-semibold">{t('explore.study.contacts')}</h2>
         <ul class="flex flex-col gap-2">
           {#each study.contacts as contact, index (index)}
             <li>
@@ -210,7 +212,7 @@
         class="flex flex-col gap-2"
         data-section={section.id}
       >
-        <h2 id={`section-${section.id}`} class="text-lg font-semibold">{t(section.label)}</h2>
+        <h2 id={`section-${section.id}`} class="text-2xl font-semibold">{t(section.label)}</h2>
         <Widget name={section.component} props={context} />
       </section>
     {/each}
