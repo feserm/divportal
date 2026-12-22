@@ -47,6 +47,6 @@ MIRA at IPK resolves to a private address, so a deployment there sets `BRAPI_PRI
 
 ## Open points for the review
 
-- **Writes.** The token should be read-only on MIRA's side. DivPortal refuses writes, but it cannot enforce what the token itself may do.
+- **Writes.** The MIRA token is limited to reading on MIRA's side: `GET` and the `POST` of `search/*` (maintainer, 2026-12-22, DivPortal ADR-0005). DivPortal's own refusal of writes (`write-refused`) stays as a second line, because it cannot enforce what a token of another server may do.
 - **Rotation.** The token has no expiry check in DivPortal. A rejected token shows as `http 401` on the page and in the status route.
 - **No recent authentication for secrets.** `PUT /secrets/{name}` needs `core.settings.secret.write` but not a fresh sign-in (as in Scorpion). Asking for one before the token is replaced would be a small change in `core.settings`; it is in the backlog.

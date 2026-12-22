@@ -1,0 +1,131 @@
+import type { UiMessages } from '@divportal/contracts';
+
+// The texts of the lists of brapi.core (DivPortal ADR-0005). Names and values from the BrAPI server are never in here:
+// they are shown as the server gives them, escaped.
+export const messages: UiMessages = {
+  en: {
+    'nav.section.explore': 'Explore',
+    'nav.explore.programs': 'Programs',
+    'nav.explore.trials': 'Trials',
+    'nav.explore.studies': 'Studies',
+    'nav.explore.locations': 'Locations',
+    'admin.settings.module.brapi.core': 'Programs, trials, studies and locations',
+
+    'explore.programs.title': 'Programs',
+    'explore.programs.lead': 'The breeding and research programs of the BrAPI server.',
+    'explore.programs.empty': 'No program matches.',
+    'explore.programs.trials': 'Trials',
+    'explore.programs.studies': 'Studies',
+    'explore.trials.title': 'Trials',
+    'explore.trials.lead':
+      'Trials group the studies of one experiment, often over several places and years.',
+    'explore.trials.empty': 'No trial matches.',
+    'explore.studies.title': 'Studies',
+    'explore.studies.lead': 'A study is one experiment at one place and time.',
+    'explore.studies.empty': 'No study matches.',
+    'explore.locations.title': 'Locations',
+    'explore.locations.lead': 'The places where studies were done.',
+    'explore.locations.empty': 'No location matches.',
+
+    'explore.facet.program': 'Program',
+    'explore.facet.trial': 'Trial',
+    'explore.facet.location': 'Location',
+    'explore.facet.studyType': 'Study type',
+    'explore.facet.season': 'Season',
+    'explore.facet.crop': 'Crop',
+    'explore.facet.programType': 'Program type',
+    'explore.facet.country': 'Country',
+    'explore.facet.locationType': 'Location type',
+
+    'explore.column.name': 'Name',
+    'explore.column.abbreviation': 'Abbreviation',
+    'explore.column.crop': 'Crop',
+    'explore.column.type': 'Type',
+    'explore.column.links': 'Show',
+    'explore.column.program': 'Program',
+    'explore.column.trial': 'Trial',
+    'explore.column.location': 'Location',
+    'explore.column.seasons': 'Seasons',
+    'explore.column.start': 'Start',
+    'explore.column.end': 'End',
+    'explore.column.studies': 'Studies',
+    'explore.column.country': 'Country',
+    'explore.column.institute': 'Institute',
+
+    'explore.studyCount.one': '{count} study',
+    'explore.studyCount.other': '{count} studies',
+    'explore.noName': 'The BrAPI server gives no name; this is its identifier.',
+
+    'explore.failure.busy': 'The BrAPI server is busy. Try again in {seconds} seconds.',
+    'explore.failure.unavailable':
+      "The BrAPI server can't be reached right now. Try again later; an administrator finds the cause on the page of the BrAPI server.",
+    'explore.failure.tooLarge':
+      'The BrAPI server has more entries in this list than this instance shows. An administrator can raise the limit in the settings.',
+    'explore.failure.invalid': 'This address has filters that this list does not know.',
+    'explore.failure.retry': 'Try again',
+    'explore.failure.reset': 'Show the whole list',
+  },
+  de: {
+    'nav.section.explore': 'Erkunden',
+    'nav.explore.programs': 'Programme',
+    'nav.explore.trials': 'Versuche',
+    'nav.explore.studies': 'Studien',
+    'nav.explore.locations': 'Standorte',
+    'admin.settings.module.brapi.core': 'Programme, Versuche, Studien und Standorte',
+
+    'explore.programs.title': 'Programme',
+    'explore.programs.lead': 'Die Zucht- und Forschungsprogramme des BrAPI-Servers.',
+    'explore.programs.empty': 'Kein Programm passt.',
+    'explore.programs.trials': 'Versuche',
+    'explore.programs.studies': 'Studien',
+    'explore.trials.title': 'Versuche',
+    'explore.trials.lead':
+      'Ein Versuch fasst die Studien eines Experiments zusammen, oft über mehrere Orte und Jahre.',
+    'explore.trials.empty': 'Kein Versuch passt.',
+    'explore.studies.title': 'Studien',
+    'explore.studies.lead': 'Eine Studie ist ein Experiment an einem Ort zu einer Zeit.',
+    'explore.studies.empty': 'Keine Studie passt.',
+    'explore.locations.title': 'Standorte',
+    'explore.locations.lead': 'Die Orte, an denen Studien durchgeführt wurden.',
+    'explore.locations.empty': 'Kein Standort passt.',
+
+    'explore.facet.program': 'Programm',
+    'explore.facet.trial': 'Versuch',
+    'explore.facet.location': 'Standort',
+    'explore.facet.studyType': 'Studientyp',
+    'explore.facet.season': 'Saison',
+    'explore.facet.crop': 'Kulturart',
+    'explore.facet.programType': 'Programmtyp',
+    'explore.facet.country': 'Land',
+    'explore.facet.locationType': 'Standorttyp',
+
+    'explore.column.name': 'Name',
+    'explore.column.abbreviation': 'Kürzel',
+    'explore.column.crop': 'Kulturart',
+    'explore.column.type': 'Typ',
+    'explore.column.links': 'Anzeigen',
+    'explore.column.program': 'Programm',
+    'explore.column.trial': 'Versuch',
+    'explore.column.location': 'Standort',
+    'explore.column.seasons': 'Saisons',
+    'explore.column.start': 'Beginn',
+    'explore.column.end': 'Ende',
+    'explore.column.studies': 'Studien',
+    'explore.column.country': 'Land',
+    'explore.column.institute': 'Institut',
+
+    'explore.studyCount.one': '{count} Studie',
+    'explore.studyCount.other': '{count} Studien',
+    'explore.noName': 'Der BrAPI-Server nennt keinen Namen; dies ist seine Kennung.',
+
+    'explore.failure.busy':
+      'Der BrAPI-Server ist ausgelastet. Versuchen Sie es in {seconds} Sekunden erneut.',
+    'explore.failure.unavailable':
+      'Der BrAPI-Server ist gerade nicht erreichbar. Versuchen Sie es später erneut; die Ursache sehen Administratoren auf der Seite des BrAPI-Servers.',
+    'explore.failure.tooLarge':
+      'Diese Liste hat auf dem BrAPI-Server mehr Einträge, als diese Instanz anzeigt. Administratoren können die Grenze in den Einstellungen erhöhen.',
+    'explore.failure.invalid': 'Diese Adresse enthält Filter, die diese Liste nicht kennt.',
+    'explore.failure.retry': 'Erneut versuchen',
+    'explore.failure.reset': 'Ganze Liste anzeigen',
+  },
+};

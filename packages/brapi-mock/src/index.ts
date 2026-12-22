@@ -39,7 +39,8 @@ export interface StartedMock extends MockState {
 
 export async function startBrapiMock(options: {
   fixtures: string | FixtureSet;
-  token: string;
+  /** The bearer token it accepts; `undefined`: a public server that needs none. */
+  token: string | undefined;
   port?: number;
   host?: string;
   /**

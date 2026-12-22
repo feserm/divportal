@@ -1,6 +1,6 @@
 # @divportal/brapi-mock
 
-A small BrAPI 2.1 server for tests, E2E and development ([DivPortal ADR-0004](../../docs/adr/0004-brapi-client.md), section 11). It answers the calls its fixture set's `/serverinfo` lists, from plain JSON fixtures, and checks a bearer token (401 without it). Like the client, it is generic: no endpoint knows a particular server.
+A small BrAPI 2.1 server for tests, E2E and development ([DivPortal ADR-0004](../../docs/adr/0004-brapi-client.md), section 11). It answers the calls its fixture set's `/serverinfo` lists, from plain JSON fixtures, and checks a bearer token (401 without it), unless it is started with `token: undefined`, as a public server. Like the client, it is generic: no endpoint knows a particular server.
 
 ```ts
 import { startBrapiMock } from '@divportal/brapi-mock';
@@ -10,6 +10,7 @@ mock.url; // http://127.0.0.1:<port>/brapi/v2
 mock.switches.calls['GET studies'] = false; // 404, and gone from /serverinfo
 mock.switches.searchAsync = true; // search answers 202; the first poll 202 again, then 200
 mock.switches.refuse = { status: 429, retryAfterSeconds: 2, count: 1 }; // the next request is refused
+mock.switches.refuse = { status: 302, location: 'https://elsewhere.example', count: 1 }; // a redirect
 mock.switches.delayMs = 100; // every answer waits
 mock.requests; // what it was asked: method, path, query, body, whether a bearer came (never the token)
 mock.inFlight.max; // the most requests it answered at once

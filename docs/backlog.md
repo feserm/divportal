@@ -35,3 +35,9 @@ Work that came up outside the current milestone's scope. Each item names where i
 - **Swappability fixture set (M5).** The plan's second fixture set from another BrAPI server (for example the BrAPI test server) can be recorded with the same script.
 - **A fresh sign-in before replacing a secret.** `PUT /secrets/{name}` needs `core.settings.secret.write` but no recent authentication (copied from Scorpion). The BrAPI token is the most valuable secret so far; ask for one in `core.settings` and offer the change back to Scorpion (Gate 1 notes, `docs/security/brapi-token.md`).
 - **Which modules a server change affects.** The page `/admin/brapi` links to `/admin/modules`; it could also list, per offered call, the modules that need it, once M3 and later add modules with BrAPI requirements.
+
+## From M3 (`brapi.core`)
+
+- **Page-by-page lists for very large servers.** The lists read each whole entity list and filter it locally, bounded by `catalogueLimit` (default 5,000, editable; DivPortal ADR-0005, section 2 and answer 1). A server with more rows than an operator wants to read needs a second mode: filters passed to `GET` or `POST search/studies`, sorting by the spec's `sortBy`, no facet counts and no free text. Build it when a deployment needs it.
+- **Map tiles.** The locations map draws a bundled world outline and loads nothing from a third party (ADR-0005, section 7). Tiles from OpenStreetMap or an operator's tile server need their own ADR (privacy, CSP `img-src`) and a setting naming the tile server, off by default.
+- **Parsed lists across processes.** A process keeps a parsed whole list for 30 s and is not told when the token or the base URL changes, so it may show the old server's lists for up to 30 s after such a change. If that matters, forget the memo on `settings.secret.changed@1` and `settings.changed@1` of `brapi.client` in every process.

@@ -2,6 +2,7 @@
 // Maps each module id to its package name; `ModuleId` is what defineProfile() checks against.
 export const WORKSPACE_MODULES = {
   'brapi.client': '@divportal/brapi-client',
+  'brapi.core': '@divportal/brapi-core',
   'core.audit': '@divportal/core-audit',
   'core.authz': '@divportal/core-authz',
   'core.blob': '@divportal/core-blob',
