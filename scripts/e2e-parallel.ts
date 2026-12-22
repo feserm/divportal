@@ -22,7 +22,7 @@ interface Group {
 }
 
 export const GROUPS: Group[] = [
-  { name: 'root', projects: ['root', 'fresh-root', 'gating', 'components'] },
+  { name: 'root', projects: ['root', 'fresh-root', 'gating', 'brapi', 'components'] },
   { name: 'nested', projects: ['nested'] },
 ];
 

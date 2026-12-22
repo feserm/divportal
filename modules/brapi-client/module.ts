@@ -1,5 +1,11 @@
 import type { SettingsCheckContribution } from '@divportal/core-settings/public';
-import { defineModule, type ServiceConsumer } from '@divportal/kernel';
+import {
+  defineModule,
+  MODULE_SWITCH_REGISTRY,
+  type ModuleSwitchStore,
+  type ServiceConsumer,
+} from '@divportal/kernel';
+import { registerBrapiRoutes } from './routes.ts';
 import {
   checkTarget,
   parsePrivateHosts,
@@ -12,6 +18,12 @@ import { createClient, type BrapiClient } from './service/client.ts';
 import { BrapiError } from './service/errors.ts';
 import { createBudget } from './service/limiter.ts';
 import { createRequests } from './service/requests.ts';
+import {
+  createServerinfo,
+  PERMISSION_CHECK,
+  PERMISSION_STATUS_READ,
+  type Serverinfo,
+} from './service/serverinfo.ts';
 import { createTransport } from './service/transport.ts';
 import {
   baseUrlProblem,
@@ -20,10 +32,12 @@ import {
   TOKEN_SECRET,
   type BrapiClientSettings,
 } from './settings-schema.ts';
+import { BRAPI_NAV, BRAPI_ROUTES, BRAPI_WIDGETS } from './ui/routes.ts';
 
 export { settingsSchema, TOKEN_SECRET, type BrapiClientSettings } from './settings-schema.ts';
 
 export const MODULE_ID = 'brapi.client';
+export const SERVERINFO_JOB = 'brapi.client.serverinfo';
 
 /** How long one process keeps the token it read (the bound of settings too); a change of the secret clears it. */
 export const TOKEN_CACHE_MS = 5_000;
@@ -41,6 +55,8 @@ export interface BrapiClientInternals {
   requests: ReturnType<typeof createRequests>;
   cache: ReturnType<typeof createCacheStore>;
   settings: () => Promise<BrapiClientSettings>;
+  /** `/serverinfo`: the job, the capability source, the status and the re-check. */
+  serverinfo: Serverinfo;
   /** The view a module with this id and declaration would get (tests use it for fixture consumers). */
   viewFor(consumer: ServiceConsumer): BrapiClient;
   /** Forgets the token this process read. */
@@ -85,7 +101,12 @@ export function createBrapiClientModule(options: BrapiClientModuleOptions = {}) 
     },
   };
 
-  return defineModule<BrapiClientInternals, 'core.settings', never, BrapiClientSettings>({
+  return defineModule<
+    BrapiClientInternals,
+    'core.authz' | 'core.settings',
+    never,
+    BrapiClientSettings
+  >({
     id: MODULE_ID,
     displayName: 'BrAPI client',
     version: '0.1.0',
@@ -95,11 +116,25 @@ export function createBrapiClientModule(options: BrapiClientModuleOptions = {}) 
           'Host names, addresses or CIDR ranges (comma-separated) of BrAPI servers on private or internal addresses, which are refused otherwise. Plain http is allowed only for a listed host on loopback (brapi-mock). Metadata addresses are always refused.',
       },
     },
+    permissions: {
+      [PERMISSION_STATUS_READ]: {
+        description: 'See the BrAPI server: its address, the calls it offers and the last check',
+      },
+      [PERMISSION_CHECK]: { description: 'Ask the BrAPI server for its calls now' },
+    },
     settings: settingsSchema,
     schema: () => import('./db/schema.ts'),
     migrations: new URL('./migrations', import.meta.url),
 
     jobs: [
+      {
+        // Reads `/serverinfo` (ADR-0004, section 8); also queued when the base URL or the token changes.
+        name: SERVERINFO_JOB,
+        schedule: '*/15 * * * *', // every 15 minutes, UTC
+        retry: { limit: 2, delaySeconds: 60 },
+        timeoutSeconds: 120,
+        handler: async () => current().serverinfo.read({ maxWaitSeconds: 60 }),
+      },
       {
         name: 'brapi.client.cache-prune',
         schedule: '45 * * * *', // hourly, UTC
@@ -125,12 +160,26 @@ export function createBrapiClientModule(options: BrapiClientModuleOptions = {}) 
           service.forgetToken();
           const removed = await service.cache.purge();
           ctx.log.info({ removed }, 'brapi token changed: cache emptied');
+          await ctx.jobs.enqueue(SERVERINFO_JOB);
+        },
+        // A new base URL fails closed: the rows of other addresses go, and its own `/serverinfo` is read.
+        'settings.changed@1': async (event, ctx) => {
+          const { module, keys } = event.payload as { module?: string; keys?: string[] };
+          if (module !== MODULE_ID || !keys?.includes('baseUrl')) return;
+          const removed = await current().serverinfo.forgetOthers();
+          ctx.log.info({ removed }, 'brapi base URL changed: capabilities forgotten');
+          await ctx.jobs.enqueue(SERVERINFO_JOB);
         },
       },
     },
 
     contributes: {
       'settings.check': [baseUrlCheck],
+      // The kernel's one capability source (ADR-0003): the stored `/serverinfo` of the current base URL.
+      'kernel.capabilitySource': [{ read: () => current().serverinfo.answer() }],
+      'ui.routes': BRAPI_ROUTES,
+      'ui.nav': BRAPI_NAV,
+      'ui.widget': BRAPI_WIDGETS,
     },
 
     services: (ctx) => {
@@ -158,10 +207,24 @@ export function createBrapiClientModule(options: BrapiClientModuleOptions = {}) 
       });
       const viewFor = (consumer: ServiceConsumer) =>
         createClient({ requests, settings, capabilities: ctx.capabilities }, consumer);
+      const serverinfo = createServerinfo({
+        db: ctx.db,
+        requests,
+        settings,
+        tokenSet: async () => (await settingsService.getSecret(TOKEN_SECRET)) !== undefined,
+        enabled: async () => {
+          const store = ctx.registry(MODULE_SWITCH_REGISTRY)[0] as ModuleSwitchStore | undefined;
+          return !store || (await store.read()).get(MODULE_ID) !== false;
+        },
+        authz: ctx.deps['core.authz'],
+        refresh: () => ctx.capabilities.refresh(),
+        log: ctx.log,
+      });
       service = {
         requests,
         cache,
         settings,
+        serverinfo,
         viewFor,
         forgetToken: () => {
           token = undefined;
@@ -169,6 +232,9 @@ export function createBrapiClientModule(options: BrapiClientModuleOptions = {}) 
       };
       return service;
     },
+
+    routes: (r) => registerBrapiRoutes(r, () => current().serverinfo),
+    ui: () => import('./ui/index.ts'),
 
     consumerView: (internals, consumer) => internals.viewFor(consumer),
   });

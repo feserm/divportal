@@ -25,7 +25,7 @@ describe('who may call what', () => {
   it('refuses a declared call the server does not offer, and before /serverinfo was read', async () => {
     const started = await harness.start();
     started.mock.switches.calls['GET locations'] = false;
-    started.offer(
+    await started.offer(
       started.mock.fixtures.serverinfo.calls.filter((call) => call.service !== 'locations'),
     );
     await expect(
@@ -43,7 +43,7 @@ describe('who may call what', () => {
 
   it('refuses a write even when the module declared it and the server offers it', async () => {
     const started = await harness.start();
-    started.offer([
+    await started.offer([
       ...started.mock.fixtures.serverinfo.calls,
       { service: 'observations', methods: ['GET', 'POST'] },
     ]);
@@ -85,7 +85,8 @@ describe('the base URL and the token', () => {
       [JSON.stringify({ baseUrl: started.mock.url })],
     );
     await started.setToken(MOCK_TOKEN);
-    started.offerMock();
+    // An answer read before the change (reading it now would be refused too).
+    await started.offer(started.mock.fixtures.serverinfo.calls);
     await new Promise((resolve) => setTimeout(resolve, 5_100)); // the settings cache
     await expect(
       collect(started.reader.list({ service: 'studies', method: 'GET' })),

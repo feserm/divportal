@@ -1,5 +1,5 @@
-// Starts brapi.client over real Postgres with the real core.authz and core.settings, a static capability source the
-// tests change, and brapi-mock as the BrAPI server. A fixture consumer, `test.reader`, declares a few calls, so the
+// Starts brapi.client over real Postgres with the real core.authz and core.settings, its own `/serverinfo` capability
+// source, and brapi-mock as the BrAPI server. A fixture consumer, `test.reader`, declares a few calls, so the
 // tests read through exactly the view a feature module gets from the kernel.
 import { randomUUID } from 'node:crypto';
 import { Writable } from 'node:stream';
@@ -16,7 +16,6 @@ import {
 import {
   createKernel,
   createLogger,
-  createStaticCapabilitySource,
   defineModule,
   loadConfig,
   type Kernel,
@@ -35,6 +34,7 @@ import {
   type BrapiClientInternals,
   type BrapiClientModuleOptions,
 } from '../module.ts';
+import { normaliseBaseUrl } from '../settings-schema.ts';
 import packageJson from '../package.json' with { type: 'json' };
 import type { BrapiClient } from '../service/client.ts';
 
@@ -66,10 +66,11 @@ export interface Started {
   settings: SettingsInternalsBundle;
   mock: StartedMock;
   logs: string[];
-  /** Sets what the capability source says the server offers (the /serverinfo source arrives in M2's second part). */
-  offer(calls: readonly (BrapiCall | ServerCall)[] | undefined): void;
-  /** Offers what the mock's /serverinfo lists. */
-  offerMock(): void;
+  /** Stores `calls` as the last good `/serverinfo` of the mock's address, without asking it. */
+  offer(calls: readonly ServerCall[]): Promise<void>;
+  /** Reads the mock's `/serverinfo` as the job does, then forgets that request of the mock. */
+  offerMock(): Promise<void>;
+  admin: UserActor;
   actorOf: (...roles: string[]) => Promise<UserActor>;
   /** Saves settings of brapi.client as an administrator would (the whole object, merged with the base URL). */
   configure: (values?: Record<string, unknown>) => Promise<void>;
@@ -117,12 +118,6 @@ export function useBrapiClient(options: { fixtures?: string } = {}) {
         }),
       });
       const databaseUrl = startOptions.databaseUrl ?? (await server.createDatabase());
-      const source = createStaticCapabilitySource();
-      const capabilities = defineModule({
-        id: 'test.capabilities',
-        version: '0.0.0',
-        contributes: { 'kernel.capabilitySource': [{ read: () => source.read() }] },
-      });
       const reader = defineModule({
         id: 'test.reader',
         version: '0.0.0',
@@ -132,13 +127,7 @@ export function useBrapiClient(options: { fixtures?: string } = {}) {
       const kernel = createKernel({
         profile: {
           name: 'brapi-test',
-          modules: [
-            'core.authz',
-            'core.settings',
-            'brapi.client',
-            'test.capabilities',
-            'test.reader',
-          ] as never,
+          modules: ['core.authz', 'core.settings', 'brapi.client', 'test.reader'] as never,
         },
         sources: [
           { manifest: authzModule, packageJson: authzPackage },
@@ -153,7 +142,6 @@ export function useBrapiClient(options: { fixtures?: string } = {}) {
             }),
             packageJson,
           },
-          { manifest: capabilities, packageJson: { name: '@divportal/test-capabilities' } },
           {
             manifest: reader,
             packageJson: {
@@ -166,7 +154,8 @@ export function useBrapiClient(options: { fixtures?: string } = {}) {
           'core.authz': '@divportal/core-authz',
           'core.settings': '@divportal/core-settings',
           'brapi.client': '@divportal/brapi-client',
-          'test.capabilities': '@divportal/test-capabilities',
+          // Not in this profile: its registries (the pages) are skipped.
+          'core.ui-shell': '@divportal/core-ui-shell',
           'test.reader': '@divportal/test-reader',
         },
         config: loadConfig({ DATABASE_URL: databaseUrl, PROFILE: 'brapi-test' }),
@@ -188,15 +177,28 @@ export function useBrapiClient(options: { fixtures?: string } = {}) {
         };
       };
       const admin = await actorOf('admin');
+      const brapi = kernel.services.get('brapi.client') as BrapiClientInternals;
       const started: Started = {
         kernel,
-        brapi: kernel.services.get('brapi.client') as BrapiClientInternals,
+        brapi,
         reader: (kernel.services.get('test.reader') as { client: BrapiClient }).client,
         settings,
         mock,
         logs,
-        offer: (calls) => source.set(calls),
-        offerMock: () => source.set(mock.fixtures.serverinfo.calls),
+        async offer(calls) {
+          await kernel.pool.query(
+            `insert into brapi_client_serverinfo (base_url, calls, taken_at, checked_at)
+             values ($1, $2, now(), now())
+             on conflict (base_url) do update set calls = excluded.calls, taken_at = now()`,
+            [normaliseBaseUrl(mock.url), JSON.stringify(calls)],
+          );
+          kernel.capabilities.refresh();
+        },
+        async offerMock() {
+          await brapi.serverinfo.read();
+          mock.requests.length = 0;
+        },
+        admin,
         actorOf,
         async configure(values = {}) {
           const current = await settings.settings.get(admin, 'brapi.client');
@@ -215,7 +217,7 @@ export function useBrapiClient(options: { fixtures?: string } = {}) {
       if (startOptions.token !== '') {
         await started.configure();
         await started.setToken(startOptions.token ?? MOCK_TOKEN);
-        started.offerMock();
+        await started.offerMock();
       }
       return started;
     },

@@ -7456,6 +7456,137 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/brapi/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The BrAPI server as last checked. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BrapiStatus"];
+                    };
+                };
+                /** @description Not authenticated. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Not allowed. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Unexpected error. */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/brapi/serverinfo/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The server was asked for its `/serverinfo`, unless it was asked in the last 10 seconds (then the stored answer). A failure is in `lastError`; the last good answer stays. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BrapiStatus"];
+                    };
+                };
+                /** @description Not authenticated. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Not allowed. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description No base URL is set. */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unexpected error. */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -7478,6 +7609,35 @@ export interface components {
                 path: string;
                 message: string;
             }[];
+        };
+        BrapiStatus: {
+            /** @description The configured base URL, normalised. */
+            baseUrl: string | null;
+            /** @description Whether the token is stored. The token itself is never sent. */
+            tokenSet: boolean;
+            /** @description The `serverName` of the last good `/serverinfo`. */
+            serverName: string | null;
+            /** @description The calls of the last good `/serverinfo` of this base URL; `null` while none. */
+            calls: {
+                service: string;
+                methods: string[];
+                versions?: string[];
+            }[] | null;
+            /**
+             * Format: date-time
+             * @description When the last good `/serverinfo` was read.
+             */
+            takenAt: string | null;
+            /**
+             * Format: date-time
+             * @description When the server was last asked.
+             */
+            checkedAt: string | null;
+            /** @description Why the last attempt failed; `null` when it succeeded. */
+            lastError: {
+                kind: string;
+                status: number | null;
+            } | null;
         };
     };
     responses: never;

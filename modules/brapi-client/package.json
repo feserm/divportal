@@ -7,6 +7,7 @@
   "exports": {
     "./module": "./module.ts",
     "./public": "./public.ts",
+    "./ui": "./ui/index.ts",
     "./package.json": "./package.json"
   },
   "scripts": {
@@ -24,6 +25,16 @@
   },
   "devDependencies": {
     "@divportal/brapi-mock": "workspace:*",
-    "@divportal/testing": "workspace:*"
+    "@divportal/core-ui-shell": "workspace:*",
+    "@divportal/testing": "workspace:*",
+    "@divportal/ui-kit": "workspace:*"
+  },
+  "peerDependencies": {
+    "@divportal/core-ui-shell": "workspace:*"
+  },
+  "peerDependenciesMeta": {
+    "@divportal/core-ui-shell": {
+      "optional": true
+    }
   }
 }

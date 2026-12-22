@@ -198,7 +198,7 @@ Two limits, because they protect different things:
 - **"Re-check" route:** `POST /api/internal/brapi/serverinfo/check`.
   - New permission `brapi.client.check`, held by Admin.
   - The `strict` rate-limit group.
-  - A cooldown of 10 s across processes, from `checked_at`. A second press within it answers `429` with `Retry-After`.
+  - A cooldown of 10 s across processes, from `checked_at`. A press within it answers the stored status without asking the server again (found while implementing: the job queued by a change of the base URL may read just before the operator presses the button, and a `429` then would only confuse).
   - It reads `/serverinfo` synchronously, so the operator sees the result at once (15 s timeout), stores it like the job, calls `refresh()`, and answers the new status.
   - It writes an audit entry.
 - **Status route:** `GET /api/internal/brapi/status`, with the new permission `brapi.client.status.read` (Admin). It answers:
@@ -292,7 +292,7 @@ Two limits, because they protect different things:
   2. **Status:** the server's name (escaped), when the answer was taken, when it was last checked and the last error. A **Re-check** button calls the route of section 8.
   3. **Offered calls:** the calls of the stored answer as a table (service, methods, versions; 16 rows for MIRA 0.6.0), and a link to **`/admin/modules`** ("see which modules this makes available").
 - The less common settings (page size, limits, cache lifetimes, quirks) stay in the generic form at `/admin/settings/brapi.client`, linked from the page.
-- `/admin/modules` gets no change beyond a link back to `/admin/brapi` when the reason is `capabilities-unknown`.
+- `/admin/modules` gets no change beyond a link back to `/admin/brapi`. That link is a card that `brapi.client` contributes to the new widget slot `admin-modules` of the shell's page (`ui.widget`), so the shell names no BrAPI module (CLAUDE.md, module rule 7). The card shows the server, how many calls it offers and when they were read.
 
 ### 13. Delivery: two pull requests
 
@@ -315,6 +315,8 @@ These are generic and can be offered back to Scorpion:
 
 - **kernel:** the manifest field `consumerView` and its use in the dependency view (section 3).
 - **integrations / core.notifications:** the webhook's pinned request moves to `packages/integrations` as `pinnedRequest()`. The webhook uses it unchanged.
+- **kernel:** a capability source that answers `undefined` now fails closed again, even after an earlier answer, as ADR-0003 says; only a source that throws keeps the last snapshot (found while implementing).
+- **core.ui-shell:** the page of modules draws the widget slot `admin-modules`.
 
 ## Testing (lean)
 
@@ -352,3 +354,9 @@ The draft left eight questions open. The maintainer accepted every proposal:
 - **MIRA is on a private address.** From IPK's network, `mira.ipk-gatersleben.de` resolves to `192.168.0.10`. A deployment there must list it: `BRAPI_PRIVATE_HOSTS=mira.ipk-gatersleben.de` (section 9). The recorder needed the same.
 - **MIRA 0.6.0 matches the specification** for the 16 calls the recording read. The contract tests pass against the recorded set with no quirk flag.
 - **Observations are time series.** In the recorded ARC a plant has about 85 observations (74 time points, 4 variables), so a study's observations run into the thousands. That matters for the page size and for the sizing of M5's results view and M6's index (backlog).
+
+## Found while implementing the second part (2026-12-22)
+
+- **The kernel kept the last snapshot when the source answered `undefined`.** ADR-0003 says `undefined` means "not answered" and that keeping the last good answer is the source's job. The kernel now fails closed on `undefined` and keeps the last snapshot only when the source throws, so a new base URL closes the gate in every process within the capability cache's 5 s.
+- **The re-check within the cooldown answers the stored status** instead of `429`. Saving the base URL queues the job, which may read `/serverinfo` just before the operator presses "Check again"; a refusal then would only confuse, and the stored answer is fresh anyway (section 8 updated).
+- **Only one module may provide `kernel.capabilitySource`.** The M1 E2E stack `gating` keeps its static source and leaves `brapi.client` out; the new stack `brapi` runs the full profile, `test.gating` and a brapi-mock with the `mira-0.6.0` set.
