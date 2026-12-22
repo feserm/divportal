@@ -3,8 +3,9 @@
 // the error page (DivPortal ADR-0006, section 9).
 import type { UiLoadContext } from '@divportal/contracts';
 import { ApiError, unwrap } from '@divportal/contracts/client';
+import { germplasmPath } from './paths.ts';
 
-/** Why a search or a page could not be shown. */
+/** Why a search, a page or a section could not be shown. */
 export type Failure =
   | { kind: 'busy'; retryAfterSeconds: number }
   | { kind: 'unavailable'; timeout: boolean }
@@ -49,3 +50,40 @@ export async function loadSearch({ api, url }: UiLoadContext) {
 }
 
 export type SearchData = Awaited<ReturnType<typeof loadSearch>>;
+
+/** One germplasm; one the server does not have is the shell's "not found". */
+export async function loadGermplasm({ api, params }: UiLoadContext) {
+  const germplasmDbId = params.germplasmDbId!;
+  try {
+    const germplasm = await unwrap(
+      api.GET('/germplasm/{germplasmDbId}', { params: { path: { germplasmDbId } } }),
+    );
+    return { germplasmDbId, germplasm, failure: undefined };
+  } catch (error) {
+    return { germplasmDbId, germplasm: undefined, failure: failureOf(error) };
+  }
+}
+
+export type GermplasmData = Awaited<ReturnType<typeof loadGermplasm>>;
+export type GermplasmAnswer = NonNullable<GermplasmData['germplasm']>;
+
+/**
+ * A link by PUI (`/germplasm/pui?id=<PUI>`): one match goes to its page; none or several are shown, so the reader
+ * learns that the PUI is unknown here, or not unique on this server.
+ */
+export async function loadPui({ api, url, redirect }: UiLoadContext) {
+  const pui = url.searchParams.get('id')?.trim() ?? '';
+  if (pui === '') return { pui, answer: undefined, failure: { kind: 'invalid' } as Failure };
+  let answer;
+  try {
+    answer = await unwrap(api.GET('/germplasm/by-pui', { params: { query: { pui } } }));
+  } catch (error) {
+    return { pui, answer: undefined, failure: failureOf(error) };
+  }
+  const only = answer.matches.length === 1 && !answer.more ? answer.matches[0]! : undefined;
+  const path = only && germplasmPath(only.germplasmDbId);
+  if (path) redirect(path);
+  return { pui, answer, failure: undefined };
+}
+
+export type PuiData = Awaited<ReturnType<typeof loadPui>>;

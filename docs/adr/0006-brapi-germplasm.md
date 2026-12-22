@@ -77,7 +77,7 @@ Every search goes to the BrAPI server and is paged **by the server**. `brapi.ger
 
 - **One germplasm by its DbId.** The single-item call when offered, else the list filtered by the DbId: the same rule as the study page. `readOne()` moves from `brapi.core`'s `service/study.ts` into `brapi.client`'s public API (`readOne(client, { one, list, key }, id)`), so both modules use one function. `brapi.core`'s public API is unchanged. No result, or a `404`, is a 404 problem `germplasm-not-found`.
 - **The scientific name** is shown as `genus species subtaxa`, each with its authority when given. A `species` that already starts with the genus (MIRA's `Zea mays`) is shown as is, not prefixed again (question 3).
-- **The map.** The origin's points come from `germplasmOrigin[].coordinates` (a GeoJSON `Feature` or a bare geometry: `Point` as given, `Polygon` by its outer ring's mean, as in ADR-0005, section 7) and, in the MCPD section, from `collectingInfo.collectingSite.latitudeDecimal`/`longitudeDecimal` (strings in the specification; parsed, range-checked, else "no coordinates"). Drawn with ui-kit's chart adapter `map` on the bundled outline; nothing loads from a third party. Values are shown as given (MIRA's B73 has a collecting site at longitude +93.7, presumably Iowa with a lost sign; DivPortal does not correct data).
+- **The map.** The origin's points come from `germplasmOrigin[].coordinates` (a GeoJSON `Feature` or a bare geometry: `Point` as given, `Polygon` by its outer ring's mean, as in ADR-0005, section 7) and, in the MCPD section, from `collectingInfo.collectingSite.latitudeDecimal`/`longitudeDecimal` (strings in the specification; parsed, range-checked, else "no coordinates"). Drawn with ui-kit's `PlaceMap` on OpenStreetMap's tiles ([ADR-0007](0007-osm-maps.md); this first said the chart adapter's outline, with nothing from a third party). Values are shown as given (MIRA's B73 has a collecting site at longitude +93.7, presumably Iowa with a lost sign; DivPortal does not correct data).
 - **The passport hides cleanly.** A `404` from the MCPD call means "no passport for this germplasm" and shows that line, not an error. MIRA answers a mostly empty MCPD; fields without a value are left out, and a passport with no value says "no passport data".
 - **Cost of one page on a cold cache:** 1 call for the page, 1 for the passport, 1 for the studies on MIRA: **3 calls**, at most 7. From cache: 0.
 - **Untrusted text.** Every string is rendered as escaped Svelte text. MCPD `remarks` and descriptions are plain text in the MCPD and in BrAPI, not Markdown, so nothing goes through `packages/sanitize`; line breaks are kept with `white-space: pre-line`. Remarks are shown as one text, not parsed into `FIELD:value` pairs.
@@ -201,7 +201,7 @@ Both go into `dev` before `release/0.5.0`.
 
 ### New runtime dependencies
 
-None. The map, the table and the clipboard use what exists (chart adapter, ui-kit, the browser API).
+None for the module itself: the table and the clipboard use what exists (ui-kit, the browser API). The maps brought `leaflet` into ui-kit ([ADR-0007](0007-osm-maps.md)).
 
 ## Maintainer's answers (2026-12-22)
 
@@ -220,3 +220,8 @@ None. The map, the table and the clipboard use what exists (chart adapter, ui-ki
 - **Links to the germplasm page come with the page.** The first pull request has the search and the by-PUI route; the names in the search's table, and the page `/germplasm/pui`, become links with the germplasm page in the second, so `dev` never links to a page it does not have.
 - **The menu icon** is `list`, like the other entries of Explore: the shell's icon table is closed and has no magnifier.
 - **MIRA answers an MCPD for all 11 germplasm** now; the recorded set keeps the 5 it recorded, which gives a germplasm without a passport. No re-recording.
+- **Map points moved to `brapi.client` too.** `pointOf()` (GeoJSON) moved there from `brapi.core`, beside a new `pointOfDecimals()` for MCPD's decimal degrees, so both modules draw maps from one implementation. `brapi.core` re-exports it; its public API is unchanged.
+- **brapi.core is an optional peer.** A profile may hold brapi.germplasm without brapi.core: the study section is then skipped and the studies are not links. The module asks the kernel's module states whether brapi.core is on, since `isOn()` refuses a module the profile does not hold (an integration test found that 500).
+- **`/germplasm/pui` is a fixed route** beside `/germplasm/:germplasmDbId`; a germplasm whose DbId is `pui` is reached through the API only. No known server uses it.
+- **Maps on OpenStreetMap.** At review, the maintainer asked for real OSM maps with Leaflet for every map, in this pull request. [ADR-0007](0007-osm-maps.md) records it; it adds the runtime dependency `leaflet` (section "New runtime dependencies" above said none).
+- **The smoke specs share one step** (`apps/web/e2e/smoke/connect.ts`): each connects the server again, which is harmless, so either spec runs alone.

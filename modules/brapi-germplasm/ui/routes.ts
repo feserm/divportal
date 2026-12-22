@@ -4,7 +4,12 @@
 import type { NavEntry, RouteEntry } from '@divportal/core-ui-shell/public';
 import { PERMISSION_READ } from '../service/search.ts';
 
-export const GERMPLASM_ROUTES: RouteEntry[] = [{ path: '/germplasm', permission: PERMISSION_READ }];
+/** The search, the link by PUI and the germplasm page (reached from the search, not the menu). */
+export const GERMPLASM_ROUTES: RouteEntry[] = [
+  '/germplasm',
+  '/germplasm/pui',
+  '/germplasm/:germplasmDbId',
+].map((path) => ({ path, permission: PERMISSION_READ }));
 
 /** "Germplasm" in the section Explore, after brapi.core's Locations (order 40). */
 export const GERMPLASM_NAV: NavEntry[] = [

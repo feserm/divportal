@@ -77,7 +77,7 @@
 </svelte:head>
 
 <div class="mx-auto flex max-w-md flex-col gap-6">
-  <h1 class="text-2xl font-bold">{t('link.title')}</h1>
+  <h1 class="text-3xl font-bold tracking-tight">{t('link.title')}</h1>
   {#if phase === 'checking'}
     <p aria-live="polite">{t('link.checking')}</p>
   {:else if phase === 'ready' || phase === 'working'}

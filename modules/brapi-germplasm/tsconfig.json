@@ -12,6 +12,7 @@
     { "path": "../core-authz" },
     { "path": "../core-ui-shell" },
     { "path": "../brapi-client" },
+    { "path": "../brapi-core" },
     { "path": "../../packages/ui-kit" }
   ]
 }

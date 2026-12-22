@@ -151,7 +151,7 @@
       { label: name },
     ]}
   />
-  <h1 class="inline-flex items-center gap-3 text-2xl font-bold">
+  <h1 class="inline-flex items-center gap-3 text-3xl font-bold tracking-tight">
     <UserAvatar hash={data.user.avatarHash} size="md" />
     {name}
   </h1>

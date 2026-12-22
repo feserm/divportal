@@ -10,7 +10,41 @@
     "countryOfOrigin": "DEU",
     "biologicalStatusOfAccessionCode": "300",
     "acquisitionSourceCode": "20",
-    "storageTypeCodes": ["13"]
+    "storageTypeCodes": [
+      "13"
+    ],
+    "accessionNames": [
+      "Bonus",
+      "HOR 1000"
+    ],
+    "alternateIDs": [
+      "DEU001:BON-1"
+    ],
+    "collectingInfo": {
+      "collectingDate": "19520630",
+      "collectingInstitutes": [
+        {
+          "instituteCode": "DEU001",
+          "instituteName": "Example Genebank",
+          "instituteAddress": null
+        }
+      ],
+      "collectingSite": {
+        "locationDescription": "Field edge near a village",
+        "latitudeDecimal": "51.82",
+        "longitudeDecimal": "11.28",
+        "elevation": "112"
+      }
+    },
+    "donorInfo": {
+      "donorAccessionNumber": "BON-1",
+      "donorAccessionPui": "doi:10.25642/EXAMPLE/DONOR-1",
+      "donorInstitute": {
+        "instituteCode": "DEU001",
+        "instituteName": "Example Genebank"
+      }
+    },
+    "remarks": "COLLSRC:field margin;\nSee <script>alert(1)</script> and **bold**"
   },
   "germ-002": {
     "germplasmDbId": "germ-002",
@@ -23,7 +57,19 @@
     "countryOfOrigin": "ETH",
     "biologicalStatusOfAccessionCode": "300",
     "acquisitionSourceCode": "20",
-    "storageTypeCodes": ["13"]
+    "storageTypeCodes": [
+      "13"
+    ],
+    "donorInfo": {
+      "donorAccessionNumber": "X-2",
+      "donorAccessionPui": "javascript:alert(1)"
+    },
+    "collectingInfo": {
+      "collectingSite": {
+        "latitudeDecimal": "95",
+        "longitudeDecimal": "200"
+      }
+    }
   },
   "germ-003": {
     "germplasmDbId": "germ-003",
@@ -36,6 +82,8 @@
     "countryOfOrigin": "IRN",
     "biologicalStatusOfAccessionCode": "300",
     "acquisitionSourceCode": "20",
-    "storageTypeCodes": ["13"]
+    "storageTypeCodes": [
+      "13"
+    ]
   }
 }

@@ -1,4 +1,5 @@
 import { admin, expect, signInThroughPage, test } from '../support/fixtures.ts';
+import { connectSmokeServer } from './connect.ts';
 
 // The smoke test (DivPortal ADR-0005, section 11): the journey "find a study by location and open it" against a real
 // BrAPI server, the official BrAPI test server in the nightly workflow. It runs only in `pnpm test:smoke`, never on a
@@ -8,23 +9,8 @@ import { admin, expect, signInThroughPage, test } from '../support/fixtures.ts';
 test.describe.configure({ retries: 1 });
 
 test('find a study by location and open it, on a real BrAPI server', async ({ page, at }) => {
-  const url = process.env.SMOKE_BRAPI_URL;
-  if (!url)
-    throw new Error(
-      'SMOKE_BRAPI_URL is not set: pnpm test:smoke needs the address of a BrAPI server.',
-    );
   await signInThroughPage(page, at, admin);
-
-  // The operator connects the server (a token, if any, was stored by the stack with `set-secret`).
-  await page.goto(at('/admin/brapi'));
-  await page.getByLabel('Base URL').fill(url);
-  await page.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByText('The connection was saved.')).toBeVisible();
-  await page.getByRole('button', { name: 'Check again' }).click();
-  await expect(
-    page.getByTestId('brapi-calls').locator('tbody tr').first(),
-    'the BrAPI server did not answer /serverinfo',
-  ).toBeVisible({ timeout: 60_000 });
+  await connectSmokeServer(page, at);
 
   await page.getByRole('link', { name: 'Locations' }).click();
   await expect(page.getByRole('heading', { name: 'Locations', level: 1 })).toBeVisible();

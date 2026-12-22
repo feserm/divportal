@@ -49,7 +49,7 @@ Each facet option carries its count within the text and the other facets' select
 
 Errors (ADR-0005, section 9): a busy BrAPI server is `503` with `Retry-After` (problem `brapi-busy`), a failing one `502` (`brapi-unavailable`), a list over the limit `409` (`brapi-list-too-large`). The pages show each as a message inside the shell, never the error page and never the server's answer.
 
-The locations route also gives the points of its map: every location that matches the text and the facets, on all pages, with coordinates (a `Point`, or the mean of a `Polygon`'s outer ring), and how many have none. The map is drawn by ui-kit's chart adapter on a bundled Natural Earth world outline; the browser loads nothing from a third party. Choosing a point, or Enter on it by keyboard, opens that location's studies.
+The locations route also gives the points of its map: every location that matches the text and the facets, on all pages, with coordinates (a `Point`, or the mean of a `Polygon`'s outer ring), and how many have none. The map is ui-kit's `PlaceMap`: Leaflet on OpenStreetMap's tiles ([ADR-0007](../../docs/adr/0007-osm-maps.md)), so each view sends the visitor's IP address to OSM. Choosing a circle, or a place's button in the map's table, opens that location's studies.
 
 ## The study page
 
@@ -70,7 +70,7 @@ A module adds a section to the study page by contributing an entry and serving i
 | `component`  | the widget's name in the contributing module's `ui/index.ts`; it receives `UiSectionProps<StudyContext>` |
 | `brapi`      | optional calls of the contributing module's `brapi.optional`; the section hides while one is not offered |
 
-The page asks the server which sections the caller sees: the contributing module is on, the permission is held, every call is offered. The contributing module needs `brapi.core` as a dependency, since it contributes to its registry. Its component loads its own data through its own routes; `StudyContext` holds the study's DbId and name, its trial's and its location's DbIds.
+The page asks the server which sections the caller sees: the contributing module is on, the permission is held, every call is offered. The contributing module needs `brapi.core` as a dependency (an optional peer is enough: without brapi.core its entry is skipped), since it contributes to its registry. brapi.germplasm adds "Germplasm in this study" this way (ADR-0006, section 7). The section code itself lives in `@divportal/contracts/sections`, shared with brapi.germplasm's `germplasm.section`; `readOne`, the problem mapping and the map points come from `brapi.client`. Its component loads its own data through its own routes; `StudyContext` holds the study's DbId and name, its trial's and its location's DbIds.
 
 ## Settings
 

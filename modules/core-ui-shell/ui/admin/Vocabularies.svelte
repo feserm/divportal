@@ -186,7 +186,7 @@
       { label: t('admin.settings.area.vocabularies') },
     ]}
   />
-  <h1 class="text-2xl font-bold">{t('admin.settings.area.vocabularies')}</h1>
+  <h1 class="text-3xl font-bold tracking-tight">{t('admin.settings.area.vocabularies')}</h1>
   <p>{t('admin.vocabularies.lead')}</p>
   {#if general}<Alert kind="error">{general}</Alert>{/if}
 

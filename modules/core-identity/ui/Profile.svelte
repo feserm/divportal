@@ -18,7 +18,7 @@
 </svelte:head>
 
 <div class="mx-auto flex max-w-3xl flex-col gap-6">
-  <h1 class="text-2xl font-bold">{t('profile.title')}</h1>
+  <h1 class="text-3xl font-bold tracking-tight">{t('profile.title')}</h1>
   <Details profile={data.profile} />
   <Avatar profile={data.profile} />
   <Preferences locale={data.locale} />

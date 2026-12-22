@@ -49,7 +49,7 @@
     </section>
 
     <section aria-labelledby="offers-title" class="flex flex-col gap-6">
-      <h2 id="offers-title" class="text-2xl font-bold">{t('home.about.offers')}</h2>
+      <h2 id="offers-title" class="text-2xl font-semibold">{t('home.about.offers')}</h2>
       <ul class="grid gap-4 md:grid-cols-3">
         {#each features as feature (feature.id)}
           <li class="card bg-base-100 border-base-300 border">
@@ -68,7 +68,7 @@
     </section>
 
     <section aria-labelledby="how-title" class="flex flex-col gap-6">
-      <h2 id="how-title" class="text-2xl font-bold">{t('home.about.how')}</h2>
+      <h2 id="how-title" class="text-2xl font-semibold">{t('home.about.how')}</h2>
       <ol class="grid gap-4 md:grid-cols-3">
         {#each steps as step, index (step)}
           <li class="flex gap-3">
@@ -90,7 +90,7 @@
     <section
       class="bg-base-200 rounded-box flex flex-col items-center gap-3 px-4 py-10 text-center"
     >
-      <h2 class="text-2xl font-bold">{t('home.about.cta.title')}</h2>
+      <h2 class="text-2xl font-semibold">{t('home.about.cta.title')}</h2>
       <p class="max-w-xl">{t('home.about.cta.text')}</p>
       <a class="btn btn-primary" href={href('/register')}>{t('home.about.cta.register')}</a>
     </section>

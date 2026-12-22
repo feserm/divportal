@@ -83,7 +83,7 @@ Run `pnpm check` and the tests of every module you touched before you say a task
 6. **Transactions:** every write that touches more than one row runs inside `ctx.db.tx()`.
 7. **Extension through registries.** Study and germplasm page sections, collection sources and consumers, workflow definitions, widgets and exporters are registry contributions, never `if` branches in the owning module.
 8. **UI routes go through the registry.** Modules never add SvelteKit filesystem routes. Build every link and fetch with the `url()` helper.
-9. **No hard-coded branding.** Instance name, logos, contact and legal texts come from settings.
+9. **No hard-coded branding.** Instance name, logos, contact and legal texts come from settings. The one exception is the built-in colours, which follow IPK's style guide (`docs/style-reference.md`, ADR-0008); operators override them in settings.
 
 ## BrAPI rules (hard rules)
 

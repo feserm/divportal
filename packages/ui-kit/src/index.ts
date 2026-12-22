@@ -46,6 +46,15 @@ export { default as Time } from './Time.svelte';
 export { default as UserAvatar } from './UserAvatar.svelte';
 export { default as Breadcrumb } from './Breadcrumb.svelte';
 export { default as Chart } from './Chart.svelte';
+export { default as PlaceMap } from './PlaceMap.svelte';
+export {
+  drawable,
+  OSM_ATTRIBUTION,
+  OSM_TILE_ORIGIN,
+  OSM_TILES,
+  TILE_REFERRER_POLICY,
+  type MapPlace,
+} from './place-map.ts';
 export { default as ConfirmDialog } from './ConfirmDialog.svelte';
 export { default as DataTable } from './DataTable.svelte';
 export { default as Facets } from './Facets.svelte';
@@ -94,7 +103,6 @@ export {
   chartProblems,
   createChartController,
   describeCategory,
-  mapBounds,
   nextCategory,
   tableOf,
   type ChartAdapter,

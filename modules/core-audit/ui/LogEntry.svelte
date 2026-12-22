@@ -21,7 +21,7 @@
       { label: t('admin.logs.entry.title') },
     ]}
   />
-  <h1 class="text-2xl font-bold">{t('admin.logs.entry.title')}</h1>
+  <h1 class="text-3xl font-bold tracking-tight">{t('admin.logs.entry.title')}</h1>
 
   <dl class="grid gap-x-6 gap-y-2 sm:grid-cols-[max-content_1fr]">
     <dt class="font-medium">{t('admin.logs.col.time')}</dt>
@@ -71,7 +71,7 @@
   {#each [['query', entry.query], ['body', entry.body], ['payload', entry.payload]] as const as [key, value] (key)}
     {#if value !== null && value !== undefined}
       <section aria-labelledby={`entry-${key}`} class="flex flex-col gap-2">
-        <h2 id={`entry-${key}`} class="text-lg font-semibold">{t(`admin.logs.entry.${key}`)}</h2>
+        <h2 id={`entry-${key}`} class="text-2xl font-semibold">{t(`admin.logs.entry.${key}`)}</h2>
         {#if key === 'body'}
           <p class="text-sm opacity-80">
             {t(

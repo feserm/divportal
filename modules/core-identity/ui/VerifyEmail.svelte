@@ -33,7 +33,7 @@
 </svelte:head>
 
 <div class="mx-auto flex max-w-md flex-col gap-6">
-  <h1 class="text-2xl font-bold">{t('verify.title')}</h1>
+  <h1 class="text-3xl font-bold tracking-tight">{t('verify.title')}</h1>
   {#if phase === 'working'}
     <p aria-live="polite">{t('verify.working')}</p>
   {:else if phase === 'done'}

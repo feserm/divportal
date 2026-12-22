@@ -51,6 +51,13 @@ Other kinds: `http` (with `status`), `timeout`, `network`, `redirect` (never fol
 
 - **Paging** (`pages`, `list`) follows `metadata.pagination` and stops after the last page, or after a short page when the server gives no `totalPages`. Reaching `maxPages` (a caller may lower it, never raise it) is `too-large`, never a silent cut. Token paging is not supported.
 - **Search** uses `POST search/{entity}` when the module declared it and the server offers it, else a filtered `GET {entity}`, mapping each body field to its `GET` parameter (generated from the specification). A field with several values, or without a `GET` form, is `query-not-supported` when there is no `POST`. A `202` is polled through `GET search/{entity}/{searchResultsDbId}`, which the `POST` implies (0.5, 1, 2, 4 s, then every 5 s, at most 60 s).
+- **One page of a search** (`searchPage(entity, filter, { page, pageSize })`): the same choice of `POST` or `GET`, but only the asked page, with the server's `metadata.pagination`, for searches the server pages (brapi.germplasm, ADR-0006).
+
+Helpers for feature modules, in `public.ts` (ADR-0006, "Found while implementing"):
+
+- `readOne(client, entity, dbId)`: the single-item call when offered, else the list filtered by the DbId; `null` when the server has no such object.
+- `asProblem(fn)` and `problemOf(error)`: a `BrapiError` as the route's problem (`503 brapi-busy` with `Retry-After`, `502 brapi-unavailable`, `404` for a call that is not offered), never a 500.
+- `pointOf(geometry)` and `pointOfDecimals(latitude, longitude)`: a map point from a GeoJSON `Point` or `Feature` (a `Polygon`'s outer ring averaged), or from MCPD's decimal degrees; `null` for anything out of range.
 
 ## Settings
 

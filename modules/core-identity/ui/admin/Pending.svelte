@@ -72,7 +72,7 @@
       { label: t('admin.pending.title') },
     ]}
   />
-  <h1 class="text-2xl font-bold">{t('admin.pending.title')}</h1>
+  <h1 class="text-3xl font-bold tracking-tight">{t('admin.pending.title')}</h1>
   <p>{t('admin.pending.lead')}</p>
 
   {#if failed}<Alert kind="error">{failed}</Alert>{/if}

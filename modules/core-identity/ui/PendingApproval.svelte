@@ -14,7 +14,7 @@
 </svelte:head>
 
 <section class="flex flex-col gap-4" aria-labelledby="pending-title">
-  <h1 id="pending-title" class="text-2xl font-bold">{t('pending.title')}</h1>
+  <h1 id="pending-title" class="text-3xl font-bold tracking-tight">{t('pending.title')}</h1>
   <p>{t(viaProvider ? 'pending.bodyProvider' : 'pending.body')}</p>
   {#if viaProvider}
     <!-- A first sign-in at a provider the person has not added to their account yet (ADR 0059). -->

@@ -9,13 +9,87 @@
     "species": "vulgare",
     "instituteCode": "XYZ001",
     "countryOfOriginCode": "DEU",
-    "synonyms": [],
+    "synonyms": [
+      {
+        "synonym": "Bonus",
+        "type": "cultivar name"
+      },
+      {
+        "synonym": "DEU001:BON-1",
+        "type": null
+      }
+    ],
     "storageTypes": [
       {
         "code": "13",
         "description": "Long term seed storage"
       }
-    ]
+    ],
+    "defaultDisplayName": "HOR 1000",
+    "speciesAuthority": "L.",
+    "subtaxa": "subsp. vulgare",
+    "donors": [
+      {
+        "donorAccessionNumber": "BON-1",
+        "donorInstituteCode": "DEU001"
+      }
+    ],
+    "taxonIds": [
+      {
+        "sourceName": "ncbiTaxon",
+        "taxonId": "http://purl.obolibrary.org/obo/NCBITaxon_4513"
+      }
+    ],
+    "germplasmOrigin": [
+      {
+        "coordinates": {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              11.28,
+              51.82
+            ]
+          }
+        },
+        "coordinateUncertainty": "500"
+      },
+      {
+        "coordinates": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                10,
+                50
+              ],
+              [
+                12,
+                50
+              ],
+              [
+                12,
+                52
+              ],
+              [
+                10,
+                52
+              ],
+              [
+                10,
+                50
+              ]
+            ]
+          ]
+        },
+        "coordinateUncertainty": null
+      },
+      {
+        "coordinates": null,
+        "coordinateUncertainty": null
+      }
+    ],
+    "documentationURL": "https://example.org/accessions/HOR-1000"
   },
   {
     "germplasmDbId": "germ-002",
@@ -33,7 +107,8 @@
         "code": "13",
         "description": "Long term seed storage"
       }
-    ]
+    ],
+    "documentationURL": "javascript:alert(1)"
   },
   {
     "germplasmDbId": "germ-003",

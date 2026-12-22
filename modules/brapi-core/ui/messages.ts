@@ -74,8 +74,6 @@ export const messages: UiMessages = {
     'explore.column.level': 'Observation level',
     'explore.column.units': 'Units',
     'explore.locations.map': 'Map of the locations',
-    'explore.locations.longitude': 'Longitude',
-    'explore.locations.latitude': 'Latitude',
     'explore.locations.withoutCoordinates.one':
       '{count} location on this page has no coordinates and is not on the map.',
     'explore.locations.withoutCoordinates.other':
@@ -175,8 +173,6 @@ export const messages: UiMessages = {
     'explore.column.level': 'Beobachtungsebene',
     'explore.column.units': 'Einheiten',
     'explore.locations.map': 'Karte der Standorte',
-    'explore.locations.longitude': 'Längengrad',
-    'explore.locations.latitude': 'Breitengrad',
     'explore.locations.withoutCoordinates.one':
       '{count} Standort auf dieser Seite hat keine Koordinaten und fehlt auf der Karte.',
     'explore.locations.withoutCoordinates.other':

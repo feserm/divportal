@@ -98,7 +98,7 @@
       { label: t('admin.settings.area.secrets') },
     ]}
   />
-  <h1 class="text-2xl font-bold">{t('admin.settings.area.secrets')}</h1>
+  <h1 class="text-3xl font-bold tracking-tight">{t('admin.settings.area.secrets')}</h1>
   <p>{t('admin.secrets.lead')}</p>
   {#if general}<Alert kind="error">{general}</Alert>{/if}
 

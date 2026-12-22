@@ -94,7 +94,7 @@
   </nav>
 
   <section aria-labelledby={headingId} class="flex flex-col gap-4">
-    <h2 id={headingId} tabindex="-1" class="text-xl font-semibold" bind:this={heading}>
+    <h2 id={headingId} tabindex="-1" class="text-2xl font-semibold" bind:this={heading}>
       {t('kit.wizard.step', {
         current: view.index + 1,
         total: steps.length,

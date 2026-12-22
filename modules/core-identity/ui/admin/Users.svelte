@@ -55,7 +55,7 @@
 
 <div class="flex flex-col gap-6">
   <Breadcrumb items={[{ label: t('nav.section.admin') }, { label: t('admin.users.title') }]} />
-  <h1 class="text-2xl font-bold">{t('admin.users.title')}</h1>
+  <h1 class="text-3xl font-bold tracking-tight">{t('admin.users.title')}</h1>
 
   {#if failed}<Alert kind="error">{failed}</Alert>{/if}
 

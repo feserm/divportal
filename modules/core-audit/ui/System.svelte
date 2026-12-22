@@ -67,12 +67,12 @@
 
 <div class="flex flex-col gap-8">
   <Breadcrumb items={[{ label: t('nav.section.admin') }, { label: t('admin.system.title') }]} />
-  <h1 class="text-2xl font-bold">{t('admin.system.title')}</h1>
+  <h1 class="text-3xl font-bold tracking-tight">{t('admin.system.title')}</h1>
 
   {#if failed}<Alert kind="error">{failed}</Alert>{/if}
 
   <section class="flex flex-col gap-4" aria-labelledby="outbox-title">
-    <h2 id="outbox-title" class="text-xl font-semibold">{t('admin.system.outbox.title')}</h2>
+    <h2 id="outbox-title" class="text-2xl font-semibold">{t('admin.system.outbox.title')}</h2>
     <p>{t('admin.system.outbox.lead')}</p>
     <dl class="stats stats-vertical sm:stats-horizontal border-base-300 border">
       <div class="stat">
@@ -138,7 +138,7 @@
   </section>
 
   <section class="flex flex-col gap-4" aria-labelledby="retention-title">
-    <h2 id="retention-title" class="text-xl font-semibold">{t('admin.system.retention.title')}</h2>
+    <h2 id="retention-title" class="text-2xl font-semibold">{t('admin.system.retention.title')}</h2>
     {#if data.retention}
       <dl class="grid gap-x-6 gap-y-1 sm:grid-cols-[max-content_1fr]">
         {#each RETENTION_KEYS as key (key)}
@@ -159,7 +159,7 @@
   </section>
 
   <section class="flex flex-col gap-4" aria-labelledby="runs-title">
-    <h2 id="runs-title" class="text-xl font-semibold">{t('admin.system.runs.title')}</h2>
+    <h2 id="runs-title" class="text-2xl font-semibold">{t('admin.system.runs.title')}</h2>
     <p>{t('admin.system.runs.lead')}</p>
     {#snippet startedCell(row: JobRun)}<Time iso={row.startedAt} />{/snippet}
     {#snippet statusCell(row: JobRun)}

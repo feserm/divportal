@@ -8494,6 +8494,386 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/germplasm/{germplasmDbId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description The germplasm as the BrAPI server identifies it (server-local). */
+                    germplasmDbId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description One germplasm, with the sections of its page the caller sees. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GermplasmPage"];
+                    };
+                };
+                /** @description Not authenticated. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Not allowed. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description The BrAPI server has no germplasm with this identifier. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The input is not valid. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Unexpected error. */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description The BrAPI server cannot be reached or answered wrongly (problem `brapi-unavailable`). */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The BrAPI server is busy; `Retry-After` says when to try again (problem `brapi-busy`). */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/germplasm/{germplasmDbId}/mcpd": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description The germplasm as the BrAPI server identifies it (server-local). */
+                    germplasmDbId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The germplasm's MCPD passport. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GermplasmPassport"];
+                    };
+                };
+                /** @description Not authenticated. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Not allowed. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description The BrAPI server does not offer `GET germplasm/{germplasmDbId}/mcpd`. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The input is not valid. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Unexpected error. */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description The BrAPI server cannot be reached or answered wrongly (problem `brapi-unavailable`). */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The BrAPI server is busy; `Retry-After` says when to try again (problem `brapi-busy`). */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/germplasm/{germplasmDbId}/studies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description The germplasm as the BrAPI server identifies it (server-local). */
+                    germplasmDbId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The studies the germplasm was observed in, from its units. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["GermplasmStudies"];
+                    };
+                };
+                /** @description Not authenticated. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Not allowed. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description The BrAPI server does not offer `GET observationunits`. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The input is not valid. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Unexpected error. */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description The BrAPI server cannot be reached or answered wrongly (problem `brapi-unavailable`). */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The BrAPI server is busy; `Retry-After` says when to try again (problem `brapi-busy`). */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/studies/{studyDbId}/germplasm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description The study as the BrAPI server identifies it (server-local). */
+                    studyDbId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The germplasm of the study, from its units. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["StudyGermplasm"];
+                    };
+                };
+                /** @description Not authenticated. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Not allowed. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description The BrAPI server does not offer `GET observationunits`. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The input is not valid. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Unexpected error. */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description The BrAPI server cannot be reached or answered wrongly (problem `brapi-unavailable`). */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The BrAPI server is busy; `Retry-After` says when to try again (problem `brapi-busy`). */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -8794,6 +9174,104 @@ export interface components {
             commonCropName: string | null;
             countryOfOriginCode: string | null;
             instituteCode: string | null;
+        };
+        GermplasmPage: {
+            germplasmDbId: string;
+            germplasmName: string | null;
+            defaultDisplayName: string | null;
+            germplasmPUI: string | null;
+            /** @description The PUI as a link: only an `http(s)` address or a DOI. */
+            puiLink: string | null;
+            accessionNumber: string | null;
+            scientificName: string | null;
+            speciesAuthority: string | null;
+            subtaxaAuthority: string | null;
+            commonCropName: string | null;
+            instituteCode: string | null;
+            instituteName: string | null;
+            biologicalStatusCode: string | null;
+            biologicalStatus: string | null;
+            acquisitionDate: string | null;
+            pedigree: string | null;
+            seedSource: string | null;
+            seedSourceDescription: string | null;
+            collection: string | null;
+            breedingMethodName: string | null;
+            /** @description Only an `http` or `https` address. */
+            documentationURL: string | null;
+            countryOfOriginCode: string | null;
+            synonyms: {
+                synonym: string;
+                type: string | null;
+            }[];
+            donors: {
+                donorAccessionNumber: string | null;
+                donorInstituteCode: string | null;
+            }[];
+            storageTypes: {
+                code: string | null;
+                description: string | null;
+            }[];
+            taxonIds: {
+                sourceName: string | null;
+                taxonId: string;
+                link: string | null;
+            }[];
+            origin: {
+                points: {
+                    latitude: number;
+                    longitude: number;
+                    uncertainty: string | null;
+                }[];
+                withoutCoordinates: number;
+            };
+            /** @description The sections of the registry `germplasm.section` the caller sees, in order. */
+            sections: {
+                id: string;
+                label: string;
+                component: string;
+            }[];
+        };
+        GermplasmPassport: {
+            /** @description `null` when the server has no passport for this germplasm. */
+            passport: {
+                facts: {
+                    /** @description The line, as the message key `germplasm.mcpd.<key>`. */
+                    key: string;
+                    value: string;
+                    link: string | null;
+                }[];
+                collectingSite: {
+                    latitude: number;
+                    longitude: number;
+                } | null;
+            } | null;
+        };
+        GermplasmStudies: {
+            studies: {
+                studyDbId: string;
+                studyName: string | null;
+                trialName: string | null;
+                locationName: string | null;
+                units: number;
+            }[];
+            /** @description Whether the studies link to brapi.core's study page. */
+            linkable: boolean;
+            totalUnits: number;
+            /** @description Whether every unit was read (at most 5,000). */
+            complete: boolean;
+            outsideStudy: number;
+        };
+        StudyGermplasm: {
+            germplasm: {
+                germplasmDbId: string;
+                germplasmName: string | null;
+                germplasmPUI: string | null;
+                units: number;
+            }[];
+            totalUnits: number;
+            complete: boolean;
+            withoutGermplasm: number;
         };
     };
     responses: never;

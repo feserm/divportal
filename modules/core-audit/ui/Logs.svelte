@@ -132,7 +132,7 @@
 
 <div class="flex flex-col gap-6">
   <Breadcrumb items={[{ label: t('nav.section.admin') }, { label: t('admin.logs.title') }]} />
-  <h1 class="text-2xl font-bold">{t('admin.logs.title')}</h1>
+  <h1 class="text-3xl font-bold tracking-tight">{t('admin.logs.title')}</h1>
   <p>{t('admin.logs.lead')}</p>
 
   <form

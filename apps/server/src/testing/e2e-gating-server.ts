@@ -5,13 +5,13 @@
 // - `E2E_CAPABILITIES=static` (stack `gating`): the `full` profile without brapi.client and the modules that need it
 //   (brapi.core, …), plus the fixture modules and a static capability source that offers `GET studies` and
 //   `GET seasons`.
-// - `E2E_CAPABILITIES=brapi` (stack `brapi`): the `full` profile plus `test.gating` and `test.study-section` (a
-//   section of the study page); the capabilities come from brapi.client's `/serverinfo` of the brapi-mock that the
+// - `E2E_CAPABILITIES=brapi` (stack `brapi`): the `full` profile plus `test.gating`, `test.study-section` (a
+//   section of the study page) and `test.germplasm-section` (a section of the germplasm page); the capabilities come from brapi.client's `/serverinfo` of the brapi-mock that the
 //   stack starts.
 import { createLogger, KernelStartupError, loadConfig } from '@divportal/kernel';
 import { moduleIds, profileName, sources } from '../generated/profile.ts';
 import { startServer } from '../runtime.ts';
-import { gatingSources, studySectionSource } from './gating-fixture.ts';
+import { gatingSources, germplasmSectionSource, studySectionSource } from './gating-fixture.ts';
 
 const fixtures = gatingSources();
 const brapi = process.env.E2E_CAPABILITIES === 'brapi';
@@ -19,6 +19,7 @@ const extra = brapi
   ? [
       ...fixtures.sources.filter((source) => source.manifest.id === 'test.gating'),
       studySectionSource,
+      germplasmSectionSource,
     ]
   : fixtures.sources;
 // Only one module may provide the capability source: the static one replaces brapi.client, and the modules that
