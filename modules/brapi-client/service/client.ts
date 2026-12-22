@@ -34,6 +34,12 @@ export interface PagingOptions extends Omit<RequestOptions, 'body' | 'noCache'> 
   maxPages?: number;
 }
 
+/** One page of a search (`searchPage`): which page, from 0, and its size (at most the setting `pageSize`). */
+export interface SearchPageOptions extends Omit<RequestOptions, 'body' | 'noCache'> {
+  page: number;
+  pageSize?: number;
+}
+
 /** A search filter: the fields of the entity's `<Entity>SearchRequest`, without `page` and `pageSize`. */
 export type SearchFilter = Readonly<
   Record<string, string | number | boolean | readonly (string | number)[] | null | undefined>
@@ -248,6 +254,40 @@ export function createClient(core: ClientCore, consumer: ServiceConsumer) {
           options,
         );
       })();
+    },
+
+    /**
+     * One page (from 0) of a search, for a caller that pages through the server's results itself instead of reading
+     * them all (DivPortal ADR-0006, section 2). The same choice of `POST` or `GET` as `search`; a `202` is polled for
+     * this page only.
+     */
+    async searchPage<T = unknown>(
+      entity: string,
+      filter: SearchFilter,
+      options: SearchPageOptions,
+    ): Promise<Page<T>> {
+      const { via, call } = await chooseSearch(entity, refusal);
+      const { pageSize } = await limits(options);
+      const { page, ...rest } = options;
+      if (via === 'get') {
+        const answer = await core.requests.request(call, {
+          ...rest,
+          query: { ...rest.query, ...filterAsQuery(entity, filter), page, pageSize },
+        });
+        return pageOf(call, answer.envelope, answer.cached) as Page<T>;
+      }
+      const answer = await core.requests.request(call, {
+        ...rest,
+        body: { ...filter, page, pageSize },
+      });
+      if (answer.status === 200) return pageOf(call, answer.envelope, answer.cached) as Page<T>;
+      const poll: BrapiCall = { service: `search/${entity}/{searchResultsDbId}`, method: 'GET' };
+      const id = idOf(answer.envelope, call);
+      return pageOf(
+        poll,
+        await pollResults(poll, id, page, pageSize, options.signal),
+        false,
+      ) as Page<T>;
     },
   };
   return api;
