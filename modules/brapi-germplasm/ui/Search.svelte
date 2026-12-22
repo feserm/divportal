@@ -4,6 +4,7 @@
   // the server gives none. The form's values live in the address, so a search can be shared.
   import { Alert, Breadcrumb, DataTable, getShell, type Column } from '@divportal/ui-kit';
   import Name from './Name.svelte';
+  import { germplasmPath } from './paths.ts';
   import { SEARCH_FIELDS, type SearchData } from './loaders.ts';
 
   let { data }: { data: SearchData } = $props();
@@ -54,7 +55,12 @@
 </script>
 
 {#snippet name(row: Row)}
-  <Name name={row.germplasmName} id={row.germplasmDbId} />
+  {@const path = germplasmPath(row.germplasmDbId)}
+  {#if path}
+    <a class="link" href={href(path)}><Name name={row.germplasmName} id={row.germplasmDbId} /></a>
+  {:else}
+    <Name name={row.germplasmName} id={row.germplasmDbId} />
+  {/if}
 {/snippet}
 
 {#snippet pui(row: Row)}
