@@ -3,7 +3,11 @@
 // library can replace it, and a page without a chart never loads it (the adapter is imported when the first
 // chart mounts). A chart is not accessible by itself, so every one has a text alternative: the same numbers
 // as a table (`tableOf`).
-export type ChartType = 'line' | 'bar' | 'radar';
+//
+// A map (`type: 'map'`, DivPortal ADR-0005, section 7) draws places as points on a world outline that ships with the
+// kit (`geo/world-land.json`, Natural Earth): no tile server, nothing loaded from a third party. Its categories are the
+// places and its two series their longitude and latitude, so the table and the keyboard work as for any chart.
+export type ChartType = 'line' | 'bar' | 'radar' | 'map';
 
 export interface ChartSeries {
   name: string;
@@ -20,8 +24,9 @@ export interface ChartSeries {
 
 export interface ChartSpec {
   type: ChartType;
-  /** The categories: the x axis of a line or bar chart, the spokes of a radar chart. */
+  /** The categories: the x axis of a line or bar chart, the spokes of a radar chart, the places of a map. */
   categories: readonly string[];
+  /** A map has exactly two: the longitude, then the latitude of each place, in degrees (WGS 84). */
   series: readonly ChartSeries[];
   /** What a value is measured in, shown in the tooltip and the table (`%`, `services`). */
   unit?: string;
@@ -52,8 +57,19 @@ export interface ChartHandle {
   dispose(): void;
 }
 
+/** What a chart reports back to its page. */
+export interface ChartEvents {
+  /** A category was chosen (a point of a map clicked): its index. */
+  select?: (index: number) => void;
+}
+
 export interface ChartAdapter {
-  mount(element: HTMLElement, spec: ChartSpec, theme: ChartTheme): Promise<ChartHandle>;
+  mount(
+    element: HTMLElement,
+    spec: ChartSpec,
+    theme: ChartTheme,
+    events?: ChartEvents,
+  ): Promise<ChartHandle>;
 }
 
 /** What is wrong with a spec, in words for a developer; empty when it can be drawn. */
@@ -74,7 +90,48 @@ export function chartProblems(spec: ChartSpec): string[] {
   if (spec.type === 'radar' && spec.categories.length < 3) {
     problems.push('a radar chart needs at least three categories');
   }
+  if (spec.type === 'map') problems.push(...mapProblems(spec));
   return problems;
+}
+
+function mapProblems(spec: ChartSpec): string[] {
+  const [longitude, latitude] = spec.series;
+  if (spec.series.length !== 2 || !longitude || !latitude) {
+    return ['a map needs exactly two series: longitude and latitude'];
+  }
+  const outside = (values: readonly (number | null)[], limit: number) =>
+    values.some((value) => value === null || Math.abs(value) > limit);
+  return [
+    ...(outside(longitude.values, 180) ? ['a map has a longitude missing or outside ±180'] : []),
+    ...(outside(latitude.values, 90) ? ['a map has a latitude missing or outside ±90'] : []),
+  ];
+}
+
+/**
+ * The part of the world a map shows: the box around its places with a margin (at least 5°, a fifth of the span), kept
+ * inside the world. As ECharts wants it: `[[west, north], [east, south]]`.
+ */
+export function mapBounds(spec: ChartSpec): [[number, number], [number, number]] {
+  const [longitude, latitude] = spec.series;
+  const lons = (longitude?.values ?? []).filter((v): v is number => v !== null);
+  const lats = (latitude?.values ?? []).filter((v): v is number => v !== null);
+  if (lons.length === 0 || lats.length === 0)
+    return [
+      [-180, 90],
+      [180, -90],
+    ];
+  const box = (values: number[], limit: number) => {
+    const low = Math.min(...values);
+    const high = Math.max(...values);
+    const margin = Math.max(5, (high - low) / 5);
+    return [Math.max(-limit, low - margin), Math.min(limit, high + margin)] as const;
+  };
+  const [west, east] = box(lons, 180);
+  const [south, north] = box(lats, 90);
+  return [
+    [west, north],
+    [east, south],
+  ];
 }
 
 const formatter = (locale?: string) => new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
@@ -246,12 +303,13 @@ export function createChartController(
   element: HTMLElement,
   initial: { spec: ChartSpec; theme: ChartTheme },
   onError?: (error: unknown) => void,
+  events?: ChartEvents,
 ): ChartController {
   let latest = initial;
   let handle: ChartHandle | undefined;
   let destroyed = false;
 
-  adapter.mount(element, initial.spec, initial.theme).then(
+  adapter.mount(element, initial.spec, initial.theme, events).then(
     (mounted) => {
       if (destroyed) {
         mounted.dispose();

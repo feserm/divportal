@@ -1,8 +1,9 @@
 // The ECharts adapter. This is the only file that names ECharts. It is loaded when the first chart mounts
-// (`import('./chart-echarts.ts')`), and it pulls only the parts that line, bar and radar charts need, so the
+// (`import('./chart-echarts.ts')`), and it pulls only the parts that line, bar, radar charts and maps need, so the
 // weight of the library stays out of every page without a chart. The SVG renderer draws real elements the
 // theme and a screen magnifier can work with, and needs no inline style.
 import {
+  mapBounds,
   radarMax,
   seriesStyle,
   type ChartAdapter,
@@ -10,6 +11,9 @@ import {
   type ChartSpec,
   type ChartTheme,
 } from './chart.ts';
+
+/** The name the world outline is registered under (`registerMap`). */
+export const WORLD_MAP = 'divportal-world';
 
 /** The options ECharts is given for a spec and a theme. Plain data, so a test can read it. */
 export function chartOption(spec: ChartSpec, theme: ChartTheme): Record<string, unknown> {
@@ -25,7 +29,7 @@ export function chartOption(spec: ChartSpec, theme: ChartTheme): Record<string, 
     tooltip: {
       // Drawn inside the SVG: the HTML tooltip builds its content with `style` attributes, which the page's Content-Security-Policy refuses.
       renderMode: 'richText',
-      trigger: spec.type === 'radar' ? 'item' : 'axis',
+      trigger: spec.type === 'radar' || spec.type === 'map' ? 'item' : 'axis',
       valueFormatter: (value: unknown) => `${String(value)}${unit}`,
       backgroundColor: theme.background,
       borderColor: theme.grid,
@@ -33,6 +37,40 @@ export function chartOption(spec: ChartSpec, theme: ChartTheme): Record<string, 
       axisPointer: { lineStyle: { color: theme.grid } },
     },
   };
+  if (spec.type === 'map') {
+    const [longitude, latitude] = spec.series;
+    const style = seriesStyle(longitude ?? { name: '', values: [] }, 0, theme.palette);
+    return {
+      ...base,
+      tooltip: {
+        ...base.tooltip,
+        formatter: (point: { name?: unknown }) =>
+          typeof point.name === 'string' ? point.name : '',
+      },
+      geo: {
+        map: WORLD_MAP,
+        boundingCoords: mapBounds(spec),
+        // Zoom with the wheel or a pinch, pan by dragging; the outline itself reacts to nothing else.
+        roam: true,
+        scaleLimit: { min: 1, max: 20 },
+        itemStyle: { areaColor: theme.grid, borderColor: theme.background, borderWidth: 0.5 },
+        emphasis: { disabled: true },
+      },
+      series: [
+        {
+          type: 'scatter',
+          coordinateSystem: 'geo',
+          symbol: style.marker,
+          symbolSize: 10,
+          itemStyle: { color: style.color, borderColor: theme.background, borderWidth: 1 },
+          data: spec.categories.map((name, index) => ({
+            name,
+            value: [longitude?.values[index], latitude?.values[index]],
+          })),
+        },
+      ],
+    };
+  }
   if (spec.type === 'radar') {
     return {
       ...base,
@@ -98,7 +136,7 @@ export function chartOption(spec: ChartSpec, theme: ChartTheme): Record<string, 
 }
 
 export const echartsAdapter: ChartAdapter = {
-  async mount(element, spec, theme): Promise<ChartHandle> {
+  async mount(element, spec, theme, events): Promise<ChartHandle> {
     const [core, charts, components, renderers] = await Promise.all([
       import('echarts/core'),
       import('echarts/charts'),
@@ -109,19 +147,38 @@ export const echartsAdapter: ChartAdapter = {
       charts.LineChart,
       charts.BarChart,
       charts.RadarChart,
+      charts.ScatterChart,
       components.GridComponent,
       components.TooltipComponent,
       components.LegendComponent,
       components.RadarComponent,
+      components.GeoComponent,
       renderers.SVGRenderer,
     ]);
+    // The world outline only when a map is drawn: 87 kB that a line chart never needs.
+    const outline = async (next: ChartSpec) => {
+      if (next.type !== 'map' || core.getMap(WORLD_MAP)) return;
+      const world = (await import('./geo/world-land.json')).default;
+      core.registerMap(WORLD_MAP, world as never);
+    };
+    await outline(spec);
     const chart = core.init(element, undefined, { renderer: 'svg' });
+    if (events?.select) {
+      const select = events.select;
+      chart.on('click', 'series', (point: { dataIndex?: number }) => {
+        if (typeof point.dataIndex === 'number') select(point.dataIndex);
+      });
+    }
     const draw = (next: ChartSpec, nextTheme: ChartTheme) =>
       // `notMerge`: a changed type or theme replaces what was drawn instead of mixing with it.
       chart.setOption(chartOption(next, nextTheme) as never, { notMerge: true });
     draw(spec, theme);
     return {
-      update: draw,
+      update: (next, nextTheme) => {
+        if (next.type === 'map' && !core.getMap(WORLD_MAP)) {
+          void outline(next).then(() => draw(next, nextTheme));
+        } else draw(next, nextTheme);
+      },
       resize: () => chart.resize(),
       showTip: (index) =>
         chart.dispatchAction(

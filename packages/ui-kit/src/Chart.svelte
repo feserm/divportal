@@ -26,6 +26,7 @@
     label,
     adapter,
     size = 'md',
+    onselect,
   }: {
     spec: ChartSpec;
     /** What the chart shows, in a few words: its name for a screen reader and the caption of its table. */
@@ -34,6 +35,8 @@
     adapter?: ChartAdapter;
     /** `fill` takes the height of the box the chart is in (a tile of the dashboard). */
     size?: 'sm' | 'md' | 'lg' | 'fill';
+    /** A category was chosen: a point of a map clicked, or Enter while the keyboard is on it. */
+    onselect?: (index: number) => void;
   } = $props();
   const { t, locale } = getShell();
 
@@ -51,6 +54,11 @@
 
   function onkeydown(event: KeyboardEvent) {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === 'Enter' && onselect && active !== null) {
+      event.preventDefault();
+      onselect(active);
+      return;
+    }
     const next = nextCategory(active, event.key, spec.categories.length);
     if (next === active && event.key !== 'Escape') return;
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End', 'Escape'].includes(event.key)) return;
@@ -92,7 +100,7 @@
   // The legend, in HTML under the chart: it wraps at any width (the library's own drew over the axis once it took two lines), and each entry
   // has the series' colour, marker and line, so a series is never told by colour alone. One series needs none: the label names it.
   const legend = $derived(
-    theme && spec.series.length > 1
+    theme && spec.series.length > 1 && spec.type !== 'map'
       ? spec.series.map((series, index) => ({
           name: series.name,
           secondary: series.secondary === true && spec.type !== 'radar',
@@ -115,6 +123,7 @@
         target,
         { spec, theme: theme! },
         () => (failed = true),
+        { select: (index) => onselect?.(index) },
       );
     })();
 

@@ -25,3 +25,6 @@ packages/brapi-mock/fixtures/
 
 # The vendored BrAPI specification: byte-identical to its source (modules/brapi-client/spec/SOURCE.md).
 modules/brapi-client/spec/
+
+# The world outline of the map: derived data, kept as written (packages/ui-kit/src/geo/SOURCE.md).
+packages/ui-kit/src/geo/world-land.json
