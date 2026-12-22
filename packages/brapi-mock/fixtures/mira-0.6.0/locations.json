@@ -1,0 +1,98 @@
+[
+  {
+    "locationDbId": "2e349583-6ce5-59e3-9439-50205a9e05b5",
+    "locationName": "IPK field site",
+    "abbreviation": null,
+    "coordinateDescription": null,
+    "coordinateUncertainty": null,
+    "coordinates": {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.272035377443189,
+          51.82758249384642,
+          112
+        ]
+      }
+    },
+    "countryCode": null,
+    "countryName": "DE",
+    "documentationURL": null,
+    "environmentType": null,
+    "exposure": null,
+    "externalReferences": [],
+    "instituteAddress": null,
+    "instituteName": "Leibniz IPK Gatersleben",
+    "locationType": null,
+    "parentLocationDbId": null,
+    "parentLocationName": null,
+    "siteStatus": null,
+    "slope": null,
+    "topography": null
+  },
+  {
+    "locationDbId": "81871c53-a03d-56df-932a-1e4f95281f7d",
+    "locationName": "IPK Phenosphere",
+    "abbreviation": null,
+    "coordinateDescription": null,
+    "coordinateUncertainty": null,
+    "coordinates": {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.2791881,
+          51.8247018,
+          112
+        ]
+      }
+    },
+    "countryCode": null,
+    "countryName": "DE",
+    "documentationURL": null,
+    "environmentType": null,
+    "exposure": null,
+    "externalReferences": [],
+    "instituteAddress": null,
+    "instituteName": "Leibniz IPK Gatersleben",
+    "locationType": null,
+    "parentLocationDbId": null,
+    "parentLocationName": null,
+    "siteStatus": null,
+    "slope": null,
+    "topography": null
+  },
+  {
+    "locationDbId": "f87e1ae8-bdd2-5d07-8371-5c8af10c161e",
+    "locationName": "IPK Glasshouse",
+    "abbreviation": null,
+    "coordinateDescription": null,
+    "coordinateUncertainty": null,
+    "coordinates": {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.2786123,
+          51.8257351,
+          112
+        ]
+      }
+    },
+    "countryCode": null,
+    "countryName": "DE",
+    "documentationURL": null,
+    "environmentType": null,
+    "exposure": null,
+    "externalReferences": [],
+    "instituteAddress": null,
+    "instituteName": "Leibniz IPK Gatersleben",
+    "locationType": null,
+    "parentLocationDbId": null,
+    "parentLocationName": null,
+    "siteStatus": null,
+    "slope": null,
+    "topography": null
+  }
+]

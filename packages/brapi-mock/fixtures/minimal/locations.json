@@ -1,0 +1,30 @@
+[
+  {
+    "locationDbId": "loc-1",
+    "locationName": "North field",
+    "countryCode": "DEU",
+    "countryName": "Germany",
+    "locationType": "Field",
+    "coordinates": {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [11.28, 51.82, 110]
+      }
+    }
+  },
+  {
+    "locationDbId": "loc-2",
+    "locationName": "South field",
+    "countryCode": "DEU",
+    "countryName": "Germany",
+    "locationType": "Field",
+    "coordinates": {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [11.3, 51.8, 112]
+      }
+    }
+  }
+]

@@ -78,5 +78,10 @@ describe('createCapabilityRegistry', () => {
     fail = true;
     registry.refresh();
     expect(await registry.offers(studies)).toBe(true);
+    // An answer of `undefined` (the source knows nothing now) fails closed again.
+    fail = false;
+    source.set(undefined);
+    registry.refresh();
+    expect(await registry.snapshot()).toBeUndefined();
   });
 });

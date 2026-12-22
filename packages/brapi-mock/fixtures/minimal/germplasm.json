@@ -1,0 +1,452 @@
+[
+  {
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "accessionNumber": "HOR 1000",
+    "germplasmPUI": "https://doi.org/10.25642/EXAMPLE/001",
+    "commonCropName": "Barley",
+    "genus": "Hordeum",
+    "species": "vulgare",
+    "instituteCode": "XYZ001",
+    "countryOfOriginCode": "DEU",
+    "synonyms": [],
+    "storageTypes": [
+      {
+        "code": "13",
+        "description": "Long term seed storage"
+      }
+    ]
+  },
+  {
+    "germplasmDbId": "germ-002",
+    "germplasmName": "HOR 1001",
+    "accessionNumber": "HOR 1001",
+    "germplasmPUI": "https://doi.org/10.25642/EXAMPLE/002",
+    "commonCropName": "Barley",
+    "genus": "Hordeum",
+    "species": "vulgare",
+    "instituteCode": "XYZ001",
+    "countryOfOriginCode": "ETH",
+    "synonyms": [],
+    "storageTypes": [
+      {
+        "code": "13",
+        "description": "Long term seed storage"
+      }
+    ]
+  },
+  {
+    "germplasmDbId": "germ-003",
+    "germplasmName": "HOR 1002",
+    "accessionNumber": "HOR 1002",
+    "germplasmPUI": "https://doi.org/10.25642/EXAMPLE/003",
+    "commonCropName": "Barley",
+    "genus": "Hordeum",
+    "species": "vulgare",
+    "instituteCode": "XYZ001",
+    "countryOfOriginCode": "IRN",
+    "synonyms": [],
+    "storageTypes": [
+      {
+        "code": "13",
+        "description": "Long term seed storage"
+      }
+    ]
+  },
+  {
+    "germplasmDbId": "germ-004",
+    "germplasmName": "HOR 1003",
+    "accessionNumber": "HOR 1003",
+    "germplasmPUI": "https://doi.org/10.25642/EXAMPLE/004",
+    "commonCropName": "Barley",
+    "genus": "Hordeum",
+    "species": "vulgare",
+    "instituteCode": "XYZ001",
+    "countryOfOriginCode": "SYR",
+    "synonyms": [],
+    "storageTypes": [
+      {
+        "code": "13",
+        "description": "Long term seed storage"
+      }
+    ]
+  },
+  {
+    "germplasmDbId": "germ-005",
+    "germplasmName": "HOR 1004",
+    "accessionNumber": "HOR 1004",
+    "germplasmPUI": "https://doi.org/10.25642/EXAMPLE/005",
+    "commonCropName": "Barley",
+    "genus": "Hordeum",
+    "species": "vulgare",
+    "instituteCode": "XYZ001",
+    "countryOfOriginCode": "TUR",
+    "synonyms": [],
+    "storageTypes": [
+      {
+        "code": "13",
+        "description": "Long term seed storage"
+      }
+    ]
+  },
+  {
+    "germplasmDbId": "germ-006",
+    "germplasmName": "HOR 1005",
+    "accessionNumber": "HOR 1005",
+    "germplasmPUI": "https://doi.org/10.25642/EXAMPLE/006",
+    "commonCropName": "Barley",
+    "genus": "Hordeum",
+    "species": "vulgare",
+    "instituteCode": "XYZ001",
+    "countryOfOriginCode": "DEU",
+    "synonyms": [],
+    "storageTypes": [
+      {
+        "code": "13",
+        "description": "Long term seed storage"
+      }
+    ]
+  },
+  {
+    "germplasmDbId": "germ-007",
+    "germplasmName": "HOR 1006",
+    "accessionNumber": "HOR 1006",
+    "germplasmPUI": "https://doi.org/10.25642/EXAMPLE/007",
+    "commonCropName": "Barley",
+    "genus": "Hordeum",
+    "species": "vulgare",
+    "instituteCode": "XYZ001",
+    "countryOfOriginCode": "ETH",
+    "synonyms": [],
+    "storageTypes": [
+      {
+        "code": "13",
+        "description": "Long term seed storage"
+      }
+    ]
+  },
+  {
+    "germplasmDbId": "germ-008",
+    "germplasmName": "HOR 1007",
+    "accessionNumber": "HOR 1007",
+    "germplasmPUI": "https://doi.org/10.25642/EXAMPLE/008",
+    "commonCropName": "Barley",
+    "genus": "Hordeum",
+    "species": "vulgare",
+    "instituteCode": "XYZ001",
+    "countryOfOriginCode": "IRN",
+    "synonyms": [],
+    "storageTypes": [
+      {
+        "code": "13",
+        "description": "Long term seed storage"
+      }
+    ]
+  },
+  {
+    "germplasmDbId": "germ-009",
+    "germplasmName": "HOR 1008",
+    "accessionNumber": "HOR 1008",
+    "germplasmPUI": "https://doi.org/10.25642/EXAMPLE/009",
+    "commonCropName": "Barley",
+    "genus": "Hordeum",
+    "species": "vulgare",
+    "instituteCode": "XYZ001",
+    "countryOfOriginCode": "SYR",
+    "synonyms": [],
+    "storageTypes": [
+      {
+        "code": "13",
+        "description": "Long term seed storage"
+      }
+    ]
+  },
+  {
+    "germplasmDbId": "germ-010",
+    "germplasmName": "HOR 1009",
+    "accessionNumber": "HOR 1009",
+    "germplasmPUI": "https://doi.org/10.25642/EXAMPLE/010",
+    "commonCropName": "Barley",
+    "genus": "Hordeum",
+    "species": "vulgare",
+    "instituteCode": "XYZ001",
+    "countryOfOriginCode": "TUR",
+    "synonyms": [],
+    "storageTypes": [
+      {
+        "code": "13",
+        "description": "Long term seed storage"
+      }
+    ]
+  },
+  {
+    "germplasmDbId": "germ-011",
+    "germplasmName": "HOR 1010",
+    "accessionNumber": "HOR 1010",
+    "germplasmPUI": "https://doi.org/10.25642/EXAMPLE/011",
+    "commonCropName": "Barley",
+    "genus": "Hordeum",
+    "species": "vulgare",
+    "instituteCode": "XYZ001",
+    "countryOfOriginCode": "DEU",
+    "synonyms": [],
+    "storageTypes": [
+      {
+        "code": "13",
+        "description": "Long term seed storage"
+      }
+    ]
+  },
+  {
+    "germplasmDbId": "germ-012",
+    "germplasmName": "HOR 1011",
+    "accessionNumber": "HOR 1011",
+    "germplasmPUI": "https://doi.org/10.25642/EXAMPLE/012",
+    "commonCropName": "Barley",
+    "genus": "Hordeum",
+    "species": "vulgare",
+    "instituteCode": "XYZ001",
+    "countryOfOriginCode": "ETH",
+    "synonyms": [],
+    "storageTypes": [
+      {
+        "code": "13",
+        "description": "Long term seed storage"
+      }
+    ]
+  },
+  {
+    "germplasmDbId": "germ-013",
+    "germplasmName": "HOR 1012",
+    "accessionNumber": "HOR 1012",
+    "germplasmPUI": "https://doi.org/10.25642/EXAMPLE/013",
+    "commonCropName": "Barley",
+    "genus": "Hordeum",
+    "species": "vulgare",
+    "instituteCode": "XYZ001",
+    "countryOfOriginCode": "IRN",
+    "synonyms": [],
+    "storageTypes": [
+      {
+        "code": "13",
+        "description": "Long term seed storage"
+      }
+    ]
+  },
+  {
+    "germplasmDbId": "germ-014",
+    "germplasmName": "HOR 1013",
+    "accessionNumber": "HOR 1013",
+    "germplasmPUI": "https://doi.org/10.25642/EXAMPLE/014",
+    "commonCropName": "Barley",
+    "genus": "Hordeum",
+    "species": "vulgare",
+    "instituteCode": "XYZ001",
+    "countryOfOriginCode": "SYR",
+    "synonyms": [],
+    "storageTypes": [
+      {
+        "code": "13",
+        "description": "Long term seed storage"
+      }
+    ]
+  },
+  {
+    "germplasmDbId": "germ-015",
+    "germplasmName": "HOR 1014",
+    "accessionNumber": "HOR 1014",
+    "germplasmPUI": "https://doi.org/10.25642/EXAMPLE/015",
+    "commonCropName": "Barley",
+    "genus": "Hordeum",
+    "species": "vulgare",
+    "instituteCode": "XYZ001",
+    "countryOfOriginCode": "TUR",
+    "synonyms": [],
+    "storageTypes": [
+      {
+        "code": "13",
+        "description": "Long term seed storage"
+      }
+    ]
+  },
+  {
+    "germplasmDbId": "germ-016",
+    "germplasmName": "HOR 1015",
+    "accessionNumber": "HOR 1015",
+    "germplasmPUI": "https://doi.org/10.25642/EXAMPLE/016",
+    "commonCropName": "Barley",
+    "genus": "Hordeum",
+    "species": "vulgare",
+    "instituteCode": "XYZ001",
+    "countryOfOriginCode": "DEU",
+    "synonyms": [],
+    "storageTypes": [
+      {
+        "code": "13",
+        "description": "Long term seed storage"
+      }
+    ]
+  },
+  {
+    "germplasmDbId": "germ-017",
+    "germplasmName": "HOR 1016",
+    "accessionNumber": "HOR 1016",
+    "germplasmPUI": "https://doi.org/10.25642/EXAMPLE/017",
+    "commonCropName": "Barley",
+    "genus": "Hordeum",
+    "species": "vulgare",
+    "instituteCode": "XYZ001",
+    "countryOfOriginCode": "ETH",
+    "synonyms": [],
+    "storageTypes": [
+      {
+        "code": "13",
+        "description": "Long term seed storage"
+      }
+    ]
+  },
+  {
+    "germplasmDbId": "germ-018",
+    "germplasmName": "HOR 1017",
+    "accessionNumber": "HOR 1017",
+    "germplasmPUI": "https://doi.org/10.25642/EXAMPLE/018",
+    "commonCropName": "Barley",
+    "genus": "Hordeum",
+    "species": "vulgare",
+    "instituteCode": "XYZ001",
+    "countryOfOriginCode": "IRN",
+    "synonyms": [],
+    "storageTypes": [
+      {
+        "code": "13",
+        "description": "Long term seed storage"
+      }
+    ]
+  },
+  {
+    "germplasmDbId": "germ-019",
+    "germplasmName": "HOR 1018",
+    "accessionNumber": "HOR 1018",
+    "germplasmPUI": "https://doi.org/10.25642/EXAMPLE/019",
+    "commonCropName": "Barley",
+    "genus": "Hordeum",
+    "species": "vulgare",
+    "instituteCode": "XYZ001",
+    "countryOfOriginCode": "SYR",
+    "synonyms": [],
+    "storageTypes": [
+      {
+        "code": "13",
+        "description": "Long term seed storage"
+      }
+    ]
+  },
+  {
+    "germplasmDbId": "germ-020",
+    "germplasmName": "HOR 1019",
+    "accessionNumber": "HOR 1019",
+    "germplasmPUI": "https://doi.org/10.25642/EXAMPLE/020",
+    "commonCropName": "Barley",
+    "genus": "Hordeum",
+    "species": "vulgare",
+    "instituteCode": "XYZ001",
+    "countryOfOriginCode": "TUR",
+    "synonyms": [],
+    "storageTypes": [
+      {
+        "code": "13",
+        "description": "Long term seed storage"
+      }
+    ]
+  },
+  {
+    "germplasmDbId": "germ-021",
+    "germplasmName": "HOR 1020",
+    "accessionNumber": "HOR 1020",
+    "germplasmPUI": "https://doi.org/10.25642/EXAMPLE/021",
+    "commonCropName": "Barley",
+    "genus": "Hordeum",
+    "species": "vulgare",
+    "instituteCode": "XYZ001",
+    "countryOfOriginCode": "DEU",
+    "synonyms": [],
+    "storageTypes": [
+      {
+        "code": "13",
+        "description": "Long term seed storage"
+      }
+    ]
+  },
+  {
+    "germplasmDbId": "germ-022",
+    "germplasmName": "HOR 1021",
+    "accessionNumber": "HOR 1021",
+    "germplasmPUI": "https://doi.org/10.25642/EXAMPLE/022",
+    "commonCropName": "Barley",
+    "genus": "Hordeum",
+    "species": "vulgare",
+    "instituteCode": "XYZ001",
+    "countryOfOriginCode": "ETH",
+    "synonyms": [],
+    "storageTypes": [
+      {
+        "code": "13",
+        "description": "Long term seed storage"
+      }
+    ]
+  },
+  {
+    "germplasmDbId": "germ-023",
+    "germplasmName": "HOR 1022",
+    "accessionNumber": "HOR 1022",
+    "germplasmPUI": "https://doi.org/10.25642/EXAMPLE/023",
+    "commonCropName": "Barley",
+    "genus": "Hordeum",
+    "species": "vulgare",
+    "instituteCode": "XYZ001",
+    "countryOfOriginCode": "IRN",
+    "synonyms": [],
+    "storageTypes": [
+      {
+        "code": "13",
+        "description": "Long term seed storage"
+      }
+    ]
+  },
+  {
+    "germplasmDbId": "germ-024",
+    "germplasmName": "HOR 1023",
+    "accessionNumber": "HOR 1023",
+    "germplasmPUI": "https://doi.org/10.25642/EXAMPLE/024",
+    "commonCropName": "Barley",
+    "genus": "Hordeum",
+    "species": "vulgare",
+    "instituteCode": "XYZ001",
+    "countryOfOriginCode": "SYR",
+    "synonyms": [],
+    "storageTypes": [
+      {
+        "code": "13",
+        "description": "Long term seed storage"
+      }
+    ]
+  },
+  {
+    "germplasmDbId": "germ-025",
+    "germplasmName": "HOR 1024",
+    "accessionNumber": "HOR 1024",
+    "germplasmPUI": "https://doi.org/10.25642/EXAMPLE/025",
+    "commonCropName": "Barley",
+    "genus": "Hordeum",
+    "species": "vulgare",
+    "instituteCode": "XYZ001",
+    "countryOfOriginCode": "TUR",
+    "synonyms": [],
+    "storageTypes": [
+      {
+        "code": "13",
+        "description": "Long term seed storage"
+      }
+    ]
+  }
+]

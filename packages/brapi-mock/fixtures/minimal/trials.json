@@ -1,0 +1,19 @@
+[
+  {
+    "trialDbId": "trial-1",
+    "trialName": "Core collection 2024",
+    "programDbId": "prog-1",
+    "programName": "Barley diversity",
+    "active": false,
+    "startDate": "2024-03-01",
+    "endDate": "2024-09-30"
+  },
+  {
+    "trialDbId": "trial-2",
+    "trialName": "Core collection 2025",
+    "programDbId": "prog-1",
+    "programName": "Barley diversity",
+    "active": true,
+    "startDate": "2025-03-01"
+  }
+]

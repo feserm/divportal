@@ -1,0 +1,59 @@
+[
+  {
+    "studyDbId": "study-1",
+    "studyName": "Core 2024 North",
+    "trialDbId": "trial-1",
+    "locationDbId": "loc-1",
+    "programDbId": "prog-1",
+    "commonCropName": "Barley",
+    "studyType": "Yield Trial",
+    "seasons": ["2024"],
+    "active": false,
+    "contacts": [
+      {
+        "contactDbId": "person-1",
+        "name": "Ada Example",
+        "email": "ada@example.org",
+        "type": "Scientist"
+      }
+    ]
+  },
+  {
+    "studyDbId": "study-2",
+    "studyName": "Core 2024 South",
+    "trialDbId": "trial-1",
+    "locationDbId": "loc-2",
+    "programDbId": "prog-1",
+    "commonCropName": "Barley",
+    "studyType": "Yield Trial",
+    "seasons": ["2024"],
+    "active": false,
+    "contacts": [
+      {
+        "contactDbId": "person-1",
+        "name": "Ada Example",
+        "email": "ada@example.org",
+        "type": "Scientist"
+      }
+    ]
+  },
+  {
+    "studyDbId": "study-3",
+    "studyName": "Core 2025 North",
+    "trialDbId": "trial-2",
+    "locationDbId": "loc-1",
+    "programDbId": "prog-1",
+    "commonCropName": "Barley",
+    "studyType": "Phenotyping Trial",
+    "seasons": ["2025"],
+    "active": true,
+    "contacts": [
+      {
+        "contactDbId": "person-1",
+        "name": "Ada Example",
+        "email": "ada@example.org",
+        "type": "Scientist"
+      }
+    ]
+  }
+]

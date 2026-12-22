@@ -169,7 +169,7 @@ export {
   type ModuleStateView,
   type ModuleSwitchStore,
 } from './module-state.ts';
-export type { BrapiRequirements } from './manifest.ts';
+export type { BrapiRequirements, ServiceConsumer } from './manifest.ts';
 export {
   BRAPI_METHODS,
   brapiCallSchema,

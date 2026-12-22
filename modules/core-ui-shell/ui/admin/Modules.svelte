@@ -7,7 +7,7 @@
   import type { ModuleRow, ModulesData } from './loaders.ts';
 
   let { data }: { data: ModulesData } = $props();
-  const { t, href, api, refresh, toaster, withReauth } = getShell();
+  const { t, href, api, refresh, toaster, withReauth, Widgets } = getShell();
 
   let busy = $state<string>();
   /** What the operator asked for while the answer is on its way, so the switch does not jump back. */
@@ -66,6 +66,8 @@
   <h1 class="text-2xl font-bold">{t('admin.modules.title')}</h1>
   <p class="max-w-prose">{t('admin.modules.lead')}</p>
   {#if general}<Alert kind="error">{general}</Alert>{/if}
+  <!-- Cards of other modules about where the states come from (the BrAPI server of brapi.client). -->
+  <Widgets slot="admin-modules" />
 
   <div class="overflow-x-auto">
     <table class="table" data-testid="modules">

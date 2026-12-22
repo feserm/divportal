@@ -25,3 +25,13 @@ Work that came up outside the current milestone's scope. Each item names where i
 - **Optional calls in later registries (M3 onwards).** Study page sections, collection sources and exporters may let their entries declare `brapi` calls, as `ui.widget` does. The kernel already checks the field on any contribution. The owner of each registry filters with `ctx.registryEntries()` and `ctx.capabilities`.
 - **Faster propagation between processes.** A capability or switch change reaches another process within 5 s, because each process caches it that long. If that is too slow in practice, a Postgres `LISTEN/NOTIFY` on change would remove the wait without adding a service.
 - **Tell the operator when a module becomes unavailable.** Today only the operator page shows it. A notification (`core.notifications`) when a capability change takes a module away would help, once real modules depend on it.
+
+## From M2 (`brapi.client`)
+
+- **Token paging.** `nextPageToken` is not supported (DivPortal ADR-0004, section 5). BrAPI 2.1 keeps it only for genotyping calls; add it with the first module that reads them.
+- **Nightly `test:smoke` against MIRA.** Stays here until M3 has a user journey to run (ADR-0004, maintainer's answer 8). The recorder (`pnpm --filter @divportal/brapi-client record`) is the manual check until then.
+- **Observation volume (M5, M6).** MIRA's observations are time series: about 85 per plant in the recorded ARC, thousands per study. Size the trial results view and the phenotype index for that, and check whether `observationTimeStamp` filters are needed.
+- **Re-record when MIRA changes.** The `mira-0.6.0` fixture set is pinned to that version. Record a new set (`mira-<version>`) with each MIRA release that changes the calls, and keep the old one while a deployment still runs it.
+- **Swappability fixture set (M5).** The plan's second fixture set from another BrAPI server (for example the BrAPI test server) can be recorded with the same script.
+- **A fresh sign-in before replacing a secret.** `PUT /secrets/{name}` needs `core.settings.secret.write` but no recent authentication (copied from Scorpion). The BrAPI token is the most valuable secret so far; ask for one in `core.settings` and offer the change back to Scorpion (Gate 1 notes, `docs/security/brapi-token.md`).
+- **Which modules a server change affects.** The page `/admin/brapi` links to `/admin/modules`; it could also list, per offered call, the modules that need it, once M3 and later add modules with BrAPI requirements.

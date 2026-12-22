@@ -1,0 +1,45 @@
+[
+  {
+    "trialDbId": "6dfc89a4-0e2b-58d9-8f91-889443a6ea20",
+    "trialName": "Phenosphere Maize Benchmark Experiment",
+    "trialDescription": "The present study aims to evaluate the weather simulation capabilities of the IPK Phenosphere with regard to its ability to induce plant growth that is similar to that observed in field conditions.",
+    "trialPUI": null,
+    "active": null,
+    "commonCropName": null,
+    "documentationURL": null,
+    "startDate": null,
+    "endDate": null,
+    "programDbId": "a5ee9ba4-767f-5b33-a07c-8b45f41890ad",
+    "programName": "MIAPPE-TopicTable",
+    "contacts": [
+      {
+        "contactDbId": "ade9dec2-a804-53f0-91b1-26b72deeb5e8",
+        "name": "Person 1",
+        "email": "person-ad6a90@example.org",
+        "instituteName": "Leibniz-Institut für Pflanzengenetik und Kulturpflanzenforschung, Breeding Research",
+        "orcid": "0000-0000-0000-0000",
+        "type": "data collector, experiment manager, field laborer, formal analysis role"
+      },
+      {
+        "contactDbId": "792f6184-8af4-55be-a50a-c6a22f46f6d0",
+        "name": "Person 2",
+        "email": "person-2196f8@example.org",
+        "instituteName": "Leibniz-Institut für Pflanzengenetik und Kulturpflanzenforschung, Breeding Research",
+        "orcid": "0000-0000-0000-0000",
+        "type": "data curator"
+      }
+    ],
+    "publications": [
+      {
+        "publicationPUI": "10.1038/s41467-023-41332-4",
+        "publicationReference": "Marc C. Heuermann, Dominic Knoch, Astrid Junker, Thomas Altmann. Natural plant growth and development achieved in the IPK PhenoSphere by dynamic environment simulation."
+      }
+    ],
+    "datasetAuthorships": [
+      {
+        "license": "CC-BY-4.0"
+      }
+    ],
+    "externalReferences": []
+  }
+]

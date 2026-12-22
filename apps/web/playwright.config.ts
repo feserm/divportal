@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 import { HARNESS_PORT } from './e2e/support/harness.ts';
-import { FRESH_SPEC, GATING_SPEC, SPECS } from './e2e/support/stack.ts';
+import { BRAPI_SPEC, FRESH_SPEC, GATING_SPEC, SPECS } from './e2e/support/stack.ts';
 
 // One project per base path: every spec runs under `/`; under `/a/b` only the tests tagged `@base-path`, whose
 // behaviour depends on it (links, assets, redirects, cookies, mail links, the reference page).
@@ -32,12 +32,22 @@ export default defineConfig<{ basePath: string }>({
     ...SPECS.map((spec) => ({
       name: spec.name,
       // A fresh install has no administrator, so only the bootstrap spec runs on it, and that spec runs nowhere else.
-      // The gating stack carries fixture modules, so only the gating spec runs on it, and that spec nowhere else.
+      // The gating stack carries fixture modules, so only the gating spec runs on it, and that spec nowhere else; the
+      // same for the BrAPI stack and its spec.
       ...(spec.admin === false
         ? { testMatch: `**/${FRESH_SPEC}` }
         : spec.gating
           ? { testMatch: `**/${GATING_SPEC}` }
-          : { testIgnore: [`**/${FRESH_SPEC}`, `**/${GATING_SPEC}`, '**/components/**'] }),
+          : spec.brapi
+            ? { testMatch: `**/${BRAPI_SPEC}` }
+            : {
+                testIgnore: [
+                  `**/${FRESH_SPEC}`,
+                  `**/${GATING_SPEC}`,
+                  `**/${BRAPI_SPEC}`,
+                  '**/components/**',
+                ],
+              }),
       ...(spec.basePath !== '/' ? { grep: /@base-path/ } : {}),
       use: {
         ...devices['Desktop Chrome'],

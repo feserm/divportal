@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797867773828,
+      "tag": "0000_brapi_client_tables",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797922281251,
+      "tag": "0001_brapi_client_serverinfo",
+      "breakpoints": true
+    }
+  ]
+}

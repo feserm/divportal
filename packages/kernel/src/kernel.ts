@@ -173,7 +173,11 @@ export interface Kernel {
 const KERNEL_MIGRATIONS = new URL('../migrations', import.meta.url);
 
 /** Nothing outside `deps` is reachable through the proxy: an undeclared module id throws. */
-function dependencyView(module: ResolvedModule, services: ReadonlyMap<string, unknown>) {
+function dependencyView(
+  module: ResolvedModule,
+  services: ReadonlyMap<string, unknown>,
+  providers: ReadonlyMap<string, ResolvedModule>,
+) {
   // The services are looked up when they are read, not when the view is made: a context can be made
   // before the services exist (`kernel.settingsOf()` is called before `start()`), and a snapshot would
   // then keep `undefined` for every dependency of the module for good.
@@ -181,10 +185,24 @@ function dependencyView(module: ResolvedModule, services: ReadonlyMap<string, un
   const absentOptional = new Set(
     module.optionalDependsOn.filter((id) => !module.presentOptional.includes(id)),
   );
+  // A provider with `consumerView` hands this module its own view, built once, the first time the
+  // service exists (DivPortal ADR-0004, section 3).
+  const consumer = Object.freeze({
+    id: module.id,
+    brapi: Object.freeze({ ...module.manifest.brapi }),
+  });
+  const views = new Map<string, unknown>();
+  const serviceFor = (key: string) => {
+    const service = services.get(key);
+    const view = providers.get(key)?.manifest.consumerView;
+    if (service === undefined || !view) return service;
+    if (!views.has(key)) views.set(key, view(service, consumer));
+    return views.get(key);
+  };
   return new Proxy(Object.create(null) as Record<string, unknown>, {
     get(_target, key) {
       if (typeof key !== 'string') return undefined;
-      if (visible.has(key)) return services.get(key);
+      if (visible.has(key)) return serviceFor(key);
       if (absentOptional.has(key)) return undefined;
       throw new KernelStartupError(`Module "${module.id}" cannot reach "${key}":`, [
         `"${key}" is not a dependency of "${module.id}" (declare it in package.json)`,
@@ -194,7 +212,7 @@ function dependencyView(module: ResolvedModule, services: ReadonlyMap<string, un
     ownKeys: () => [...visible],
     getOwnPropertyDescriptor: (_target, key) =>
       typeof key === 'string' && visible.has(key)
-        ? { enumerable: true, configurable: true, value: services.get(key) }
+        ? { enumerable: true, configurable: true, value: serviceFor(key) }
         : undefined,
     set() {
       throw new TypeError('ctx.deps is read-only');
@@ -350,7 +368,7 @@ export function createKernel(options: KernelOptions): Kernel {
       audit: (entry) => auditSink(entry),
       instance,
       config,
-      deps: dependencyView(module, services),
+      deps: dependencyView(module, services, moduleById),
       permissions: allPermissions,
       settings: settingsPortFor(module.id),
       settingsSchemas,
