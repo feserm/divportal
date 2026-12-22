@@ -3,7 +3,7 @@
   // with "Copy", its origin on a map, and the sections of the registry `germplasm.section` (brapi.germplasm's own: the
   // MCPD passport and the studies it was observed in). Every value is the server's, shown as escaped text.
   import type { UiSectionProps } from '@divportal/contracts';
-  import { Alert, Breadcrumb, Chart, getShell, type ChartSpec } from '@divportal/ui-kit';
+  import { Alert, Breadcrumb, getShell, PlaceMap, type MapPlace } from '@divportal/ui-kit';
   import CopyPui from './CopyPui.svelte';
   import External from './External.svelte';
   import type { GermplasmContext } from './germplasm-context.ts';
@@ -43,20 +43,12 @@
   const seedSource = $derived(
     g ? [g.seedSource, g.seedSourceDescription].filter((p) => p).join(' – ') : '',
   );
-  const map = $derived<ChartSpec | undefined>(
-    g && g.origin.points.length > 0
-      ? {
-          type: 'map',
-          categories: g.origin.points.map(
-            (p) => `${p.latitude.toFixed(4)}, ${p.longitude.toFixed(4)}`,
-          ),
-          series: [
-            { name: t('germplasm.map.longitude'), values: g.origin.points.map((p) => p.longitude) },
-            { name: t('germplasm.map.latitude'), values: g.origin.points.map((p) => p.latitude) },
-          ],
-          unit: '°',
-        }
-      : undefined,
+  const places = $derived<MapPlace[]>(
+    (g?.origin.points ?? []).map(({ longitude, latitude }) => ({
+      name: title,
+      longitude,
+      latitude,
+    })),
   );
   const retry = () => {
     const path = germplasmPath(data.germplasmDbId);
@@ -212,11 +204,11 @@
       </dl>
     </section>
 
-    {#if map || g.origin.withoutCoordinates > 0}
+    {#if places.length > 0 || g.origin.withoutCoordinates > 0}
       <section aria-labelledby="germplasm-origin" class="flex flex-col gap-2">
         <h2 id="germplasm-origin" class="text-lg font-semibold">{t('germplasm.page.origin')}</h2>
-        {#if map}
-          <Chart spec={map} label={t('germplasm.map.label')} size="md" />
+        {#if places.length > 0}
+          <PlaceMap {places} label={t('germplasm.map.label')} size="md" />
         {/if}
         {#if g.origin.withoutCoordinates > 0}
           <p class="text-sm opacity-80">

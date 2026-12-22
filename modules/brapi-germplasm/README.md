@@ -52,7 +52,7 @@ Errors (ADR-0006, section 9): a busy BrAPI server is `503` with `Retry-After` (p
 
 ## The germplasm page
 
-`/germplasm/:germplasmDbId` shows the germplasm's core fields (names, taxon, PUI with a copy button, synonyms, donors, storage, pedigree, documentation), its origin on a map when `germplasmOrigin` has coordinates (a `Point`, or a `Polygon`'s mean), and below them the sections of `germplasm.section` (ADR-0006, section 3). On a cold cache it costs one call (the single-item call when offered, else the filtered list), then each section's own reads.
+`/germplasm/:germplasmDbId` shows the germplasm's core fields (names, taxon, PUI with a copy button, synonyms, donors, storage, pedigree, documentation), its origin on an OpenStreetMap map ([ADR-0007](../../docs/adr/0007-osm-maps.md)) when `germplasmOrigin` has coordinates (a `Point`, or a `Polygon`'s mean), and below them the sections of `germplasm.section` (ADR-0006, section 3). On a cold cache it costs one call (the single-item call when offered, else the filtered list), then each section's own reads.
 
 - **The PUI** is shown and copied with the browser's clipboard API; where the browser refuses, the field is selected and the page says to press Ctrl+C. A germplasm without a PUI says so and has no copy button.
 - **The passport** (MCPD) lists only the fields the server fills, escaped. A field becomes a link only when it is an `http(s)` address or a DOI (`doi:10.…` or `10.…`, as `https://doi.org/…`); anything else, a `javascript:` address included, stays text. The remarks are text, never Markdown. Its collecting site goes on the map when its decimal degrees are in range.

@@ -4,7 +4,7 @@
   // a map. Remarks are plain text, shown escaped with their line breaks; nothing is read as Markdown.
   import type { UiSectionProps } from '@divportal/contracts';
   import { unwrap } from '@divportal/contracts/client';
-  import { Chart, getShell, type ChartSpec } from '@divportal/ui-kit';
+  import { getShell, PlaceMap, type MapPlace } from '@divportal/ui-kit';
   import External from './External.svelte';
   import type { GermplasmContext } from './germplasm-context.ts';
   import { failureOf, type Failure } from './loaders.ts';
@@ -50,18 +50,10 @@
       return all;
     }, []),
   );
-  const site = $derived<ChartSpec | undefined>(
+  const site = $derived<MapPlace[]>(
     passport?.collectingSite
-      ? {
-          type: 'map',
-          categories: [t('germplasm.mcpd.collectingSite')],
-          series: [
-            { name: t('germplasm.map.longitude'), values: [passport.collectingSite.longitude] },
-            { name: t('germplasm.map.latitude'), values: [passport.collectingSite.latitude] },
-          ],
-          unit: '°',
-        }
-      : undefined,
+      ? [{ name: t('germplasm.mcpd.collectingSite'), ...passport.collectingSite }]
+      : [],
   );
 </script>
 
@@ -96,7 +88,7 @@
       </dd>
     {/each}
   </dl>
-  {#if site}
-    <Chart spec={site} label={t('germplasm.map.site')} size="sm" />
+  {#if site.length > 0}
+    <PlaceMap places={site} label={t('germplasm.map.site')} size="sm" />
   {/if}
 {/if}

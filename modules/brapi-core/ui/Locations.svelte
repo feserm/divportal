@@ -1,8 +1,8 @@
 <script lang="ts">
   // Explore › Locations: where the studies were done, each with a link to its studies, and a map of every location
-  // that matches the facets (DivPortal ADR-0005, section 7). The map is drawn on a bundled world outline; the table is
-  // its text alternative, and choosing a point opens that location's studies.
-  import { Chart, getShell, type ChartSpec, type Column } from '@divportal/ui-kit';
+  // that matches the facets (DivPortal ADR-0005, section 7). The map shows OpenStreetMap (ADR-0007); its table is the
+  // text alternative, and choosing a place opens that location's studies.
+  import { getShell, PlaceMap, type Column, type MapPlace } from '@divportal/ui-kit';
   import { filteredPath } from '../service/facet-values.ts';
   import ExploreList from './ExploreList.svelte';
   import Name from './Name.svelte';
@@ -13,24 +13,8 @@
   type Row = NonNullable<LocationsData['answer']>['result'][number];
 
   const map = $derived(data.answer?.map);
-  const spec = $derived<ChartSpec | undefined>(
-    map && map.points.length > 0
-      ? {
-          type: 'map',
-          categories: map.points.map((point) => point.name),
-          series: [
-            {
-              name: t('explore.locations.longitude'),
-              values: map.points.map((point) => point.longitude),
-            },
-            {
-              name: t('explore.locations.latitude'),
-              values: map.points.map((point) => point.latitude),
-            },
-          ],
-          unit: '°',
-        }
-      : undefined,
+  const places = $derived<MapPlace[]>(
+    (map?.points ?? []).map(({ name, longitude, latitude }) => ({ name, longitude, latitude })),
   );
   function open(index: number) {
     const point = map?.points[index];
@@ -48,8 +32,8 @@
 {/snippet}
 {#snippet country(row: Row)}{row.countryName ?? row.countryCode ?? ''}{/snippet}
 {#snippet mapAbove()}
-  {#if spec}
-    <Chart {spec} label={t('explore.locations.map')} size="lg" onselect={open} />
+  {#if places.length > 0}
+    <PlaceMap {places} label={t('explore.locations.map')} size="lg" onselect={open} />
   {/if}
   {#if map && map.withoutCoordinates > 0}
     <p class="text-sm opacity-80">

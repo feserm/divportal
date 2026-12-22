@@ -79,8 +79,6 @@ export const messages: UiMessages = {
     'germplasm.pui.open': 'Open the PUI',
     'germplasm.map.label': 'Map of where this germplasm comes from',
     'germplasm.map.site': 'Map of the collecting site',
-    'germplasm.map.longitude': 'Longitude',
-    'germplasm.map.latitude': 'Latitude',
     'germplasm.map.without.one':
       '{count} place of origin has no coordinates and is not on the map.',
     'germplasm.map.without.other':
@@ -207,8 +205,6 @@ export const messages: UiMessages = {
     'germplasm.pui.open': 'PUI öffnen',
     'germplasm.map.label': 'Karte der Herkunft dieses Materials',
     'germplasm.map.site': 'Karte des Sammelorts',
-    'germplasm.map.longitude': 'Längengrad',
-    'germplasm.map.latitude': 'Breitengrad',
     'germplasm.map.without.one':
       '{count} Herkunftsort hat keine Koordinaten und fehlt auf der Karte.',
     'germplasm.map.without.other':
