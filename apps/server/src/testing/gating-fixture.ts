@@ -10,6 +10,9 @@
 // - `test.study-section` (stack `brapi` only) adds a section to brapi.core's study page through the registry
 //   `study.section` (DivPortal ADR-0005, section 5), with its own permission. It reuses a component brapi.core's
 //   browser half serves, since a fixture has no browser half of its own.
+// - `test.germplasm-section` (stack `brapi` only) adds a section to brapi.germplasm's germplasm page through the
+//   registry `germplasm.section` (DivPortal ADR-0006, section 5), with its own permission and an optional call
+//   (`GET germplasm/{germplasmDbId}/mcpd`). It reuses a component brapi.germplasm's browser half serves.
 import { createRoute, z } from '@divportal/contracts';
 import {
   createStaticCapabilitySource,
@@ -109,6 +112,42 @@ export const studySectionSource: ModuleSource = {
     name: '@divportal/test-study-section',
     dependencies: {
       '@divportal/brapi-core': 'workspace:*',
+      '@divportal/core-authz': 'workspace:*',
+    },
+  },
+};
+
+export const GERMPLASM_SECTION_ID = 'test.germplasm-section.fixture';
+export const MCPD: BrapiCall = { service: 'germplasm/{germplasmDbId}/mcpd', method: 'GET' };
+
+export const germplasmSectionModule: ModuleManifest = defineModule({
+  id: 'test.germplasm-section',
+  displayName: 'Germplasm section fixture',
+  version: '1.0.0',
+  permissions: { 'test.germplasm-section.read': { description: 'See the fixture section' } },
+  brapi: { optional: [MCPD] },
+  contributes: {
+    'authz.defaultRole': [{ role: 'user', permissions: ['test.germplasm-section.read'] }],
+    'germplasm.section': [
+      {
+        id: GERMPLASM_SECTION_ID,
+        order: 30,
+        label: 'test.germplasmSection.label',
+        permission: 'test.germplasm-section.read',
+        component: 'brapi-germplasm-studies',
+        brapi: [MCPD],
+      },
+    ],
+  },
+});
+
+/** The fixture section as a source; it needs brapi.germplasm, which declares the registry. */
+export const germplasmSectionSource: ModuleSource = {
+  manifest: germplasmSectionModule,
+  packageJson: {
+    name: '@divportal/test-germplasm-section',
+    dependencies: {
+      '@divportal/brapi-germplasm': 'workspace:*',
       '@divportal/core-authz': 'workspace:*',
     },
   },

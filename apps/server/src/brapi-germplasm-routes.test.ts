@@ -1,9 +1,11 @@
-// The germplasm search of brapi.germplasm through the whole pipeline over real Postgres, with brapi-mock as the BrAPI
-// server (DivPortal ADR-0006): the search against both fixture sets, `POST search/germplasm` or a filtered `GET`, the
-// link by PUI, who may search, invalid input, capability gating, and BrAPI failures answered as problems, never a 500.
+// brapi.germplasm through the whole pipeline over real Postgres, with brapi-mock as the BrAPI server (DivPortal
+// ADR-0006): the search against both fixture sets, `POST search/germplasm` or a filtered `GET`, the link by PUI, the
+// germplasm page with its sections and the study section, who may read them, invalid input, capability gating with
+// each optional call switched off, and BrAPI failures answered as problems, never a 500.
 import { startBrapiMock, type StartedMock } from '@divportal/brapi-mock';
 import { TOKEN_SECRET } from '@divportal/brapi-client/public';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { GERMPLASM_SECTION_ID, germplasmSectionModule } from './testing/gating-fixture.ts';
 import { useIdentityApp } from './testing/identity-app.ts';
 
 const TOKEN = 'brapi-germplasm-test-token-7c2a';
@@ -33,13 +35,28 @@ interface SearchAnswer {
   multiValue: boolean;
 }
 
-/** A deployment connected to `set`, its operator, and a reader who holds the role `user`. */
-async function start(set = 'minimal') {
+/**
+ * A deployment connected to `set`, its operator, and a reader who holds the role `user`; with `core`, brapi.core and
+ * the fixture section `test.germplasm-section` too.
+ */
+async function start(set = 'minimal', { core = false } = {}) {
   const mock = mocks[set]!;
   const app = await harness.start({
     permissions: OPERATOR,
     brapiClient: { env: { BRAPI_PRIVATE_HOSTS: '127.0.0.1' } },
     brapiGermplasm: true,
+    ...(core
+      ? {
+          brapiCore: { memoMs: 0 },
+          extraModules: [
+            {
+              id: 'test.germplasm-section',
+              manifest: germplasmSectionModule,
+              requires: ['@divportal/brapi-germplasm', '@divportal/core-authz'],
+            },
+          ],
+        }
+      : {}),
   });
   const operator = await app.signedIn('operator');
   const reader = await app.signedIn('reader', { roles: ['user'] });
@@ -190,5 +207,156 @@ describe('BrAPI failures', () => {
     expect(down.status).toBe(502);
     expect(down.body).toMatchObject({ type: 'brapi-unavailable' });
     expect(JSON.stringify(down.body)).not.toContain('Refused by a switch');
+  });
+});
+
+interface PageAnswer {
+  germplasmDbId: string;
+  germplasmName: string | null;
+  documentationURL: string | null;
+  origin: { points: unknown[]; withoutCoordinates: number };
+  sections: { id: string }[];
+}
+interface PassportAnswer {
+  passport: {
+    facts: { key: string; value: string; link: string | null }[];
+    collectingSite: unknown;
+  } | null;
+}
+
+const page = (id: string, part = '') => `/germplasm/${encodeURIComponent(id)}${part}`;
+const OWN = ['brapi.germplasm.passport', 'brapi.germplasm.studies'];
+
+describe('the germplasm page', () => {
+  it.each([
+    // `minimal` offers the single-item call, `mira-0.6.0` does not: the filtered list stands in.
+    ['minimal', 'germ-001', 'GET germplasm/germ-001'],
+    ['mira-0.6.0', '14502d15-9a39-5cbb-84b7-42c5073eb0e7', 'GET germplasm'],
+  ])('reads a germplasm from the %s set, with its sections (contract)', async (set, id, first) => {
+    const { get, asked } = await start(set, { core: true });
+    const reply = await get(page(id));
+    expect(reply.status).toBe(200);
+    const g = reply.body as PageAnswer;
+    expect(g.germplasmDbId).toBe(id);
+    expect(asked()[0]).toBe(first);
+    expect(g.sections.map((section) => section.id)).toEqual([...OWN, GERMPLASM_SECTION_ID]);
+    for (const part of ['/mcpd', '/studies'])
+      expect((await get(page(id, part))).status, part).toBe(200);
+  });
+
+  it('gives the origin, the passport with safe links only, and its studies linked to brapi.core', async () => {
+    const { get } = await start('minimal', { core: true });
+    const g = (await get(page('germ-001'))).body as PageAnswer;
+    expect(g.origin).toMatchObject({ withoutCoordinates: 1 });
+    expect(g.origin.points).toHaveLength(2);
+    expect(g.documentationURL).toBe('https://example.org/accessions/HOR-1000');
+    expect(((await get(page('germ-002'))).body as PageAnswer).documentationURL).toBeNull();
+
+    const { passport } = (await get(page('germ-001', '/mcpd'))).body as PassportAnswer;
+    const fact = (key: string) => passport!.facts.find((f) => f.key === key);
+    expect(fact('donorAccessionPui')?.link).toBe('https://doi.org/10.25642/EXAMPLE/DONOR-1');
+    // Remarks are text for the page to escape, never markup.
+    expect(fact('remarks')?.value).toContain('<script>');
+    expect(fact('remarks')?.link).toBeNull();
+    expect(passport!.collectingSite).toEqual({ latitude: 51.82, longitude: 11.28 });
+    const other = ((await get(page('germ-002', '/mcpd'))).body as PassportAnswer).passport!;
+    expect(other.facts.find((f) => f.key === 'donorAccessionPui')?.link).toBeNull();
+    expect(other.collectingSite).toBeNull();
+    // No MCPD for this germplasm: no passport, not an error.
+    expect(((await get(page('germ-004', '/mcpd'))).body as PassportAnswer).passport).toBeNull();
+
+    const studies = (await get(page('germ-001', '/studies'))).body as {
+      studies: { studyDbId: string; units: number }[];
+      linkable: boolean;
+    };
+    expect(studies.linkable).toBe(true);
+    expect(studies.studies.map((s) => [s.studyDbId, s.units])).toEqual([
+      ['study-1', 1],
+      ['study-2', 1],
+      ['study-3', 1],
+      ['study-4', 6],
+    ]);
+  });
+
+  it('does not link studies without brapi.core, and says when a germplasm is unknown', async () => {
+    const { get } = await start('minimal');
+    const s0 = await get(page('germ-001', '/studies'));
+    expect(s0.status).toBe(200);
+    expect((s0.body as { linkable: boolean }).linkable).toBe(false);
+    const unknown = await get(page('no-such-germplasm'));
+    expect(unknown.status).toBe(404);
+    expect(unknown.body).toMatchObject({ type: 'germplasm-not-found' });
+  });
+
+  it("adds the germplasm of a study to brapi.core's study page, with their PUIs", async () => {
+    const { get } = await start('minimal', { core: true });
+    const study = (await get('/studies/study-1')).body as { sections: { id: string }[] };
+    expect(study.sections.map((section) => section.id)).toContain('brapi.germplasm.in-study');
+    const grown = (await get('/studies/study-1/germplasm')).body as {
+      germplasm: { germplasmDbId: string; germplasmPUI: string | null }[];
+    };
+    expect(grown.germplasm.length).toBeGreaterThan(0);
+    expect(grown.germplasm.find((g) => g.germplasmDbId === 'germ-001')?.germplasmPUI).toBe(
+      'https://doi.org/10.25642/EXAMPLE/001',
+    );
+  });
+
+  it('is refused to a caller without brapi.germplasm.read, and to nobody signed in', async () => {
+    const { app, operator } = await start();
+    for (const path of [
+      page('germ-001'),
+      page('germ-001', '/mcpd'),
+      page('germ-001', '/studies'),
+      '/studies/study-1/germplasm',
+    ]) {
+      expect((await app.call('GET', path, operator)).status, path).toBe(403);
+      expect((await app.call('GET', path)).status, path).toBe(401);
+    }
+  });
+
+  it('answers 422 for an identifier longer than any BrAPI server would give', async () => {
+    const { get } = await start();
+    expect((await get(page('x'.repeat(201)))).status).toBe(422);
+    expect((await get(`/studies/${'x'.repeat(201)}/germplasm`)).status).toBe(422);
+  });
+
+  it('answers a busy server on the page as 503, not 500', async () => {
+    const { get, mock } = await start();
+    mock.switches.refuse = { status: 429, retryAfterSeconds: 30, count: 10 };
+    const busy = await get(page('germ-001'));
+    expect(busy.status).toBe(503);
+    expect(busy.body).toMatchObject({ type: 'brapi-busy' });
+  });
+});
+
+describe('capability gating of the page', () => {
+  it.each([
+    [
+      'GET germplasm/{germplasmDbId}/mcpd',
+      ['brapi.germplasm.passport', GERMPLASM_SECTION_ID],
+      '/mcpd',
+    ],
+    ['GET observationunits', ['brapi.germplasm.studies'], '/studies'],
+  ])('without %s only its sections go', async (call, gone, part) => {
+    const { get, mock, recheck } = await start('minimal', { core: true });
+    mock.switches.calls[call] = false;
+    await recheck();
+    const g = (await get(page('germ-001'))).body as PageAnswer;
+    const ids = g.sections.map((section) => section.id);
+    for (const id of gone) expect(ids).not.toContain(id);
+    expect(ids.length).toBe(3 - gone.length);
+    expect((await get(page('germ-001', part))).status).toBe(404);
+    if (call === 'GET observationunits') {
+      const study = (await get('/studies/study-1')).body as { sections: { id: string }[] };
+      expect(study.sections.map((section) => section.id)).not.toContain('brapi.germplasm.in-study');
+    }
+  });
+
+  it('without GET germplasm/{germplasmDbId} the page reads the filtered list instead', async () => {
+    const { get, mock, recheck, asked } = await start();
+    mock.switches.calls['GET germplasm/{germplasmDbId}'] = false;
+    await recheck();
+    expect((await get(page('germ-001'))).status).toBe(200);
+    expect(asked()).toEqual(['GET germplasm']);
   });
 });
