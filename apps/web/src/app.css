@@ -127,6 +127,17 @@
   box-shadow: var(--divportal-glow-shadow);
 }
 
+/*
+ * daisyUI fades labels, stat titles and table headers to 60% of the content colour. With the guide's colours that is
+ * 4.3:1 on white, under WCAG AA, so they take the guide's Muted instead (5.2:1 on base-100, 4.9:1 on base-200). In the
+ * utilities layer with no specificity: it beats daisyUI's own sublayers, and a utility on the element (text-error) still wins.
+ */
+@layer utilities {
+  :where(.label, .fieldset-label, .stat-title, .stat-desc, .table thead, .table tfoot) {
+    color: var(--divportal-muted);
+  }
+}
+
 /* Navigation (style guide §6): the active item in primary with its content colour. */
 .menu {
   --menu-active-bg: var(--color-primary);

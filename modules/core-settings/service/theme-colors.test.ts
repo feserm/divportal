@@ -99,17 +99,17 @@ describe('the theme colours', () => {
       {
         in: 'body',
         path: 'values.branding.colors.light',
-        message: 'In the light theme, primary on base-100 is 2.15:1, needs 4.5:1 (WCAG AA).',
+        message: 'In the light theme, primary on base-100 is 2.30:1, needs 4.5:1 (WCAG AA).',
       },
       {
         in: 'body',
         path: 'values.branding.colors.light',
-        message: 'In the light theme, primary on base-200 is 1.94:1, needs 3:1 (WCAG AA).',
+        message: 'In the light theme, primary on base-200 is 2.13:1, needs 3:1 (WCAG AA).',
       },
       {
         in: 'body',
         path: 'values.branding.colors.light',
-        message: 'In the light theme, primary on base-300 is 1.72:1, needs 3:1 (WCAG AA).',
+        message: 'In the light theme, primary on base-300 is 1.89:1, needs 3:1 (WCAG AA).',
       },
     ]);
     expect(await current()).toEqual(before);
