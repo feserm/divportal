@@ -280,6 +280,7 @@ Two limits, because they protect different things:
   - Dropped: `additionalInfo` values the script cannot classify.
   - Kept: the scientific content, meaning germplasm passports (genebank data that is public in MCPD), variables, values, dates, locations and the `DbId`s.
   - The maintainer reviews the recorded set before it is committed.
+  - **The `mira-0.6.0` set is public data** (maintainer, 2026-12-22): the recorded ARC's whole dataset is published with the citation its trial carries (`publicationReference`), so the citation stays as recorded. The replacements above still apply, so that the recorder treats every server the same way.
 
 ### 12. The operator page
 
