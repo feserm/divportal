@@ -115,8 +115,9 @@ export interface CapabilityRegistryOptions {
 }
 
 /**
- * Reads the source at most once per `ttlMs` and keeps the result. A source that fails keeps the
- * snapshot it gave last, so a server that cannot be reached for a moment does not hide modules.
+ * Reads the source at most once per `ttlMs` and keeps the result. A source that throws keeps the
+ * snapshot it gave last, so a server that cannot be reached for a moment does not hide modules; a source that
+ * answers `undefined` fails closed again (its server changed, for example).
  */
 export function createCapabilityRegistry(options: CapabilityRegistryOptions): CapabilitiesApi {
   const ttl = options.ttlMs ?? CAPABILITY_CACHE_TTL_MS;
@@ -131,7 +132,11 @@ export function createCapabilityRegistry(options: CapabilityRegistryOptions): Ca
     if (!source) return undefined;
     try {
       const answer = await source.read();
-      if (!answer) return lastGood;
+      // `undefined` is an answer: "nothing known" (none yet, or the server changed). It fails closed (ADR-0003).
+      if (!answer) {
+        lastGood = undefined;
+        return undefined;
+      }
       lastGood = Object.freeze({ ...answer, offered: offeredCalls(answer.calls) });
       return lastGood;
     } catch (error) {
