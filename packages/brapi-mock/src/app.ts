@@ -3,7 +3,7 @@
 //
 // - `calls`: a call switched off answers 404 and disappears from `/serverinfo`;
 // - `searchAsync`: `POST search/{entity}` answers 202 with a `searchResultsDbId`, and the first poll answers 202 again;
-// - `refuse`: the next `count` requests answer `status` (429 or 503), with `Retry-After` when given;
+// - `refuse`: the next `count` requests answer `status` (429, 503, or a 3xx), with `Retry-After` and `Location` when given;
 // - `delayMs`: every answer waits this long (to see concurrency).
 //
 // Generic, like the client: no endpoint knows a server. Filters compare a query parameter (or a search body field,
@@ -18,7 +18,7 @@ export interface Switches {
   /** `'GET studies'` → false switches the call off. */
   calls: Record<string, boolean>;
   searchAsync: boolean;
-  refuse?: { status: number; retryAfterSeconds?: number; count: number };
+  refuse?: { status: number; retryAfterSeconds?: number; location?: string; count: number };
   delayMs: number;
 }
 
@@ -113,7 +113,11 @@ const pagingOf = (source: Record<string, unknown>) => {
   return { page, pageSize };
 };
 
-export function createMockApp(fixtures: FixtureSet, options: { token: string; state: MockState }) {
+export function createMockApp(
+  fixtures: FixtureSet,
+  /** `token` undefined: a public server, which answers without one. */
+  options: { token: string | undefined; state: MockState },
+) {
   const { state } = options;
   const offered = () =>
     fixtures.serverinfo.calls
@@ -190,7 +194,7 @@ export function createMockApp(fixtures: FixtureSet, options: { token: string; st
     try {
       if (state.switches.delayMs > 0)
         await new Promise((resolve) => setTimeout(resolve, state.switches.delayMs));
-      if (header !== `Bearer ${options.token}`) {
+      if (options.token !== undefined && header !== `Bearer ${options.token}`) {
         c.header('www-authenticate', 'Bearer');
         return c.json(statusEnvelope('Not signed in'), 401);
       }
@@ -199,6 +203,7 @@ export function createMockApp(fixtures: FixtureSet, options: { token: string; st
         refuse.count -= 1;
         if (refuse.retryAfterSeconds !== undefined)
           c.header('retry-after', String(refuse.retryAfterSeconds));
+        if (refuse.location !== undefined) c.header('location', refuse.location);
         return c.json(statusEnvelope('Refused by a switch'), refuse.status as 429);
       }
 

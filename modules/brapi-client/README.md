@@ -71,7 +71,7 @@ The base URL is checked on save (422 at the field): an absolute `https` address 
 
 ### The token
 
-The token is the secret **`brapi.client.token`** in the encrypted secrets store of `core.settings`. Set it on the secrets page or with `divportal set-secret brapi.client.token`; it is never shown again. Only the transport reads it (kept in the process for 5 s, dropped at once when the secret changes), and it goes only into the `Authorization` header of requests to the base URL. A change empties the cache, because a new token may see other data.
+The token is the secret **`brapi.client.token`** in the encrypted secrets store of `core.settings`. Set it on the secrets page or with `divportal set-secret brapi.client.token`; it is never shown again. It is optional: without one, requests go without an `Authorization` header, for a public server such as the BrAPI test server ([ADR-0005](../../docs/adr/0005-brapi-core.md), section 11); a server that needs one then answers `401`. Only the transport reads it (kept in the process for 5 s, dropped at once when the secret changes), and it goes only into the `Authorization` header of requests to the base URL. A change empties the cache, because a new token may see other data.
 
 ### Private addresses
 
@@ -114,7 +114,7 @@ It reads `/serverinfo`, every program, trial, location, study type and variable,
 - `service/cache.test.ts`: cache key normalisation.
 - `service/limiter.test.ts`: the concurrency of a process, and `Retry-After` honoured by a second process (acceptance criterion).
 - `contract.test.ts`: every call of every fixture set (`minimal`, `mira-0.6.0`) read back through the client.
-- `security.test.ts`: undeclared, not offered and write calls refused without traffic; 422 for a bad or disallowed base URL; the token in no log, error or stored row; a token change empties the cache.
+- `security.test.ts`: undeclared, not offered and write calls refused without traffic; 422 for a bad or disallowed base URL; the token in no log, error or stored row; a token change empties the cache; a public server read without a token; a `3xx` refused as `redirect` and not followed.
 - `ui/ui.test.ts`: the two halves of the page agree, each behind a declared permission.
 - `apps/server/src/brapi-serverinfo-routes.test.ts`: `/serverinfo` feeds gating without a restart, the last good answer stays when the server fails, a new base URL fails closed; the re-check refused without its permission and asked once within the cooldown; the token in no response, log line or table.
 - `apps/web/e2e/brapi-server.spec.ts` (stack `brapi`, brapi-mock with `mira-0.6.0`): the operator enters the address and the token, checks, sees MIRA's 16 calls, and `test.gating` turns on.

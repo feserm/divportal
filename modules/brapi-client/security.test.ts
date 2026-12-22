@@ -1,6 +1,7 @@
 // What brapi.client refuses, and what it never lets out (CLAUDE.md, BrAPI and security rules; DivPortal ADR-0004,
 // sections 2, 3 and 9). Every refusal happens before any traffic: the mock must not see the request.
 import { Invalid } from '@divportal/contracts';
+import { startBrapiMock } from '@divportal/brapi-mock';
 import { sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { MOCK_TOKEN, useBrapiClient } from './test/harness.ts';
@@ -131,5 +132,35 @@ describe('the base URL and the token', () => {
     await expect(
       collect(started.reader.list({ service: 'studies', method: 'GET' })),
     ).rejects.toMatchObject({ kind: 'http', status: 401 });
+  });
+
+  it('reads a public server without a token, and sends no Authorization header (ADR-0005, section 11)', async () => {
+    const open = await startBrapiMock({ fixtures: 'minimal', token: undefined });
+    try {
+      const started = await harness.start({ token: '' });
+      await started.configure({ baseUrl: open.url });
+      await started.brapi.serverinfo.read();
+      const studies = await collect(started.reader.list({ service: 'studies', method: 'GET' }));
+      expect(studies.length).toBeGreaterThan(0);
+      expect(open.requests.length).toBeGreaterThan(0);
+      expect(open.requests.every((request) => !request.bearer)).toBe(true);
+    } finally {
+      await open.close();
+    }
+  });
+});
+
+describe('redirects', () => {
+  it('refuses a 3xx as redirect and never follows it, so the token cannot go elsewhere', async () => {
+    const started = await harness.start();
+    started.mock.switches.refuse = {
+      status: 302,
+      location: `${started.mock.url}/programs`,
+      count: 1,
+    };
+    await expect(
+      collect(started.reader.list({ service: 'studies', method: 'GET' })),
+    ).rejects.toMatchObject({ kind: 'redirect', call: 'GET studies' });
+    expect(started.mock.requests.map((request) => request.path)).toEqual(['studies']);
   });
 });
