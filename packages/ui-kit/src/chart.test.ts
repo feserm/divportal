@@ -2,13 +2,14 @@ import { describe, expect, it } from 'vitest';
 import {
   chartProblems,
   createChartController,
+  mapBounds,
   tableOf,
   type ChartAdapter,
   type ChartHandle,
   type ChartSpec,
   type ChartTheme,
 } from './chart.ts';
-import { chartOption } from './chart-echarts.ts';
+import { chartOption, WORLD_MAP } from './chart-echarts.ts';
 
 const spec: ChartSpec = {
   type: 'line',
@@ -191,5 +192,79 @@ describe('createChartController', () => {
     );
     await flush();
     expect(errors).toHaveLength(1);
+  });
+});
+
+describe('map', () => {
+  const places = (lons: (number | null)[], lats: (number | null)[]): ChartSpec => ({
+    type: 'map',
+    categories: lons.map((_, index) => `place ${index}`),
+    series: [
+      { name: 'Longitude', values: lons },
+      { name: 'Latitude', values: lats },
+    ],
+  });
+
+  it.each<[string, ChartSpec, string]>([
+    ['one series', { ...places([1], [2]), series: [{ name: 'x', values: [1] }] }, 'exactly two'],
+    ['a missing latitude', places([1], [null]), 'latitude missing'],
+    ['a longitude past 180', places([181], [2]), 'longitude missing or outside'],
+  ])('names the problem of %s', (_name, bad, expected) => {
+    expect(chartProblems(bad).join(' ')).toContain(expected);
+  });
+
+  it.each<[string, ChartSpec, ReturnType<typeof mapBounds>]>([
+    // One place: 5° around it.
+    [
+      'one place',
+      places([11.28], [51.82]),
+      [
+        [6.28, 56.82],
+        [16.28, 46.82],
+      ],
+    ],
+    // A fifth of the span once that is more than 5°.
+    [
+      'a wide spread',
+      places([-50, 50], [0, 10]),
+      [
+        [-70, 15],
+        [70, -5],
+      ],
+    ],
+    // Never past the edge of the world.
+    [
+      'the edges',
+      places([-178, 179], [-88, 89]),
+      [
+        [-180, 90],
+        [180, -90],
+      ],
+    ],
+  ])('frames %s', (_name, map, expected) => {
+    const [[west, north], [east, south]] = mapBounds(map);
+    const round = (value: number) => Math.round(value * 100) / 100;
+    expect([
+      [round(west), round(north)],
+      [round(east), round(south)],
+    ]).toEqual(expected);
+  });
+
+  it('draws the places as points on the bundled outline', () => {
+    const option = chartOption(places([11.28, -5], [51.82, 40]), theme) as {
+      geo: { map: string };
+      series: { type: string; coordinateSystem: string; data: unknown[] }[];
+    };
+    expect(option.geo.map).toBe(WORLD_MAP);
+    expect(option.series).toEqual([
+      expect.objectContaining({
+        type: 'scatter',
+        coordinateSystem: 'geo',
+        data: [
+          { name: 'place 0', value: [11.28, 51.82] },
+          { name: 'place 1', value: [-5, 40] },
+        ],
+      }),
+    ]);
   });
 });

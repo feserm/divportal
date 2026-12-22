@@ -53,4 +53,11 @@ export {
   type RouteHandler,
 } from './route.ts';
 export { basePrefix, isLocalPath, stripBase, url } from './url.ts';
-export type { UiLoadContext, UiMessages, UiRoute, UiWidgetProps, UiWidgets } from './ui.ts';
+export type {
+  UiLoadContext,
+  UiMessages,
+  UiRoute,
+  UiSectionProps,
+  UiWidgetProps,
+  UiWidgets,
+} from './ui.ts';

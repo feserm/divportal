@@ -1,5 +1,12 @@
 # divportal
 
+## 0.4.0
+
+### Minor Changes
+
+- 8828630: Explore the BrAPI server: a new menu section, Explore, lists its programs, trials, studies and locations. Each list can be searched by name and filtered by facets with counts (studies by program, trial, location, study type, season and crop), sorted by any column and shared by its address; programs, trials and locations link to their studies. Every signed-in user may browse them (the new permission `brapi.core.read`, held by the role User). The lists read each whole list from the BrAPI server once and share it through the cache; a list with more than 5,000 entries says so, and an administrator can raise the limit in the new settings group "Programs, trials, studies and locations". A busy or unreachable BrAPI server is shown as a message with "Try again". The BrAPI token is now optional, so a public server can be read without one.
+- 6864796: The study page: a study's name in the list of studies now opens its page, with its trial, program, location, dates, seasons and contacts as the BrAPI server gives them, the variables observed and the number of observation units per level. Its trial, program and location link to their studies. Later modules add their own sections to this page. The list of locations shows a map of every location that matches the filters, drawn on a world outline that ships with DivPortal, so no map data is loaded from a third party; choosing a place opens its studies, and locations without coordinates are counted under the map. Each part hides when the BrAPI server does not offer the call it needs.
+
 ## 0.3.0
 
 ### Minor Changes

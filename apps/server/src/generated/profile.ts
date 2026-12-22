@@ -19,10 +19,12 @@ import module7 from '@divportal/public-api/module';
 import package7 from '@divportal/public-api/package.json' with { type: 'json' };
 import module8 from '@divportal/brapi-client/module';
 import package8 from '@divportal/brapi-client/package.json' with { type: 'json' };
+import module9 from '@divportal/brapi-core/module';
+import package9 from '@divportal/brapi-core/package.json' with { type: 'json' };
 
 export const profileName = "full";
 
-export const moduleIds = ["core.authz","core.settings","core.blob","core.notifications","core.identity","core.audit","core.ui-shell","public-api","brapi.client"] as const;
+export const moduleIds = ["core.authz","core.settings","core.blob","core.notifications","core.identity","core.audit","core.ui-shell","public-api","brapi.client","brapi.core"] as const;
 
 export const sources: ModuleSource[] = [
   { manifest: module0, packageJson: package0 },
@@ -34,4 +36,5 @@ export const sources: ModuleSource[] = [
   { manifest: module6, packageJson: package6 },
   { manifest: module7, packageJson: package7 },
   { manifest: module8, packageJson: package8 },
+  { manifest: module9, packageJson: package9 },
 ];

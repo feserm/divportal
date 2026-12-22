@@ -26,5 +26,35 @@
         "coordinates": [11.3, 51.8, 112]
       }
     }
+  },
+  {
+    "locationDbId": "loc:3 (greenhouse)",
+    "locationName": "Greenhouse 3",
+    "countryCode": "DEU",
+    "countryName": "Germany",
+    "locationType": "Greenhouse",
+    "instituteName": "Example Institute"
+  },
+  {
+    "locationDbId": "loc-4",
+    "locationName": "Polder field",
+    "countryCode": "NLD",
+    "countryName": "Netherlands",
+    "locationType": "Field",
+    "coordinates": {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [5.0, 52.0],
+            [5.2, 52.0],
+            [5.2, 52.2],
+            [5.0, 52.2],
+            [5.0, 52.0]
+          ]
+        ]
+      }
+    }
   }
 ]

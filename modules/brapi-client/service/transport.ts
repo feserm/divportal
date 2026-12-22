@@ -59,8 +59,8 @@ export function createTransport(deps: TransportDeps) {
   const now = deps.now ?? Date.now;
   return {
     async send(baseUrl: string, request: TransportRequest): Promise<TransportResponse> {
+      // A public server needs no token (DivPortal ADR-0005, section 11): without one, no Authorization header.
       const token = await deps.token();
-      if (!token) throw new BrapiError('not-configured');
       const url = new URL(`${baseUrl}/${request.path}`);
       for (const [name, value] of request.query) url.searchParams.append(name, value);
       const target = await checkTarget(url, deps.policy, deps.resolve);
@@ -68,7 +68,7 @@ export function createTransport(deps: TransportDeps) {
         const response = await pinnedRequest(target, {
           method: request.method,
           headers: {
-            authorization: `Bearer ${token}`,
+            ...(token ? { authorization: `Bearer ${token}` } : {}),
             accept: 'application/json',
             'user-agent': deps.userAgent,
             ...(request.body === undefined ? {} : { 'content-type': 'application/json' }),

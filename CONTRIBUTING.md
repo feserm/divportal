@@ -124,6 +124,12 @@ The `CI` workflow runs its work as parallel jobs, so a run takes as long as its 
 | **`Lint, type check, test`** | the gate: succeeds only when the three jobs above did; this is the required check       |
 | `Image (...)`                | builds and smoke-tests each profile image beside the tests (needs only `Static checks`) |
 
+The `Smoke test` workflow (`.github/workflows/smoke.yml`) runs `pnpm test:smoke` nightly on `dev` and by
+hand: the journey "find a study by location and open it" against the public BrAPI test server (DivPortal
+ADR-0005, section 11). It never runs on a pull request and is not a required check. Run it locally with
+`SMOKE_BRAPI_URL=https://test-server.brapi.org/brapi/v2/ pnpm test:smoke`; a server that needs a token takes it
+from `SMOKE_BRAPI_TOKEN`, which the stack pipes into `set-secret`.
+
 Branch protection requires the gate by name, so the jobs behind it can be split, renamed or
 added without a change to the ruleset. When the unit tests near the 20-minute limit of a job,
 raise the shard count in `.github/workflows/ci.yml` (the matrix and the `/3` or `/2` in the command);

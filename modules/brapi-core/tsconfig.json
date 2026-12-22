@@ -1,0 +1,19 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "dist",
+    "lib": ["ES2024", "DOM", "DOM.Iterable"]
+  },
+  "include": ["*.ts", "package.json", "service", "test", "ui"],
+  "references": [
+    { "path": "../../packages/kernel" },
+    { "path": "../../packages/contracts" },
+    { "path": "../../packages/testing" },
+    { "path": "../../packages/brapi-mock" },
+    { "path": "../core-authz" },
+    { "path": "../core-ui-shell" },
+    { "path": "../brapi-client" },
+    { "path": "../../packages/ui-kit" }
+  ]
+}

@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@divportal/brapi-client": "workspace:*",
+    "@divportal/brapi-core": "workspace:*",
     "@divportal/contracts": "workspace:*",
     "@divportal/core-audit": "workspace:*",
     "@divportal/core-authz": "workspace:*",
