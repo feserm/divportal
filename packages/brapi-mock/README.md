@@ -24,7 +24,7 @@ For E2E and development, run it as a process: `pnpm --filter @divportal/brapi-mo
 
 | Set          | Source                                                                                                    |
 | ------------ | --------------------------------------------------------------------------------------------------------- |
-| `minimal`    | Hand-made and fictional: 21 calls, 25 germplasm, 4 studies, 4 locations, 36 units, 60 observations        |
+| `minimal`    | Hand-made and fictional: 21 calls, 29 germplasm, 4 studies, 4 locations, 36 units, 60 observations        |
 | `mira-0.6.0` | Recorded from one ARC of MIRA 0.6.0 and anonymised: its 16 calls, 3 studies, 24 units, 2,037 observations |
 
 A set is a folder of JSON files: `serverinfo.json` (the `result` of `/serverinfo`), `<entity>.json` (the objects of a list call), and `details/<a>__<b>.json` for calls below an object (`germplasm__mcpd.json`: MCPD by `germplasmDbId`). Single objects (`studies/{studyDbId}`) are found in the entity's list by the path parameter's name. List filters compare a query parameter, or a search body field (plural or not), with the field of the same name.
