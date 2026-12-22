@@ -329,6 +329,9 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
+      '@divportal/brapi-core':
+        specifier: workspace:*
+        version: link:../brapi-core
       '@divportal/core-ui-shell':
         specifier: workspace:*
         version: link:../core-ui-shell
