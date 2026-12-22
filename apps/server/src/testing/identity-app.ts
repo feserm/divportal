@@ -35,6 +35,8 @@ import {
   type BrapiClientModuleOptions,
 } from '@divportal/brapi-client/module';
 import brapiClientPackage from '@divportal/brapi-client/package.json' with { type: 'json' };
+import { createBrapiCoreModule, type BrapiCoreModuleOptions } from '@divportal/brapi-core/module';
+import brapiCorePackage from '@divportal/brapi-core/package.json' with { type: 'json' };
 import publicApiModule from '@divportal/public-api/module';
 import publicApiPackage from '@divportal/public-api/package.json' with { type: 'json' };
 import uiShellPackage from '@divportal/core-ui-shell/package.json' with { type: 'json' };
@@ -104,6 +106,8 @@ export interface AppOptionsForTest extends IdentityModuleOptions {
    * it has not. Its `env` defaults to none (`BRAPI_PRIVATE_HOSTS` unset).
    */
   brapiClient?: BrapiClientModuleOptions;
+  /** The profile has brapi.core with these options (it needs `brapiClient` too; DivPortal ADR-0005); default: not. */
+  brapiCore?: BrapiCoreModuleOptions;
   /** true: the profile has public-api (the CORS allow-list, the runtime spec); default: it has not. */
   publicApi?: boolean;
   /** `BASE_PATH` of the application; the routes are mounted under it. Default `/`. */
@@ -198,6 +202,7 @@ export function useIdentityApp(options: { shared?: boolean } = {}) {
             ...(options.uiShell === false ? [] : ['core.ui-shell']),
             ...(options.publicApi ? ['public-api'] : []),
             ...(options.brapiClient ? ['brapi.client'] : []),
+            ...(options.brapiCore ? ['brapi.core'] : []),
             ...(options.extraModules ?? []).map((extra) => extra.id),
           ] as never,
         },
@@ -236,6 +241,14 @@ export function useIdentityApp(options: { shared?: boolean } = {}) {
                 },
               ]
             : []),
+          ...(options.brapiCore
+            ? [
+                {
+                  manifest: createBrapiCoreModule(options.brapiCore),
+                  packageJson: brapiCorePackage,
+                },
+              ]
+            : []),
           ...(options.extraModules ?? []).map((extra) => ({
             manifest: extra.manifest,
             packageJson: {
@@ -257,6 +270,7 @@ export function useIdentityApp(options: { shared?: boolean } = {}) {
           'core.ui-shell': '@divportal/core-ui-shell',
           'public-api': '@divportal/public-api',
           'brapi.client': '@divportal/brapi-client',
+          'brapi.core': '@divportal/brapi-core',
           ...Object.fromEntries(
             (options.extraModules ?? []).map((extra) => [
               extra.id,
