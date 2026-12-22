@@ -22,14 +22,13 @@ Work that came up outside the current milestone's scope. Each item names where i
 ## From M1 (capability gating)
 
 - **The /serverinfo source (M2).** `brapi.client` contributes the entry of `kernel.capabilitySource`. It answers from the latest `/serverinfo` its job stored, keeps the last good answer when the server cannot be reached, and calls `ctx.capabilities.refresh()` after each read and after the operator's "re-check". It also refuses any call the server does not offer, which event handlers of a module that is not on rely on (DivPortal ADR-0003, section 5).
-- **Optional calls in later registries (M3 onwards).** Study page sections, collection sources and exporters may let their entries declare `brapi` calls, as `ui.widget` does. The kernel already checks the field on any contribution. The owner of each registry filters with `ctx.registryEntries()` and `ctx.capabilities`.
+- **Optional calls in later registries (M4 onwards).** Collection sources and exporters may let their entries declare `brapi` calls, as `ui.widget` and `study.section` (M3) do. The kernel already checks the field on any contribution. The owner of each registry filters with `ctx.registryEntries()` and `ctx.capabilities`.
 - **Faster propagation between processes.** A capability or switch change reaches another process within 5 s, because each process caches it that long. If that is too slow in practice, a Postgres `LISTEN/NOTIFY` on change would remove the wait without adding a service.
 - **Tell the operator when a module becomes unavailable.** Today only the operator page shows it. A notification (`core.notifications`) when a capability change takes a module away would help, once real modules depend on it.
 
 ## From M2 (`brapi.client`)
 
 - **Token paging.** `nextPageToken` is not supported (DivPortal ADR-0004, section 5). BrAPI 2.1 keeps it only for genotyping calls; add it with the first module that reads them.
-- **Nightly `test:smoke` against MIRA.** Stays here until M3 has a user journey to run (ADR-0004, maintainer's answer 8). The recorder (`pnpm --filter @divportal/brapi-client record`) is the manual check until then.
 - **Observation volume (M5, M6).** MIRA's observations are time series: about 85 per plant in the recorded ARC, thousands per study. Size the trial results view and the phenotype index for that, and check whether `observationTimeStamp` filters are needed.
 - **Re-record when MIRA changes.** The `mira-0.6.0` fixture set is pinned to that version. Record a new set (`mira-<version>`) with each MIRA release that changes the calls, and keep the old one while a deployment still runs it.
 - **Swappability fixture set (M5).** The plan's second fixture set from another BrAPI server (for example the BrAPI test server) can be recorded with the same script.
@@ -40,4 +39,5 @@ Work that came up outside the current milestone's scope. Each item names where i
 
 - **Page-by-page lists for very large servers.** The lists read each whole entity list and filter it locally, bounded by `catalogueLimit` (default 5,000, editable; DivPortal ADR-0005, section 2 and answer 1). A server with more rows than an operator wants to read needs a second mode: filters passed to `GET` or `POST search/studies`, sorting by the spec's `sortBy`, no facet counts and no free text. Build it when a deployment needs it.
 - **Map tiles.** The locations map draws a bundled world outline and loads nothing from a third party (ADR-0005, section 7). Tiles from OpenStreetMap or an operator's tile server need their own ADR (privacy, CSP `img-src`) and a setting naming the tile server, off by default.
+- **A smoke run against MIRA.** The nightly smoke test runs against the public BrAPI test server, since GitHub's runners cannot reach MIRA (ADR-0005, section 11). From inside IPK the same journey runs against MIRA by hand: `SMOKE_BRAPI_URL=<MIRA's base URL> SMOKE_BRAPI_TOKEN=… BRAPI_PRIVATE_HOSTS=<MIRA's host> pnpm test:smoke`. Decide whether a release checklist asks for it.
 - **Parsed lists across processes.** A process keeps a parsed whole list for 30 s and is not told when the token or the base URL changes, so it may show the old server's lists for up to 30 s after such a change. If that matters, forget the memo on `settings.secret.changed@1` and `settings.changed@1` of `brapi.client` in every process.
