@@ -66,12 +66,12 @@ Why not pass the filters to BrAPI page by page:
 
 **Facets per list**, all multi-select checkboxes (`Facets`, with `FacetSearch` above 15 options), each option with its count within the other facets' selection:
 
-| List      | Facets                                                                                                   | Free text over                | Default sort |
-| --------- | -------------------------------------------------------------------------------------------------------- | ----------------------------- | ------------ |
-| Programs  | crop (`commonCropName`), type (`programType`)                                                            | name, abbreviation            | name         |
-| Trials    | program, location (from the trial's studies), crop, active                                               | name                          | name         |
-| Studies   | program (through the trial), trial, location, study type, season (only with `GET seasons`), crop, active | name, code                    | name         |
-| Locations | country (`countryCode`, else `countryName`), type (`locationType`)                                       | name, abbreviation, institute | name         |
+| List      | Facets                                                                                           | Free text over                | Default sort |
+| --------- | ------------------------------------------------------------------------------------------------ | ----------------------------- | ------------ |
+| Programs  | crop (`commonCropName`), type (`programType`)                                                    | name, abbreviation            | name         |
+| Trials    | program, location (from the trial's studies), crop                                               | name                          | name         |
+| Studies   | program (through the trial), trial, location, study type, season (only with `GET seasons`), crop | name, code                    | name         |
+| Locations | country (`countryCode`, else `countryName`), type (`locationType`)                               | name, abbreviation, institute | name         |
 
 - **Facet values and labels** come from the reference lists, read whole with the same limit: `programs`, `trials`, `locations`, `studytypes`, `seasons` (name and year). A value that a row carries but the reference list lacks is shown by its id. An option with a count of 0 is hidden unless it is selected. A facet with no options is hidden.
 - **Facet values in the address.** `Facets` accepts only `[A-Za-z0-9._:@/+-]{1,100}`. DbIds and study types are free strings (MIRA's type is `plant phenotyping protocol`). A value that fits is written as it is; any other is written as `b64:` plus its base64url form; a value whose form is longer than 100 characters cannot be selected (it still counts and shows). No change to `Facets`.
@@ -84,7 +84,7 @@ Why not pass the filters to BrAPI page by page:
 - **Server-side paging in `brapi.core`'s route** (default 25 rows, at most 100), over the locally filtered catalogue. The browser never receives the whole list.
 - **Sorting** by any column of the table, done locally, with a stable tie-break on the DbId. `sortBy` is not sent to BrAPI.
 - **The cost of a list page** on a cold cache for MIRA: studies 1 + trials 1 + programs 1 + locations 1 + studytypes 1 = **5 calls**; then **0** until the cache expires (default 1 h, `brapi.client`'s `cacheTtlSeconds`). A new study appears within that lifetime; the operator can lower `cacheTtlSeconds.studies`.
-- **Parsing.** A list request reads the cached pages from Postgres and parses them. To avoid parsing 5,000 studies on every request, `brapi.core` keeps the parsed catalogue in the process for 30 s, keyed by `brapi.client`'s cache key of the first page. This is a memo of the cache, not a second cache: it is dropped on `settings.secret.changed@1` and `settings.changed@1` of `brapi.client`.
+- **Parsing.** A list request reads the cached pages from Postgres and parses them. To avoid parsing 5,000 studies on every request, `brapi.core` keeps the parsed list in the process for 30 s. This is a memo of the cache, not a second cache (see "Found while implementing").
 
 ### 4. The study page
 
@@ -253,3 +253,10 @@ The draft left five questions open:
 3. **Map base:** the bundled Natural Earth outline (section 7).
 4. **Gate 1, a fresh sign-in before replacing a secret:** stays in the backlog, not in M3.
 5. **Gate 1, is the MIRA token read-only?** Yes: the token is limited to reading (`GET` and the `POST` of `search/*`) on MIRA's side. Recorded in `docs/security/brapi-token.md`. DivPortal's own `write-refused` stays as the second line.
+
+## Found while implementing (2026-12-22)
+
+- **`GET studytypes` is required but not read.** The study-type facet takes its values from the studies themselves, which gives the same options without a call. The call stays required, as the plan says.
+- **No `active` facet.** MIRA leaves `active` empty, and a yes/no facet needs labels in two languages for a value the server rarely fills. Section 2's table is corrected.
+- **The memo is not told about a new token or base URL.** It expires after 30 s in every process; telling every process would need an event per process. The backlog has the item.
+- **A row without a name** shows its DbId, marked as such (the BrAPI test server has such studies).
