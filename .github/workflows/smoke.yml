@@ -1,0 +1,49 @@
+name: Smoke test
+
+# The journey "find a study by location and open it" against a real BrAPI server (DivPortal ADR-0005, section 11): the
+# official BrAPI test server, which is public and needs no token. Nightly and by hand, never on a pull request, so a
+# change on that shared sandbox cannot block one.
+#
+# GitHub runs a schedule from the workflow file of the default branch (`main`), so the nightly run checks out `dev`
+# explicitly; a run by hand tests the branch it is started on.
+on:
+  schedule:
+    - cron: '17 3 * * *' # nightly, 03:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smoke
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    name: Smoke test against the BrAPI test server
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'dev' || github.ref }}
+      - uses: ./.github/actions/setup
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - name: Install Playwright browser
+        run: pnpm --filter @divportal/web exec playwright install --with-deps chromium
+
+      - run: pnpm test:smoke
+        env:
+          SMOKE_BRAPI_URL: https://test-server.brapi.org/brapi/v2/
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: smoke-failure
+          path: |
+            apps/web/playwright-report/
+            apps/web/test-results/
+          retention-days: 7

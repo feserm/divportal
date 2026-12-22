@@ -40,6 +40,12 @@ export interface StackSpec {
    * and the stack starts a brapi-mock with the recorded MIRA 0.6.0 set (DivPortal ADR-0004). Only the BrAPI spec runs on it.
    */
   brapi?: boolean;
+  /**
+   * `true`: the smoke test (DivPortal ADR-0005, section 11). The full profile, connected by its spec to the real
+   * server in `SMOKE_BRAPI_URL`; a token only when `SMOKE_BRAPI_TOKEN` is set, piped into `set-secret`. It starts only
+   * when `E2E_STACKS` names it (`pnpm test:smoke`), never in `pnpm test:e2e`.
+   */
+  smoke?: boolean;
 }
 
 /** The mock BrAPI server of a stack, for the spec that enters its address and token. */
@@ -71,6 +77,8 @@ export const SPECS: StackSpec[] = [
   { name: 'gating', basePath: '/', webPort: 4176, apiPort: 4186, gating: true },
   // The full profile with brapi.client and a mock BrAPI server: only the BrAPI spec runs on it.
   { name: 'brapi', basePath: '/', webPort: 4177, apiPort: 4187, brapi: true },
+  // The full profile against a real BrAPI server: only the smoke spec runs on it, and only in `pnpm test:smoke`.
+  { name: 'smoke', basePath: '/', webPort: 4178, apiPort: 4188, smoke: true },
 ];
 
 /** The spec that needs a fresh install; every other spec runs on the stacks that have an administrator. */
@@ -79,6 +87,8 @@ export const FRESH_SPEC = 'bootstrap.spec.ts';
 export const GATING_SPEC = 'module-gating.spec.ts';
 /** The spec that needs brapi.client and the mock BrAPI server; it runs on the stack `brapi` only. */
 export const BRAPI_SPEC = 'brapi-server.spec.ts';
+/** The specs of the stack `smoke`, which run nowhere else. */
+export const SMOKE_SPECS = 'smoke/*.spec.ts';
 /** The recorded set the mock of the stack `brapi` serves: MIRA 0.6.0's 16 calls. */
 export const BRAPI_FIXTURES = 'mira-0.6.0';
 
@@ -176,6 +186,11 @@ export async function startStack(spec: StackSpec, database: StartedPostgres): Pr
       `${ADMIN.password}\n`,
     );
   }
+  // The token of a smoke run, if its server needs one: on standard input, never an argument or a log line.
+  const smokeToken = process.env.SMOKE_BRAPI_TOKEN;
+  if (spec.smoke && smokeToken) {
+    run(['apps/server/src/cli.ts', 'set-secret', 'brapi.client.token'], env, `${smokeToken}\n`);
+  }
 
   let log = '';
   // Also on disk, for a test that fails in a worker (which cannot see this process's memory).
@@ -248,7 +263,9 @@ export async function startAll(
   const database = await startPostgres();
   const stacks: Stack[] = [];
   try {
-    for (const spec of SPECS.filter((entry) => !only || only.includes(entry.name))) {
+    // The smoke stack only when asked for by name: it needs a real BrAPI server.
+    const chosen = SPECS.filter((entry) => (only ? only.includes(entry.name) : !entry.smoke));
+    for (const spec of chosen) {
       stacks.push(await startStack(spec, database));
     }
   } catch (error) {
