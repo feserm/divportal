@@ -11,7 +11,7 @@ Work that came up outside the current milestone's scope. Each item names where i
   The helpers `callFromReference` and `browserState` in `apps/web/e2e/support/reference.ts` are kept for them.
 
 - **Dashboard widgets.** The dashboard keeps its grid, its settings form and the administration cards of the core modules. Scorpion's analytics widgets left with its KPI modules, so a plain user's dashboard is empty. Add DivPortal widgets (recent studies, my collections, my runs) with the modules that own the data, and an E2E test of a dashboard with them.
-- **Wide pages.** Only the start page uses the full width (`WIDE_PAGES` in `apps/web/src/routes/+layout.svelte`). Add the germplasm pages (M4, second part) and the trial-result tables (M5) there when their pages arrive.
+- **Wide pages.** The start page and the germplasm pages use the full width (`WIDE_PAGES` in `apps/web/src/routes/+layout.svelte`). Add the trial-result tables (M5) there when their pages arrive.
 - **Repository address in the footer.** The footer names the software and its licence, but does not link to a repository until the remote exists (`apps/web/src/lib/software.ts`, `url: undefined`). Set it once the repository has a public address.
 - **Public README links.** `README.md` and the module READMEs link to Scorpion's documents at the pinned commit. Replace them with DivPortal's own documents where DivPortal writes one (architecture overview, security notes).
 - **Security documents.** Scorpion keeps `docs/security/*` (ASVS mapping, authentication, threat model) and an ASVS impact workflow; DivPortal copied only the generated route table (`docs/security/authorization.md`). Decide which security documents DivPortal maintains and whether the ASVS workflow comes back.

@@ -220,3 +220,7 @@ None. The map, the table and the clipboard use what exists (chart adapter, ui-ki
 - **Links to the germplasm page come with the page.** The first pull request has the search and the by-PUI route; the names in the search's table, and the page `/germplasm/pui`, become links with the germplasm page in the second, so `dev` never links to a page it does not have.
 - **The menu icon** is `list`, like the other entries of Explore: the shell's icon table is closed and has no magnifier.
 - **MIRA answers an MCPD for all 11 germplasm** now; the recorded set keeps the 5 it recorded, which gives a germplasm without a passport. No re-recording.
+- **Map points moved to `brapi.client` too.** `pointOf()` (GeoJSON) moved there from `brapi.core`, beside a new `pointOfDecimals()` for MCPD's decimal degrees, so both modules draw maps from one implementation. `brapi.core` re-exports it; its public API is unchanged.
+- **brapi.core is an optional peer.** A profile may hold brapi.germplasm without brapi.core: the study section is then skipped and the studies are not links. The module asks the kernel's module states whether brapi.core is on, since `isOn()` refuses a module the profile does not hold (an integration test found that 500).
+- **`/germplasm/pui` is a fixed route** beside `/germplasm/:germplasmDbId`; a germplasm whose DbId is `pui` is reached through the API only. No known server uses it.
+- **The smoke specs share one step** (`apps/web/e2e/smoke/connect.ts`): each connects the server again, which is harmless, so either spec runs alone.
