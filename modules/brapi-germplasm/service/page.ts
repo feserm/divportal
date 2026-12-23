@@ -305,6 +305,34 @@ export function passportOf(raw: unknown): Passport {
   return { facts, collectingSite };
 }
 
+// ---- PUIs of many germplasm ----
+
+/**
+ * The PUIs of `germplasmDbIds`, in batches of 1,000 DbIds through `POST search/germplasm`: one call per batch, never
+ * one per germplasm. A germplasm the server does not return, or one without a PUI, maps to `null`. `undefined` when
+ * the server does not offer `POST search/germplasm` (a filtered `GET` takes one DbId, which would be a loop).
+ */
+export async function puisOf(
+  client: BrapiClient,
+  germplasmDbIds: readonly string[],
+): Promise<Map<string, string | null> | undefined> {
+  if (!(await client.may(CALLS.search))) return undefined;
+  const ids = [...new Set(germplasmDbIds)];
+  const puis = new Map<string, string | null>(ids.map((id) => [id, null]));
+  for (let from = 0; from < ids.length; from += UNIT_PAGE_SIZE) {
+    const page = await client.searchPage(
+      'germplasm',
+      { germplasmDbIds: ids.slice(from, from + UNIT_PAGE_SIZE) },
+      { page: 0, pageSize: UNIT_PAGE_SIZE },
+    );
+    for (const raw of page.data) {
+      const found = germplasmSchema.safeParse(raw).data;
+      if (found && puis.has(found.germplasmDbId)) puis.set(found.germplasmDbId, found.germplasmPUI);
+    }
+  }
+  return puis;
+}
+
 // ---- The service ----
 
 export function createPageService(deps: {
@@ -388,23 +416,11 @@ export function createPageService(deps: {
         const client = deps.client();
         const { read, total, complete } = await units({ studyDbId });
         const { rows, without } = germplasmOfUnits(read);
-        // PUIs in batches of 1,000 DbIds, only through `POST search/germplasm` (one call per batch, never per row).
-        if (rows.length > 0 && (await client.may(CALLS.search))) {
-          const puis = new Map<string, string | null>();
-          for (let from = 0; from < rows.length; from += UNIT_PAGE_SIZE) {
-            const ids = rows.slice(from, from + UNIT_PAGE_SIZE).map((row) => row.germplasmDbId);
-            const page = await client.searchPage(
-              'germplasm',
-              { germplasmDbIds: ids },
-              { page: 0, pageSize: UNIT_PAGE_SIZE },
-            );
-            for (const raw of page.data) {
-              const found = germplasmSchema.safeParse(raw).data;
-              if (found) puis.set(found.germplasmDbId, found.germplasmPUI);
-            }
-          }
-          for (const row of rows) row.germplasmPUI = puis.get(row.germplasmDbId) ?? null;
-        }
+        const puis = await puisOf(
+          client,
+          rows.map((row) => row.germplasmDbId),
+        );
+        if (puis) for (const row of rows) row.germplasmPUI = puis.get(row.germplasmDbId) ?? null;
         return { germplasm: rows, totalUnits: total, complete, withoutGermplasm: without };
       });
     },

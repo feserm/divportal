@@ -6,19 +6,19 @@ Status: M3 complete.
 
 ## Manifest
 
-| Part           | Value                                                                                                                                                         |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| id             | `brapi.core`                                                                                                                                                  |
-| tables         | none: everything it shows is read through `brapi.client`, whose cache keeps it                                                                                |
-| dependencies   | `brapi.client` (every BrAPI read), `core.authz` (permission checks); `core.ui-shell` optional (the pages)                                                     |
-| BrAPI calls    | requires `GET programs`, `GET trials`, `GET studies`, `GET locations`, `GET studytypes`; seven optional calls ([below](#brapi-calls))                         |
-| permissions    | `brapi.core.read` (browse programs, trials, studies and locations); the role `user` holds it by default (`authz.defaultRole`), Admin holds every permission   |
-| settings       | `catalogueLimit` ([below](#settings))                                                                                                                         |
-| routes         | `GET /programs`, `GET /trials`, `GET /studies`, `GET /locations`, `GET /studies/{studyDbId}`, `…/variables`, `…/units` (all `brapi.core.read`)                |
-| registries     | declares `study.section` ([below](#the-registry-studysection)); contributes `ui.routes`, `ui.nav` (the section Explore), `authz.defaultRole`, `study.section` |
-| UI             | pages `/programs`, `/trials`, `/studies`, `/locations`, `/studies/:studyDbId`; widgets `brapi-core-variables`, `brapi-core-units` (its two sections)          |
-| jobs, events   | none                                                                                                                                                          |
-| public service | none; `public.ts` exports the registry's name, its entry schema and `StudyContext`                                                                            |
+| Part           | Value                                                                                                                                                                                                                                                                                |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| id             | `brapi.core`                                                                                                                                                                                                                                                                         |
+| tables         | none: everything it shows is read through `brapi.client`, whose cache keeps it                                                                                                                                                                                                       |
+| dependencies   | `brapi.client` (every BrAPI read), `core.authz` (permission checks); `core.ui-shell` optional (the pages)                                                                                                                                                                            |
+| BrAPI calls    | requires `GET programs`, `GET trials`, `GET studies`, `GET locations`, `GET studytypes`; seven optional calls ([below](#brapi-calls))                                                                                                                                                |
+| permissions    | `brapi.core.read` (browse programs, trials, studies and locations); the role `user` holds it by default (`authz.defaultRole`), Admin holds every permission                                                                                                                          |
+| settings       | `catalogueLimit` ([below](#settings))                                                                                                                                                                                                                                                |
+| routes         | `GET /programs`, `GET /trials`, `GET /studies`, `GET /locations`, `GET /studies/{studyDbId}`, `…/variables`, `…/units` (all `brapi.core.read`)                                                                                                                                       |
+| registries     | declares `study.section` ([below](#the-registry-studysection)); contributes `ui.routes`, `ui.nav` (the section Explore), `authz.defaultRole`, `study.section`                                                                                                                        |
+| UI             | pages `/programs`, `/trials`, `/studies`, `/locations`, `/studies/:studyDbId`; widgets `brapi-core-variables`, `brapi-core-units` (its two sections)                                                                                                                                 |
+| jobs, events   | none                                                                                                                                                                                                                                                                                 |
+| public service | `ctx.deps['brapi.core'].explore`: the trials with their studies, one trial, one study (name, location, seasons), read through the catalogue's memo; it checks no permission (ADR-0009, section 1). `public.ts` also exports the registry's name, its entry schema and `StudyContext` |
 
 ## BrAPI calls
 
