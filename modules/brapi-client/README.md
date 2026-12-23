@@ -49,7 +49,7 @@ Before any traffic, the view refuses (as a `BrapiError` with `kind`):
 
 Other kinds: `http` (with `status`), `timeout`, `network`, `redirect` (never followed), `too-large` (over 32 MiB, or more pages than `maxPages`), `invalid-response` (not a BrAPI envelope), `busy` (the budget or a `Retry-After` would make the caller wait longer than `maxWaitSeconds`), `not-configured`, `address-refused`, `query-not-supported`. An error never carries the token, the URL with its query, a header or the body.
 
-- **Paging** (`pages`, `list`) follows `metadata.pagination` and stops after the last page, or after a short page when the server gives no `totalPages`. Reaching `maxPages` (a caller may lower it, never raise it) is `too-large`, never a silent cut. Token paging is not supported.
+- **Paging** (`pages`, `list`) asks for the entity's page size (`pageSizes`, else `pageSize`; a caller may lower it), follows `metadata.pagination` and stops after the last page, or after a short page when the server gives no `totalPages`. A server that answers smaller pages than asked for (its `pagination.pageSize`) is followed: the next pages are asked in its size, so none is skipped. Reaching `maxPages` (a caller may lower it, never raise it) is `too-large`, never a silent cut. Token paging is not supported.
 - **Search** uses `POST search/{entity}` when the module declared it and the server offers it, else a filtered `GET {entity}`, mapping each body field to its `GET` parameter (generated from the specification). A field with several values, or without a `GET` form, is `query-not-supported` when there is no `POST`. A `202` is polled through `GET search/{entity}/{searchResultsDbId}`, which the `POST` implies (0.5, 1, 2, 4 s, then every 5 s, at most 60 s).
 - **One page of a search** (`searchPage(entity, filter, { page, pageSize })`): the same choice of `POST` or `GET`, but only the asked page, with the server's `metadata.pagination`, for searches the server pages (brapi.germplasm, ADR-0006).
 
@@ -57,22 +57,24 @@ Helpers for feature modules, in `public.ts` (ADR-0006, "Found while implementing
 
 - `readOne(client, entity, dbId)`: the single-item call when offered, else the list filtered by the DbId; `null` when the server has no such object.
 - `asProblem(fn)` and `problemOf(error)`: a `BrapiError` as the route's problem (`503 brapi-busy` with `Retry-After`, `502 brapi-unavailable`, `404` for a call that is not offered), never a 500.
+- `linkOf(value)`: the link a server value may become, only an `http(s)` address or a DOI (`doi:10.…`, `10.…`, as `https://doi.org/…`); `null` for anything else (moved here from brapi.germplasm for ADR-0009).
 - `pointOf(geometry)` and `pointOfDecimals(latitude, longitude)`: a map point from a GeoJSON `Point` or `Feature` (a `Polygon`'s outer ring averaged), or from MCPD's decimal degrees; `null` for anything out of range.
 
 ## Settings
 
-| Key                            | Default             | Meaning                                                                                                          |
-| ------------------------------ | ------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `baseUrl`                      | none                | The server's root, ending in `/brapi/v2` (`https://mira.example.org/<arc>/brapi/v2`). Without it nothing is read |
-| `pageSize`                     | 1000                | Records per request (1 to 10,000)                                                                                |
-| `maxPages`                     | 1000                | The most pages one read may take                                                                                 |
-| `concurrency`                  | 4                   | Requests open at once, per DivPortal process                                                                     |
-| `rate.perMinute`, `rate.burst` | 50, 5               | The request budget shared by every process (MIRA allows 60 per minute per token)                                 |
-| `timeoutSeconds`               | 30                  | The longest one request may take                                                                                 |
-| `maxWaitSeconds`               | 20                  | How long a request waits for the budget or a `Retry-After` before it is `busy`                                   |
-| `cacheTtlSeconds`              | `{ default: 3600 }` | Lifetime of a cached answer per entity (`studies`, `observations`, …); `0` turns caching off for it              |
-| `cacheMaxMegabytes`            | 512                 | The cache's size bound                                                                                           |
-| `quirks.*`                     | all `false`         | [Quirk flags](#quirk-flags)                                                                                      |
+| Key                            | Default                                            | Meaning                                                                                                          |
+| ------------------------------ | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `baseUrl`                      | none                                               | The server's root, ending in `/brapi/v2` (`https://mira.example.org/<arc>/brapi/v2`). Without it nothing is read |
+| `pageSize`                     | 1000                                               | Records per request (1 to 10,000)                                                                                |
+| `pageSizes`                    | `{ observations: 10000, observationunits: 10000 }` | Records per request for one entity, in place of `pageSize` (ADR-0009, section 2)                                 |
+| `maxPages`                     | 1000                                               | The most pages one read may take                                                                                 |
+| `concurrency`                  | 4                                                  | Requests open at once, per DivPortal process                                                                     |
+| `rate.perMinute`, `rate.burst` | 50, 5                                              | The request budget shared by every process (MIRA allows 60 per minute per token)                                 |
+| `timeoutSeconds`               | 30                                                 | The longest one request may take                                                                                 |
+| `maxWaitSeconds`               | 20                                                 | How long a request waits for the budget or a `Retry-After` before it is `busy`                                   |
+| `cacheTtlSeconds`              | `{ default: 3600 }`                                | Lifetime of a cached answer per entity (`studies`, `observations`, …); `0` turns caching off for it              |
+| `cacheMaxMegabytes`            | 512                                                | The cache's size bound                                                                                           |
+| `quirks.*`                     | all `false`                                        | [Quirk flags](#quirk-flags)                                                                                      |
 
 The base URL is checked on save (422 at the field): an absolute `https` address with no user info, query or fragment, ending in `/brapi/v2`, whose host resolves only to allowed addresses.
 
@@ -117,7 +119,7 @@ It reads `/serverinfo`, every program, trial, location, study type and variable,
 
 ## Tests
 
-- `service/client.test.ts`: paging and the page cap; the search decision (`POST` or `GET`, `200` or `202`).
+- `service/client.test.ts`: paging and the page cap, page sizes per entity and a server's smaller pages; the search decision (`POST` or `GET`, `200` or `202`).
 - `service/cache.test.ts`: cache key normalisation.
 - `service/limiter.test.ts`: the concurrency of a process, and `Retry-After` honoured by a second process (acceptance criterion).
 - `contract.test.ts`: every call of every fixture set (`minimal`, `mira-0.6.0`) read back through the client.

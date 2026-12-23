@@ -13,6 +13,8 @@ describe('linkOf', () => {
     ['urn:example:HOR 1026/ä?x#1', null],
     ['doi:2', null],
     ['0000000001', null],
+    ['TO:0000207', null],
+    ['https://bioregistry.io/TO:0000207', 'https://bioregistry.io/TO:0000207'],
     [null, null],
   ])('%s → %s', (value, link) => {
     expect(linkOf(value)).toBe(link);

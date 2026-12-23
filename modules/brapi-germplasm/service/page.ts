@@ -8,6 +8,7 @@ import type { AuthzService } from '@divportal/core-authz/public';
 import {
   asProblem,
   BrapiError,
+  linkOf,
   pointOf,
   pointOfDecimals,
   readOne,
@@ -15,7 +16,6 @@ import {
   type Point,
 } from '@divportal/brapi-client/public';
 import { z } from 'zod';
-import { linkOf } from './links.ts';
 import { germplasmSchema, scientificName, text } from './rows.ts';
 import { CALLS, PERMISSION_READ } from './search.ts';
 import {
