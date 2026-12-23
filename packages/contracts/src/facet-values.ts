@@ -1,4 +1,5 @@
-// Facet values in the address (DivPortal ADR-0005, section 2). `Facets` of ui-kit accepts only
+// Facet values in the address (DivPortal ADR-0005, section 2; shared since ADR-0009 by brapi.core and
+// brapi.phenotyping). `Facets` of ui-kit accepts only
 // `[A-Za-z0-9._:@/+-]{1,100}`, and BrAPI DbIds and study types are free strings (`plant phenotyping protocol`). A value
 // that fits is written as it is; any other as `b64:` plus its base64url form. Runs on the server and in the browser
 // (the pages build links with it), so no `Buffer`.
@@ -44,5 +45,7 @@ export function decodeValue(value: string): string | undefined {
 /** The address of a list filtered by one facet value (`/studies?f.location=…`), or the bare list when it cannot be. */
 export function filteredPath(path: string, facet: string, raw: string): string {
   const value = encodeValue(raw);
-  return value === undefined ? path : `${path}?${new URLSearchParams({ [`f.${facet}`]: value })}`;
+  return value === undefined
+    ? path
+    : `${path}?${new URLSearchParams({ [`f.${facet}`]: value }).toString()}`;
 }

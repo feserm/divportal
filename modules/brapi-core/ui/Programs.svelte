@@ -1,7 +1,7 @@
 <script lang="ts">
   // Explore › Programs: the programs of the BrAPI server, with links to their trials and studies.
   import { getShell, type Column } from '@divportal/ui-kit';
-  import { filteredPath } from '../service/facet-values.ts';
+  import { filteredPath } from '@divportal/contracts/facet-values';
   import ExploreList from './ExploreList.svelte';
   import Name from './Name.svelte';
   import type { ProgramsData } from './loaders.ts';

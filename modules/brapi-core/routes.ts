@@ -3,16 +3,20 @@
 // required BrAPI call is missing.
 import {
   createRoute,
-  Invalid,
   pageMetadataSchema,
   paginate,
-  paginationQuery,
   z,
   type AppEnv,
   type RouteHandler,
 } from '@divportal/contracts';
 import type { RouteRegistrar } from '@divportal/kernel';
-import { decodeValue, type ListQuery, type ListResult } from './service/catalogue.ts';
+import {
+  catalogueQuerySchema,
+  facetViewSchema,
+  toListQuery,
+  type ListQuery,
+  type ListResult,
+} from '@divportal/contracts/catalogue';
 import { PERMISSION_READ, type ListsService } from './service/lists.ts';
 import {
   LOCATION_FACETS,
@@ -26,70 +30,10 @@ import {
 } from './service/rows.ts';
 
 export const DEFAULT_PAGE_SIZE = 25;
-const MAX_FACET_VALUES = 50;
 
-/** One `f.<facet>` parameter: once or repeated (`f.location=a&f.location=b`). */
-const facetParameter = z
-  .union([z.string().max(150), z.array(z.string().max(150)).max(MAX_FACET_VALUES)])
-  .optional()
-  .describe('Values of this facet (repeat the parameter for several); any of them matches.');
-
-function listQuerySchema(facets: readonly string[], sorts: readonly [string, ...string[]]) {
-  return paginationQuery({ defaultPageSize: DEFAULT_PAGE_SIZE, maxPageSize: 100 }).extend({
-    q: z.string().trim().max(100).optional().describe('Free text over the names of the list.'),
-    sort: z
-      .enum(sorts)
-      .default(sorts[0] as never)
-      .describe('The column to sort by.'),
-    dir: z.enum(['asc', 'desc']).default('asc'),
-    ...Object.fromEntries(facets.map((facet) => [`f.${facet}`, facetParameter])),
-  });
-}
-
-type ParsedQuery = {
-  page: number;
-  pageSize: number;
-  q?: string;
-  sort: string;
-  dir: 'asc' | 'desc';
-} & Record<string, unknown>;
-
-/** The query as the service takes it; a facet value that is not one the list could have offered is a 422. */
-function toListQuery(parsed: ParsedQuery, facets: readonly string[]): ListQuery {
-  const selected: Record<string, string[]> = {};
-  for (const facet of facets) {
-    const given = parsed[`f.${facet}`] as string | string[] | undefined;
-    if (given === undefined) continue;
-    const values = Array.isArray(given) ? given : [given];
-    selected[facet] = values.map((value, index) => {
-      const raw = decodeValue(value);
-      if (raw === undefined)
-        throw new Invalid('The request is not valid.', [
-          { in: 'query', path: `f.${facet}.${index}`, message: 'is not a value of this facet' },
-        ]);
-      return raw;
-    });
-  }
-  return {
-    q: parsed.q || undefined,
-    facets: selected,
-    sort: parsed.sort,
-    dir: parsed.dir,
-    page: parsed.page,
-    pageSize: parsed.pageSize,
-  };
-}
-
-const facetSchema = z.object({
-  id: z.string(),
-  options: z.array(
-    z.object({
-      value: z.string().describe('As it goes into `f.<facet>`.'),
-      label: z.string(),
-      count: z.int().min(0),
-    }),
-  ),
-});
+const listQuerySchema = (facets: readonly string[], sorts: readonly [string, ...string[]]) =>
+  catalogueQuerySchema(facets, sorts, DEFAULT_PAGE_SIZE);
+const facetSchema = facetViewSchema;
 
 const text = z.string().nullable();
 
