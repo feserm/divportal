@@ -182,3 +182,26 @@ describe('the search decision', () => {
     ]);
   });
 });
+
+describe('one page of a search', () => {
+  it('asks for exactly that page, by POST or by a filtered GET, with the size capped by the setting', async () => {
+    const post = setup(() => list(items(20, 5), 3), {
+      offered: ['POST search/germplasm', 'GET germplasm'],
+    });
+    const page = await post.client.searchPage(
+      'germplasm',
+      { genus: ['Zea'] },
+      { page: 2, pageSize: 50 },
+    );
+    expect(page.data).toHaveLength(5);
+    expect(post.seen.map((s) => [s.call, s.options.body])).toEqual([
+      ['POST search/germplasm', { genus: ['Zea'], page: 2, pageSize: 10 }],
+    ]);
+
+    const get = setup(() => list(items(0, 1), 1), { offered: ['GET germplasm'] });
+    await get.client.searchPage('germplasm', { accessionNumbers: ['A1'] }, { page: 1 });
+    expect(get.seen.map((s) => [s.call, s.options.query])).toEqual([
+      ['GET germplasm', { accessionNumber: 'A1', page: 1, pageSize: 10 }],
+    ]);
+  });
+});

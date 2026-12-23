@@ -104,6 +104,16 @@ export const componentMessages: MessageBundles = {
     'kit.chart.rightAxis': 'right axis',
     'kit.chart.failed': 'The chart could not be drawn. The table has the same data.',
     'kit.chart.invalid': 'The chart data is not valid. The table has what there is.',
+    'kit.map.place': 'Place',
+    'kit.map.latitude': 'Latitude',
+    'kit.map.longitude': 'Longitude',
+    'kit.map.showTable': 'Show the places as a table',
+    'kit.map.hideTable': 'Hide the table',
+    'kit.map.keys':
+      'The arrow keys move the map, plus and minus zoom. The table lists the same places.',
+    'kit.map.failed': 'The map could not be drawn. The table has the same places.',
+    'kit.map.external':
+      'The map tiles come from OpenStreetMap: showing the map sends your IP address to its servers.',
     'kit.widget.range': 'Range',
     'kit.widget.range.3m': 'Last 3 months',
     'kit.widget.range.6m': 'Last 6 months',
@@ -256,6 +266,16 @@ export const componentMessages: MessageBundles = {
     'kit.chart.failed':
       'Das Diagramm konnte nicht gezeichnet werden. Die Tabelle enthält dieselben Daten.',
     'kit.chart.invalid': 'Die Diagrammdaten sind ungültig. Die Tabelle zeigt, was vorhanden ist.',
+    'kit.map.place': 'Ort',
+    'kit.map.latitude': 'Breitengrad',
+    'kit.map.longitude': 'Längengrad',
+    'kit.map.showTable': 'Orte als Tabelle anzeigen',
+    'kit.map.hideTable': 'Tabelle ausblenden',
+    'kit.map.keys':
+      'Die Pfeiltasten verschieben die Karte, Plus und Minus zoomen. Die Tabelle nennt dieselben Orte.',
+    'kit.map.failed': 'Die Karte konnte nicht gezeichnet werden. Die Tabelle nennt dieselben Orte.',
+    'kit.map.external':
+      'Die Kartenkacheln kommen von OpenStreetMap: Die Karte überträgt Ihre IP-Adresse an dessen Server.',
     'kit.widget.range': 'Zeitraum',
     'kit.widget.range.3m': 'Letzte 3 Monate',
     'kit.widget.range.6m': 'Letzte 6 Monate',

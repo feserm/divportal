@@ -12,7 +12,8 @@
     "./dashboard-layout": "./src/dashboard-layout.ts",
     "./dashboard-file": "./src/dashboard-file.ts",
     "./theme-colors": "./src/theme-colors.ts",
-    "./brapi": "./src/brapi.ts"
+    "./brapi": "./src/brapi.ts",
+    "./sections": "./src/sections.ts"
   },
   "scripts": {
     "test": "vitest run --passWithNoTests"

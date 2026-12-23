@@ -15,6 +15,8 @@ test.describe('the security headers of a page', () => {
       expect(csp).toContain("base-uri 'none'");
       expect(csp).not.toContain('unsafe-inline');
       expect(csp).not.toContain('unsafe-eval');
+      // Images from the page's origin, data: URLs, and OpenStreetMap's tiles for the maps (ADR-0007): nothing else.
+      expect(csp).toContain("img-src 'self' data: https://tile.openstreetmap.org;");
       expect(csp).toMatch(/script-src [^;]*'nonce-[A-Za-z0-9+/=_-]+'/);
       // The same nonce for the <style> elements dnd-kit writes while a dashboard tile is dragged.
       const nonce = /script-src [^;]*('nonce-[^']+')/.exec(csp)?.[1];

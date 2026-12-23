@@ -63,7 +63,7 @@
       { label: t('admin.modules.title') },
     ]}
   />
-  <h1 class="text-2xl font-bold">{t('admin.modules.title')}</h1>
+  <h1 class="text-3xl font-bold tracking-tight">{t('admin.modules.title')}</h1>
   <p class="max-w-prose">{t('admin.modules.lead')}</p>
   {#if general}<Alert kind="error">{general}</Alert>{/if}
   <!-- Cards of other modules about where the states come from (the BrAPI server of brapi.client). -->

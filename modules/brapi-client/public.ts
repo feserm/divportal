@@ -12,8 +12,25 @@
 import type { BrapiClient } from './service/client.ts';
 import type { components, paths } from './generated/brapi.ts';
 
-export type { BrapiClient, Page, PagingOptions, SearchFilter } from './service/client.ts';
+export type {
+  BrapiClient,
+  Page,
+  PagingOptions,
+  SearchFilter,
+  SearchPageOptions,
+} from './service/client.ts';
 export { BrapiError, BRAPI_ERROR_KINDS, type BrapiErrorKind } from './service/errors.ts';
+/** One object by its DbId, and a BrAPI failure as a route's problem (shared by the feature modules). */
+export {
+  asProblem,
+  BRAPI_BUSY,
+  BRAPI_UNAVAILABLE,
+  problemOf,
+  readOne,
+  type Entity,
+} from './service/reading.ts';
+/** BrAPI's GeoJSON and MCPD's decimal degrees as a point (the location map, the germplasm's origin). */
+export { pointOf, pointOfDecimals, type Point } from './service/geo.ts';
 /** The name of the token in the secrets store (`divportal set-secret brapi.client.token`). Never the token itself. */
 export { TOKEN_SECRET } from './settings-schema.ts';
 

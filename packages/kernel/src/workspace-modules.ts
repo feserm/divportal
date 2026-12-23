@@ -3,6 +3,7 @@
 export const WORKSPACE_MODULES = {
   'brapi.client': '@divportal/brapi-client',
   'brapi.core': '@divportal/brapi-core',
+  'brapi.germplasm': '@divportal/brapi-germplasm',
   'core.audit': '@divportal/core-audit',
   'core.authz': '@divportal/core-authz',
   'core.blob': '@divportal/core-blob',

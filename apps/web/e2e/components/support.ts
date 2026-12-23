@@ -5,6 +5,7 @@
 import { expect, test as base, type Page } from '@playwright/test';
 import { themeStylesheet } from '@divportal/contracts/theme-colors';
 import { violations } from '../support/a11y.ts';
+import { stubTiles } from '../support/tiles.ts';
 import { CUSTOM_COLOURS } from '../support/theme.ts';
 
 export { expect };
@@ -28,6 +29,7 @@ export const test = base.extend<{ scene: (name: string, options?: SceneOptions) 
         );
       });
       // `?colors=custom` (harness/main.ts) links `./theme.css`: it is the sheet the web app would serve for the custom set (ADR-0051).
+      await stubTiles(page);
       await page.route('**/theme.css', (route) =>
         route.fulfill({ contentType: 'text/css', body: themeStylesheet(CUSTOM_COLOURS) }),
       );

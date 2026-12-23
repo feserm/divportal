@@ -351,7 +351,7 @@
   aria-labelledby="dashboard-title"
 >
   <div class={['flex flex-wrap items-baseline justify-between gap-2', collapsed && 'hidden']}>
-    <h2 id="dashboard-title" class="text-xl font-semibold">{t('home.dashboard')}</h2>
+    <h2 id="dashboard-title" class="text-2xl font-semibold">{t('home.dashboard')}</h2>
     <p class="text-base-content/70 text-sm" role="status" aria-live="polite">{status}</p>
   </div>
 

@@ -200,7 +200,8 @@
   const brand = $derived(data.branding);
   // The start page uses the full width; every other page keeps a readable column. Wide tables (germplasm, trial results) join this list
   // when their pages arrive.
-  const WIDE_PAGES = ['/'];
+  // The start page, and the germplasm tables (DivPortal ADR-0006, section 8).
+  const WIDE_PAGES = ['/', '/germplasm', '/germplasm/:germplasmDbId'];
   const wide = $derived(WIDE_PAGES.includes((page.data as { pattern?: string }).pattern ?? ''));
   const theme = $derived(themeHref(brand, href));
   const logos = $derived(logoSources(brand.logos, (hash) => href(`/api/internal/files/${hash}`)));

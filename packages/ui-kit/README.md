@@ -73,11 +73,15 @@ Content-Security-Policy in a meta tag, so a component that needs an inline style
   the adapter and **loaded when the first chart mounts**, so a page without a chart never fetches it; the SVG renderer needs no inline style. The colours follow the theme (DaisyUI
   variables, light, dark and a change of either) and the size of the box. The text alternative is part of the component: the picture is one labelled image, and a button shows the
   same numbers as a table. A spec that cannot be drawn says so and keeps the table. `createChartController()` owns the late load and is tested with a stub adapter.
+- **`PlaceMap`** (`place-map.ts`, DivPortal ADR-0007): places (a name, a longitude, a latitude) as circles on OpenStreetMap's tiles, drawn by **Leaflet, loaded when the first map mounts**.
+  Names are tooltips as text nodes, never HTML. The tiles send only the instance's origin as Referer (`strict-origin`), and the CSP's `img-src` allows `https://tile.openstreetmap.org`.
+  A button shows the places as a table, where a place that can be chosen (`onselect`) is a button. Each map says that it loads tiles from OSM.
 - **`Toasts`** and `getShell().toaster` (`toaster.ts`): `toaster.success(text)`, `.info(text)`, `.error(text)`. A success or an information goes after a few seconds; an error stays until it is closed.
 - **`ConfirmDialog`**: a `Dialog` with a message and two buttons, opening on the safe one (Cancel first in the page order). **`Tabs`** (arrows, Home and End, one Tab into the panel),
   **`Breadcrumb`** (the last item is the page).
 - `zod` is set to `jitless` by `@divportal/contracts/client`, because the page's policy has no `unsafe-eval` and zod would otherwise try `new Function` on first use.
 - **New runtime dependency: `echarts`** (the one named in CLAUDE.md), behind the adapter.
+- **New runtime dependency: `leaflet`** (DivPortal ADR-0007), for `PlaceMap` only.
 
 ## `FacetSearch` (M12a sprint 3)
 

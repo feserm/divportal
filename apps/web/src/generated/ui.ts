@@ -7,6 +7,7 @@ import * as ui2 from '@divportal/core-audit/ui';
 import * as ui3 from '@divportal/core-ui-shell/ui';
 import * as ui4 from '@divportal/brapi-client/ui';
 import * as ui5 from '@divportal/brapi-core/ui';
+import * as ui6 from '@divportal/brapi-germplasm/ui';
 
 export const profileName = "full";
 
@@ -20,4 +21,5 @@ export const uiModules: UiModule[] = [
   { package: "@divportal/core-ui-shell", routes: ui3.default, messages: ui3.messages, widgets: ui3.widgets, wizardExtensions: wizardExtensionsOf(ui3) },
   { package: "@divportal/brapi-client", routes: ui4.default, messages: ui4.messages, widgets: ui4.widgets, wizardExtensions: wizardExtensionsOf(ui4) },
   { package: "@divportal/brapi-core", routes: ui5.default, messages: ui5.messages, widgets: ui5.widgets, wizardExtensions: wizardExtensionsOf(ui5) },
+  { package: "@divportal/brapi-germplasm", routes: ui6.default, messages: ui6.messages, widgets: ui6.widgets, wizardExtensions: wizardExtensionsOf(ui6) },
 ];

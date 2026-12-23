@@ -46,7 +46,7 @@
 </svelte:head>
 
 <div class="mx-auto flex max-w-md flex-col gap-6">
-  <h1 class="text-2xl font-bold">{t('first.title')}</h1>
+  <h1 class="text-3xl font-bold tracking-tight">{t('first.title')}</h1>
   <p>{t('first.lead')}</p>
   <p class="text-sm opacity-80">{t('first.token.lead')}</p>
 

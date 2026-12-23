@@ -6,8 +6,11 @@ import type { StackBrapi } from './support/stack.ts';
 // with the recorded MIRA 0.6.0 set. Before a server is set, the module is unavailable; after the operator enters the
 // address and the token and checks, the page lists MIRA's 16 calls and the module is on.
 //
-// M3 (DivPortal ADR-0005): on the connected server, a researcher finds a study by its location and opens it. The
-// tests run in order: the second needs the server the first connected.
+// M3 (DivPortal ADR-0005): on the connected server, a researcher finds a study by its location and opens it.
+//
+// M4 (DivPortal ADR-0006): a researcher searches an accession, opens its passport, and jumps to a study it was grown
+// in; the germplasm page carries the fixture section of `test.germplasm-section`, and the study page lists the
+// germplasm grown in it. The tests run in order: the later ones need the server the first connected.
 
 test.describe.configure({ mode: 'serial' });
 
@@ -61,8 +64,9 @@ test('find a study by location and open it', async ({ page, at }) => {
   await page.getByRole('link', { name: 'Locations' }).click();
 
   await expect(page.getByRole('heading', { name: 'Locations', level: 1 })).toBeVisible();
-  // The map of every listed location, drawn on the bundled outline; the table is its text alternative.
-  await expect(page.getByRole('img', { name: 'Map of the locations' })).toBeVisible();
+  // The map of every listed location on OpenStreetMap (ADR-0007; the tiles are stubbed), one circle per place.
+  const map = page.getByRole('region', { name: 'Map of the locations' }).first();
+  await expect(map.locator('path.leaflet-interactive').first()).toBeVisible();
   const locations = page.getByRole('table', { name: 'Locations' });
   const field = locations.getByRole('row').filter({ hasText: 'IPK field site' });
   await field.getByRole('link', { name: '2 studies' }).click();
@@ -78,12 +82,17 @@ test('find a study by location and open it', async ({ page, at }) => {
   await expect(
     facts.getByRole('link', { name: 'Phenosphere Maize Benchmark Experiment' }),
   ).toBeVisible();
-  // brapi.core's two sections, then the fixture's, in the registry's order.
+  // brapi.core's two sections, then brapi.germplasm's and the fixture's, in the registry's order.
   const sections = page.locator('[data-section]');
-  await expect(sections).toHaveCount(3);
+  await expect(sections).toHaveCount(4);
   expect(
     await sections.evaluateAll((all) => all.map((el) => el.getAttribute('data-section'))),
-  ).toEqual(['brapi.core.variables', 'brapi.core.units', 'test.study-section.fixture']);
+  ).toEqual([
+    'brapi.core.variables',
+    'brapi.core.units',
+    'brapi.germplasm.in-study',
+    'test.study-section.fixture',
+  ]);
   await expect(
     page.getByRole('table', { name: 'Variables observed' }).locator('tbody tr'),
   ).not.toHaveCount(0);
@@ -97,4 +106,46 @@ test('find a study by location and open it', async ({ page, at }) => {
       .locator('[data-section="test.study-section.fixture"]')
       .getByText('This study has 8 observation units.'),
   ).toBeVisible();
+});
+
+test('a researcher searches an accession, opens its passport, and jumps to a study it was grown in', async ({
+  page,
+  at,
+}) => {
+  await signInThroughPage(page, at, admin);
+  await page.goto(at('/'));
+  await page.getByRole('link', { name: 'Germplasm', exact: true }).first().click();
+  await expect(page.getByRole('heading', { name: 'Germplasm', level: 1 })).toBeVisible();
+
+  // Search is exact (ADR-0006, section 2): the accession number as written.
+  await page.getByLabel('Name, accession number or PUI').fill('ZEA 324');
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  const results = page.getByRole('table', { name: 'Germplasm' });
+  await expect(results.locator('tbody tr')).toHaveCount(1);
+  await results.getByRole('link', { name: 'ZEA 324' }).click();
+
+  await expect(page.getByRole('heading', { name: 'ZEA 324', level: 1 })).toBeVisible();
+  await expect(page.getByLabel('Permanent unique identifier (PUI)')).toHaveValue(
+    'https://doi.org/10.25642/IPK/GBIS/33799',
+  );
+  // brapi.germplasm's passport and studies, then the fixture's section, in the registry's order.
+  const sections = page.locator('[data-section]');
+  await expect(sections).toHaveCount(3);
+  expect(
+    await sections.evaluateAll((all) => all.map((el) => el.getAttribute('data-section'))),
+  ).toEqual([
+    'brapi.germplasm.passport',
+    'brapi.germplasm.studies',
+    'test.germplasm-section.fixture',
+  ]);
+  const passport = page.getByRole('region', { name: 'Passport (MCPD)' });
+  await expect(passport.getByText("Lady's Fingers")).toBeVisible();
+
+  const studies = page.getByRole('table', { name: 'Studies' }).first();
+  await expect(studies.locator('tbody tr')).toHaveCount(2);
+  await studies.getByRole('link', { name: 'Field Trial 2019' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Field Trial 2019', level: 1 })).toBeVisible();
+  const grown = page.getByRole('table', { name: 'Germplasm in this study' });
+  await expect(grown.getByRole('link', { name: 'ZEA 324' })).toBeVisible();
 });

@@ -105,7 +105,7 @@
 
 <div class="mx-auto flex max-w-4xl flex-col gap-6">
   <Breadcrumb items={[{ label: t('nav.section.admin') }, { label: t('brapi.title') }]} />
-  <h1 class="text-2xl font-bold">{t('brapi.title')}</h1>
+  <h1 class="text-3xl font-bold tracking-tight">{t('brapi.title')}</h1>
   <p class="max-w-prose">{t('brapi.lead')}</p>
   {#if general}<Alert kind="error">{general}</Alert>{/if}
 
@@ -181,7 +181,7 @@
   </section>
 
   <section aria-labelledby="calls-title" class="flex flex-col gap-2">
-    <h2 id="calls-title" class="text-xl font-semibold">
+    <h2 id="calls-title" class="text-2xl font-semibold">
       {t('brapi.calls')}
       {#if status.calls}<span class="badge badge-neutral ml-2">{status.calls.length}</span>{/if}
     </h2>

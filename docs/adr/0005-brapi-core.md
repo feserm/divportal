@@ -1,6 +1,6 @@
 # ADR-0005: `brapi.core`, browsing programs, trials, studies and locations
 
-- Status: accepted
+- Status: accepted; section 7's base map superseded by [ADR-0007](0007-osm-maps.md)
 - Date: 2026-12-22
 - Milestone: M3
 
@@ -144,6 +144,8 @@ interface StudySectionEntry {
 - **Links from BrAPI data** (`documentationURL`, `dataLinks`, publication PUIs as DOIs) are shown only for `https:` and `http:` addresses, with `rel="noopener noreferrer nofollow"` and an external-link mark. Any other scheme is shown as text.
 
 ### 7. The locations map
+
+> Superseded in part (2026-12-22): the map is now drawn with Leaflet on OpenStreetMap's tiles, and the chart adapter has no `map` type ([ADR-0007](0007-osm-maps.md)). Coordinates, locations without coordinates and the table as the text alternative stay as below.
 
 - **Library: ECharts, through ui-kit's chart adapter.** No new runtime dependency. The adapter gains a chart type `map`: points with a longitude, latitude, label and an id, drawn on ECharts' `geo` component with zoom and pan, and a callback when a point is chosen (which goes to that location's studies). The ECharts parts it adds (`GeoComponent`, `ScatterChart`) are imported only when a map mounts.
 - **The base map: a bundled world outline, no tiles.** A simplified Natural Earth 1:110m land outline (public domain, about 100 KB as GeoJSON, loaded only with the map) is vendored in ui-kit with its source and licence noted in `THIRD_PARTY_NOTICES.md`. The browser loads nothing from a third party, so the CSP and the privacy notice stay as they are.

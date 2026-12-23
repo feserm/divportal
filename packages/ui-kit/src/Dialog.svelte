@@ -46,7 +46,7 @@
 
 <dialog bind:this={element} class="modal" aria-labelledby={titleId} onclose={closed}>
   <div class="modal-box">
-    <h2 id={titleId} class="text-lg font-semibold">{title}</h2>
+    <h2 id={titleId} class="text-2xl font-semibold">{title}</h2>
     <div class="mt-4">{@render children()}</div>
   </div>
 </dialog>

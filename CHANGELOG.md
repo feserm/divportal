@@ -1,5 +1,16 @@
 # divportal
 
+## 0.5.0
+
+### Minor Changes
+
+- 9b588a5: DivPortal now follows IPK's UI style guide: green and teal colours in both themes, rounder cards and fields, larger page titles and section headings, tables with a tinted header and hovered row, and the active menu item in green. Charts and maps start with the guide's greens and teal. Operators who set their own colours keep them; a colour they have not set now falls back to IPK's palette instead of the previous blue one.
+- a265e95: The germplasm page: a germplasm found in the search opens on a page of its own, with its names, taxon, synonyms, donors and storage, its permanent identifier (PUI) with a Copy button, and its origin on a map. Below them come its MCPD passport and the studies it was observed in, each linked to its study page; a study page in turn lists the germplasm grown in it. A link of the form `/germplasm/pui?id=<PUI>` opens a germplasm by its PUI, the way collections and analysis results will link to it. Other modules can add sections to the germplasm page. Each part hides when the BrAPI server does not offer the call it needs. The nightly smoke test now also browses the germplasm of the BrAPI test server.
+
+  Maps are now real OpenStreetMap maps, drawn with Leaflet: the locations map, a germplasm's origin and its collecting site show roads, towns and terrain and zoom down to street level. Each map view loads tiles from OpenStreetMap's servers, which receive the visitor's IP address and the instance's address (never the page). Operators: name OpenStreetMap as a recipient in your privacy notice (its "Legal texts" on the branding settings page, `/admin/settings/branding`).
+
+- 6c2494a: Search germplasm: Explore has a new entry, Germplasm, that finds accessions on the BrAPI server by name, accession number or PUI, or lists them by genus, species and crop, with the PUI, scientific name, crop, origin and institute of each. The search runs on the BrAPI server and is paged by it, so it works for genebanks with hundreds of thousands of accessions. BrAPI matches names exactly, so the page says that upper and lower case count and that part of a name finds nothing; where the server allows it, several names or numbers can be pasted at once, one per line. Every signed-in user may search (the new permission `brapi.germplasm.read`, held by the role User). A busy, slow or unreachable BrAPI server is shown as a message with "Try again".
+
 ## 0.4.0
 
 ### Minor Changes

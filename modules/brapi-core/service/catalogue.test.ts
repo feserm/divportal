@@ -2,7 +2,7 @@
 // facets' selection, free text and sorting, with known answers.
 import { describe, expect, it } from 'vitest';
 import { decodeValue, encodeValue, runList, type ListSpec } from './catalogue.ts';
-import { pointOf, studyRows, studySpec, type References } from './rows.ts';
+import { studyRows, studySpec, type References } from './rows.ts';
 
 describe('facet values in the address', () => {
   it('keeps a value that fits, encodes any other, and reads back only what it wrote', () => {
@@ -146,35 +146,5 @@ describe('the study list', () => {
       { value: '2024', label: 'Summer 2024', count: 1 },
     ]);
     expect(result.facets.find((f) => f.id === 'type')!.options[0]!.value).toMatch(/^b64:/);
-  });
-});
-
-describe('pointOf', () => {
-  it.each([
-    [
-      { type: 'Feature', geometry: { type: 'Point', coordinates: [11.27, 51.83, 112] } },
-      { longitude: 11.27, latitude: 51.83 },
-    ],
-    // The mean of the outer ring, without its closing position.
-    [
-      {
-        type: 'Polygon',
-        coordinates: [
-          [
-            [0, 0],
-            [2, 0],
-            [2, 2],
-            [0, 2],
-            [0, 0],
-          ],
-        ],
-      },
-      { longitude: 1, latitude: 1 },
-    ],
-    [{ type: 'Point', coordinates: [200, 10] }, null],
-    [{ type: 'Point', coordinates: ['11', '51'] }, null],
-    [null, null],
-  ])('%j → %j', (geo, point) => {
-    expect(pointOf(geo)).toEqual(point);
   });
 });

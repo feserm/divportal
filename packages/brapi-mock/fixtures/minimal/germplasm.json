@@ -9,13 +9,87 @@
     "species": "vulgare",
     "instituteCode": "XYZ001",
     "countryOfOriginCode": "DEU",
-    "synonyms": [],
+    "synonyms": [
+      {
+        "synonym": "Bonus",
+        "type": "cultivar name"
+      },
+      {
+        "synonym": "DEU001:BON-1",
+        "type": null
+      }
+    ],
     "storageTypes": [
       {
         "code": "13",
         "description": "Long term seed storage"
       }
-    ]
+    ],
+    "defaultDisplayName": "HOR 1000",
+    "speciesAuthority": "L.",
+    "subtaxa": "subsp. vulgare",
+    "donors": [
+      {
+        "donorAccessionNumber": "BON-1",
+        "donorInstituteCode": "DEU001"
+      }
+    ],
+    "taxonIds": [
+      {
+        "sourceName": "ncbiTaxon",
+        "taxonId": "http://purl.obolibrary.org/obo/NCBITaxon_4513"
+      }
+    ],
+    "germplasmOrigin": [
+      {
+        "coordinates": {
+          "type": "Feature",
+          "geometry": {
+            "type": "Point",
+            "coordinates": [
+              11.28,
+              51.82
+            ]
+          }
+        },
+        "coordinateUncertainty": "500"
+      },
+      {
+        "coordinates": {
+          "type": "Polygon",
+          "coordinates": [
+            [
+              [
+                10,
+                50
+              ],
+              [
+                12,
+                50
+              ],
+              [
+                12,
+                52
+              ],
+              [
+                10,
+                52
+              ],
+              [
+                10,
+                50
+              ]
+            ]
+          ]
+        },
+        "coordinateUncertainty": null
+      },
+      {
+        "coordinates": null,
+        "coordinateUncertainty": null
+      }
+    ],
+    "documentationURL": "https://example.org/accessions/HOR-1000"
   },
   {
     "germplasmDbId": "germ-002",
@@ -33,7 +107,8 @@
         "code": "13",
         "description": "Long term seed storage"
       }
-    ]
+    ],
+    "documentationURL": "javascript:alert(1)"
   },
   {
     "germplasmDbId": "germ-003",
@@ -448,5 +523,54 @@
         "description": "Long term seed storage"
       }
     ]
+  },
+  {
+    "commonCropName": "Barley",
+    "genus": "Hordeum",
+    "instituteCode": "XYZ001",
+    "synonyms": [],
+    "storageTypes": [],
+    "germplasmDbId": "germ-026",
+    "germplasmName": "HOR 1025",
+    "accessionNumber": "HOR 1025",
+    "species": "Hordeum vulgare",
+    "countryOfOriginCode": "DEU"
+  },
+  {
+    "commonCropName": "Barley",
+    "genus": "Hordeum",
+    "instituteCode": "XYZ001",
+    "synonyms": [],
+    "storageTypes": [],
+    "germplasmDbId": "germ-027",
+    "germplasmName": "HOR 1026",
+    "accessionNumber": "HOR 1026",
+    "germplasmPUI": "urn:example:HOR 1026/ä?x#1",
+    "species": "vulgare",
+    "countryOfOriginCode": "SYR"
+  },
+  {
+    "commonCropName": "Barley",
+    "genus": "Hordeum",
+    "instituteCode": "XYZ001",
+    "synonyms": [],
+    "storageTypes": [],
+    "germplasmDbId": "germ-028",
+    "germplasmName": "HOR 1027",
+    "accessionNumber": "HOR 1027",
+    "germplasmPUI": "https://doi.org/10.25642/EXAMPLE/SHARED",
+    "species": "vulgare"
+  },
+  {
+    "commonCropName": "Barley",
+    "genus": "Hordeum",
+    "instituteCode": "XYZ001",
+    "synonyms": [],
+    "storageTypes": [],
+    "germplasmDbId": "germ-029",
+    "germplasmName": "HOR 1028",
+    "accessionNumber": "HOR 1028",
+    "germplasmPUI": "https://doi.org/10.25642/EXAMPLE/SHARED",
+    "species": "vulgare"
   }
 ]

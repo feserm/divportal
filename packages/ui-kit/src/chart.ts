@@ -4,10 +4,8 @@
 // chart mounts). A chart is not accessible by itself, so every one has a text alternative: the same numbers
 // as a table (`tableOf`).
 //
-// A map (`type: 'map'`, DivPortal ADR-0005, section 7) draws places as points on a world outline that ships with the
-// kit (`geo/world-land.json`, Natural Earth): no tile server, nothing loaded from a third party. Its categories are the
-// places and its two series their longitude and latitude, so the table and the keyboard work as for any chart.
-export type ChartType = 'line' | 'bar' | 'radar' | 'map';
+// Maps are not charts: `PlaceMap.svelte` draws places on OpenStreetMap with Leaflet (DivPortal ADR-0007).
+export type ChartType = 'line' | 'bar' | 'radar';
 
 export interface ChartSeries {
   name: string;
@@ -24,9 +22,8 @@ export interface ChartSeries {
 
 export interface ChartSpec {
   type: ChartType;
-  /** The categories: the x axis of a line or bar chart, the spokes of a radar chart, the places of a map. */
+  /** The categories: the x axis of a line or bar chart, the spokes of a radar chart. */
   categories: readonly string[];
-  /** A map has exactly two: the longitude, then the latitude of each place, in degrees (WGS 84). */
   series: readonly ChartSeries[];
   /** What a value is measured in, shown in the tooltip and the table (`%`, `services`). */
   unit?: string;
@@ -90,48 +87,7 @@ export function chartProblems(spec: ChartSpec): string[] {
   if (spec.type === 'radar' && spec.categories.length < 3) {
     problems.push('a radar chart needs at least three categories');
   }
-  if (spec.type === 'map') problems.push(...mapProblems(spec));
   return problems;
-}
-
-function mapProblems(spec: ChartSpec): string[] {
-  const [longitude, latitude] = spec.series;
-  if (spec.series.length !== 2 || !longitude || !latitude) {
-    return ['a map needs exactly two series: longitude and latitude'];
-  }
-  const outside = (values: readonly (number | null)[], limit: number) =>
-    values.some((value) => value === null || Math.abs(value) > limit);
-  return [
-    ...(outside(longitude.values, 180) ? ['a map has a longitude missing or outside ±180'] : []),
-    ...(outside(latitude.values, 90) ? ['a map has a latitude missing or outside ±90'] : []),
-  ];
-}
-
-/**
- * The part of the world a map shows: the box around its places with a margin (at least 5°, a fifth of the span), kept
- * inside the world. As ECharts wants it: `[[west, north], [east, south]]`.
- */
-export function mapBounds(spec: ChartSpec): [[number, number], [number, number]] {
-  const [longitude, latitude] = spec.series;
-  const lons = (longitude?.values ?? []).filter((v): v is number => v !== null);
-  const lats = (latitude?.values ?? []).filter((v): v is number => v !== null);
-  if (lons.length === 0 || lats.length === 0)
-    return [
-      [-180, 90],
-      [180, -90],
-    ];
-  const box = (values: number[], limit: number) => {
-    const low = Math.min(...values);
-    const high = Math.max(...values);
-    const margin = Math.max(5, (high - low) / 5);
-    return [Math.max(-limit, low - margin), Math.min(limit, high + margin)] as const;
-  };
-  const [west, east] = box(lons, 180);
-  const [south, north] = box(lats, 90);
-  return [
-    [west, north],
-    [east, south],
-  ];
 }
 
 const formatter = (locale?: string) => new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
@@ -218,16 +174,16 @@ function toRgb(color: string, context: CanvasRenderingContext2D | null): string 
 }
 
 /**
- * The series colours, one fixed categorical palette per colour scheme (docs/ui-style-guide.md, "Chart adapter"). The theme's own tokens were
- * the series colours before, and in the built-in themes four of the six were blues, so the lines of a chart could not be told apart. These
- * eight hues are distinct in hue and lightness, and their order keeps neighbours apart for colour-blind readers: every adjacent pair is
- * at least ΔE 8 (OKLab ×100) under protan, deutan and tritan simulation and ΔE 19 for normal vision, checked against the card colour of each
- * built-in theme. In dark every colour is at least 3:1 on the card; in light orange, aqua, yellow and pink are less, which the second cue
- * (a marker shape per series) and the table of the numbers make up for. A series is never told by colour alone (`seriesStyle`).
+ * The series colours, one fixed categorical palette per colour scheme. The first three are the data palette of IPK's style guide
+ * (docs/style-reference.md §9, DivPortal ADR-0008): Forest Green, Deep Teal and Fresh Green in light; in dark, Fresh Green first, as the
+ * dark theme's primary, then the dark teal and Forest Green. Electric Lime is the guide's highlight and never a series. Past the third,
+ * the palette keeps distinct hues (amber, violet, pink, blue, red) from the palette before, so a chart with many series stays legible.
+ * The three greens and the teal are close in hue, for colour-blind readers above all, so a series is never told by colour alone: each
+ * has its marker shape (`seriesStyle`), and the table has the numbers.
  */
 export const SERIES_PALETTE = {
-  light: ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#6250d6', '#e34948'],
-  dark: ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181', '#0ca30c', '#9085e9', '#e66767'],
+  light: ['#288000', '#006666', '#81bd00', '#eda100', '#6250d6', '#e87ba4', '#2a78d6', '#e34948'],
+  dark: ['#81bd00', '#15847e', '#288000', '#c98500', '#9085e9', '#d55181', '#3987e5', '#e66767'],
 } as const;
 
 /** The marker shapes, the second cue of a series beside its colour. Each is drawn by the library and by the legend (`Chart.svelte`). */

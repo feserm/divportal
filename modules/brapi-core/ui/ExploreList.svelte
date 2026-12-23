@@ -92,7 +92,7 @@
 
 <div class="flex flex-col gap-6">
   <Breadcrumb items={[{ label: t('nav.section.explore') }, { label: title }]} />
-  <h1 class="text-2xl font-bold">{title}</h1>
+  <h1 class="text-3xl font-bold tracking-tight">{title}</h1>
   <p>{lead}</p>
 
   {#if failure}

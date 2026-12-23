@@ -13,41 +13,45 @@
 }
 
 /*
- * The palette of the UI/UX style guide (docs/ui-style-guide.md). Dark mode takes the guide's values as they are.
- * Light mode keeps the hues and darkens the ones that fail WCAG 2.1 AA as text or as a fill under white text
- * (the guide's own #0082C8 is 3.9:1 on the page and 4.2:1 under white): primary, error, success and warning.
- * The guide's bright tones stay as decoration (--divportal-glow, focus halo, chart series), never as text.
+ * The built-in themes follow IPK's UI style guide (docs/style-reference.md, DivPortal ADR-0008): Forest Green
+ * primary, Deep Teal secondary and info, Electric Lime accent, green-tinted neutrals. An operator's colour set
+ * (Admin › Settings › Branding, ADR-0051) overrides any token. Three values are darkened from the guide because they
+ * fail WCAG 2.1 AA where the page uses them, as the guide asks to verify: in light mode the warning amber
+ * (#e6a700 is 2.1:1 as text on white; #986e00 with white text), in dark mode the teal of secondary and info
+ * (#168b85 is 4.2:1 under white; #15847e).
  */
 @plugin 'daisyui/theme' {
   name: 'divportallight';
   default: true;
   prefersdark: false;
   color-scheme: light;
-  --color-base-100: #f4f8fc;
-  --color-base-200: #e3edf7;
-  --color-base-300: #d0e1f2;
-  --color-base-content: #0f172a;
-  --color-primary: #006da8;
+  --color-base-100: #ffffff;
+  --color-base-200: #f4f7f2;
+  --color-base-300: #e5ebe2;
+  --color-base-content: #18251b;
+  --color-primary: #288000;
   --color-primary-content: #ffffff;
-  --color-secondary: #0a2540;
-  --color-secondary-content: #f4f8fc;
-  --color-accent: #29b6f6;
-  --color-accent-content: #0a2540;
-  --color-neutral: #0f172a;
-  --color-neutral-content: #f4f8fc;
-  --color-info: #006da8;
+  --color-secondary: #006666;
+  --color-secondary-content: #ffffff;
+  --color-accent: #ccff33;
+  --color-accent-content: #18251b;
+  --color-neutral: #29362c;
+  --color-neutral-content: #edf5ed;
+  --color-info: #006666;
   --color-info-content: #ffffff;
-  --color-success: #047857;
+  --color-success: #288000;
   --color-success-content: #ffffff;
-  --color-warning: #92400e;
+  --color-warning: #986e00;
   --color-warning-content: #ffffff;
-  --color-error: #b91c1c;
+  --color-error: #c43d3d;
   --color-error-content: #ffffff;
   --radius-selector: 0.5rem;
-  --radius-field: 0.375rem;
-  --radius-box: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
   --border: 1px;
-  --depth: 0;
+  --depth: 1;
   --noise: 0;
 }
 
@@ -56,52 +60,54 @@
   default: false;
   prefersdark: true;
   color-scheme: dark;
-  --color-base-100: #070c1e;
-  --color-base-200: #0e1738;
-  --color-base-300: #192653;
-  --color-base-content: #e2e8f0;
-  --color-primary: #00e5ff;
-  --color-primary-content: #070c1e;
-  --color-secondary: #1a237e;
-  --color-secondary-content: #e2e8f0;
-  --color-accent: #80d8ff;
-  --color-accent-content: #070c1e;
-  --color-neutral: #192653;
-  --color-neutral-content: #e2e8f0;
-  --color-info: #00e5ff;
-  --color-info-content: #070c1e;
-  --color-success: #10b981;
-  --color-success-content: #070c1e;
-  --color-warning: #f59e0b;
-  --color-warning-content: #070c1e;
-  --color-error: #f87171;
-  --color-error-content: #070c1e;
+  --color-base-100: #17211b;
+  --color-base-200: #111a15;
+  --color-base-300: #29362c;
+  --color-base-content: #edf5ed;
+  --color-primary: #81bd00;
+  --color-primary-content: #18251b;
+  --color-secondary: #15847e;
+  --color-secondary-content: #ffffff;
+  --color-accent: #ccff33;
+  --color-accent-content: #18251b;
+  --color-neutral: #29362c;
+  --color-neutral-content: #edf5ed;
+  --color-info: #15847e;
+  --color-info-content: #ffffff;
+  --color-success: #81bd00;
+  --color-success-content: #18251b;
+  --color-warning: #e6a700;
+  --color-warning-content: #18251b;
+  --color-error: #e46b66;
+  --color-error-content: #18251b;
   --radius-selector: 0.5rem;
-  --radius-field: 0.375rem;
-  --radius-box: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
   --border: 1px;
-  --depth: 0;
+  --depth: 1;
   --noise: 0;
 }
 
-/* Muted content (labels, metadata): 6.4:1 on the card colour in light, 6.8:1 in dark. */
+/* Muted content (labels, metadata), the guide's Muted: 4.9:1 on the card colour in light, 6.0:1 on raised parts in dark. */
 :root,
 :root[data-theme='divportallight'] {
-  --divportal-muted: #475569;
-  --divportal-glow: #29b6f6;
+  --divportal-muted: #617064;
+  --divportal-glow: #ccff33;
   --divportal-glow-shadow: none;
 }
 :root[data-theme='divportaldark'] {
-  --divportal-muted: #94a3b8;
-  --divportal-glow: #00e5ff;
-  /* The guide caps a glow at 8px and 0.35 opacity in dark mode, so text never blooms. */
-  --divportal-glow-shadow: 0 0 8px rgb(0 229 255 / 0.35);
+  --divportal-muted: #a6b6a7;
+  --divportal-glow: #ccff33;
+  /* The guide asks for no unneeded effects: no glow around the focus ring. */
+  --divportal-glow-shadow: none;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-    --divportal-muted: #94a3b8;
-    --divportal-glow: #00e5ff;
-    --divportal-glow-shadow: 0 0 8px rgb(0 229 255 / 0.35);
+    --divportal-muted: #a6b6a7;
+    --divportal-glow: #ccff33;
+    --divportal-glow-shadow: none;
   }
 }
 .text-muted {
@@ -119,6 +125,41 @@
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
   box-shadow: var(--divportal-glow-shadow);
+}
+
+/*
+ * daisyUI fades labels, stat titles and table headers to 60% of the content colour. With the guide's colours that is
+ * 4.3:1 on white, under WCAG AA, so they take the guide's Muted instead (5.2:1 on base-100, 4.9:1 on base-200). In the
+ * utilities layer with no specificity: it beats daisyUI's own sublayers, and a utility on the element (text-error) still wins.
+ */
+@layer utilities {
+  :where(.label, .fieldset-label, .stat-title, .stat-desc, .table thead, .table tfoot) {
+    color: var(--divportal-muted);
+  }
+}
+
+/* Navigation (style guide §6): the active item in primary with its content colour. */
+.menu {
+  --menu-active-bg: var(--color-primary);
+  --menu-active-fg: var(--color-primary-content);
+}
+
+/* Tables (style guide §9): the header on base-200, dividers in base-300, a light primary tint under the hovered row. */
+.table thead tr {
+  background-color: var(--color-base-200);
+}
+.table :where(thead tr, tbody tr:not(:last-child)) {
+  border-color: var(--color-base-300);
+}
+.table tbody tr:hover {
+  background-color: color-mix(in oklab, var(--color-primary) 6%, transparent);
+}
+
+/* Interaction (style guide §7): 150–200 ms transitions, and none for those who ask for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  :where(a, button, .btn, input, select, textarea, .menu a) {
+    transition-duration: 180ms;
+  }
 }
 
 /* The logo that fits the theme: the light one on light themes, the dark one on dark themes. */

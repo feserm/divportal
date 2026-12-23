@@ -1,6 +1,7 @@
 import { test as base, expect, type APIRequestContext, type Page } from '@playwright/test';
 import { url } from '@divportal/contracts';
 import { ADMIN } from './stack.ts';
+import { stubTiles } from './tiles.ts';
 
 export { expect };
 
@@ -23,8 +24,9 @@ export async function hydrated(page: Page): Promise<void> {
 }
 
 export const test = base.extend<Fixtures>({
-  // Every `page.goto` of a test returns once the page has hydrated.
+  // Every `page.goto` of a test returns once the page has hydrated; map tiles never leave the machine (tiles.ts).
   page: async ({ page }, use) => {
+    await stubTiles(page);
     const goto = page.goto.bind(page);
     page.goto = async (target, options) => {
       const response = await goto(target, options);
