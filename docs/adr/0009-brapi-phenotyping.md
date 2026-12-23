@@ -1,6 +1,6 @@
 # ADR-0009: `brapi.phenotyping`, variables, trial results, distributions and the observation unit
 
-- Status: draft (2026-12-23), for the maintainer's review
+- Status: accepted (2026-12-23), with the maintainer's answers below
 - Date: 2026-12-23
 - Milestone: M5
 
@@ -126,7 +126,7 @@ One request shape per study means that the study page's section, the trial view 
 - `brapi.client`'s setting `pageSize` becomes a **per-entity map**, like `cacheTtlSeconds`: `{ default: 1000, observations: 10000, observationunits: 10000 }`, each between 1 and 10,000.
 - The client also learns a server's cap. When `metadata.pagination.pageSize` is smaller than the size asked for, the following pages use the server's size, and the "short page ends the read" rule compares with it. A server that caps silently and gives no `totalPages` can then never end a read early.
 - A 10,000-row page of MIRA is 640 kB gzipped, under the cache's 8 MiB bound for one entry.
-- This is question 1.
+- The maintainer accepted this (answer 1).
 
 **The bounds of one view.** Each bound is checked before the expensive part, and nothing is ever cut silently:
 
@@ -261,14 +261,27 @@ M5 implements it with live reads through `brapi.client`. M6's `phenotyping.index
 - The table alternative has one row per group: n, min, q1, median, q3, max and the outliers.
 - The keyboard steps through the boxes like categories.
 
+**Over time** (maintainer's answer 5). The variable view also has a **line chart** of the variable over time, for a `Numerical` variable with more than one observation date.
+
+- Categories are the observation days (UTC).
+- One line per study or location (the view's `by`): the mean of that day's raw observations of the units in the filtered set.
+- One more line for each germplasm among the extremes or in the selection, at most 10: the mean over its units per day.
+- The table alternative has the same numbers, one row per day.
+- This chart reads the raw time series in the frame, not the cells, so it is the same whatever the `agg` mode.
+
 **Means per germplasm.** The arithmetic mean of a germplasm's unit cells in the filtered set, across the chosen studies, with n units and the number of studies. `rows=germplasm` and the extremes use it. Its label says "mean of units (raw)", because pooling studies ignores environment effects.
 
-**BLUEs are not in M5** (question 2).
+**BLUEs are not in M5. They get a milestone of their own** (maintainer's answer 2).
 
-- MIRA's units carry `rep` but no `block`. Its largest study is balanced in rep, so a model with rep as block is possible there, and the plan's risk "units lack rep and block" is only half real.
-- A BLUE needs a linear mixed model (germplasm fixed, rep or block random, possibly study), which no dependency and no plan item provides.
-- The plan gives the BLUE model to M9's `docs/gwas-spec.md` ("the BLUE model and where it runs").
-- M5 offers raw values and means per germplasm, which the plan names as the modes that "still work".
+- MIRA's units carry `rep` but no `block`. Its largest study is balanced in rep, so the model below is possible there, and the plan's risk "units lack rep and block" is only half real.
+- **The model** (agreed now, for the BLUE milestone's ADR):
+  - per study: value = germplasm (fixed) + rep (random) [+ block within rep (random), when present] + error, fitted by REML;
+  - across studies: + study (fixed) and rep within study (random).
+- **Where it runs:** on the SLURM cluster next to DivPortal, through `slurmrestd`. A CWL workflow runs a Docker image with R and lme4, pinned by digest.
+  - The input is only what the model needs: PUI, rep, block and value. Results come back as files and are stored in a table of DivPortal's own.
+  - The cluster set-up the maintainer listed is in the backlog.
+- This makes BLUEs asynchronous (a queue, then a job) and adds a compute integration close to M8's CloWM work. That is why they are a milestone of their own, not part of M5.
+- M5 offers raw cells and means per germplasm, which the plan names as the modes that "still work".
 - The unit page shows `rep` and `block` when present, so the design is visible.
 
 **Extreme accessions.** The top and bottom `n` (default 10, 1–100) germplasm by their mean, for a `Numerical` variable.
@@ -337,20 +350,25 @@ The page shows:
   - It is not in the address, because it is too large and would leak into bookmarks and referers.
   - It is not on the server: M7 makes it durable.
   - At most **5,000 germplasm** (about 0.75 MB); adding beyond that is refused with a message.
-- **In M5:** a selection bar on the results, distribution and germplasm-section views. It shows the count, the list, "remove", "clear" and "copy PUIs" (the clipboard pattern of ADR-0006).
+- **In M5:** a selection bar on the results, distribution and germplasm-section views. It shows the count, the list, "remove", "clear", "copy PUIs" (the clipboard pattern of ADR-0006) and **"Download CSV"** (maintainer's answer 9).
+  - The CSV has the columns PUI, DbId, name and source. It is made in the browser with ui-kit's `saveBlob`, and cells that start with `=`, `+`, `-` or `@` are prefixed with `'` so that a spreadsheet does not run them as formulas.
   - **M7 consumes `selection.items()`** through its `collection.source` registry, which adds "Add to collection" to the bar. M5 builds no collection and declares no `collection.source`.
 
 ### 8. Registries
 
-| Contribution                     | Registry            | Order | Shows                                                                                                                                                                                    | Calls (cold)                                                                      |
-| -------------------------------- | ------------------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| "Trait summary"                  | `study.section`     | 15    | per variable observed in the study: n units, and for numerical ones mean, sd, min, median, max (aggregation `last`); links to the variable page and to the trial results with this study | the study's frame: 2–5 on MIRA, shared with the view                              |
-| "Observations of this germplasm" | `germplasm.section` | 30    | per study and variable: n units, time points, mean (`last`), min, max; each row links to the trial results filtered to that study and variable                                           | `observations?germplasmDbId=` and its units: 2 on MIRA (about 9,000 observations) |
+| Contribution                     | Registry            | Order | Shows                                                                                                                                                                                                                                                                             | Calls (cold)                                                                      |
+| -------------------------------- | ------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| "Trait summary"                  | `study.section`     | 15    | per variable observed in the study: n units, and for numerical ones mean, sd, min, median, max (aggregation `last`); links to the variable page and to the trial results with this study                                                                                          | the study's frame: 2–5 on MIRA, shared with the view                              |
+| "Observations of this germplasm" | `germplasm.section` | 30    | per study and variable: n units, time points, mean (`last`), min, max, and for a numerical variable with several dates a line chart (the mean over its units per day, one line per study) with its table; each row links to the trial results filtered to that study and variable | `observations?germplasmDbId=` and its units: 2 on MIRA (about 9,000 observations) |
 
 - `brapi.core`'s "Variables observed" (order 10) stays unchanged. "Trait summary" shows the values, not the definitions.
   - Linking its names to the variable page would be an `if` on another module in `brapi.core`. That goes to the backlog for a registry of variable links, if wanted.
 - Both sections declare `brapi: [GET observations]` in their entries. Since that call is required, the entries hide only with the module.
-- **No registry of M5's own.** A "variable page section" has no second contributor in v1, and the selection bar's actions come from M7's `collection.source`. So the E2E journey needs no new fixture module (`test.study-section` and `test.germplasm-section` stay).
+- **A registry of M5's own: `variable.section`** (maintainer's answer 10). It has the same entry shape as `study.section` and `germplasm.section` (`@divportal/contracts/sections`). Its component receives `UiSectionProps<VariableContext>` (`{ observationVariableDbId, observationVariableName }`), and `VariableContext` is exported from `public.ts`.
+  - M5 contributes no section of its own to it.
+  - A fixture module `test.variable-section` (beside `test.study-section` in `apps/server/src/testing/gating-fixture.ts`) contributes one, with its own permission and an optional call.
+  - Its tests: the route hides it without the permission and without the call, and the E2E journey sees it on the variable page.
+- The selection bar's actions come from M7's `collection.source`, not from a registry of M5.
 
 ### 9. Routes and permissions
 
@@ -421,11 +439,8 @@ The same mapping as ADR-0005 and ADR-0006 (`asProblem`), never a 500 and never a
   - an anonymisation that names no MIRA host. Person fields are replaced as before.
 - **Review.** The sandbox holds other users' writes. The maintainer reviews the set before it is committed, as for MIRA.
 - **The E2E stack.** The stack `brapi-swap` (ports 4179/4189) runs this set with **fewer calls**: brapi-mock switches off every `POST search/*` and every single-item call. So the `GET` fallbacks, `readOne`'s filtered lists and `brapi.client`'s choice of `GET` are what run.
-- **Journeys.** It runs the three journeys of `brapi-server.spec.ts` that are user journeys, tagged `@journey`:
-  - M3: study by location;
-  - M4: germplasm by accession number;
-  - M5: trial, trait, top 10, open one.
-- **Data per set.** The specs move their data (which location, accession, trait) into `e2e/support/journey-data.ts`, keyed by fixture set. The gating and fixture-section tests stay on `brapi` only.
+- **Journeys:** only the M5 journey (trial, trait, top 10, open one), tagged `@swap` (maintainer's answer 6). Its data (which trial, which trait) moves into `e2e/support/journey-data.ts`, keyed by fixture set. The other specs stay on `brapi` only.
+- On the test server's set the journey finds `study1`'s `Corn Stalk Height` and two or three accessions, so the top-10 list is short and says so.
 
 **The performance check.**
 
@@ -465,11 +480,14 @@ One retry, as in M3. It is not run on pull requests.
    - statistics, the histogram and the extremes;
    - the chart adapter's `boxplot` type, with its harness scene and component spec;
    - the distribution route and page;
-   - the study section "Trait summary".
+   - the study section "Trait summary";
+   - the line chart over time.
 3. **Unit, selection, sections, E2E:**
    - the unit page;
    - the selection model, selectable `DataTable` rows and chart selection, with component specs;
-   - the germplasm section;
+   - the germplasm section with its line chart;
+   - the `variable.section` registry and the fixture module `test.variable-section`;
+   - the selection's CSV download;
    - the E2E journey;
    - the swappability set and stack;
    - the performance stack, the smoke spec, docs and the release changeset.
@@ -480,7 +498,7 @@ All three go into `dev` before `release/0.6.0`.
 
 - A trial's results answer from the cache in well under 3 s. A cold read of MIRA's largest study costs 9 calls, and its whole trial 25. A view above the bounds says so and narrows by study, never by cutting.
 - M6 replaces the live source behind `ResultsSource`, and the views do not change.
-- Researchers see raw values, cells aggregated over time, and raw means per germplasm. BLUEs wait for M9's specification.
+- Researchers see raw values, cells aggregated over time, and raw means per germplasm. BLUEs come in a milestone of their own, on the SLURM cluster.
 - A selection of germplasm keyed by PUI exists in the browser tab, ready for M7.
 
 ### Changes to `brapi.client`
@@ -509,15 +527,22 @@ These are generic and can be offered back:
 
 None. The statistics take about a hundred lines with tests. A statistics library would only be needed for BLUEs, which are not in M5.
 
-## Questions for the maintainer
+## Maintainer's answers (2026-12-23)
 
-1. **Page size.** `brapi.client`'s `pageSize` becomes per entity, with a default of 10,000 for observations and units, and it follows a server's smaller page size (section 2). Without it, MIRA's largest study costs 37 calls and about 40 s cold, and its whole trial is over the budget. Accept?
-2. **BLUEs.** Not in M5; raw cells and raw means per germplasm only, and the BLUE model stays with M9's GWAS specification (section 4). Accept?
-3. **Dependencies.** Is `brapi.core` required, with its new public service, and `brapi.germplasm` optional, with `puisOf` (section 1)?
-4. **Read per study,** at most 20 studies, 50 calls and 200,000 observations per view, refused with a narrowing offer above that (section 2). Or one read per trial?
-5. **Time series.** Is the default `last`, with `first`, `mean`, `max`, `min` and "on a day" to choose (section 3)?
-6. **Swappability.** Record from the BrAPI test server (very little phenotyping data: 3 units, 4 observations) with the recorder's `--set` and `--study`, on a stack `brapi-swap` with every search and single-item call off, running the three journeys from per-set journey data (section 11)?
-7. **Performance check.** A Playwright spec on a stack `brapi-large` with a generated 10,000-unit trial, in CI (section 11). The two new stacks take the E2E ports 4179/4189 and 4180/4190.
-8. **Smoke.** Does the nightly run gain the M5 journey against the test server (section 12)?
-9. **Selection.** Germplasm by PUI (DbId beside it), in `sessionStorage`, at most 5,000, with copy PUIs as the only action in M5 (section 7)?
-10. **Sections.** Add "Trait summary" to the study page and "Observations of this germplasm" to the germplasm page, and declare no registry of M5's own (section 8)?
+The draft left ten questions open:
+
+1. **Page size:** accepted. `pageSize` becomes per entity, 10,000 for observations and units, and paging follows a server's smaller page size (section 2).
+2. **BLUEs:** wanted, but **as a separate milestone**, not in M5.
+   - The model is a mixed model per study: germplasm fixed, rep random, and block within rep random when present, fitted by REML. Across studies, study is fixed and rep within study random.
+   - It runs on the SLURM cluster through `slurmrestd`: a CWL workflow with an R and lme4 Docker image, pinned by digest (section 4).
+   - The cluster set-up still to be done is in the backlog. The plan gains the milestone when its ADR is written.
+3. **Dependencies:** `brapi.core` is required, with its new public service; `brapi.germplasm` is optional, with `puisOf` (section 1).
+4. **Reading:** per study, at most 20 studies, 50 calls and 200,000 observations per view (section 2).
+5. **Time series:**
+   - the default is `last`, with the other modes to choose (section 3);
+   - line charts with their tables go on the variable view over time (section 4), on the unit page (section 6) and in the germplasm section (section 8).
+6. **Swappability:** the BrAPI test server's recorded set, on the stack `brapi-swap` with every search and single-item call off, running **the M5 journey only** (section 11).
+7. **Performance check:** a Playwright spec on the stack `brapi-large` with a generated 10,000-unit trial, in CI (section 11).
+8. **Smoke:** the nightly run gains the M5 journey, without assuming any data (section 12).
+9. **Selection:** in `sessionStorage`, at most 5,000 germplasm, with "copy PUIs" **and a CSV download** (section 7).
+10. **Sections:** "Trait summary" and "Observations of this germplasm", **plus a registry `variable.section`** with a fixture module and its E2E check (section 8).

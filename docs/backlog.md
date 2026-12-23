@@ -49,3 +49,14 @@ Work that came up outside the current milestone's scope. Each item names where i
 - **What a collection stores for germplasm without a PUI.** 6 of MIRA's 11 germplasm have no `germplasmPUI`, and the BrAPI test server repeats one PUI on six germplasm. M4 shows "no PUI"; M7's ADR decides what a collection keeps for them (the DbId alone, or refusing them) (ADR-0006, section 6, answer 4).
 - **MIRA's `species`.** MIRA 0.6.0 writes the binomial (`Zea mays`) in `species`, where BrAPI 2.1 and MCPD ask for the epithet (`mays`). DivPortal shows it without repeating the genus and filters as typed; report it to the MIRA team (ADR-0006, answer 3).
 - **Pedigree, progeny and attributes.** `germplasm/{germplasmDbId}/pedigree`, `/progeny` and `attributes` are not read in M4. They would be sections of the germplasm page.
+
+## From M5 (`brapi.phenotyping`)
+
+- **BLUEs on the SLURM cluster (a milestone of its own).** The maintainer wants BLUEs, as a separate milestone, not in M5 (DivPortal ADR-0009, section 4, answer 2). The model is a mixed model per study: germplasm fixed, rep random, and block within rep random when present, fitted by REML; across studies, study fixed and rep within study random. It runs on the SLURM cluster next to DivPortal through `slurmrestd`: a CWL workflow with an R and lme4 Docker image, pinned by digest, whose input holds only PUI, rep, block and value. Write its ADR and add the milestone to `implementation.md` before starting. The cluster set-up still to be done (nothing exists yet):
+  - a `slurm-divportal` service user in `registry/users.yaml`, in the range 3000–3999 (only `slurm-smoke` exists), then `scripts/bibigrid apply` and `site.yml --limit storage`, so that the UID also exists on the storage VM;
+  - a DivPortal namespace following `k8s/smoke/slurm.yaml`: a Service without a selector, an EndpointSlice pointing at `master:6820`, and an egress NetworkPolicy allowing that traffic;
+  - a directory such as `/data/divportal`, owned by that UID, for job input and output;
+  - a first token: `scripts/slurm-token.sh <namespace> slurm-divportal`.
+- **Derived traits from time series.** MIRA's `Tassel` records the days a tassel was seen; the informative value is the first such day (days to tasselling). M5 shows the series and the last value (ADR-0009, section 3). Derived traits (first or last day of a category, time to a threshold) would be a further aggregation mode.
+- **Filters on values.** The results view filters by study, location, season and level, and sorts by any variable (ADR-0009, section 3). Range filters on numerical variables and category filters would narrow it further.
+- **Variable names on brapi.core's study page.** "Variables observed" (brapi.core) does not link to the variable pages of brapi.phenotyping, which would be an `if` on another module; a registry of variable links would allow it (ADR-0009, section 8).
