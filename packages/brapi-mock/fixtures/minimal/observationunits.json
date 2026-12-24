@@ -910,5 +910,907 @@
     "germplasmDbId": "germ-001",
     "germplasmName": "HOR 1000",
     "observationUnitPosition": {}
+  },
+  {
+    "observationUnitDbId": "study-5-plot-1",
+    "observationUnitName": "S5 plot 1",
+    "studyDbId": "study-5",
+    "studyName": "Showcase 2023",
+    "trialDbId": "trial-3",
+    "trialName": "Phenotyping showcase",
+    "programDbId": "prog-1",
+    "locationDbId": "loc-1",
+    "locationName": "North field",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "1",
+        "levelOrder": 4
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "field",
+          "levelCode": "A",
+          "levelOrder": 1
+        },
+        {
+          "levelName": "rep",
+          "levelCode": "1",
+          "levelOrder": 2
+        },
+        {
+          "levelName": "block",
+          "levelCode": "B1",
+          "levelOrder": 3
+        }
+      ],
+      "entryType": "TEST",
+      "positionCoordinateX": "1",
+      "positionCoordinateXType": "GRID_COL",
+      "positionCoordinateY": "1",
+      "positionCoordinateYType": "GRID_ROW",
+      "geoCoordinates": {
+        "type": "Feature",
+        "geometry": {
+          "type": "Point",
+          "coordinates": [11.281, 51.821]
+        }
+      }
+    },
+    "observationUnitPUI": "https://example.org/units/S5-1",
+    "treatments": [
+      {
+        "factor": "nitrogen",
+        "modality": "high"
+      }
+    ],
+    "seedLotDbId": "lot-1",
+    "seedLotName": "Lot 2023/1"
+  },
+  {
+    "observationUnitDbId": "study-5-plot-2",
+    "observationUnitName": "S5 plot 2",
+    "studyDbId": "study-5",
+    "studyName": "Showcase 2023",
+    "trialDbId": "trial-3",
+    "trialName": "Phenotyping showcase",
+    "programDbId": "prog-1",
+    "locationDbId": "loc-1",
+    "locationName": "North field",
+    "germplasmDbId": "germ-002",
+    "germplasmName": "HOR 1001",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "2",
+        "levelOrder": 4
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "field",
+          "levelCode": "A",
+          "levelOrder": 1
+        },
+        {
+          "levelName": "rep",
+          "levelCode": "1",
+          "levelOrder": 2
+        },
+        {
+          "levelName": "block",
+          "levelCode": "B1",
+          "levelOrder": 3
+        }
+      ],
+      "entryType": "TEST",
+      "positionCoordinateX": "2",
+      "positionCoordinateXType": "GRID_COL",
+      "positionCoordinateY": "1",
+      "positionCoordinateYType": "GRID_ROW"
+    }
+  },
+  {
+    "observationUnitDbId": "study-5-plot-3",
+    "observationUnitName": "S5 plot 3",
+    "studyDbId": "study-5",
+    "studyName": "Showcase 2023",
+    "trialDbId": "trial-3",
+    "trialName": "Phenotyping showcase",
+    "programDbId": "prog-1",
+    "locationDbId": "loc-1",
+    "locationName": "North field",
+    "germplasmDbId": "germ-003",
+    "germplasmName": "HOR 1002",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "3",
+        "levelOrder": 4
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "field",
+          "levelCode": "A",
+          "levelOrder": 1
+        },
+        {
+          "levelName": "rep",
+          "levelCode": "1",
+          "levelOrder": 2
+        },
+        {
+          "levelName": "block",
+          "levelCode": "B1",
+          "levelOrder": 3
+        }
+      ],
+      "entryType": "TEST",
+      "positionCoordinateX": "3",
+      "positionCoordinateXType": "GRID_COL",
+      "positionCoordinateY": "1",
+      "positionCoordinateYType": "GRID_ROW"
+    }
+  },
+  {
+    "observationUnitDbId": "study-5-plot-4",
+    "observationUnitName": "S5 plot 4",
+    "studyDbId": "study-5",
+    "studyName": "Showcase 2023",
+    "trialDbId": "trial-3",
+    "trialName": "Phenotyping showcase",
+    "programDbId": "prog-1",
+    "locationDbId": "loc-1",
+    "locationName": "North field",
+    "germplasmDbId": "germ-004",
+    "germplasmName": "HOR 1003",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "4",
+        "levelOrder": 4
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "field",
+          "levelCode": "A",
+          "levelOrder": 1
+        },
+        {
+          "levelName": "rep",
+          "levelCode": "1",
+          "levelOrder": 2
+        },
+        {
+          "levelName": "block",
+          "levelCode": "B1",
+          "levelOrder": 3
+        }
+      ],
+      "entryType": "TEST",
+      "positionCoordinateX": "4",
+      "positionCoordinateXType": "GRID_COL",
+      "positionCoordinateY": "1",
+      "positionCoordinateYType": "GRID_ROW"
+    }
+  },
+  {
+    "observationUnitDbId": "study-5-plot-5",
+    "observationUnitName": "S5 plot 5",
+    "studyDbId": "study-5",
+    "studyName": "Showcase 2023",
+    "trialDbId": "trial-3",
+    "trialName": "Phenotyping showcase",
+    "programDbId": "prog-1",
+    "locationDbId": "loc-1",
+    "locationName": "North field",
+    "germplasmDbId": "germ-005",
+    "germplasmName": "HOR 1004",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "5",
+        "levelOrder": 4
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "field",
+          "levelCode": "A",
+          "levelOrder": 1
+        },
+        {
+          "levelName": "rep",
+          "levelCode": "1",
+          "levelOrder": 2
+        },
+        {
+          "levelName": "block",
+          "levelCode": "B1",
+          "levelOrder": 3
+        }
+      ],
+      "entryType": "TEST",
+      "positionCoordinateX": "5",
+      "positionCoordinateXType": "GRID_COL",
+      "positionCoordinateY": "1",
+      "positionCoordinateYType": "GRID_ROW"
+    }
+  },
+  {
+    "observationUnitDbId": "study-5-plot-6",
+    "observationUnitName": "S5 plot 6",
+    "studyDbId": "study-5",
+    "studyName": "Showcase 2023",
+    "trialDbId": "trial-3",
+    "trialName": "Phenotyping showcase",
+    "programDbId": "prog-1",
+    "locationDbId": "loc-1",
+    "locationName": "North field",
+    "germplasmDbId": "germ-006",
+    "germplasmName": "HOR 1005",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "6",
+        "levelOrder": 4
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "field",
+          "levelCode": "A",
+          "levelOrder": 1
+        },
+        {
+          "levelName": "rep",
+          "levelCode": "1",
+          "levelOrder": 2
+        },
+        {
+          "levelName": "block",
+          "levelCode": "B1",
+          "levelOrder": 3
+        }
+      ],
+      "entryType": "TEST",
+      "positionCoordinateX": "1",
+      "positionCoordinateXType": "GRID_COL",
+      "positionCoordinateY": "2",
+      "positionCoordinateYType": "GRID_ROW"
+    }
+  },
+  {
+    "observationUnitDbId": "study-5-plot-7",
+    "observationUnitName": "S5 plot 7",
+    "studyDbId": "study-5",
+    "studyName": "Showcase 2023",
+    "trialDbId": "trial-3",
+    "trialName": "Phenotyping showcase",
+    "programDbId": "prog-1",
+    "locationDbId": "loc-1",
+    "locationName": "North field",
+    "germplasmDbId": "germ-007",
+    "germplasmName": "HOR 1006",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "7",
+        "levelOrder": 4
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "field",
+          "levelCode": "A",
+          "levelOrder": 1
+        },
+        {
+          "levelName": "rep",
+          "levelCode": "1",
+          "levelOrder": 2
+        },
+        {
+          "levelName": "block",
+          "levelCode": "B2",
+          "levelOrder": 3
+        }
+      ],
+      "entryType": "TEST",
+      "positionCoordinateX": "2",
+      "positionCoordinateXType": "GRID_COL",
+      "positionCoordinateY": "2",
+      "positionCoordinateYType": "GRID_ROW"
+    }
+  },
+  {
+    "observationUnitDbId": "study-5-plot-8",
+    "observationUnitName": "S5 plot 8",
+    "studyDbId": "study-5",
+    "studyName": "Showcase 2023",
+    "trialDbId": "trial-3",
+    "trialName": "Phenotyping showcase",
+    "programDbId": "prog-1",
+    "locationDbId": "loc-1",
+    "locationName": "North field",
+    "germplasmDbId": "germ-008",
+    "germplasmName": "HOR 1007",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "8",
+        "levelOrder": 4
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "field",
+          "levelCode": "A",
+          "levelOrder": 1
+        },
+        {
+          "levelName": "rep",
+          "levelCode": "1",
+          "levelOrder": 2
+        },
+        {
+          "levelName": "block",
+          "levelCode": "B2",
+          "levelOrder": 3
+        }
+      ],
+      "entryType": "TEST",
+      "positionCoordinateX": "3",
+      "positionCoordinateXType": "GRID_COL",
+      "positionCoordinateY": "2",
+      "positionCoordinateYType": "GRID_ROW"
+    }
+  },
+  {
+    "observationUnitDbId": "study-5-plot-9",
+    "observationUnitName": "S5 plot 9",
+    "studyDbId": "study-5",
+    "studyName": "Showcase 2023",
+    "trialDbId": "trial-3",
+    "trialName": "Phenotyping showcase",
+    "programDbId": "prog-1",
+    "locationDbId": "loc-1",
+    "locationName": "North field",
+    "germplasmDbId": "germ-009",
+    "germplasmName": "HOR 1008",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "9",
+        "levelOrder": 4
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "field",
+          "levelCode": "A",
+          "levelOrder": 1
+        },
+        {
+          "levelName": "rep",
+          "levelCode": "1",
+          "levelOrder": 2
+        },
+        {
+          "levelName": "block",
+          "levelCode": "B2",
+          "levelOrder": 3
+        }
+      ],
+      "entryType": "TEST",
+      "positionCoordinateX": "4",
+      "positionCoordinateXType": "GRID_COL",
+      "positionCoordinateY": "2",
+      "positionCoordinateYType": "GRID_ROW"
+    }
+  },
+  {
+    "observationUnitDbId": "study-5-plot-10",
+    "observationUnitName": "S5 plot 10",
+    "studyDbId": "study-5",
+    "studyName": "Showcase 2023",
+    "trialDbId": "trial-3",
+    "trialName": "Phenotyping showcase",
+    "programDbId": "prog-1",
+    "locationDbId": "loc-1",
+    "locationName": "North field",
+    "germplasmDbId": "germ-010",
+    "germplasmName": "HOR 1009",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "10",
+        "levelOrder": 4
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "field",
+          "levelCode": "A",
+          "levelOrder": 1
+        },
+        {
+          "levelName": "rep",
+          "levelCode": "1",
+          "levelOrder": 2
+        },
+        {
+          "levelName": "block",
+          "levelCode": "B2",
+          "levelOrder": 3
+        }
+      ],
+      "entryType": "TEST",
+      "positionCoordinateX": "5",
+      "positionCoordinateXType": "GRID_COL",
+      "positionCoordinateY": "2",
+      "positionCoordinateYType": "GRID_ROW"
+    }
+  },
+  {
+    "observationUnitDbId": "study-5-plot-11",
+    "observationUnitName": "S5 plot 11",
+    "studyDbId": "study-5",
+    "studyName": "Showcase 2023",
+    "trialDbId": "trial-3",
+    "trialName": "Phenotyping showcase",
+    "programDbId": "prog-1",
+    "locationDbId": "loc-1",
+    "locationName": "North field",
+    "germplasmDbId": "germ-011",
+    "germplasmName": "HOR 1010",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "11",
+        "levelOrder": 4
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "field",
+          "levelCode": "A",
+          "levelOrder": 1
+        },
+        {
+          "levelName": "rep",
+          "levelCode": "1",
+          "levelOrder": 2
+        },
+        {
+          "levelName": "block",
+          "levelCode": "B2",
+          "levelOrder": 3
+        }
+      ],
+      "entryType": "TEST",
+      "positionCoordinateX": "1",
+      "positionCoordinateXType": "GRID_COL",
+      "positionCoordinateY": "3",
+      "positionCoordinateYType": "GRID_ROW"
+    }
+  },
+  {
+    "observationUnitDbId": "study-5-plot-12",
+    "observationUnitName": "S5 plot 12",
+    "studyDbId": "study-5",
+    "studyName": "Showcase 2023",
+    "trialDbId": "trial-3",
+    "trialName": "Phenotyping showcase",
+    "programDbId": "prog-1",
+    "locationDbId": "loc-1",
+    "locationName": "North field",
+    "germplasmDbId": "germ-012",
+    "germplasmName": "HOR 1011",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "12",
+        "levelOrder": 4
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "field",
+          "levelCode": "A",
+          "levelOrder": 1
+        },
+        {
+          "levelName": "rep",
+          "levelCode": "1",
+          "levelOrder": 2
+        },
+        {
+          "levelName": "block",
+          "levelCode": "B2",
+          "levelOrder": 3
+        }
+      ],
+      "entryType": "CHECK",
+      "positionCoordinateX": "2",
+      "positionCoordinateXType": "GRID_COL",
+      "positionCoordinateY": "3",
+      "positionCoordinateYType": "GRID_ROW"
+    }
+  },
+  {
+    "observationUnitDbId": "study-5-plot-13",
+    "observationUnitName": "S5 plot 13",
+    "studyDbId": "study-5",
+    "studyName": "Showcase 2023",
+    "trialDbId": "trial-3",
+    "trialName": "Phenotyping showcase",
+    "programDbId": "prog-1",
+    "locationDbId": "loc-1",
+    "locationName": "North field",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "13",
+        "levelOrder": 4
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "field",
+          "levelCode": "A",
+          "levelOrder": 1
+        },
+        {
+          "levelName": "rep",
+          "levelCode": "2",
+          "levelOrder": 2
+        },
+        {
+          "levelName": "block",
+          "levelCode": "B3",
+          "levelOrder": 3
+        }
+      ],
+      "entryType": "TEST",
+      "positionCoordinateX": "3",
+      "positionCoordinateXType": "GRID_COL",
+      "positionCoordinateY": "3",
+      "positionCoordinateYType": "GRID_ROW"
+    }
+  },
+  {
+    "observationUnitDbId": "study-5-plot-14",
+    "observationUnitName": "S5 plot 14",
+    "studyDbId": "study-5",
+    "studyName": "Showcase 2023",
+    "trialDbId": "trial-3",
+    "trialName": "Phenotyping showcase",
+    "programDbId": "prog-1",
+    "locationDbId": "loc-1",
+    "locationName": "North field",
+    "germplasmDbId": "germ-002",
+    "germplasmName": "HOR 1001",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "14",
+        "levelOrder": 4
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "field",
+          "levelCode": "A",
+          "levelOrder": 1
+        },
+        {
+          "levelName": "rep",
+          "levelCode": "2",
+          "levelOrder": 2
+        },
+        {
+          "levelName": "block",
+          "levelCode": "B3",
+          "levelOrder": 3
+        }
+      ],
+      "entryType": "TEST",
+      "positionCoordinateX": "4",
+      "positionCoordinateXType": "GRID_COL",
+      "positionCoordinateY": "3",
+      "positionCoordinateYType": "GRID_ROW"
+    }
+  },
+  {
+    "observationUnitDbId": "study-5-plot-15",
+    "observationUnitName": "S5 plot 15",
+    "studyDbId": "study-5",
+    "studyName": "Showcase 2023",
+    "trialDbId": "trial-3",
+    "trialName": "Phenotyping showcase",
+    "programDbId": "prog-1",
+    "locationDbId": "loc-1",
+    "locationName": "North field",
+    "germplasmDbId": "germ-026",
+    "germplasmName": "HOR 1025",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "15",
+        "levelOrder": 4
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "field",
+          "levelCode": "A",
+          "levelOrder": 1
+        },
+        {
+          "levelName": "rep",
+          "levelCode": "2",
+          "levelOrder": 2
+        },
+        {
+          "levelName": "block",
+          "levelCode": "B3",
+          "levelOrder": 3
+        }
+      ],
+      "entryType": "TEST",
+      "positionCoordinateX": "5",
+      "positionCoordinateXType": "GRID_COL",
+      "positionCoordinateY": "3",
+      "positionCoordinateYType": "GRID_ROW"
+    }
+  },
+  {
+    "observationUnitDbId": "study-5-plot-1-plant-1",
+    "observationUnitName": "S5 plot 1 plant 1",
+    "studyDbId": "study-5",
+    "studyName": "Showcase 2023",
+    "trialDbId": "trial-3",
+    "trialName": "Phenotyping showcase",
+    "programDbId": "prog-1",
+    "locationDbId": "loc-1",
+    "locationName": "North field",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plant",
+        "levelCode": "1",
+        "levelOrder": 5
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "field",
+          "levelCode": "A",
+          "levelOrder": 1
+        },
+        {
+          "levelName": "rep",
+          "levelCode": "1",
+          "levelOrder": 2
+        },
+        {
+          "levelName": "block",
+          "levelCode": "B1",
+          "levelOrder": 3
+        },
+        {
+          "levelName": "plot",
+          "levelCode": "1",
+          "levelOrder": 4,
+          "observationUnitDbId": "study-5-plot-1"
+        }
+      ],
+      "entryType": "TEST"
+    }
+  },
+  {
+    "observationUnitDbId": "study-5-plot-1-plant-2",
+    "observationUnitName": "S5 plot 1 plant 2",
+    "studyDbId": "study-5",
+    "studyName": "Showcase 2023",
+    "trialDbId": "trial-3",
+    "trialName": "Phenotyping showcase",
+    "programDbId": "prog-1",
+    "locationDbId": "loc-1",
+    "locationName": "North field",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plant",
+        "levelCode": "2",
+        "levelOrder": 5
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "field",
+          "levelCode": "A",
+          "levelOrder": 1
+        },
+        {
+          "levelName": "rep",
+          "levelCode": "1",
+          "levelOrder": 2
+        },
+        {
+          "levelName": "block",
+          "levelCode": "B1",
+          "levelOrder": 3
+        },
+        {
+          "levelName": "plot",
+          "levelCode": "1",
+          "levelOrder": 4,
+          "observationUnitDbId": "study-5-plot-1"
+        }
+      ],
+      "entryType": "TEST"
+    }
+  },
+  {
+    "observationUnitDbId": "study-6-plot-1",
+    "observationUnitName": "S6 plot 1",
+    "studyDbId": "study-6",
+    "studyName": "Showcase 2024",
+    "trialDbId": "trial-3",
+    "trialName": "Phenotyping showcase",
+    "programDbId": "prog-1",
+    "locationDbId": "loc-2",
+    "locationName": null,
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "1",
+        "levelOrder": 4
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "rep",
+          "levelCode": "1",
+          "levelOrder": 2
+        }
+      ],
+      "entryType": "TEST"
+    }
+  },
+  {
+    "observationUnitDbId": "study-6-plot-2",
+    "observationUnitName": "S6 plot 2",
+    "studyDbId": "study-6",
+    "studyName": "Showcase 2024",
+    "trialDbId": "trial-3",
+    "trialName": "Phenotyping showcase",
+    "programDbId": "prog-1",
+    "locationDbId": "loc-2",
+    "locationName": null,
+    "germplasmDbId": "germ-002",
+    "germplasmName": "HOR 1001",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "2",
+        "levelOrder": 4
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "rep",
+          "levelCode": "1",
+          "levelOrder": 2
+        }
+      ],
+      "entryType": "TEST"
+    }
+  },
+  {
+    "observationUnitDbId": "study-6-plot-3",
+    "observationUnitName": "S6 plot 3",
+    "studyDbId": "study-6",
+    "studyName": "Showcase 2024",
+    "trialDbId": "trial-3",
+    "trialName": "Phenotyping showcase",
+    "programDbId": "prog-1",
+    "locationDbId": "loc-2",
+    "locationName": null,
+    "germplasmDbId": "germ-003",
+    "germplasmName": "HOR 1002",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "3",
+        "levelOrder": 4
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "rep",
+          "levelCode": "1",
+          "levelOrder": 2
+        }
+      ],
+      "entryType": "TEST"
+    }
+  },
+  {
+    "observationUnitDbId": "study-6-plot-4",
+    "observationUnitName": "S6 plot 4",
+    "studyDbId": "study-6",
+    "studyName": "Showcase 2024",
+    "trialDbId": "trial-3",
+    "trialName": "Phenotyping showcase",
+    "programDbId": "prog-1",
+    "locationDbId": "loc-2",
+    "locationName": null,
+    "germplasmDbId": "germ-004",
+    "germplasmName": "HOR 1003",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "4",
+        "levelOrder": 4
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "rep",
+          "levelCode": "1",
+          "levelOrder": 2
+        }
+      ],
+      "entryType": "TEST"
+    }
+  },
+  {
+    "observationUnitDbId": "study-6-plot-5",
+    "observationUnitName": "S6 plot 5",
+    "studyDbId": "study-6",
+    "studyName": "Showcase 2024",
+    "trialDbId": "trial-3",
+    "trialName": "Phenotyping showcase",
+    "programDbId": "prog-1",
+    "locationDbId": "loc-2",
+    "locationName": null,
+    "germplasmDbId": "germ-005",
+    "germplasmName": "HOR 1004",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "5",
+        "levelOrder": 4
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "rep",
+          "levelCode": "1",
+          "levelOrder": 2
+        }
+      ],
+      "entryType": "TEST"
+    }
+  },
+  {
+    "observationUnitDbId": "study-6-plot-6",
+    "observationUnitName": "S6 plot 6",
+    "studyDbId": "study-6",
+    "studyName": "Showcase 2024",
+    "trialDbId": "trial-3",
+    "trialName": "Phenotyping showcase",
+    "programDbId": "prog-1",
+    "locationDbId": "loc-2",
+    "locationName": null,
+    "germplasmDbId": "germ-006",
+    "germplasmName": "HOR 1005",
+    "observationUnitPosition": {
+      "observationLevel": {
+        "levelName": "plot",
+        "levelCode": "6",
+        "levelOrder": 4
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "rep",
+          "levelCode": "1",
+          "levelOrder": 2
+        }
+      ],
+      "entryType": "TEST"
+    }
   }
 ]

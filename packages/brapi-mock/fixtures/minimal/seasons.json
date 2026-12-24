@@ -1,5 +1,10 @@
 [
   {
+    "seasonDbId": "2023",
+    "seasonName": "Summer",
+    "year": 2023
+  },
+  {
     "seasonDbId": "2024",
     "seasonName": "Summer",
     "year": 2024

@@ -88,5 +88,43 @@
         "type": "Technician"
       }
     ]
+  },
+  {
+    "studyDbId": "study-5",
+    "studyName": "Showcase 2023",
+    "trialDbId": "trial-3",
+    "trialName": "Phenotyping showcase",
+    "locationDbId": "loc-1",
+    "locationName": "North field",
+    "programDbId": "prog-1",
+    "commonCropName": "Barley",
+    "studyType": "Yield Trial",
+    "seasons": ["2023"],
+    "active": false,
+    "startDate": "2023-03-15",
+    "observationVariableDbIds": [
+      "var-3",
+      "var-4",
+      "var-5",
+      "var-6",
+      "var-7",
+      "var-8",
+      "var-9",
+      "var-10"
+    ]
+  },
+  {
+    "studyDbId": "study-6",
+    "studyName": "Showcase 2024",
+    "trialDbId": "trial-3",
+    "trialName": "Phenotyping showcase",
+    "locationDbId": "loc-2",
+    "programDbId": "prog-1",
+    "commonCropName": "Barley",
+    "studyType": "Yield Trial",
+    "seasons": ["2024"],
+    "active": false,
+    "startDate": "2024-03-15",
+    "observationVariableDbIds": ["var-3", "var-10"]
   }
 ]

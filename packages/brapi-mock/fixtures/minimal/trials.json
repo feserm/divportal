@@ -15,5 +15,14 @@
     "programName": "Barley diversity",
     "active": true,
     "startDate": "2025-03-01"
+  },
+  {
+    "trialDbId": "trial-3",
+    "trialName": "Phenotyping showcase",
+    "programDbId": "prog-1",
+    "programName": "Barley diversity",
+    "active": false,
+    "startDate": "2023-03-01",
+    "endDate": "2024-09-30"
   }
 ]

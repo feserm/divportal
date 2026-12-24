@@ -129,6 +129,24 @@
       "methods": ["POST"],
       "versions": ["2.1"],
       "contentTypes": ["application/json"]
+    },
+    {
+      "service": "variables/{observationVariableDbId}",
+      "methods": ["GET"],
+      "versions": ["2.1"],
+      "contentTypes": ["application/json"]
+    },
+    {
+      "service": "observationunits/{observationUnitDbId}",
+      "methods": ["GET"],
+      "versions": ["2.1"],
+      "contentTypes": ["application/json"]
+    },
+    {
+      "service": "observationlevels",
+      "methods": ["GET"],
+      "versions": ["2.1"],
+      "contentTypes": ["application/json"]
     }
   ]
 }

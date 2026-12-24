@@ -838,5 +838,836 @@
       "seasonDbId": "2025",
       "year": 2025
     }
+  },
+  {
+    "observationDbId": "obs-s001",
+    "observationUnitDbId": "study-5-plot-1",
+    "observationUnitName": "S5 plot 1",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationVariableDbId": "var-10",
+    "observationVariableName": "Yield",
+    "value": "9.0",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    }
+  },
+  {
+    "observationDbId": "obs-s002",
+    "observationUnitDbId": "study-5-plot-2",
+    "observationUnitName": "S5 plot 2",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-002",
+    "germplasmName": "HOR 1001",
+    "observationVariableDbId": "var-10",
+    "observationVariableName": "Yield",
+    "value": "8.0",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    }
+  },
+  {
+    "observationDbId": "obs-s003",
+    "observationUnitDbId": "study-5-plot-3",
+    "observationUnitName": "S5 plot 3",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-003",
+    "germplasmName": "HOR 1002",
+    "observationVariableDbId": "var-10",
+    "observationVariableName": "Yield",
+    "value": "7.5",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    }
+  },
+  {
+    "observationDbId": "obs-s004",
+    "observationUnitDbId": "study-5-plot-4",
+    "observationUnitName": "S5 plot 4",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-004",
+    "germplasmName": "HOR 1003",
+    "observationVariableDbId": "var-10",
+    "observationVariableName": "Yield",
+    "value": "7.0",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    }
+  },
+  {
+    "observationDbId": "obs-s005",
+    "observationUnitDbId": "study-5-plot-5",
+    "observationUnitName": "S5 plot 5",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-005",
+    "germplasmName": "HOR 1004",
+    "observationVariableDbId": "var-10",
+    "observationVariableName": "Yield",
+    "value": "6.5",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    }
+  },
+  {
+    "observationDbId": "obs-s006",
+    "observationUnitDbId": "study-5-plot-6",
+    "observationUnitName": "S5 plot 6",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-006",
+    "germplasmName": "HOR 1005",
+    "observationVariableDbId": "var-10",
+    "observationVariableName": "Yield",
+    "value": "6.0",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    }
+  },
+  {
+    "observationDbId": "obs-s007",
+    "observationUnitDbId": "study-5-plot-7",
+    "observationUnitName": "S5 plot 7",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-007",
+    "germplasmName": "HOR 1006",
+    "observationVariableDbId": "var-10",
+    "observationVariableName": "Yield",
+    "value": "5.5",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    }
+  },
+  {
+    "observationDbId": "obs-s008",
+    "observationUnitDbId": "study-5-plot-8",
+    "observationUnitName": "S5 plot 8",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-008",
+    "germplasmName": "HOR 1007",
+    "observationVariableDbId": "var-10",
+    "observationVariableName": "Yield",
+    "value": "5.0",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    }
+  },
+  {
+    "observationDbId": "obs-s009",
+    "observationUnitDbId": "study-5-plot-9",
+    "observationUnitName": "S5 plot 9",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-009",
+    "germplasmName": "HOR 1008",
+    "observationVariableDbId": "var-10",
+    "observationVariableName": "Yield",
+    "value": "4.5",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    }
+  },
+  {
+    "observationDbId": "obs-s010",
+    "observationUnitDbId": "study-5-plot-10",
+    "observationUnitName": "S5 plot 10",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-010",
+    "germplasmName": "HOR 1009",
+    "observationVariableDbId": "var-10",
+    "observationVariableName": "Yield",
+    "value": "4.0",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    }
+  },
+  {
+    "observationDbId": "obs-s011",
+    "observationUnitDbId": "study-5-plot-11",
+    "observationUnitName": "S5 plot 11",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-011",
+    "germplasmName": "HOR 1010",
+    "observationVariableDbId": "var-10",
+    "observationVariableName": "Yield",
+    "value": "4",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    }
+  },
+  {
+    "observationDbId": "obs-s012",
+    "observationUnitDbId": "study-5-plot-12",
+    "observationUnitName": "S5 plot 12",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-012",
+    "germplasmName": "HOR 1011",
+    "observationVariableDbId": "var-10",
+    "observationVariableName": "Yield",
+    "value": "4.00",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    }
+  },
+  {
+    "observationDbId": "obs-s013",
+    "observationUnitDbId": "study-5-plot-13",
+    "observationUnitName": "S5 plot 13",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationVariableDbId": "var-10",
+    "observationVariableName": "Yield",
+    "value": "9.4",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    }
+  },
+  {
+    "observationDbId": "obs-s014",
+    "observationUnitDbId": "study-5-plot-14",
+    "observationUnitName": "S5 plot 14",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-002",
+    "germplasmName": "HOR 1001",
+    "observationVariableDbId": "var-10",
+    "observationVariableName": "Yield",
+    "value": "NA",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    }
+  },
+  {
+    "observationDbId": "obs-s015",
+    "observationUnitDbId": "study-6-plot-1",
+    "observationUnitName": "S6 plot 1",
+    "studyDbId": "study-6",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationVariableDbId": "var-10",
+    "observationVariableName": "Yield",
+    "value": "8.8",
+    "season": {
+      "seasonDbId": "2024",
+      "seasonName": "Summer",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-s016",
+    "observationUnitDbId": "study-6-plot-2",
+    "observationUnitName": "S6 plot 2",
+    "studyDbId": "study-6",
+    "germplasmDbId": "germ-002",
+    "germplasmName": "HOR 1001",
+    "observationVariableDbId": "var-10",
+    "observationVariableName": "Yield",
+    "value": "7.9",
+    "season": {
+      "seasonDbId": "2024",
+      "seasonName": "Summer",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-s017",
+    "observationUnitDbId": "study-6-plot-3",
+    "observationUnitName": "S6 plot 3",
+    "studyDbId": "study-6",
+    "germplasmDbId": "germ-003",
+    "germplasmName": "HOR 1002",
+    "observationVariableDbId": "var-10",
+    "observationVariableName": "Yield",
+    "value": "1,5",
+    "season": {
+      "seasonDbId": "2024",
+      "seasonName": "Summer",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-s018",
+    "observationUnitDbId": "study-6-plot-4",
+    "observationUnitName": "S6 plot 4",
+    "studyDbId": "study-6",
+    "germplasmDbId": "germ-004",
+    "germplasmName": "HOR 1003",
+    "observationVariableDbId": "var-10",
+    "observationVariableName": "Yield",
+    "value": "6.1",
+    "season": {
+      "seasonDbId": "2024",
+      "seasonName": "Summer",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-s019",
+    "observationUnitDbId": "study-6-plot-5",
+    "observationUnitName": "S6 plot 5",
+    "studyDbId": "study-6",
+    "germplasmDbId": "germ-005",
+    "germplasmName": "HOR 1004",
+    "observationVariableDbId": "var-10",
+    "observationVariableName": "Yield",
+    "value": "5.2",
+    "season": {
+      "seasonDbId": "2024",
+      "seasonName": "Summer",
+      "year": 2024
+    }
+  },
+  {
+    "observationDbId": "obs-s020",
+    "observationUnitDbId": "study-5-plot-1",
+    "observationUnitName": "S5 plot 1",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationVariableDbId": "var-3",
+    "observationVariableName": "Plant height (series)",
+    "value": "20.0",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    },
+    "observationTimeStamp": "2023-05-01T00:00:00Z"
+  },
+  {
+    "observationDbId": "obs-s021",
+    "observationUnitDbId": "study-5-plot-1",
+    "observationUnitName": "S5 plot 1",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationVariableDbId": "var-3",
+    "observationVariableName": "Plant height (series)",
+    "value": "41.5",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    },
+    "observationTimeStamp": "2023-05-15T00:00:00Z"
+  },
+  {
+    "observationDbId": "obs-s022",
+    "observationUnitDbId": "study-5-plot-1",
+    "observationUnitName": "S5 plot 1",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationVariableDbId": "var-3",
+    "observationVariableName": "Plant height (series)",
+    "value": "60.0",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    },
+    "observationTimeStamp": "2023-06-01T00:00:00Z"
+  },
+  {
+    "observationDbId": "obs-s023",
+    "observationUnitDbId": "study-5-plot-1",
+    "observationUnitName": "S5 plot 1",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationVariableDbId": "var-3",
+    "observationVariableName": "Plant height (series)",
+    "value": "62.0",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    },
+    "observationTimeStamp": "2023-06-01T00:00:00Z"
+  },
+  {
+    "observationDbId": "obs-s024",
+    "observationUnitDbId": "study-5-plot-2",
+    "observationUnitName": "S5 plot 2",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-002",
+    "germplasmName": "HOR 1001",
+    "observationVariableDbId": "var-3",
+    "observationVariableName": "Plant height (series)",
+    "value": "15.0",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    }
+  },
+  {
+    "observationDbId": "obs-s025",
+    "observationUnitDbId": "study-5-plot-2",
+    "observationUnitName": "S5 plot 2",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-002",
+    "germplasmName": "HOR 1001",
+    "observationVariableDbId": "var-3",
+    "observationVariableName": "Plant height (series)",
+    "value": "18.0",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    },
+    "observationTimeStamp": "2023-05-01T00:00:00Z"
+  },
+  {
+    "observationDbId": "obs-s026",
+    "observationUnitDbId": "study-5-plot-2",
+    "observationUnitName": "S5 plot 2",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-002",
+    "germplasmName": "HOR 1001",
+    "observationVariableDbId": "var-3",
+    "observationVariableName": "Plant height (series)",
+    "value": "35.0",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    },
+    "observationTimeStamp": "2023-05-15T00:00:00Z"
+  },
+  {
+    "observationDbId": "obs-s027",
+    "observationUnitDbId": "study-5-plot-2",
+    "observationUnitName": "S5 plot 2",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-002",
+    "germplasmName": "HOR 1001",
+    "observationVariableDbId": "var-3",
+    "observationVariableName": "Plant height (series)",
+    "value": "55.5",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    },
+    "observationTimeStamp": "2023-06-01T00:00:00Z"
+  },
+  {
+    "observationDbId": "obs-s028",
+    "observationUnitDbId": "study-5-plot-3",
+    "observationUnitName": "S5 plot 3",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-003",
+    "germplasmName": "HOR 1002",
+    "observationVariableDbId": "var-3",
+    "observationVariableName": "Plant height (series)",
+    "value": "22.0",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    },
+    "observationTimeStamp": "2023-05-01T00:00:00Z"
+  },
+  {
+    "observationDbId": "obs-s029",
+    "observationUnitDbId": "study-5-plot-3",
+    "observationUnitName": "S5 plot 3",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-003",
+    "germplasmName": "HOR 1002",
+    "observationVariableDbId": "var-3",
+    "observationVariableName": "Plant height (series)",
+    "value": "44.0",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    },
+    "observationTimeStamp": "2023-05-15T00:00:00Z"
+  },
+  {
+    "observationDbId": "obs-s030",
+    "observationUnitDbId": "study-5-plot-3",
+    "observationUnitName": "S5 plot 3",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-003",
+    "germplasmName": "HOR 1002",
+    "observationVariableDbId": "var-3",
+    "observationVariableName": "Plant height (series)",
+    "value": "66.0",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    },
+    "observationTimeStamp": "2023-06-01T00:00:00Z"
+  },
+  {
+    "observationDbId": "obs-s031",
+    "observationUnitDbId": "study-5-plot-1-plant-1",
+    "observationUnitName": "S5 plot 1 plant 1",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationVariableDbId": "var-3",
+    "observationVariableName": "Plant height (series)",
+    "value": "59",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    },
+    "observationTimeStamp": "2023-06-01T00:00:00Z"
+  },
+  {
+    "observationDbId": "obs-s032",
+    "observationUnitDbId": "study-5-plot-1-plant-2",
+    "observationUnitName": "S5 plot 1 plant 2",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationVariableDbId": "var-3",
+    "observationVariableName": "Plant height (series)",
+    "value": "60",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    },
+    "observationTimeStamp": "2023-06-01T00:00:00Z"
+  },
+  {
+    "observationDbId": "obs-s033",
+    "observationUnitDbId": "study-6-plot-1",
+    "observationUnitName": "S6 plot 1",
+    "studyDbId": "study-6",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationVariableDbId": "var-3",
+    "observationVariableName": "Plant height (series)",
+    "value": "25.0",
+    "season": {
+      "seasonDbId": "2024",
+      "seasonName": "Summer",
+      "year": 2024
+    },
+    "observationTimeStamp": "2024-05-02T00:00:00Z"
+  },
+  {
+    "observationDbId": "obs-s034",
+    "observationUnitDbId": "study-6-plot-1",
+    "observationUnitName": "S6 plot 1",
+    "studyDbId": "study-6",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationVariableDbId": "var-3",
+    "observationVariableName": "Plant height (series)",
+    "value": "47.0",
+    "season": {
+      "seasonDbId": "2024",
+      "seasonName": "Summer",
+      "year": 2024
+    },
+    "observationTimeStamp": "2024-05-16T00:00:00Z"
+  },
+  {
+    "observationDbId": "obs-s035",
+    "observationUnitDbId": "study-6-plot-1",
+    "observationUnitName": "S6 plot 1",
+    "studyDbId": "study-6",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationVariableDbId": "var-3",
+    "observationVariableName": "Plant height (series)",
+    "value": "70.5",
+    "season": {
+      "seasonDbId": "2024",
+      "seasonName": "Summer",
+      "year": 2024
+    },
+    "observationTimeStamp": "2024-06-03T00:00:00Z"
+  },
+  {
+    "observationDbId": "obs-s036",
+    "observationUnitDbId": "study-5-plot-1",
+    "observationUnitName": "S5 plot 1",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationVariableDbId": "var-4",
+    "observationVariableName": "Lodging score",
+    "value": "1",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    }
+  },
+  {
+    "observationDbId": "obs-s037",
+    "observationUnitDbId": "study-5-plot-2",
+    "observationUnitName": "S5 plot 2",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-002",
+    "germplasmName": "HOR 1001",
+    "observationVariableDbId": "var-4",
+    "observationVariableName": "Lodging score",
+    "value": "3",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    }
+  },
+  {
+    "observationDbId": "obs-s038",
+    "observationUnitDbId": "study-5-plot-3",
+    "observationUnitName": "S5 plot 3",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-003",
+    "germplasmName": "HOR 1002",
+    "observationVariableDbId": "var-4",
+    "observationVariableName": "Lodging score",
+    "value": "3",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    }
+  },
+  {
+    "observationDbId": "obs-s039",
+    "observationUnitDbId": "study-5-plot-4",
+    "observationUnitName": "S5 plot 4",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-004",
+    "germplasmName": "HOR 1003",
+    "observationVariableDbId": "var-4",
+    "observationVariableName": "Lodging score",
+    "value": "5",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    }
+  },
+  {
+    "observationDbId": "obs-s040",
+    "observationUnitDbId": "study-5-plot-5",
+    "observationUnitName": "S5 plot 5",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-005",
+    "germplasmName": "HOR 1004",
+    "observationVariableDbId": "var-4",
+    "observationVariableName": "Lodging score",
+    "value": "9",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    }
+  },
+  {
+    "observationDbId": "obs-s041",
+    "observationUnitDbId": "study-5-plot-1",
+    "observationUnitName": "S5 plot 1",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationVariableDbId": "var-5",
+    "observationVariableName": "Awn colour",
+    "value": "W",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    }
+  },
+  {
+    "observationDbId": "obs-s042",
+    "observationUnitDbId": "study-5-plot-2",
+    "observationUnitName": "S5 plot 2",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-002",
+    "germplasmName": "HOR 1001",
+    "observationVariableDbId": "var-5",
+    "observationVariableName": "Awn colour",
+    "value": "B",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    }
+  },
+  {
+    "observationDbId": "obs-s043",
+    "observationUnitDbId": "study-5-plot-3",
+    "observationUnitName": "S5 plot 3",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-003",
+    "germplasmName": "HOR 1002",
+    "observationVariableDbId": "var-5",
+    "observationVariableName": "Awn colour",
+    "value": "X",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    }
+  },
+  {
+    "observationDbId": "obs-s044",
+    "observationUnitDbId": "study-5-plot-1",
+    "observationUnitName": "S5 plot 1",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationVariableDbId": "var-6",
+    "observationVariableName": "Disease code",
+    "value": "G001",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    }
+  },
+  {
+    "observationDbId": "obs-s045",
+    "observationUnitDbId": "study-5-plot-2",
+    "observationUnitName": "S5 plot 2",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-002",
+    "germplasmName": "HOR 1001",
+    "observationVariableDbId": "var-6",
+    "observationVariableName": "Disease code",
+    "value": "G002",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    }
+  },
+  {
+    "observationDbId": "obs-s046",
+    "observationUnitDbId": "study-5-plot-1",
+    "observationUnitName": "S5 plot 1",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationVariableDbId": "var-7",
+    "observationVariableName": "Heading day",
+    "value": "2023-06-12",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    }
+  },
+  {
+    "observationDbId": "obs-s047",
+    "observationUnitDbId": "study-5-plot-2",
+    "observationUnitName": "S5 plot 2",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-002",
+    "germplasmName": "HOR 1001",
+    "observationVariableDbId": "var-7",
+    "observationVariableName": "Heading day",
+    "value": "2023-06-10",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    }
+  },
+  {
+    "observationDbId": "obs-s048",
+    "observationUnitDbId": "study-5-plot-3",
+    "observationUnitName": "S5 plot 3",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-003",
+    "germplasmName": "HOR 1002",
+    "observationVariableDbId": "var-7",
+    "observationVariableName": "Heading day",
+    "value": "June",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    }
+  },
+  {
+    "observationDbId": "obs-s049",
+    "observationUnitDbId": "study-5-plot-1",
+    "observationUnitName": "S5 plot 1",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationVariableDbId": "var-8",
+    "observationVariableName": "Grain fill duration",
+    "value": "P21D",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    }
+  },
+  {
+    "observationDbId": "obs-s050",
+    "observationUnitDbId": "study-5-plot-1",
+    "observationUnitName": "S5 plot 1",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-001",
+    "germplasmName": "HOR 1000",
+    "observationVariableDbId": "var-9",
+    "observationVariableName": "Field note",
+    "value": "Lodged after the storm <script>alert(1)</script>",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    }
+  },
+  {
+    "observationDbId": "obs-s051",
+    "observationUnitDbId": "study-5-plot-15",
+    "observationUnitName": "S5 plot 15",
+    "studyDbId": "study-5",
+    "germplasmDbId": "germ-026",
+    "germplasmName": "HOR 1025",
+    "observationVariableDbId": "var-9",
+    "observationVariableName": "Field note",
+    "value": "**no yield** taken",
+    "season": {
+      "seasonDbId": "2023",
+      "seasonName": "Summer",
+      "year": 2023
+    }
   }
 ]
