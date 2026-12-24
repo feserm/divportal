@@ -1,4 +1,4 @@
-import { admin, expect, signInThroughPage, test } from '../support/fixtures.ts';
+import { admin, expect, navSection, signInThroughPage, test } from '../support/fixtures.ts';
 import { connectSmokeServer } from './connect.ts';
 
 // The smoke test (DivPortal ADR-0005, section 11): the journey "find a study by location and open it" against a real
@@ -12,7 +12,7 @@ test('find a study by location and open it, on a real BrAPI server', async ({ pa
   await signInThroughPage(page, at, admin);
   await connectSmokeServer(page, at);
 
-  await page.getByRole('link', { name: 'Locations' }).click();
+  await (await navSection(page, 'Explore')).getByRole('link', { name: 'Locations' }).click();
   await expect(page.getByRole('heading', { name: 'Locations', level: 1 })).toBeVisible();
   const withStudies = page
     .getByRole('table', { name: 'Locations' })

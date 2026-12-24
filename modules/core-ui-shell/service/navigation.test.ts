@@ -80,8 +80,8 @@ describe('navigation(actor)', () => {
     const admin = service({ 'ui.routes': pages, 'ui.nav': nav }, declared, holders(...declared));
     const result = await admin.navigation(user);
     expect(result.routes).toEqual(['/', '/admin/users', '/admin/users/:id', '/profile']);
-    // `users` has order 10 and `profile` the default 100, so its section comes first.
-    expect(result.nav.map((entry) => entry.id)).toEqual(['home', 'users', 'profile']);
+    // The shell's sections keep their fixed order (account before admin), whatever the orders of their entries.
+    expect(result.nav.map((entry) => entry.id)).toEqual(['home', 'profile', 'users']);
   });
 
   it('hides a link whose own permission is missing even when the page is open', async () => {

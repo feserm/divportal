@@ -137,3 +137,15 @@ export const person = (name: string): Credentials => ({
   // Not the name: the server refuses a password that contains the username.
   password: 'quiet river and tall mountains 42',
 });
+
+/**
+ * Opens a section of the main navigation (a megamenu panel, ADR-0009) and returns the panel, so a test can follow
+ * one of its links the way a person does: `await (await navSection(page, 'Explore')).getByRole('link', …).click()`.
+ */
+export async function navSection(page: Page, section: string) {
+  const nav = page.getByRole('navigation', { name: 'Main navigation' });
+  await nav.getByRole('button', { name: section, exact: true }).click();
+  const panel = nav.locator('[popover]:popover-open');
+  await expect(panel).toBeVisible();
+  return panel;
+}

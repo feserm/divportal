@@ -77,7 +77,8 @@ describe.each(['/a/b/c'])('GET /ui/navigation under BASE_PATH %s', (basePath) =>
     expect(reply.res.headers.get('cache-control')).toBe('no-store');
     const body = reply.body as Navigation;
     expect(body.routes).toEqual(sorted(...PUBLIC_PAGES, '/fixture/open'));
-    expect(body.nav.map((entry) => entry.id)).toEqual(['home', 'docs', 'fixture.open']);
+    // The section `main` first, then the footer's links (the API documentation).
+    expect(body.nav.map((entry) => entry.id)).toEqual(['home', 'fixture.open', 'docs']);
     expect(body.themes.map((theme) => theme.id)).toEqual(['divportallight', 'divportaldark']);
     expect(JSON.stringify(body)).not.toMatch(/admin/i);
   });

@@ -1,10 +1,17 @@
 <script lang="ts">
   import { getShell } from '@divportal/ui-kit';
   import type { Branding } from '@divportal/contracts/client';
+  import { page } from '$app/state';
+  import { currentId } from '../nav-tree.ts';
   import { SOFTWARE } from '../software.ts';
 
   let { branding }: { branding: Branding } = $props();
-  const { t, href } = getShell();
+  const { t, href, navigation } = getShell();
+  // The links of the section `footer` (the API documentation, About this instance).
+  const links = $derived(navigation().nav.filter((item) => item.section === 'footer'));
+  const current = $derived(
+    currentId(navigation().nav, (page.data as { pattern?: string }).pattern),
+  );
   const year = new Date().getFullYear();
 </script>
 
@@ -26,6 +33,23 @@
         </a>
       </p>
     </div>
+    {#if links.length > 0}
+      <nav aria-label={t('app.footer.links')}>
+        <ul class="flex flex-wrap gap-4">
+          {#each links as item (item.id)}
+            <li>
+              <a
+                class="link"
+                href={href(item.path)}
+                aria-current={current === item.id ? 'page' : undefined}
+              >
+                {t(item.label)}
+              </a>
+            </li>
+          {/each}
+        </ul>
+      </nav>
+    {/if}
     <nav aria-label={t('app.footer.legal')}>
       <ul class="flex flex-wrap gap-4">
         {#each branding.legalPages as legal (legal)}

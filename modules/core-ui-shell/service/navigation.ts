@@ -33,7 +33,7 @@ export interface WidgetItem {
 }
 
 export interface Navigation {
-  /** The links the caller may see, sections in the order of their first entry, then `order`, then id. */
+  /** The links the caller may see: the sections main, explore, account, admin, then any other in the order of its first entry; then `order`, then id. */
   nav: NavigationItem[];
   /** The page paths the caller may open, as registered (`/users/:id`): the catch-all route checks against this list. */
   routes: string[];
@@ -47,6 +47,8 @@ export interface NavigationService {
 }
 
 type Gated = { permission?: string; public?: true };
+
+const SECTION_ORDER = ['main', 'explore', 'account', 'admin'];
 
 const byOrder = <T extends { order: number; id: string }>(a: T, b: T) =>
   a.order - b.order || a.id.localeCompare(b.id);
@@ -152,7 +154,9 @@ export function createNavigationService(
       const items: NavEntry[] = nav.filter(
         (entry) => openPaths.has(entry.path) && allowed(entry) && shown(links.moduleOf(entry)),
       );
-      const sectionRank = new Map<string, number>();
+      // The shell's own sections come first, in a fixed order (the main links, then Explore before the account and
+      // the administration, DivPortal ADR-0009); any other section follows in the order of its first entry.
+      const sectionRank = new Map<string, number>(SECTION_ORDER.map((id, rank) => [id, rank]));
       for (const entry of [...items].sort(byOrder)) {
         if (!sectionRank.has(entry.section)) sectionRank.set(entry.section, sectionRank.size);
       }
