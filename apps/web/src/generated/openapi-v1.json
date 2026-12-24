@@ -60,7 +60,8 @@
           "type",
           "title",
           "status"
-        ]
+        ],
+        "additionalProperties": {}
       }
     },
     "parameters": {},

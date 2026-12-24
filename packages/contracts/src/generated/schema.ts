@@ -9182,11 +9182,11 @@ export interface paths {
                     "f.season"?: string | string[];
                     /** @description One observation level (`levelName`); default the level with the most units; `-` for units without one. */
                     level?: string;
-                    rows?: "units" | "germplasm";
                     /** @description One value per unit and variable from its time series. */
                     agg?: "last" | "first" | "mean" | "max" | "min" | "at";
                     /** @description With `agg=at`: the latest value on or before this day (UTC), `YYYY-MM-DD`. */
                     at?: string;
+                    rows?: "units" | "germplasm";
                     /** @description The variables shown as columns; default the first 12 by name. */
                     cols?: string | string[];
                     /** @description `name`, `germplasm`, `study`, or `v.<observationVariableDbId>`. */
@@ -9270,8 +9270,233 @@ export interface paths {
                                 calls: number;
                                 observations: number;
                             };
+                        } & {
+                            [key: string]: unknown;
                         };
                     };
+                };
+                /** @description The input is not valid. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Unexpected error. */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description The BrAPI server cannot be reached, answered wrongly or too late (problem `brapi-unavailable`). */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The BrAPI server is busy; `Retry-After` says when to try again (problem `brapi-busy`). */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/trials/{trialDbId}/results/variables/{observationVariableDbId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    /** @description The studies of the trial to read (at most 20); all by default. */
+                    "f.study"?: string | string[];
+                    /** @description Values of this facet (repeat the parameter for several); any of them matches. */
+                    "f.location"?: string | string[];
+                    /** @description Values of this facet (repeat the parameter for several); any of them matches. */
+                    "f.season"?: string | string[];
+                    /** @description One observation level (`levelName`); default the level with the most units; `-` for units without one. */
+                    level?: string;
+                    /** @description One value per unit and variable from its time series. */
+                    agg?: "last" | "first" | "mean" | "max" | "min" | "at";
+                    /** @description With `agg=at`: the latest value on or before this day (UTC), `YYYY-MM-DD`. */
+                    at?: string;
+                    /** @description A box per study or per location. */
+                    by?: "study" | "location";
+                    /** @description The top and bottom n accessions. */
+                    n?: number;
+                };
+                header?: never;
+                path: {
+                    /** @description The trial, as the BrAPI server writes it. */
+                    trialDbId: string;
+                    /** @description The variable, as the BrAPI server writes it. */
+                    observationVariableDbId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description One variable's distribution in the trial's filtered units: statistics, histogram, boxes per study or location, the extreme accessions and the variable over time. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PhenotypingDistribution"];
+                    };
+                };
+                /** @description Not authenticated. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Not allowed. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description The BrAPI server has no such trial. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The chosen studies have more results than one view reads (problem `results-too-large`). */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The input is not valid. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Unexpected error. */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description The BrAPI server cannot be reached, answered wrongly or too late (problem `brapi-unavailable`). */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The BrAPI server is busy; `Retry-After` says when to try again (problem `brapi-busy`). */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/studies/{studyDbId}/trait-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description The study, as the BrAPI server writes it. */
+                    studyDbId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Per variable observed in the study: the units with a value and, for a numerical one, its statistics (the latest value of each unit). */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PhenotypingTraitSummary"];
+                    };
+                };
+                /** @description Not authenticated. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Not allowed. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description The BrAPI server has no such study. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The study has more results than one view reads (problem `results-too-large`). */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
                 };
                 /** @description The input is not valid. */
                 422: {
@@ -9337,6 +9562,8 @@ export interface components {
                 path: string;
                 message: string;
             }[];
+        } & {
+            [key: string]: unknown;
         };
         BrapiStatus: {
             /** @description The configured base URL, normalised. */
@@ -9919,6 +10146,142 @@ export interface components {
             }[];
             days: string[];
             observations: number;
+            /** @description Whether germplasm names may link to their pages. */
+            germplasmPages: boolean;
+        };
+        PhenotypingDistribution: {
+            trial: {
+                trialDbId: string;
+                trialName: string | null;
+            };
+            variable: {
+                observationVariableDbId: string;
+                observationVariableName: string;
+                /** @enum {string} */
+                dataType: "Numerical" | "Ordinal" | "Nominal" | "Code" | "Date" | "Duration" | "Text";
+                units: string | null;
+                decimalPlaces: number | null;
+            };
+            level: string | null;
+            /** @description Whether germplasm names may link to their pages. */
+            germplasmPages: boolean;
+            unitCount: number;
+            summary: {
+                n: number;
+                missing: number;
+                notNumeric: number;
+                mean: number | null;
+                sd: number | null;
+                min: number | null;
+                q1: number | null;
+                median: number | null;
+                q3: number | null;
+                max: number | null;
+            } | null;
+            groups: {
+                key: string;
+                label: string;
+                summary: {
+                    n: number;
+                    missing: number;
+                    notNumeric: number;
+                    mean: number | null;
+                    sd: number | null;
+                    min: number | null;
+                    q1: number | null;
+                    median: number | null;
+                    q3: number | null;
+                    max: number | null;
+                } | null;
+                box: {
+                    n: number;
+                    low: number;
+                    q1: number;
+                    median: number;
+                    q3: number;
+                    high: number;
+                    outliers: {
+                        value: number;
+                        label: {
+                            observationUnitDbId: string;
+                            unit: string | null;
+                            germplasm: string | null;
+                        };
+                    }[];
+                } | null;
+            }[];
+            histogram: {
+                from: number;
+                to: number;
+                count: number;
+                highlighted: boolean;
+            }[];
+            extremes: {
+                n: number;
+                top: {
+                    germplasmDbId: string | null;
+                    germplasmName: string | null;
+                    mean: number;
+                    rank: number;
+                    units: number;
+                    studies: number;
+                }[];
+                bottom: {
+                    germplasmDbId: string | null;
+                    germplasmName: string | null;
+                    mean: number;
+                    rank: number;
+                    units: number;
+                    studies: number;
+                }[];
+                /** @description Germplasm without a number, left out of the ranking. */
+                withoutValue: number;
+            } | null;
+            categories: {
+                value: string;
+                label: string | null;
+                count: number;
+                inScale: boolean;
+            }[] | null;
+            dates: {
+                first: string;
+                median: string;
+                last: string;
+            } | null;
+            overTime: {
+                days: string[];
+                lines: {
+                    key: string;
+                    label: string;
+                    /** @enum {string} */
+                    kind: "group" | "germplasm";
+                    values: (number | null)[];
+                }[];
+            } | null;
+        };
+        PhenotypingTraitSummary: {
+            studyDbId: string;
+            trialDbId: string | null;
+            variables: {
+                observationVariableDbId: string;
+                observationVariableName: string;
+                /** @enum {string} */
+                dataType: "Numerical" | "Ordinal" | "Nominal" | "Code" | "Date" | "Duration" | "Text";
+                units: string | null;
+                observed: number;
+                summary: {
+                    n: number;
+                    missing: number;
+                    notNumeric: number;
+                    mean: number | null;
+                    sd: number | null;
+                    min: number | null;
+                    q1: number | null;
+                    median: number | null;
+                    q3: number | null;
+                    max: number | null;
+                } | null;
+            }[];
         };
     };
     responses: never;

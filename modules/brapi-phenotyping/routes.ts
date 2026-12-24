@@ -24,7 +24,9 @@ import { asProblem } from '@divportal/brapi-client/public';
 import type { RouteRegistrar } from '@divportal/kernel';
 import { AGGREGATIONS } from './service/aggregate.ts';
 import { PERMISSION_READ } from './service/calls.ts';
-import { RESULT_FACETS, type ResultsService } from './service/results.ts';
+import { type DistributionService } from './service/distribution.ts';
+import { type TraitSummaryService } from './service/trait-summary.ts';
+import { RESULT_FACETS, type ResultsService, type ViewFilters } from './service/results.ts';
 import { MAX_STUDIES, RESULTS_TOO_LARGE } from './service/source.ts';
 import { DATA_TYPES } from './service/values.ts';
 import { VARIABLE_FACETS, VARIABLE_SORTS, type VariablesService } from './service/variables.ts';
@@ -210,10 +212,8 @@ export const resultTrialsRoute = createRoute({
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-const resultsQuery = paginationQuery({
-  defaultPageSize: DEFAULT_PAGE_SIZE,
-  maxPageSize: 100,
-}).extend({
+/** The filters the table and a variable's distribution share. */
+const viewFilters = {
   'f.study': z
     .union([z.string().max(200), z.array(z.string().max(200)).max(MAX_STUDIES + 1)])
     .optional()
@@ -226,7 +226,6 @@ const resultsQuery = paginationQuery({
     .describe(
       'One observation level (`levelName`); default the level with the most units; `-` for units without one.',
     ),
-  rows: z.enum(['units', 'germplasm']).default('units'),
   agg: z
     .enum(AGGREGATIONS)
     .default('last')
@@ -236,6 +235,14 @@ const resultsQuery = paginationQuery({
     .regex(DAY)
     .optional()
     .describe('With `agg=at`: the latest value on or before this day (UTC), `YYYY-MM-DD`.'),
+};
+
+const resultsQuery = paginationQuery({
+  defaultPageSize: DEFAULT_PAGE_SIZE,
+  maxPageSize: 100,
+}).extend({
+  ...viewFilters,
+  rows: z.enum(['units', 'germplasm']).default('units'),
   cols: z
     .union([z.string().max(200), z.array(z.string().max(200)).max(MAX_COLUMNS)])
     .optional()
@@ -300,6 +307,7 @@ const resultsAnswer = z
     facets: z.array(facetViewSchema),
     days: z.array(z.string()),
     observations: z.int().min(0),
+    germplasmPages: z.boolean().describe('Whether germplasm names may link to their pages.'),
   })
   .openapi('PhenotypingResults');
 
@@ -336,14 +344,213 @@ export const resultsRoute = createRoute({
   },
 });
 
+const distributionQuery = z.object({
+  ...viewFilters,
+  by: z.enum(['study', 'location']).default('study').describe('A box per study or per location.'),
+  n: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(100)
+    .default(10)
+    .describe('The top and bottom n accessions.'),
+});
+
+const summarySchema = z
+  .object({
+    n: z.int().min(0),
+    missing: z.int().min(0),
+    notNumeric: z.int().min(0),
+    mean: z.number().nullable(),
+    sd: z.number().nullable(),
+    min: z.number().nullable(),
+    q1: z.number().nullable(),
+    median: z.number().nullable(),
+    q3: z.number().nullable(),
+    max: z.number().nullable(),
+  })
+  .nullable();
+
+const extremeSchema = z.object({
+  germplasmDbId: text,
+  germplasmName: text,
+  mean: z.number(),
+  rank: z.int().min(1),
+  units: z.int().min(0),
+  studies: z.int().min(0),
+});
+
+const distributionAnswer = z
+  .object({
+    trial: z.object({ trialDbId: z.string(), trialName: text }),
+    variable: z.object({
+      observationVariableDbId: z.string(),
+      observationVariableName: z.string(),
+      dataType: z.enum(DATA_TYPES),
+      units: text,
+      decimalPlaces: z.int().nullable(),
+    }),
+    level: text,
+    germplasmPages: z.boolean().describe('Whether germplasm names may link to their pages.'),
+    unitCount: z.int().min(0),
+    summary: summarySchema,
+    groups: z.array(
+      z.object({
+        key: z.string(),
+        label: z.string(),
+        summary: summarySchema,
+        box: z
+          .object({
+            n: z.int().min(0),
+            low: z.number(),
+            q1: z.number(),
+            median: z.number(),
+            q3: z.number(),
+            high: z.number(),
+            outliers: z.array(
+              z.object({
+                value: z.number(),
+                label: z.object({ observationUnitDbId: z.string(), unit: text, germplasm: text }),
+              }),
+            ),
+          })
+          .nullable(),
+      }),
+    ),
+    histogram: z.array(
+      z.object({
+        from: z.number(),
+        to: z.number(),
+        count: z.int().min(0),
+        highlighted: z.boolean(),
+      }),
+    ),
+    extremes: z
+      .object({
+        n: z.int(),
+        top: z.array(extremeSchema),
+        bottom: z.array(extremeSchema),
+        withoutValue: z
+          .int()
+          .min(0)
+          .describe('Germplasm without a number, left out of the ranking.'),
+      })
+      .nullable(),
+    categories: z
+      .array(
+        z.object({ value: z.string(), label: text, count: z.int().min(0), inScale: z.boolean() }),
+      )
+      .nullable(),
+    dates: z.object({ first: z.string(), median: z.string(), last: z.string() }).nullable(),
+    overTime: z
+      .object({
+        days: z.array(z.string()),
+        lines: z.array(
+          z.object({
+            key: z.string(),
+            label: z.string(),
+            kind: z.enum(['group', 'germplasm']),
+            values: z.array(z.number().nullable()),
+          }),
+        ),
+      })
+      .nullable(),
+  })
+  .openapi('PhenotypingDistribution');
+
+export const distributionRoute = createRoute({
+  method: 'get',
+  path: '/trials/{trialDbId}/results/variables/{observationVariableDbId}',
+  permission: PERMISSION_READ,
+  request: {
+    params: z.object({ trialDbId: dbId('trial'), observationVariableDbId: dbId('variable') }),
+    query: distributionQuery,
+  },
+  responses: {
+    200: {
+      description:
+        "One variable's distribution in the trial's filtered units: statistics, histogram, boxes per study or location, the extreme accessions and the variable over time.",
+      content: { 'application/json': { schema: distributionAnswer } },
+    },
+    404: { description: 'The BrAPI server has no such trial.' },
+    409: {
+      description: `The chosen studies have more results than one view reads (problem \`${RESULTS_TOO_LARGE}\`).`,
+    },
+    ...failures,
+  },
+});
+
+export const traitSummaryRoute = createRoute({
+  method: 'get',
+  path: '/studies/{studyDbId}/trait-summary',
+  permission: PERMISSION_READ,
+  request: { params: z.object({ studyDbId: dbId('study') }) },
+  responses: {
+    200: {
+      description:
+        'Per variable observed in the study: the units with a value and, for a numerical one, its statistics (the latest value of each unit).',
+      content: {
+        'application/json': {
+          schema: z
+            .object({
+              studyDbId: z.string(),
+              trialDbId: text,
+              variables: z.array(
+                z.object({
+                  observationVariableDbId: z.string(),
+                  observationVariableName: z.string(),
+                  dataType: z.enum(DATA_TYPES),
+                  units: text,
+                  observed: z.int().min(0),
+                  summary: summarySchema,
+                }),
+              ),
+            })
+            .openapi('PhenotypingTraitSummary'),
+        },
+      },
+    },
+    404: { description: 'The BrAPI server has no such study.' },
+    409: {
+      description: `The study has more results than one view reads (problem \`${RESULTS_TOO_LARGE}\`).`,
+    },
+    ...failures,
+  },
+});
+
 const many = (value: string | string[] | undefined): string[] =>
   value === undefined ? [] : Array.isArray(value) ? value : [value];
+
+/** The shared filters of a parsed query; more than 20 studies is a 422 before anything is read. */
+function filtersOf(
+  query: {
+    'f.study'?: string | string[] | undefined;
+    level?: string | undefined;
+    agg: ViewFilters['agg'];
+    at?: string | undefined;
+  } & Readonly<Record<string, unknown>>,
+): ViewFilters {
+  const studies = many(query['f.study']);
+  if (studies.length > MAX_STUDIES)
+    throw new Invalid('The request is not valid.', [
+      { in: 'query', path: 'f.study', message: `at most ${MAX_STUDIES} studies` },
+    ]);
+  return {
+    studies,
+    facets: facetSelection(query, RESULT_FACETS),
+    level: query.level,
+    agg: query.agg,
+    at: query.at,
+  };
+}
 
 export function registerRoutes(
   r: RouteRegistrar,
   services: {
     variables: () => VariablesService;
     results: () => ResultsService;
+    distribution: () => DistributionService;
+    traitSummary: () => TraitSummaryService;
     explore: () => ExploreService;
     allowed: (actor: AppEnv['Variables']['actor']) => Promise<void>;
   },
@@ -384,18 +591,9 @@ export function registerRoutes(
   r.internal(resultsRoute, (async (c) => {
     const { trialDbId } = c.req.valid('param');
     const query = c.req.valid('query');
-    const studies = many(query['f.study']);
-    if (studies.length > MAX_STUDIES)
-      throw new Invalid('The request is not valid.', [
-        { in: 'query', path: 'f.study', message: `at most ${MAX_STUDIES} studies` },
-      ]);
     const view = await services.results().view(c.get('actor'), trialDbId, {
-      studies,
-      facets: facetSelection(query, RESULT_FACETS),
-      level: query.level,
+      ...filtersOf(query),
       rows: query.rows,
-      agg: query.agg,
-      at: query.at,
       cols: many(query.cols),
       sort: query.sort,
       dir: query.dir,
@@ -405,4 +603,22 @@ export function registerRoutes(
     const { rows, total, ...rest } = view;
     return c.json({ ...paginate(query, total, rows), ...rest }, 200);
   }) satisfies RouteHandler<typeof resultsRoute, AppEnv>);
+
+  r.internal(distributionRoute, (async (c) => {
+    const { trialDbId, observationVariableDbId } = c.req.valid('param');
+    const query = c.req.valid('query');
+    return c.json(
+      await services.distribution().of(c.get('actor'), trialDbId, observationVariableDbId, {
+        ...filtersOf(query),
+        by: query.by,
+        n: query.n,
+      }),
+      200,
+    );
+  }) satisfies RouteHandler<typeof distributionRoute, AppEnv>);
+
+  r.internal(traitSummaryRoute, (async (c) => {
+    const { studyDbId } = c.req.valid('param');
+    return c.json(await services.traitSummary().of(c.get('actor'), studyDbId), 200);
+  }) satisfies RouteHandler<typeof traitSummaryRoute, AppEnv>);
 }

@@ -1,4 +1,4 @@
-import { admin, expect, signInThroughPage, test } from './support/fixtures.ts';
+import { admin, expect, navSection, signInThroughPage, test } from './support/fixtures.ts';
 import type { StackBrapi } from './support/stack.ts';
 
 // M2 (DivPortal ADR-0004, Gate 1): the operator connects the BrAPI server. The stack `brapi` runs the full profile
@@ -13,6 +13,10 @@ import type { StackBrapi } from './support/stack.ts';
 // germplasm grown in it. The tests run in order: the later ones need the server the first connected.
 
 test.describe.configure({ mode: 'serial' });
+
+// The sections of a study page each read through the one BrAPI budget, 50 calls a minute by default (about 1.2 s a
+// call once the burst is spent): on a cold cache the last of the 7 calls of a MIRA study page lands after 8 to 9 s.
+const SECTIONS_LOADED = { timeout: 15_000 };
 
 function mockOfStack(): StackBrapi {
   const stacks = JSON.parse(process.env.DIVPORTAL_E2E_STACKS ?? '[]') as {
@@ -61,7 +65,7 @@ test('the operator enters the BrAPI server, checks it, and a module becomes avai
 
 test('find a study by location and open it', async ({ page, at }) => {
   await signInThroughPage(page, at, admin);
-  await page.getByRole('link', { name: 'Locations' }).click();
+  await (await navSection(page, 'Explore')).getByRole('link', { name: 'Locations' }).click();
 
   await expect(page.getByRole('heading', { name: 'Locations', level: 1 })).toBeVisible();
   // The map of every listed location on OpenStreetMap (ADR-0007; the tiles are stubbed), one circle per place.
@@ -82,30 +86,31 @@ test('find a study by location and open it', async ({ page, at }) => {
   await expect(
     facts.getByRole('link', { name: 'Phenosphere Maize Benchmark Experiment' }),
   ).toBeVisible();
-  // brapi.core's two sections, then brapi.germplasm's and the fixture's, in the registry's order.
+  // The sections of brapi.core, brapi.phenotyping and brapi.germplasm and the fixture's, in the registry's order.
   const sections = page.locator('[data-section]');
-  await expect(sections).toHaveCount(4);
+  await expect(sections).toHaveCount(5);
   expect(
     await sections.evaluateAll((all) => all.map((el) => el.getAttribute('data-section'))),
   ).toEqual([
     'brapi.core.variables',
+    'brapi.phenotyping.trait-summary',
     'brapi.core.units',
     'brapi.germplasm.in-study',
     'test.study-section.fixture',
   ]);
   await expect(
     page.getByRole('table', { name: 'Variables observed' }).locator('tbody tr'),
-  ).not.toHaveCount(0);
+  ).not.toHaveCount(0, SECTIONS_LOADED);
   await expect(
     page
       .locator('[data-section="brapi.core.units"]')
       .getByText('This study has 8 observation units.'),
-  ).toBeVisible();
+  ).toBeVisible(SECTIONS_LOADED);
   await expect(
     page
       .locator('[data-section="test.study-section.fixture"]')
       .getByText('This study has 8 observation units.'),
-  ).toBeVisible();
+  ).toBeVisible(SECTIONS_LOADED);
 });
 
 test('a researcher searches an accession, opens its passport, and jumps to a study it was grown in', async ({
@@ -114,7 +119,11 @@ test('a researcher searches an accession, opens its passport, and jumps to a stu
 }) => {
   await signInThroughPage(page, at, admin);
   await page.goto(at('/'));
-  await page.getByRole('link', { name: 'Germplasm', exact: true }).first().click();
+  await (
+    await navSection(page, 'Explore')
+  )
+    .getByRole('link', { name: 'Germplasm', exact: true })
+    .click();
   await expect(page.getByRole('heading', { name: 'Germplasm', level: 1 })).toBeVisible();
 
   // Search is exact (ADR-0006, section 2): the accession number as written.
@@ -147,5 +156,5 @@ test('a researcher searches an accession, opens its passport, and jumps to a stu
 
   await expect(page.getByRole('heading', { name: 'Field Trial 2019', level: 1 })).toBeVisible();
   const grown = page.getByRole('table', { name: 'Germplasm in this study' });
-  await expect(grown.getByRole('link', { name: 'ZEA 324' })).toBeVisible();
+  await expect(grown.getByRole('link', { name: 'ZEA 324' })).toBeVisible(SECTIONS_LOADED);
 });

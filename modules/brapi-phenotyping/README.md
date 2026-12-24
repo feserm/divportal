@@ -6,19 +6,19 @@ Status: M5 in progress (PR 1: the module, the variables, and the reads and route
 
 ## Manifest
 
-| Part         | Value                                                                                                                                                                                      |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| id           | `brapi.phenotyping`                                                                                                                                                                        |
-| tables       | none: everything it shows is read through `brapi.client`, whose cache keeps it; a parsed frame per study is remembered in memory for 60 s                                                  |
-| dependencies | `brapi.client` (every BrAPI read), `core.authz` (permission checks), `brapi.core` (trials, studies, locations and seasons through its public service `explore`); optional: `core.ui-shell` |
-| BrAPI calls  | requires `GET variables`, `GET observationunits`, `GET observations`; five optional calls ([below](#brapi-calls))                                                                          |
-| permissions  | `brapi.phenotyping.read` (see variables, trial results and observation units); the role `user` holds it by default (`authz.defaultRole`), Admin holds every permission                     |
-| settings     | `resultsLimit` (observations per results view, default 200,000, at most 1,000,000), `variableLimit` (variables in the list, default 5,000)                                                 |
-| routes       | `GET /variables`, `GET /variables/{observationVariableDbId}`, `GET /results/trials`, `GET /trials/{trialDbId}/results`; all `brapi.phenotyping.read`                                       |
-| registries   | contributes `ui.routes`, `ui.nav` (Variables in the section Explore), `authz.defaultRole`                                                                                                  |
-| UI           | pages `/variables`, `/variables/:observationVariableDbId`                                                                                                                                  |
-| jobs, events | none                                                                                                                                                                                       |
-| public API   | `public.ts` exports the permission's name; no service yet                                                                                                                                  |
+| Part         | Value                                                                                                                                                                                                                                                                 |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| id           | `brapi.phenotyping`                                                                                                                                                                                                                                                   |
+| tables       | none: everything it shows is read through `brapi.client`, whose cache keeps it; a parsed frame per study is remembered in memory for 60 s                                                                                                                             |
+| dependencies | `brapi.client` (every BrAPI read), `core.authz` (permission checks), `brapi.core` (trials, studies, locations and seasons through its public service `explore`); optional: `core.ui-shell`                                                                            |
+| BrAPI calls  | requires `GET variables`, `GET observationunits`, `GET observations`; five optional calls ([below](#brapi-calls))                                                                                                                                                     |
+| permissions  | `brapi.phenotyping.read` (see variables, trial results and observation units); the role `user` holds it by default (`authz.defaultRole`), Admin holds every permission                                                                                                |
+| settings     | `resultsLimit` (observations per results view, default 200,000, at most 1,000,000), `variableLimit` (variables in the list, default 5,000)                                                                                                                            |
+| routes       | `GET /variables`, `GET /variables/{observationVariableDbId}`, `GET /results/trials`, `GET /trials/{trialDbId}/results`, `GET /trials/{trialDbId}/results/variables/{observationVariableDbId}`, `GET /studies/{studyDbId}/trait-summary`; all `brapi.phenotyping.read` |
+| registries   | contributes `ui.routes`, `ui.nav` (Trial results and Variables in the section Explore), `authz.defaultRole`, `study.section` ("Trait summary", order 15, between brapi.core's two sections)                                                                           |
+| UI           | pages `/variables`, `/variables/:observationVariableDbId`, `/trials/results`, `/trials/:trialDbId/results`, `/trials/:trialDbId/results/variables/:observationVariableDbId`; widget `brapi-phenotyping-trait-summary` (its study section)                             |
+| jobs, events | none                                                                                                                                                                                                                                                                  |
+| public API   | `public.ts` exports the permission's name; no service yet                                                                                                                                                                                                             |
 
 ## BrAPI calls
 
@@ -41,6 +41,14 @@ Everything else runs on the parsed frames and costs no call: the level (one at a
 
 One value per unit and variable (`agg`): `last` (default), `first`, `mean`, `max`, `min` (numerical variables; other types fall back to `last` and the column says so), or `at` with a day. An observation without a valid timestamp counts as the earliest; several values at the same moment give their mean (numerical) or the smallest `observationDbId`, and the cell says so. Values are parsed by the scale's data type: a number has `.` as its decimal mark, and `NA` or `1,5` is shown as written and is not a number.
 
+Links to germplasm pages are given only while brapi.germplasm is on (`germplasmPages` in the answer); without it the names are plain text.
+
+## Distributions and the trait summary
+
+`GET /trials/{trialDbId}/results/variables/{observationVariableDbId}` takes the same filters and `agg` as the results, plus `by=study|location` and `n` (1–100, default 10). A numerical variable gives its summary statistics (n, mean, sd, min, quartiles by Hyndman–Fan type 7, max, missing and values that are not numbers), a histogram (Sturges' rule, at most 30 bins, integer-wide bins for integers), a box plot per study or location (Tukey's whiskers at 1.5 IQR, outliers named by unit and germplasm), the top and bottom `n` germplasm by their mean (competition ranking: ties at place `n` are all kept), and the mean per group and of the extreme germplasm per day (`overTime`, from `observationTimeStamp`). An ordinal or nominal variable gives its categories in the scale's order, a date variable its first, median and last day. A variable not observed at the chosen level is `422`. The page highlights the bins and boxes of the top accessions.
+
+`GET /studies/{studyDbId}/trait-summary` backs the study page's section "Trait summary": per variable observed in the study, the units with a value and, for a numerical one, its summary of the latest value per unit.
+
 The views read only through `ResultsSource` (`service/source.ts`), so that M6's phenotype index can replace the live reads without changing them.
 
 Errors: a busy BrAPI server is `503` with `Retry-After` (`brapi-busy`), a failing one `502` (`brapi-unavailable`), a trial or variable the server does not have `404`, a view over the bounds `409` (`results-too-large`), more variables than `variableLimit` `409` (`brapi-list-too-large`). Never a 500.
@@ -52,6 +60,7 @@ The list reads `GET variables` whole (pages of 1,000, remembered for 30 s), with
 ## Tests
 
 - `service/values.test.ts`, `service/aggregate.test.ts`: parsing by data type and the aggregation of time series, table-driven with known answers.
+- `service/statistics.test.ts`: quantiles, summaries, histogram binning, box plots and the extremes with ties and missing values, table-driven with known answers.
 - `service/source.test.ts`: the reads per study, the bounds on calls, observations and studies (refused after the first pages, listing each study), and the memo.
 - `ui/ui.test.ts`: the two halves of the pages agree, each behind the declared permission; every text in English and German.
-- `apps/server/src/brapi-phenotyping-routes.test.ts`: the variables and the trial results against `minimal` and `mira-0.6.0` (contract), `POST search/*` or the filtered `GET`, levels, germplasm means, the bound (409), 403 and 401 on every route, 422 for invalid input, each required call switched off makes the module disappear, the single-item call switched off, busy and failing servers.
+- `apps/server/src/brapi-phenotyping-routes.test.ts`: the variables and the trial results against `minimal` and `mira-0.6.0` (contract), `POST search/*` or the filtered `GET`, levels, germplasm means, the bound (409), the distribution (summary, histogram, ties at place 10, categories, dates, series over time), the trait summary, 403 and 401 on every route, 422 for invalid input, each required call switched off makes the module disappear, the single-item call switched off, busy and failing servers.

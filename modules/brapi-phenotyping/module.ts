@@ -1,13 +1,16 @@
 // brapi.phenotyping: the observation variables of the BrAPI server and the results of its trials (DivPortal
 // ADR-0009). It reads only through `brapi.client`, study by study within the bounds of one view, and declares every
 // call it makes; it stores nothing of its own. Trials, studies and locations come from brapi.core's public service.
+import type { PageSectionEntry } from '@divportal/contracts/sections';
 import type { AuthzService } from '@divportal/core-authz/public';
 import type { BrapiClient } from '@divportal/brapi-client/public';
 import type { ExploreService } from '@divportal/brapi-core/public';
 import { defineModule } from '@divportal/kernel';
 import { registerRoutes } from './routes.ts';
 import { CALLS, PERMISSION_READ } from './service/calls.ts';
+import { createDistributionService, type DistributionService } from './service/distribution.ts';
 import { createResultsService, type ResultsService } from './service/results.ts';
+import { createTraitSummaryService, type TraitSummaryService } from './service/trait-summary.ts';
 import { createLiveSource, type ResultsSource } from './service/source.ts';
 import { createVariablesService, type VariablesService } from './service/variables.ts';
 import { settingsSchema, type BrapiPhenotypingSettings } from './settings-schema.ts';
@@ -16,6 +19,21 @@ import { PHENOTYPING_NAV, PHENOTYPING_ROUTES } from './ui/routes.ts';
 export { settingsSchema, type BrapiPhenotypingSettings } from './settings-schema.ts';
 
 export const MODULE_ID = 'brapi.phenotyping';
+
+/** brapi.core's registry of the study page (ADR-0005, section 5). */
+const STUDY_SECTION_REGISTRY = 'study.section';
+
+/** "Trait summary" on brapi.core's study page (ADR-0009, section 8), after its "Variables observed" (order 10). */
+const STUDY_SECTIONS: PageSectionEntry[] = [
+  {
+    id: 'brapi.phenotyping.trait-summary',
+    order: 15,
+    label: 'phenotyping.traitSummary.title',
+    permission: PERMISSION_READ,
+    component: 'brapi-phenotyping-trait-summary',
+    // No `brapi` list: the section reads only calls the module requires, so it shows whenever the module is on.
+  },
+];
 
 export interface BrapiPhenotypingModuleOptions {
   /** How long a study's frame is remembered (default 60 s); tests set 0. */
@@ -26,6 +44,8 @@ export interface BrapiPhenotypingModuleOptions {
 export interface BrapiPhenotypingInternals {
   variables: VariablesService;
   results: ResultsService;
+  distribution: DistributionService;
+  traitSummary: TraitSummaryService;
   source: ResultsSource & { forget(): void };
 }
 
@@ -63,6 +83,7 @@ export function createBrapiPhenotypingModule(options: BrapiPhenotypingModuleOpti
       'ui.nav': PHENOTYPING_NAV,
       // Every signed-in user sees all BrAPI data (CLAUDE.md, security rules); roles hide features, not data.
       'authz.defaultRole': [{ role: 'user', permissions: [PERMISSION_READ] }],
+      [STUDY_SECTION_REGISTRY]: STUDY_SECTIONS,
     },
 
     services: (ctx) => {
@@ -82,15 +103,23 @@ export function createBrapiPhenotypingModule(options: BrapiPhenotypingModuleOpti
         resultsLimit: async () => (await settings()).resultsLimit,
         ...(options.memoMs === undefined ? {} : { memoMs: options.memoMs }),
       });
+      const reads = {
+        authz,
+        explore,
+        source: () => source,
+        variables: () => variables.byId(),
+        // brapi.germplasm is an optional peer: a profile without it is valid, and `isOn` refuses a module it lacks.
+        germplasmOn: async () =>
+          (await ctx.modules.states()).some(
+            (view) => view.id === 'brapi.germplasm' && view.state === 'on',
+          ),
+      };
       service = {
         variables,
         source,
-        results: createResultsService({
-          authz,
-          explore,
-          source: () => source,
-          variables: () => variables.byId(),
-        }),
+        results: createResultsService(reads),
+        distribution: createDistributionService(reads),
+        traitSummary: createTraitSummaryService(reads),
       };
       return service;
     },
@@ -99,6 +128,8 @@ export function createBrapiPhenotypingModule(options: BrapiPhenotypingModuleOpti
       registerRoutes(r, {
         variables: () => current().variables,
         results: () => current().results,
+        distribution: () => current().distribution,
+        traitSummary: () => current().traitSummary,
         explore: () => explore!(),
         allowed: (actor) => authz!.require(actor, PERMISSION_READ),
       });
