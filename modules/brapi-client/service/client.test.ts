@@ -106,6 +106,39 @@ describe('paging', () => {
     });
     expect(seen).toHaveLength(5);
   });
+
+  it('asks for the page size of the entity, and a caller may only lower it (ADR-0009)', async () => {
+    const OBSERVATIONS: BrapiCall = { service: 'observations', method: 'GET' };
+    const { client, seen } = setup(() => list([], 1), {
+      offered: ['GET germplasm', 'GET observations'],
+      declared: [GERMPLASM, OBSERVATIONS],
+      settings: { pageSizes: { observations: 50 } },
+    });
+    await collect(client.list(OBSERVATIONS));
+    await collect(client.list(OBSERVATIONS, { pageSize: 500 }));
+    await collect(client.list(GERMPLASM));
+    expect(seen.map((s) => s.options.query!.pageSize)).toEqual([50, 50, 10]);
+  });
+
+  it('follows a server that answers smaller pages than asked for, even without totalPages', async () => {
+    // The server caps at 4: whatever is asked, a page holds 4 items from `page * 4`, and it says so.
+    const { client, seen } = setup(
+      (_call, options) => {
+        const page = Number(options.query!.page);
+        return {
+          ...list(items(page * 4, page < 2 ? 4 : 1)),
+          envelope: {
+            metadata: { pagination: { pageSize: 4 } },
+            result: { data: items(page * 4, page < 2 ? 4 : 1) },
+          },
+        };
+      },
+      { offered: ['GET germplasm'] },
+    );
+    const all = await collect(client.list<{ id: number }>(GERMPLASM));
+    expect(all.map((item) => item.id)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(seen.map((s) => s.options.query!.pageSize)).toEqual([10, 4, 4]);
+  });
 });
 
 describe('the search decision', () => {

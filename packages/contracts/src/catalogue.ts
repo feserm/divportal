@@ -1,10 +1,13 @@
-// The lists of brapi.core work on a whole catalogue read once (DivPortal ADR-0005, section 2): filtering, facet counts,
-// free text, sorting and paging happen here, in plain functions, never as BrAPI calls. A list is described by a
-// `ListSpec`: its facets (the values a row has for each), the fields free text searches, and its sort keys.
+// Lists over a whole catalogue read once (DivPortal ADR-0005, section 2; shared since ADR-0009 by brapi.core and
+// brapi.phenotyping): filtering, facet counts, free text, sorting and paging happen here, in plain functions, never as
+// BrAPI calls. A list is described by a `ListSpec`: its facets (the values a row has for each), the fields free text
+// searches, and its sort keys. `catalogueQuerySchema` and `toListQuery` read such a list's address in a route.
+import { z } from '@hono/zod-openapi';
+import { paginationQuery } from './envelope.ts';
+import { Invalid } from './errors.ts';
+import { decodeValue, encodeValue } from './facet-values.ts';
 
-import { encodeValue } from './facet-values.ts';
-
-export { decodeValue, encodeValue } from './facet-values.ts';
+export { decodeValue, encodeValue, filteredPath } from './facet-values.ts';
 
 export interface FacetSpec<Row> {
   id: string;
@@ -141,3 +144,86 @@ export function runList<Row>(
     matching: sorted,
   };
 }
+
+// ---- The address of a list, in a route ----
+
+/** The most values one facet takes from the address. */
+export const MAX_FACET_VALUES = 50;
+
+/** One `f.<facet>` parameter: once or repeated (`f.location=a&f.location=b`). */
+export const facetParameter = z
+  .union([z.string().max(150), z.array(z.string().max(150)).max(MAX_FACET_VALUES)])
+  .optional()
+  .describe('Values of this facet (repeat the parameter for several); any of them matches.');
+
+/** The query of a list: `q`, `f.<facet>` for each facet, `sort`, `dir`, `page` and `pageSize` (at most 100). */
+export function catalogueQuerySchema(
+  facets: readonly string[],
+  sorts: readonly [string, ...string[]],
+  defaultPageSize = 25,
+) {
+  return paginationQuery({ defaultPageSize, maxPageSize: 100 }).extend({
+    q: z.string().trim().max(100).optional().describe('Free text over the names of the list.'),
+    sort: z
+      .enum(sorts)
+      .default(sorts[0] as never)
+      .describe('The column to sort by.'),
+    dir: z.enum(['asc', 'desc']).default('asc'),
+    ...Object.fromEntries(facets.map((facet) => [`f.${facet}`, facetParameter])),
+  });
+}
+
+/** The selected values of `facets` in a parsed query, decoded; a value no list could have offered is a 422. */
+export function facetSelection(
+  parsed: Readonly<Record<string, unknown>>,
+  facets: readonly string[],
+): Record<string, string[]> {
+  const selected: Record<string, string[]> = {};
+  for (const facet of facets) {
+    const given = parsed[`f.${facet}`] as string | string[] | undefined;
+    if (given === undefined) continue;
+    const values = Array.isArray(given) ? given : [given];
+    selected[facet] = values.map((value, index) => {
+      const raw = decodeValue(value);
+      if (raw === undefined)
+        throw new Invalid('The request is not valid.', [
+          { in: 'query', path: `f.${facet}.${index}`, message: 'is not a value of this facet' },
+        ]);
+      return raw;
+    });
+  }
+  return selected;
+}
+
+/** The parsed query of `catalogueQuerySchema` as `runList` takes it. */
+export function toListQuery(
+  parsed: {
+    page: number;
+    pageSize: number;
+    q?: string | undefined;
+    sort: string;
+    dir: 'asc' | 'desc';
+  } & Readonly<Record<string, unknown>>,
+  facets: readonly string[],
+): ListQuery {
+  return {
+    q: parsed.q || undefined,
+    facets: facetSelection(parsed, facets),
+    sort: parsed.sort,
+    dir: parsed.dir,
+    page: parsed.page,
+    pageSize: parsed.pageSize,
+  };
+}
+
+/** A facet as a list's answer gives it: its options with their address value, label and count. */
+export const facetViewSchema = z.object({
+  id: z.string(),
+  options: z.array(
+    z.object({
+      value: z.string().describe('As it goes into `f.<facet>`.'),
+      label: z.string(),
+      count: z.int().min(0),
+    }),
+  ),
+});

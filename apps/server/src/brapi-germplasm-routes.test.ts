@@ -275,6 +275,9 @@ describe('the germplasm page', () => {
       ['study-2', 1],
       ['study-3', 1],
       ['study-4', 6],
+      // The phenotyping showcase (ADR-0009, section 11): two plots and two plants, and one plot.
+      ['study-5', 4],
+      ['study-6', 1],
     ]);
   });
 

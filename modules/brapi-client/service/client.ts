@@ -10,6 +10,7 @@ import { callKey, type BrapiCall } from '@divportal/contracts/brapi';
 import type { CapabilitiesApi, ServiceConsumer } from '@divportal/kernel';
 import { SEARCH_GET_PARAMETERS } from '../generated/spec-index.ts';
 import type { BrapiClientSettings } from '../settings-schema.ts';
+import { entityOf } from './cache.ts';
 import { listResultSchema, type Envelope, type Pagination } from './envelope.ts';
 import { BrapiError } from './errors.ts';
 import { sleep } from './limiter.ts';
@@ -110,10 +111,12 @@ export function createClient(core: ClientCore, consumer: ServiceConsumer) {
     if (refused) throw refused;
   }
 
-  async function limits(options: PagingOptions) {
+  /** The page size of `call`'s entity (`pageSizes`, else `pageSize`), lowered by the caller, and the page cap. */
+  async function limits(call: BrapiCall, options: PagingOptions) {
     const settings = await core.settings();
+    const size = settings.pageSizes[entityOf(call.service)] ?? settings.pageSize;
     return {
-      pageSize: Math.min(options.pageSize ?? settings.pageSize, settings.pageSize),
+      pageSize: Math.min(options.pageSize ?? size, size),
       maxPages: Math.min(options.maxPages ?? settings.maxPages, settings.maxPages),
     };
   }
@@ -141,9 +144,21 @@ export function createClient(core: ClientCore, consumer: ServiceConsumer) {
     fetchPage: (page: number, pageSize: number) => Promise<Page>,
     options: PagingOptions,
   ): AsyncGenerator<Page> {
-    const { pageSize, maxPages } = await limits(options);
+    const limit = await limits(call, options);
+    const { maxPages } = limit;
+    let { pageSize } = limit;
     for (let index = 0; ; index += 1) {
       const page = await fetchPage(index, pageSize);
+      // A server may answer smaller pages than asked for (the specification lets it cap the size). Follow its size,
+      // so the next page starts where this one ended and a short page is judged against what the server sends.
+      const served = page.pagination?.pageSize;
+      if (
+        typeof served === 'number' &&
+        served > 0 &&
+        served < pageSize &&
+        page.data.length <= served
+      )
+        pageSize = served;
       yield page;
       if (!more(page, index, pageSize)) return;
       if (index + 1 >= maxPages) throw new BrapiError('too-large', { call });
@@ -267,7 +282,7 @@ export function createClient(core: ClientCore, consumer: ServiceConsumer) {
       options: SearchPageOptions,
     ): Promise<Page<T>> {
       const { via, call } = await chooseSearch(entity, refusal);
-      const { pageSize } = await limits(options);
+      const { pageSize } = await limits(call, options);
       const { page, ...rest } = options;
       if (via === 'get') {
         const answer = await core.requests.request(call, {

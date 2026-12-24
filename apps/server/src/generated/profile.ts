@@ -23,10 +23,12 @@ import module9 from '@divportal/brapi-core/module';
 import package9 from '@divportal/brapi-core/package.json' with { type: 'json' };
 import module10 from '@divportal/brapi-germplasm/module';
 import package10 from '@divportal/brapi-germplasm/package.json' with { type: 'json' };
+import module11 from '@divportal/brapi-phenotyping/module';
+import package11 from '@divportal/brapi-phenotyping/package.json' with { type: 'json' };
 
 export const profileName = "full";
 
-export const moduleIds = ["core.authz","core.settings","core.blob","core.notifications","core.identity","core.audit","core.ui-shell","public-api","brapi.client","brapi.core","brapi.germplasm"] as const;
+export const moduleIds = ["core.authz","core.settings","core.blob","core.notifications","core.identity","core.audit","core.ui-shell","public-api","brapi.client","brapi.core","brapi.germplasm","brapi.phenotyping"] as const;
 
 export const sources: ModuleSource[] = [
   { manifest: module0, packageJson: package0 },
@@ -40,4 +42,5 @@ export const sources: ModuleSource[] = [
   { manifest: module8, packageJson: package8 },
   { manifest: module9, packageJson: package9 },
   { manifest: module10, packageJson: package10 },
+  { manifest: module11, packageJson: package11 },
 ];

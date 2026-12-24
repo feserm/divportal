@@ -1,0 +1,22 @@
+[
+  {
+    "levelName": "field",
+    "levelOrder": 1
+  },
+  {
+    "levelName": "rep",
+    "levelOrder": 2
+  },
+  {
+    "levelName": "block",
+    "levelOrder": 3
+  },
+  {
+    "levelName": "plot",
+    "levelOrder": 4
+  },
+  {
+    "levelName": "plant",
+    "levelOrder": 5
+  }
+]

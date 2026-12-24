@@ -14,7 +14,8 @@ import type { BrapiClient } from '@divportal/brapi-client/public';
 import { defineModule } from '@divportal/kernel';
 import { registerPageRoutes } from './routes-page.ts';
 import { registerSearchRoutes } from './routes.ts';
-import { createPageService, type PageService } from './service/page.ts';
+import { createPageService, puisOf, type PageService } from './service/page.ts';
+import type { GermplasmPuis } from './public.ts';
 import {
   CALLS,
   createSearchService,
@@ -64,6 +65,8 @@ const STUDY_SECTIONS: PageSectionEntry[] = [
 
 /** The service of the module, for its routes and tests. */
 export interface BrapiGermplasmInternals {
+  /** The public service (`ctx.deps['brapi.germplasm'].puis`, ADR-0009, section 1). */
+  puis: GermplasmPuis;
   search: SearchService;
   page: PageService;
   /** The sections of the germplasm page that `actor` sees. */
@@ -107,6 +110,7 @@ export function createBrapiGermplasmModule() {
       const entries = ctx.registryEntries(GERMPLASM_SECTION_REGISTRY);
       checkSections(GERMPLASM_SECTION_REGISTRY, entries, ctx.permissions);
       service = {
+        puis: { of: (germplasmDbIds) => puisOf(client(), germplasmDbIds) },
         search: createSearchService({ authz, client }),
         page: createPageService({
           authz,

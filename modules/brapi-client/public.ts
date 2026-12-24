@@ -29,6 +29,8 @@ export {
   readOne,
   type Entity,
 } from './service/reading.ts';
+/** Which server values may become links: `http(s)` addresses and DOIs (ADR-0006, section 3). */
+export { linkOf } from './service/links.ts';
 /** BrAPI's GeoJSON and MCPD's decimal degrees as a point (the location map, the germplasm's origin). */
 export { pointOf, pointOfDecimals, type Point } from './service/geo.ts';
 /** The name of the token in the secrets store (`divportal set-secret brapi.client.token`). Never the token itself. */

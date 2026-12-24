@@ -3,7 +3,10 @@ import { DomainError, type FieldProblem } from './errors.ts';
 
 export const PROBLEM_CONTENT_TYPE = 'application/problem+json';
 
-/** RFC 9457 problem details, plus the request id and the per-field `errors` of a validation failure. */
+/**
+ * RFC 9457 problem details, plus the request id and the per-field `errors` of a validation failure. A problem type may
+ * add members of its own (`DomainError.extensions`); a client that does not know the type ignores them.
+ */
 export const problemSchema = z
   .object({
     type: z.string().meta({
@@ -25,6 +28,7 @@ export type Problem = z.infer<typeof problemSchema>;
 
 export function problemFor(error: DomainError, requestId?: string): Problem {
   return {
+    ...error.extensions,
     type: error.type ?? 'about:blank',
     title: error.title,
     status: error.status,

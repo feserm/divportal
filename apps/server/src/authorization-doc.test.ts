@@ -22,6 +22,7 @@ describe('docs/security/authorization.md', () => {
       brapiClient: {},
       brapiCore: {},
       brapiGermplasm: true,
+      brapiPhenotyping: {},
     });
     const rows = kernel.routes
       .map(({ module, surface, route }) => ({

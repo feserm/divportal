@@ -32,5 +32,259 @@
       "scaleName": "days after sowing",
       "dataType": "Numerical"
     }
+  },
+  {
+    "observationVariableDbId": "var-3",
+    "observationVariableName": "Plant height (series)",
+    "trait": {
+      "traitDbId": "trait-3",
+      "traitName": "Plant height (series)",
+      "traitClass": "Morphological",
+      "traitPUI": "https://bioregistry.io/TO:0000207",
+      "traitDescription": "Height of the main stem.\nMeasured weekly.",
+      "entity": "plant",
+      "attribute": "height",
+      "synonyms": ["PH"],
+      "mainAbbreviation": "PH",
+      "ontologyReference": {
+        "ontologyDbId": "onto-co321",
+        "ontologyName": "Trait Ontology",
+        "version": "2023-01",
+        "documentationLinks": [
+          {
+            "URL": "https://bioregistry.io/TO:0000207",
+            "type": "WEBPAGE"
+          },
+          {
+            "URL": "TO:0000207",
+            "type": "WEBPAGE"
+          }
+        ]
+      }
+    },
+    "method": {
+      "methodDbId": "m-3",
+      "methodName": "Ruler",
+      "methodClass": "Measurement",
+      "description": "From the soil to the tip of the main stem.",
+      "formula": null,
+      "bibliographicalReference": "doi:10.12345/RULER-1"
+    },
+    "scale": {
+      "scaleDbId": "s-3",
+      "scaleName": "centimetre",
+      "dataType": "Numerical",
+      "units": "cm",
+      "decimalPlaces": 1,
+      "validValues": {
+        "minimumValue": "0",
+        "maximumValue": "300"
+      },
+      "ontologyReference": {
+        "ontologyDbId": "onto-co321",
+        "ontologyName": "Crop Ontology",
+        "version": "2023-01",
+        "documentationLinks": [
+          {
+            "URL": "https://example.org/scales/cm",
+            "type": "WEBPAGE"
+          }
+        ]
+      }
+    },
+    "observationVariablePUI": "https://example.org/variables/PH-series",
+    "synonyms": ["Height"],
+    "commonCropName": "Barley",
+    "ontologyReference": {
+      "ontologyDbId": "onto-co321",
+      "ontologyName": "Crop Ontology",
+      "version": "2023-01",
+      "documentationLinks": [
+        {
+          "URL": "https://cropontology.org/term/CO_321:0000020",
+          "type": "WEBPAGE"
+        },
+        {
+          "URL": "javascript:alert(1)",
+          "type": "WEBPAGE"
+        }
+      ]
+    },
+    "documentationURL": "javascript:alert(1)"
+  },
+  {
+    "observationVariableDbId": "var-4",
+    "observationVariableName": "Lodging score",
+    "trait": {
+      "traitDbId": "trait-4",
+      "traitName": "Lodging score",
+      "traitClass": "Agronomic"
+    },
+    "method": {
+      "methodDbId": "m-4",
+      "methodName": "Observed"
+    },
+    "scale": {
+      "scaleDbId": "s-4",
+      "scaleName": "1-5 score",
+      "dataType": "Ordinal",
+      "validValues": {
+        "categories": [
+          {
+            "value": "1",
+            "label": "none"
+          },
+          {
+            "value": "2",
+            "label": "slight"
+          },
+          {
+            "value": "3",
+            "label": "moderate"
+          },
+          {
+            "value": "4",
+            "label": "severe"
+          },
+          {
+            "value": "5",
+            "label": "flat"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "observationVariableDbId": "var-5",
+    "observationVariableName": "Awn colour",
+    "trait": {
+      "traitDbId": "trait-5",
+      "traitName": "Awn colour"
+    },
+    "method": {
+      "methodDbId": "m-5",
+      "methodName": "Observed"
+    },
+    "scale": {
+      "scaleDbId": "s-5",
+      "scaleName": "colour",
+      "dataType": "Nominal",
+      "validValues": {
+        "categories": [
+          {
+            "value": "W",
+            "label": "white"
+          },
+          {
+            "value": "B",
+            "label": "black"
+          },
+          {
+            "value": "Y",
+            "label": "yellow"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "observationVariableDbId": "var-6",
+    "observationVariableName": "Disease code",
+    "trait": {
+      "traitDbId": "trait-6",
+      "traitName": "Disease code"
+    },
+    "method": {
+      "methodDbId": "m-6",
+      "methodName": "Observed"
+    },
+    "scale": {
+      "scaleDbId": "s-6",
+      "scaleName": "severity code",
+      "dataType": "Code",
+      "validValues": {
+        "categories": [
+          {
+            "value": "G001",
+            "label": "Green 001"
+          },
+          {
+            "value": "G002",
+            "label": "Green 002"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "observationVariableDbId": "var-7",
+    "observationVariableName": "Heading day",
+    "trait": {
+      "traitDbId": "trait-7",
+      "traitName": "Heading day"
+    },
+    "method": {
+      "methodDbId": "m-7",
+      "methodName": "Observed"
+    },
+    "scale": {
+      "scaleDbId": "s-7",
+      "scaleName": "date",
+      "dataType": "Date"
+    }
+  },
+  {
+    "observationVariableDbId": "var-8",
+    "observationVariableName": "Grain fill duration",
+    "trait": {
+      "traitDbId": "trait-8",
+      "traitName": "Grain fill duration"
+    },
+    "method": {
+      "methodDbId": "m-8",
+      "methodName": "Observed"
+    },
+    "scale": {
+      "scaleDbId": "s-8",
+      "scaleName": "ISO 8601 duration",
+      "dataType": "Duration"
+    }
+  },
+  {
+    "observationVariableDbId": "var-9",
+    "observationVariableName": "Field note",
+    "trait": {
+      "traitDbId": "trait-9",
+      "traitName": "Field note"
+    },
+    "method": {
+      "methodDbId": "m-9",
+      "methodName": "Observed"
+    },
+    "scale": {
+      "scaleDbId": "s-9",
+      "scaleName": "free text",
+      "dataType": "Text"
+    }
+  },
+  {
+    "observationVariableDbId": "var-10",
+    "observationVariableName": "Yield",
+    "trait": {
+      "traitDbId": "trait-10",
+      "traitName": "Yield",
+      "traitClass": "Agronomic"
+    },
+    "method": {
+      "methodDbId": "m-10",
+      "methodName": "Observed"
+    },
+    "scale": {
+      "scaleDbId": "s-10",
+      "scaleName": "t/ha",
+      "dataType": "Numerical",
+      "units": "t/ha",
+      "decimalPlaces": 2
+    }
   }
 ]

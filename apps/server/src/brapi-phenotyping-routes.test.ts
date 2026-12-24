@@ -1,0 +1,314 @@
+// brapi.phenotyping through the whole pipeline over real Postgres, with brapi-mock as the BrAPI server (DivPortal
+// ADR-0009): the variables and the trial results against both fixture sets, `POST search/*` or a filtered `GET`, who
+// may read them, invalid input, capability gating, the bound of a view, and BrAPI failures answered as problems,
+// never a 500.
+import { startBrapiMock, type StartedMock } from '@divportal/brapi-mock';
+import { TOKEN_SECRET } from '@divportal/brapi-client/public';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { useIdentityApp } from './testing/identity-app.ts';
+
+const TOKEN = 'brapi-phenotyping-test-token-41d9';
+const OPERATOR = [
+  'core.settings.read',
+  'core.settings.write',
+  'core.settings.secret.write',
+  'brapi.client.check',
+];
+const MIRA_TRIAL = '6dfc89a4-0e2b-58d9-8f91-889443a6ea20';
+
+const harness = useIdentityApp();
+const mocks: Record<string, StartedMock> = {};
+beforeAll(async () => {
+  for (const set of ['minimal', 'mira-0.6.0'])
+    mocks[set] = await startBrapiMock({ fixtures: set, token: TOKEN });
+});
+afterEach(() => Object.values(mocks).forEach((mock) => mock.reset()));
+afterAll(() => Promise.all(Object.values(mocks).map((mock) => mock.close())));
+
+type Cell = { value: string; number: number | null; points: number; several: boolean } | null;
+interface Results {
+  metadata: { totalCount: number };
+  level: string | null;
+  levels: { levelName: string; units: number }[];
+  relationshipLevels: string[];
+  columns: { observationVariableDbId: string; fellBack: boolean }[];
+  result: {
+    key: string;
+    germplasmDbId: string | null;
+    units: number;
+    levels: Record<string, string | null>;
+    cells: Record<string, Cell>;
+  }[];
+  facets: { id: string; options: { value: string; count: number }[] }[];
+  observations: number;
+}
+
+/** A deployment connected to `set`, its operator, and a reader who holds the role `user`. */
+async function start(set = 'minimal') {
+  const mock = mocks[set]!;
+  const app = await harness.start({
+    permissions: OPERATOR,
+    brapiClient: { env: { BRAPI_PRIVATE_HOSTS: '127.0.0.1' } },
+    brapiCore: { memoMs: 0 },
+    brapiPhenotyping: { memoMs: 0 },
+  });
+  const operator = await app.signedIn('operator');
+  const reader = await app.signedIn('reader', { roles: ['user'] });
+  const configure = async (module: string, values: Record<string, unknown>) => {
+    const current = await app.call('GET', `/settings/${module}`, operator);
+    const version = (current.body as { version: number }).version;
+    const saved = await app.call('PUT', `/settings/${module}`, {
+      ...operator,
+      body: { version, values },
+    });
+    expect(saved.status).toBe(200);
+  };
+  // A results view reads more than the default burst of 5; the test is about the reads, not the budget.
+  await configure('brapi.client', {
+    baseUrl: mock.url,
+    rate: { perMinute: 6000, burst: 100 },
+  });
+  expect(
+    (await app.call('PUT', `/secrets/${TOKEN_SECRET}`, { ...operator, body: { value: TOKEN } }))
+      .status,
+  ).toBe(200);
+  /** What the `/serverinfo` job does: read the server's calls, so gating follows. */
+  const recheck = async () => {
+    await (
+      app.kernel.services.get('brapi.client') as { serverinfo: { read: () => Promise<unknown> } }
+    ).serverinfo.read();
+    mock.requests.length = 0;
+  };
+  await recheck();
+  const get = (path: string) => app.call('GET', path, reader);
+  const results = async (path: string) => {
+    const reply = await get(path);
+    expect(reply.status, JSON.stringify(reply.body)).toBe(200);
+    return reply.body as Results;
+  };
+  const asked = () => mock.requests.map((request) => `${request.method} ${request.path}`);
+  return { app, mock, operator, reader, recheck, get, results, asked, configure };
+}
+
+describe('the variables', () => {
+  it('lists, filters and shows a variable with its scale and ontology links (contract, minimal)', async () => {
+    const { get } = await start();
+    const all = await get('/variables?pageSize=100');
+    expect(all.status).toBe(200);
+    const body = all.body as {
+      metadata: { totalCount: number };
+      facets: { id: string; options: { value: string }[] }[];
+    };
+    expect(body.metadata.totalCount).toBe(10);
+    expect(
+      body.facets
+        .find((f) => f.id === 'dataType')!
+        .options.map((o) => o.value)
+        .sort(),
+    ).toEqual(['Code', 'Date', 'Duration', 'Nominal', 'Numerical', 'Ordinal', 'Text']);
+    const ordinal = await get('/variables?f.dataType=Ordinal');
+    expect((ordinal.body as { metadata: { totalCount: number } }).metadata.totalCount).toBe(1);
+
+    const one = await get('/variables/var-3');
+    expect(one.status).toBe(200);
+    const variable = one.body as {
+      dataType: string;
+      trait: {
+        pui: { href: string | null };
+        ontology: { links: { text: string; href: string | null }[] };
+      };
+      documentation: { text: string; href: string | null };
+    };
+    expect(variable.dataType).toBe('Numerical');
+    expect(variable.trait.pui.href).toBe('https://bioregistry.io/TO:0000207');
+    // Only http(s) and DOIs become links; a CURIE and a `javascript:` address stay text.
+    expect(variable.trait.ontology.links.map((link) => link.href)).toContain(null);
+    expect(variable.documentation.href).toBeNull();
+    expect((await get('/variables/var-404')).status).toBe(404);
+  });
+
+  it('reads a variable from the filtered list without the single-item call (mira-0.6.0)', async () => {
+    const { get, mock, recheck, asked } = await start('mira-0.6.0');
+    mock.switches.calls['GET variables/{observationVariableDbId}'] = false;
+    await recheck();
+    const one = await get('/variables/7da1073e-1376-55ea-918b-e984f137499a');
+    expect(one.status).toBe(200);
+    expect(one.body).toMatchObject({ observationVariableName: 'Plant_Height' });
+    expect(asked()).toEqual(['GET variables']);
+  });
+});
+
+describe('the trial results', () => {
+  it('reads each study with POST search/*, one level at a time, sorted by a variable (contract, minimal)', async () => {
+    const { results, mock, get } = await start();
+    const trials = (await get('/results/trials')).body as {
+      result: { trialDbId: string; studies: { studyDbId: string }[] }[];
+    };
+    expect(trials.result.find((t) => t.trialDbId === 'trial-3')!.studies).toHaveLength(2);
+    mock.requests.length = 0;
+
+    const view = await results('/trials/trial-3/results?sort=v.var-10&dir=desc&pageSize=100');
+    // Plots outnumber plants: the plot level is the default, and plants are not mixed in.
+    expect(view.level).toBe('plot');
+    expect(view.levels).toEqual([
+      { levelName: 'plot', units: 21 },
+      { levelName: 'plant', units: 2 },
+    ]);
+    expect(view.metadata.totalCount).toBe(21);
+    expect(view.relationshipLevels).toEqual(['field', 'rep', 'block']);
+    // 9.4 first; `NA`, `1,5` and the missing value sort last.
+    expect(view.result.slice(0, 2).map((row) => row.cells['var-10']?.value)).toEqual([
+      '9.4',
+      '9.0',
+    ]);
+    expect(view.result.at(-1)!.cells['var-10']?.number ?? null).toBeNull();
+    // The series of plot 1: two values at the latest moment, their mean.
+    const plot1 = view.result.find((row) => row.key === 'study-5-plot-1')!;
+    expect(plot1.levels).toMatchObject({ rep: '1', block: 'B1' });
+    expect(plot1.cells['var-3']).toMatchObject({ number: 61, several: true });
+
+    const bodies = mock.requests.filter((r) => r.method === 'POST').map((r) => [r.path, r.body]);
+    expect(bodies).toEqual(
+      expect.arrayContaining([
+        ['search/observationunits', expect.objectContaining({ studyDbIds: ['study-5'] })],
+        ['search/observations', expect.objectContaining({ studyDbIds: ['study-6'] })],
+      ]),
+    );
+  });
+
+  it('gives the mean of a germplasm over its units and studies', async () => {
+    const { results } = await start();
+    const view = await results(
+      '/trials/trial-3/results?rows=germplasm&cols=var-10&sort=v.var-10&dir=desc',
+    );
+    const [first, second] = view.result;
+    // germ-001: 9.0, 9.4 (study-5) and 8.8 (study-6).
+    expect(first).toMatchObject({ germplasmDbId: 'germ-001', units: 3 });
+    expect(first!.cells['var-10']!.number).toBeCloseTo(9.0667, 4);
+    // germ-002: 8.0, NA and 7.9; `NA` is not a number and does not count.
+    expect(second).toMatchObject({ germplasmDbId: 'germ-002', units: 3 });
+    expect(second!.cells['var-10']).toMatchObject({ number: 7.95, points: 2 });
+  });
+
+  it('narrows to one study before reading, and filters on the frame', async () => {
+    const { results, asked } = await start();
+    const view = await results('/trials/trial-3/results?f.study=study-6');
+    expect(view.metadata.totalCount).toBe(6);
+    expect(asked().filter((call) => call.startsWith('POST'))).toEqual([
+      'POST search/observationunits',
+      'POST search/observations',
+    ]);
+  });
+
+  it('reads MIRA time series, the latest value by default (contract, mira-0.6.0)', async () => {
+    const { results } = await start('mira-0.6.0');
+    const view = await results(`/trials/${MIRA_TRIAL}/results?pageSize=100`);
+    expect(view).toMatchObject({ level: 'Plant', observations: 2037 });
+    expect(view.metadata.totalCount).toBe(24);
+    expect(view.columns).toHaveLength(4);
+    const heights = view.result
+      .map((row) => row.cells['7da1073e-1376-55ea-918b-e984f137499a'])
+      .filter((cell) => cell !== null);
+    expect(heights.length).toBeGreaterThan(0);
+    expect(heights.every((cell) => cell!.points >= 1)).toBe(true);
+    // `mean` does not fit Tassel (nominal): it falls back to `last`, and the column says so.
+    const mean = await results(`/trials/${MIRA_TRIAL}/results?agg=mean`);
+    expect(mean.columns.filter((column) => column.fellBack)).toHaveLength(1);
+  });
+
+  it('falls back to filtered GETs without the searches (mira-0.6.0)', async () => {
+    const { results, mock, recheck } = await start('mira-0.6.0');
+    mock.switches.calls['POST search/observationunits'] = false;
+    mock.switches.calls['POST search/observations'] = false;
+    await recheck();
+    const view = await results(`/trials/${MIRA_TRIAL}/results`);
+    expect(view.observations).toBe(2037);
+    const reads = mock.requests.filter((r) => r.path === 'observations');
+    expect(reads.length).toBe(3);
+    expect(reads.every((r) => r.method === 'GET' && r.query.studyDbId)).toBe(true);
+  });
+
+  it('refuses a view over the bound with each study, never a part of it', async () => {
+    const { get, configure } = await start('mira-0.6.0');
+    await configure('brapi.phenotyping', { resultsLimit: 1000 });
+    const refused = await get(`/trials/${MIRA_TRIAL}/results`);
+    expect(refused.status).toBe(409);
+    expect(refused.body).toMatchObject({
+      type: 'results-too-large',
+      limits: { observations: 1000 },
+    });
+    expect((refused.body as { studies: unknown[] }).studies).toHaveLength(3);
+  });
+});
+
+describe('who may read', () => {
+  it('needs a session and brapi.phenotyping.read on every route', async () => {
+    const { app, operator } = await start();
+    for (const path of [
+      '/variables',
+      '/variables/var-3',
+      '/results/trials',
+      '/trials/trial-3/results',
+    ]) {
+      expect((await app.call('GET', path, operator)).status, path).toBe(403);
+      expect((await app.call('GET', path)).status, path).toBe(401);
+    }
+  });
+
+  it.each([
+    ['a page size over 100', '/variables?pageSize=101'],
+    ['an unknown facet value form', '/variables?sort=colour'],
+    ['an identifier no server gives', `/variables/${'x'.repeat(201)}`],
+    ['a study of another trial', '/trials/trial-3/results?f.study=study-1'],
+    ['a day without agg=at', '/trials/trial-3/results?at=2023-06-01'],
+    ['agg=at without a day', '/trials/trial-3/results?agg=at'],
+    ['an unknown variable column', '/trials/trial-3/results?cols=var-404'],
+    ['an unknown level', '/trials/trial-3/results?level=leaf'],
+  ])('answers 422 for %s', async (_case, path) => {
+    const { get } = await start();
+    expect((await get(path)).status).toBe(422);
+  });
+
+  it('answers 404 for a trial the server does not have', async () => {
+    const { get } = await start();
+    expect((await get('/trials/trial-404/results')).status).toBe(404);
+  });
+});
+
+describe('capability gating', () => {
+  it.each(['GET variables', 'GET observationunits', 'GET observations'])(
+    'without %s the module disappears',
+    async (call) => {
+      const { get, mock, recheck, app, reader } = await start();
+      expect((await get('/variables')).status).toBe(200);
+      mock.switches.calls[call] = false;
+      await recheck();
+      for (const path of ['/variables', '/trials/trial-3/results'])
+        expect((await get(path)).status, path).toBe(404);
+      const navigation = (await app.call('GET', '/ui/navigation', reader)).body as {
+        nav: { path: string }[];
+      };
+      expect(navigation.nav.map((entry) => entry.path)).not.toContain('/variables');
+    },
+  );
+});
+
+describe('BrAPI failures', () => {
+  it('answers a busy server as 503 with Retry-After', async () => {
+    const { get, mock } = await start();
+    mock.switches.refuse = { status: 429, retryAfterSeconds: 120, count: 10 };
+    const busy = await get('/trials/trial-3/results');
+    expect(busy.status).toBe(503);
+    expect(busy.body).toMatchObject({ type: 'brapi-busy' });
+    expect(Number(busy.res.headers.get('retry-after'))).toBeGreaterThan(0);
+  });
+
+  it('answers a failing server as 502, never 500 and never with its body', async () => {
+    const { get, mock } = await start();
+    mock.switches.refuse = { status: 500, count: 10 };
+    const down = await get('/variables');
+    expect(down.status).toBe(502);
+    expect(down.body).toMatchObject({ type: 'brapi-unavailable' });
+    expect(JSON.stringify(down.body)).not.toContain('Refused by a switch');
+  });
+});

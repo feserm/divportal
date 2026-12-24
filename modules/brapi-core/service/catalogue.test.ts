@@ -1,7 +1,7 @@
 // The local catalogue of the lists (DivPortal ADR-0005, section 2): facet values in the address, counts within the other
 // facets' selection, free text and sorting, with known answers.
 import { describe, expect, it } from 'vitest';
-import { decodeValue, encodeValue, runList, type ListSpec } from './catalogue.ts';
+import { decodeValue, encodeValue, runList, type ListSpec } from '@divportal/contracts/catalogue';
 import { studyRows, studySpec, type References } from './rows.ts';
 
 describe('facet values in the address', () => {

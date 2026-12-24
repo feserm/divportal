@@ -45,6 +45,14 @@ const entity = z.string().refine((name) => name === 'default' || BRAPI_ENTITIES.
   message: 'Use "default" or an entity name of BrAPI 2.1, such as "studies" or "observations".',
 });
 
+const pageSize = z.number().int().min(1).max(10_000);
+
+/** The page sizes of the entities read in bulk (DivPortal ADR-0009, section 2): 10,000 rows of MIRA are about 640 kB gzipped. */
+export const DEFAULT_PAGE_SIZES: Readonly<Record<string, number>> = {
+  observations: 10_000,
+  observationunits: 10_000,
+};
+
 const quirkShape = Object.fromEntries(
   QUIRKS.map((quirk) => [
     quirk.name,
@@ -58,11 +66,23 @@ export const settingsSchema = z.strictObject({
     description:
       'The root of the BrAPI 2 server, ending in /brapi/v2, for example https://mira.example.org/my-arc/brapi/v2. The token is set separately and never shown.',
   }),
-  pageSize: z.number().int().min(1).max(10_000).default(1000).meta({
+  pageSize: pageSize.default(1000).meta({
     title: 'Page size',
     description: 'Records asked for per request. Large pages need fewer requests.',
     group: 'Paging',
   }),
+  pageSizes: z
+    .record(
+      entity.refine((name) => name !== 'default', { message: 'Name an entity.' }),
+      pageSize,
+    )
+    .default({ ...DEFAULT_PAGE_SIZES })
+    .meta({
+      title: 'Page size per entity',
+      description:
+        'Records asked for per request for one entity, in place of the page size above; observations and observation units are read in pages of 10,000 by default. A server that answers smaller pages is followed.',
+      group: 'Paging',
+    }),
   maxPages: z.number().int().min(1).max(100_000).default(1000).meta({
     title: 'Most pages per read',
     description: 'A read that would need more pages stops with an error instead of going on.',

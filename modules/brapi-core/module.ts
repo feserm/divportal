@@ -6,6 +6,7 @@ import type { BrapiClient } from '@divportal/brapi-client/public';
 import { defineModule } from '@divportal/kernel';
 import { registerExploreRoutes } from './routes.ts';
 import { registerStudyRoutes } from './routes-study.ts';
+import { createExplore, type ExploreService } from './service/explore.ts';
 import { CALLS, createLists, PERMISSION_READ, type ListsService } from './service/lists.ts';
 import { createReads, type Reads } from './service/reads.ts';
 import {
@@ -32,6 +33,8 @@ export interface BrapiCoreModuleOptions {
 
 /** The service of the module, for its routes and tests. */
 export interface BrapiCoreInternals {
+  /** The public service (`ctx.deps['brapi.core'].explore`, ADR-0009, section 1). */
+  explore: ExploreService;
   lists: ListsService;
   reads: Reads;
   study: StudyService;
@@ -110,6 +113,7 @@ export function createBrapiCoreModule(options: BrapiCoreModuleOptions = {}) {
       const entries = ctx.registryEntries(STUDY_SECTION_REGISTRY);
       checkSections(STUDY_SECTION_REGISTRY, entries, ctx.permissions);
       service = {
+        explore: createExplore({ client, reads }),
         reads,
         lists: createLists({ authz, client, reads }),
         study: createStudyService({ authz, client, reads }),

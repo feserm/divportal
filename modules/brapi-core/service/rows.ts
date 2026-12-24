@@ -3,7 +3,7 @@
 // tolerant schema: a field of the wrong type counts as missing, and an object without its DbId is left out.
 import { pointOf, type Point } from '@divportal/brapi-client/public';
 import { z } from 'zod';
-import type { ListSpec } from './catalogue.ts';
+import type { ListSpec } from '@divportal/contracts/catalogue';
 
 /** A string field: anything else (missing, `null`, a number) counts as missing. */
 export const text = z.string().nullish().catch(null);

@@ -3,7 +3,7 @@
   // that matches the facets (DivPortal ADR-0005, section 7). The map shows OpenStreetMap (ADR-0007); its table is the
   // text alternative, and choosing a place opens that location's studies.
   import { getShell, PlaceMap, type Column, type MapPlace } from '@divportal/ui-kit';
-  import { filteredPath } from '../service/facet-values.ts';
+  import { filteredPath } from '@divportal/contracts/facet-values';
   import ExploreList from './ExploreList.svelte';
   import Name from './Name.svelte';
   import type { LocationsData } from './loaders.ts';

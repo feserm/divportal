@@ -5,7 +5,7 @@
   // addresses become links.
   import type { UiSectionProps } from '@divportal/contracts';
   import { Alert, Breadcrumb, getShell } from '@divportal/ui-kit';
-  import { filteredPath } from '../service/facet-values.ts';
+  import { filteredPath } from '@divportal/contracts/facet-values';
   import Name from './Name.svelte';
   import type { StudyContext } from './study-context.ts';
   import type { StudyData } from './study-loader.ts';
