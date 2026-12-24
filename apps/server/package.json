@@ -13,6 +13,7 @@
     "@divportal/brapi-client": "workspace:*",
     "@divportal/brapi-core": "workspace:*",
     "@divportal/brapi-germplasm": "workspace:*",
+    "@divportal/brapi-phenotyping": "workspace:*",
     "@divportal/contracts": "workspace:*",
     "@divportal/core-audit": "workspace:*",
     "@divportal/core-authz": "workspace:*",

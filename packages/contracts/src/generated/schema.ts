@@ -8874,6 +8874,447 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/variables": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Page number, counted from 0. */
+                    page?: string;
+                    /** @description Items per page, 1 to 100. */
+                    pageSize?: string;
+                    /** @description Free text over the names of the list. */
+                    q?: string;
+                    /** @description The column to sort by. */
+                    sort?: "name" | "trait" | "dataType";
+                    dir?: "asc" | "desc";
+                    /** @description Values of this facet (repeat the parameter for several); any of them matches. */
+                    "f.dataType"?: string | string[];
+                    /** @description Values of this facet (repeat the parameter for several); any of them matches. */
+                    "f.traitClass"?: string | string[];
+                    /** @description Values of this facet (repeat the parameter for several); any of them matches. */
+                    "f.crop"?: string | string[];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description One page of the observation variables, with the facets counted. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PhenotypingVariables"];
+                    };
+                };
+                /** @description Not authenticated. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Not allowed. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description More variables than the setting `variableLimit` (problem `brapi-list-too-large`). */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The input is not valid. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Unexpected error. */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description The BrAPI server cannot be reached, answered wrongly or too late (problem `brapi-unavailable`). */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The BrAPI server is busy; `Retry-After` says when to try again (problem `brapi-busy`). */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/variables/{observationVariableDbId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description The variable, as the BrAPI server writes it. */
+                    observationVariableDbId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description One variable with its trait, method, scale and ontology references. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PhenotypingVariableDetail"];
+                    };
+                };
+                /** @description Not authenticated. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Not allowed. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description The BrAPI server has no such variable. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The input is not valid. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Unexpected error. */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description The BrAPI server cannot be reached, answered wrongly or too late (problem `brapi-unavailable`). */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The BrAPI server is busy; `Retry-After` says when to try again (problem `brapi-busy`). */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/results/trials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Every trial with its studies, the entry to the trial results. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PhenotypingTrials"];
+                    };
+                };
+                /** @description Not authenticated. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Not allowed. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description More trials or studies than brapi.core lists (problem `brapi-list-too-large`). */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Unexpected error. */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description The BrAPI server cannot be reached, answered wrongly or too late (problem `brapi-unavailable`). */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The BrAPI server is busy; `Retry-After` says when to try again (problem `brapi-busy`). */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/trials/{trialDbId}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Page number, counted from 0. */
+                    page?: string;
+                    /** @description Items per page, 1 to 100. */
+                    pageSize?: string;
+                    /** @description The studies of the trial to read (at most 20); all by default. */
+                    "f.study"?: string | string[];
+                    /** @description Values of this facet (repeat the parameter for several); any of them matches. */
+                    "f.location"?: string | string[];
+                    /** @description Values of this facet (repeat the parameter for several); any of them matches. */
+                    "f.season"?: string | string[];
+                    /** @description One observation level (`levelName`); default the level with the most units; `-` for units without one. */
+                    level?: string;
+                    rows?: "units" | "germplasm";
+                    /** @description One value per unit and variable from its time series. */
+                    agg?: "last" | "first" | "mean" | "max" | "min" | "at";
+                    /** @description With `agg=at`: the latest value on or before this day (UTC), `YYYY-MM-DD`. */
+                    at?: string;
+                    /** @description The variables shown as columns; default the first 12 by name. */
+                    cols?: string | string[];
+                    /** @description `name`, `germplasm`, `study`, or `v.<observationVariableDbId>`. */
+                    sort?: string;
+                    dir?: "asc" | "desc";
+                };
+                header?: never;
+                path: {
+                    /** @description The trial, as the BrAPI server writes it. */
+                    trialDbId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description One page of the units (or germplasm) of the trial × its variables. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PhenotypingResults"];
+                    };
+                };
+                /** @description Not authenticated. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Not allowed. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description The BrAPI server has no such trial. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The chosen studies have more results than one view reads (problem `results-too-large`, with `studies`: each study's units, observations and calls, and `limits`). */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": {
+                            /**
+                             * @description A URI reference that identifies the problem type.
+                             * @example about:blank
+                             */
+                            type: string;
+                            /** @example Not Found */
+                            title: string;
+                            status: number;
+                            detail?: string;
+                            instance?: string;
+                            /** @description Quote this when you report a problem. */
+                            requestId?: string;
+                            errors?: {
+                                in?: string;
+                                path: string;
+                                message: string;
+                            }[];
+                            studies: {
+                                studyDbId: string;
+                                units: number;
+                                observations: number;
+                                calls: number;
+                            }[];
+                            limits: {
+                                calls: number;
+                                observations: number;
+                            };
+                        };
+                    };
+                };
+                /** @description The input is not valid. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Unexpected error. */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description The BrAPI server cannot be reached, answered wrongly or too late (problem `brapi-unavailable`). */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The BrAPI server is busy; `Retry-After` says when to try again (problem `brapi-busy`). */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -9272,6 +9713,212 @@ export interface components {
             totalUnits: number;
             complete: boolean;
             withoutGermplasm: number;
+        };
+        PhenotypingVariables: {
+            metadata: {
+                currentPage: number;
+                pageSize: number;
+                totalCount: number;
+                totalPages: number;
+            };
+            result: components["schemas"]["PhenotypingVariable"][];
+            facets: {
+                id: string;
+                options: {
+                    /** @description As it goes into `f.<facet>`. */
+                    value: string;
+                    label: string;
+                    count: number;
+                }[];
+            }[];
+        };
+        PhenotypingVariable: {
+            observationVariableDbId: string;
+            observationVariableName: string;
+            traitName: string | null;
+            traitClass: string | null;
+            methodName: string | null;
+            scaleName: string | null;
+            /** @enum {string} */
+            dataType: "Numerical" | "Ordinal" | "Nominal" | "Code" | "Date" | "Duration" | "Text";
+            units: string | null;
+            decimalPlaces: number | null;
+            categories: {
+                value: string;
+                label: string | null;
+            }[];
+            commonCropName: string | null;
+            synonyms: string[];
+        };
+        PhenotypingVariableDetail: components["schemas"]["PhenotypingVariable"] & {
+            observationVariablePUI: {
+                text: string;
+                /** @description A link only for `http(s)` addresses and DOIs. */
+                href: string | null;
+            } | null;
+            growthStage: string | null;
+            contextOfUse: string[];
+            institution: string | null;
+            scientist: string | null;
+            status: string | null;
+            documentation: {
+                text: string;
+                /** @description A link only for `http(s)` addresses and DOIs. */
+                href: string | null;
+            } | null;
+            ontology: {
+                ontologyName: string | null;
+                version: string | null;
+                links: {
+                    text: string;
+                    href: string | null;
+                    type: string | null;
+                }[];
+            } | null;
+            trait: {
+                description: string | null;
+                entity: string | null;
+                attribute: string | null;
+                mainAbbreviation: string | null;
+                alternativeAbbreviations: string[];
+                pui: {
+                    text: string;
+                    /** @description A link only for `http(s)` addresses and DOIs. */
+                    href: string | null;
+                } | null;
+                ontology: {
+                    ontologyName: string | null;
+                    version: string | null;
+                    links: {
+                        text: string;
+                        href: string | null;
+                        type: string | null;
+                    }[];
+                } | null;
+            };
+            method: {
+                methodClass: string | null;
+                description: string | null;
+                formula: string | null;
+                bibliographicalReference: string | null;
+                pui: {
+                    text: string;
+                    /** @description A link only for `http(s)` addresses and DOIs. */
+                    href: string | null;
+                } | null;
+                ontology: {
+                    ontologyName: string | null;
+                    version: string | null;
+                    links: {
+                        text: string;
+                        href: string | null;
+                        type: string | null;
+                    }[];
+                } | null;
+            };
+            scale: {
+                pui: {
+                    text: string;
+                    /** @description A link only for `http(s)` addresses and DOIs. */
+                    href: string | null;
+                } | null;
+                minimumValue: string | null;
+                maximumValue: string | null;
+                ontology: {
+                    ontologyName: string | null;
+                    version: string | null;
+                    links: {
+                        text: string;
+                        href: string | null;
+                        type: string | null;
+                    }[];
+                } | null;
+            };
+        };
+        PhenotypingTrials: {
+            result: {
+                trialDbId: string;
+                trialName: string | null;
+                programName: string | null;
+                startDate: string | null;
+                endDate: string | null;
+                studies: {
+                    studyDbId: string;
+                    studyName: string | null;
+                    locationName: string | null;
+                }[];
+            }[];
+        };
+        PhenotypingResults: {
+            metadata: {
+                currentPage: number;
+                pageSize: number;
+                totalCount: number;
+                totalPages: number;
+            };
+            trial: {
+                trialDbId: string;
+                trialName: string | null;
+            };
+            studies: {
+                studyDbId: string;
+                studyName: string | null;
+                locationName: string | null;
+                chosen: boolean;
+            }[];
+            levels: {
+                levelName: string;
+                units: number;
+            }[];
+            level: string | null;
+            relationshipLevels: string[];
+            variables: {
+                observationVariableDbId: string;
+                observationVariableName: string;
+                /** @enum {string} */
+                dataType: "Numerical" | "Ordinal" | "Nominal" | "Code" | "Date" | "Duration" | "Text";
+            }[];
+            columns: {
+                observationVariableDbId: string;
+                observationVariableName: string;
+                /** @enum {string} */
+                dataType: "Numerical" | "Ordinal" | "Nominal" | "Code" | "Date" | "Duration" | "Text";
+                units: string | null;
+                /** @description `agg` does not fit the type, and `last` was used. */
+                fellBack: boolean;
+            }[];
+            result: {
+                key: string;
+                name: string | null;
+                germplasmDbId: string | null;
+                germplasmName: string | null;
+                studyDbIds: string[];
+                levels: {
+                    [key: string]: string | null;
+                };
+                units: number;
+                cells: {
+                    [key: string]: {
+                        value: string;
+                        number: number | null;
+                        /** @description How many observations (or units, for germplasm rows) the cell comes from. */
+                        points: number;
+                        /** @description Several values at the chosen moment (or differing units). */
+                        several: boolean;
+                    } | null;
+                };
+            }[];
+            facets: {
+                id: string;
+                options: {
+                    /** @description As it goes into `f.<facet>`. */
+                    value: string;
+                    label: string;
+                    count: number;
+                }[];
+            }[];
+            days: string[];
+            observations: number;
         };
     };
     responses: never;

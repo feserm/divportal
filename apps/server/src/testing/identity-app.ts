@@ -39,6 +39,11 @@ import { createBrapiCoreModule, type BrapiCoreModuleOptions } from '@divportal/b
 import brapiCorePackage from '@divportal/brapi-core/package.json' with { type: 'json' };
 import { createBrapiGermplasmModule } from '@divportal/brapi-germplasm/module';
 import brapiGermplasmPackage from '@divportal/brapi-germplasm/package.json' with { type: 'json' };
+import {
+  createBrapiPhenotypingModule,
+  type BrapiPhenotypingModuleOptions,
+} from '@divportal/brapi-phenotyping/module';
+import brapiPhenotypingPackage from '@divportal/brapi-phenotyping/package.json' with { type: 'json' };
 import publicApiModule from '@divportal/public-api/module';
 import publicApiPackage from '@divportal/public-api/package.json' with { type: 'json' };
 import uiShellPackage from '@divportal/core-ui-shell/package.json' with { type: 'json' };
@@ -112,6 +117,8 @@ export interface AppOptionsForTest extends IdentityModuleOptions {
   brapiCore?: BrapiCoreModuleOptions;
   /** true: the profile has brapi.germplasm (it needs `brapiClient` too; DivPortal ADR-0006); default: not. */
   brapiGermplasm?: boolean;
+  /** The profile has brapi.phenotyping with these options (it needs `brapiCore`; DivPortal ADR-0009); default: not. */
+  brapiPhenotyping?: BrapiPhenotypingModuleOptions;
   /** true: the profile has public-api (the CORS allow-list, the runtime spec); default: it has not. */
   publicApi?: boolean;
   /** `BASE_PATH` of the application; the routes are mounted under it. Default `/`. */
@@ -208,6 +215,7 @@ export function useIdentityApp(options: { shared?: boolean } = {}) {
             ...(options.brapiClient ? ['brapi.client'] : []),
             ...(options.brapiCore ? ['brapi.core'] : []),
             ...(options.brapiGermplasm ? ['brapi.germplasm'] : []),
+            ...(options.brapiPhenotyping ? ['brapi.phenotyping'] : []),
             ...(options.extraModules ?? []).map((extra) => extra.id),
           ] as never,
         },
@@ -256,6 +264,14 @@ export function useIdentityApp(options: { shared?: boolean } = {}) {
             : []),
           ...(options.brapiGermplasm
             ? [{ manifest: createBrapiGermplasmModule(), packageJson: brapiGermplasmPackage }]
+            : []),
+          ...(options.brapiPhenotyping
+            ? [
+                {
+                  manifest: createBrapiPhenotypingModule(options.brapiPhenotyping),
+                  packageJson: brapiPhenotypingPackage,
+                },
+              ]
             : []),
           ...(options.extraModules ?? []).map((extra) => ({
             manifest: extra.manifest,

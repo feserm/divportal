@@ -28,6 +28,7 @@
     "@divportal/brapi-core": "workspace:*",
     "@divportal/brapi-germplasm": "workspace:*",
     "@divportal/brapi-mock": "workspace:*",
+    "@divportal/brapi-phenotyping": "workspace:*",
     "@divportal/core-audit": "workspace:*",
     "@divportal/core-identity": "workspace:*",
     "@divportal/core-notifications": "workspace:*",
