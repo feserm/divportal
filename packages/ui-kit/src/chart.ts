@@ -5,7 +5,22 @@
 // as a table (`tableOf`).
 //
 // Maps are not charts: `PlaceMap.svelte` draws places on OpenStreetMap with Leaflet (DivPortal ADR-0007).
-export type ChartType = 'line' | 'bar' | 'radar';
+export type ChartType = 'line' | 'bar' | 'radar' | 'boxplot';
+
+/**
+ * One box of a box plot: the whiskers (`low`, `high`), the quartiles and the median, and the values beyond the whiskers, each with an
+ * optional label (the unit and germplasm it belongs to). The caller computes them (Tukey's whiskers, a quantile definition of its own).
+ */
+export interface ChartBox {
+  /** How many values the box summarises. */
+  n: number;
+  low: number;
+  q1: number;
+  median: number;
+  q3: number;
+  high: number;
+  outliers: readonly { value: number; label?: string }[];
+}
 
 export interface ChartSeries {
   name: string;
@@ -22,9 +37,17 @@ export interface ChartSeries {
 
 export interface ChartSpec {
   type: ChartType;
-  /** The categories: the x axis of a line or bar chart, the spokes of a radar chart. */
+  /** The categories: the x axis of a line, bar or box plot, the spokes of a radar chart. */
   categories: readonly string[];
+  /** The series; a box plot has none (its `boxes` hold the numbers). */
   series: readonly ChartSeries[];
+  /** A box plot's boxes, one per category. */
+  boxes?: readonly ChartBox[];
+  /**
+   * Categories drawn with the highlight outline (a bar of every series, a box): what the page points out, such as the bins of the
+   * extreme values. The table marks them too, so the highlight is never told by colour alone.
+   */
+  highlight?: readonly number[];
   /** What a value is measured in, shown in the tooltip and the table (`%`, `services`). */
   unit?: string;
   /** The outer ring of a radar chart. Without it, the largest value, rounded up. */
@@ -41,7 +64,12 @@ export interface ChartTheme {
   background: string;
   /** The person asked for less motion: draw without animation. */
   reducedMotion: boolean;
+  /** The outline of a highlighted bar or box: Electric Lime, IPK's highlight (never a series colour). Default `HIGHLIGHT`. */
+  highlight?: string;
 }
+
+/** IPK's highlight colour (docs/style-reference.md §9): an outline, never a series. */
+export const HIGHLIGHT = '#ccff33';
 
 export interface ChartHandle {
   /** Draws a new spec, or the same one in a new theme. */
@@ -73,6 +101,22 @@ export interface ChartAdapter {
 export function chartProblems(spec: ChartSpec): string[] {
   const problems: string[] = [];
   if (spec.categories.length === 0) problems.push('a chart needs at least one category');
+  if (spec.type === 'boxplot') {
+    if (spec.boxes?.length !== spec.categories.length)
+      problems.push(
+        `a box plot has ${spec.boxes?.length ?? 0} boxes for ${spec.categories.length} categories`,
+      );
+    for (const box of spec.boxes ?? []) {
+      const numbers = [box.low, box.q1, box.median, box.q3, box.high];
+      if (
+        [...numbers, ...box.outliers.map((o) => o.value)].some((value) => !Number.isFinite(value))
+      )
+        problems.push('a box has a value that is not a finite number');
+      else if (numbers.some((value, index) => index > 0 && value < numbers[index - 1]!))
+        problems.push('a box must have low ≤ q1 ≤ median ≤ q3 ≤ high');
+    }
+    return problems;
+  }
   if (spec.series.length === 0) problems.push('a chart needs at least one series');
   for (const series of spec.series) {
     if (series.values.length !== spec.categories.length) {
@@ -92,19 +136,75 @@ export function chartProblems(spec: ChartSpec): string[] {
 
 const formatter = (locale?: string) => new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
 
-/** The same numbers as text, for the table that stands in for the picture: one row per category. */
+/** The headers of a box plot's table, after the category: n, the whiskers, the quartiles and median, the outliers. */
+export interface BoxHeaders {
+  n: string;
+  low: string;
+  q1: string;
+  median: string;
+  q3: string;
+  high: string;
+  outliers: string;
+  /** Appended to a highlighted category's name, so the table says what the outline shows. */
+  highlighted: string;
+}
+
+/**
+ * The same numbers as text, for the table that stands in for the picture: one row per category. A box plot has a column per number of
+ * its boxes (`boxHeaders` names them); a highlighted category says so after its name.
+ */
 export function tableOf(
   spec: ChartSpec,
   categoryHeader: string,
   locale?: string,
+  boxHeaders?: BoxHeaders,
 ): { headers: string[]; rows: string[][] } {
   const numbers = formatter(locale);
   const format = (value: number) => numbers.format(value);
   const unit = spec.unit ? ` ${spec.unit}` : '';
+  const marked = new Set(spec.highlight ?? []);
+  const name = (category: string, index: number) =>
+    marked.has(index) && boxHeaders ? `${category} (${boxHeaders.highlighted})` : category;
+  if (spec.type === 'boxplot') {
+    const headers = boxHeaders ?? {
+      n: 'n',
+      low: 'low',
+      q1: 'q1',
+      median: 'median',
+      q3: 'q3',
+      high: 'high',
+      outliers: 'outliers',
+      highlighted: 'highlighted',
+    };
+    return {
+      headers: [
+        categoryHeader,
+        headers.n,
+        headers.low,
+        headers.q1,
+        headers.median,
+        headers.q3,
+        headers.high,
+        headers.outliers,
+      ],
+      rows: spec.categories.map((category, index) => {
+        const box = spec.boxes?.[index];
+        if (!box) return [name(category, index), '–', '–', '–', '–', '–', '–', '–'];
+        return [
+          name(category, index),
+          String(box.n),
+          ...[box.low, box.q1, box.median, box.q3, box.high].map((v) => `${format(v)}${unit}`),
+          box.outliers
+            .map((o) => `${format(o.value)}${unit}${o.label ? ` (${o.label})` : ''}`)
+            .join(', ') || '–',
+        ];
+      }),
+    };
+  }
   return {
     headers: [categoryHeader, ...spec.series.map((series) => series.name)],
     rows: spec.categories.map((category, index) => [
-      category,
+      name(category, index),
       ...spec.series.map((series) => {
         const value = series.values[index];
         return value === null || value === undefined ? '–' : `${format(value)}${unit}`;

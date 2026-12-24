@@ -31,6 +31,11 @@
   );
   const range = $derived(rowRange(page, pageSize, total));
   const sizeId = $props.id();
+  // The size in use is always a choice, also when the list's default is not one of the offered sizes (it would show
+  // an empty select).
+  const sizes = $derived(
+    pageSizes.includes(pageSize) ? pageSizes : [...pageSizes, pageSize].sort((a, b) => a - b),
+  );
 </script>
 
 <nav
@@ -43,7 +48,7 @@
   <div class="flex flex-wrap items-center gap-3">
     {#if onpagesize}
       <div class="flex items-center gap-2 text-sm">
-        <label for={sizeId}>{t('kit.pagination.pageSize')}</label>
+        <label for={sizeId} class="whitespace-nowrap">{t('kit.pagination.pageSize')}</label>
         <select
           id={sizeId}
           class="select select-sm"
@@ -51,7 +56,7 @@
           disabled={pending}
           onchange={(event) => onpagesize(Number(event.currentTarget.value))}
         >
-          {#each pageSizes as size (size)}
+          {#each sizes as size (size)}
             <option value={String(size)}>{size}</option>
           {/each}
         </select>

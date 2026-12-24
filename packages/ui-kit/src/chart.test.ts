@@ -193,3 +193,71 @@ describe('createChartController', () => {
     expect(errors).toHaveLength(1);
   });
 });
+
+describe('box plots', () => {
+  const boxes: ChartSpec = {
+    type: 'boxplot',
+    categories: ['Study A', 'Study B'],
+    series: [],
+    boxes: [
+      { n: 5, low: 1, q1: 2, median: 3, q3: 4, high: 5, outliers: [] },
+      {
+        n: 6,
+        low: 2,
+        q1: 3,
+        median: 3.5,
+        q3: 4,
+        high: 5,
+        outliers: [{ value: 12.25, label: 'plot 7 · HOR 1' }],
+      },
+    ],
+    highlight: [1],
+    unit: 'cm',
+  };
+
+  it('accepts boxes and names a broken one', () => {
+    expect(chartProblems(boxes)).toEqual([]);
+    expect(chartProblems({ ...boxes, boxes: boxes.boxes!.slice(1) }).join(' ')).toContain(
+      '1 boxes for 2 categories',
+    );
+    const unordered = { n: 1, low: 3, q1: 2, median: 3, q3: 4, high: 5, outliers: [] };
+    expect(chartProblems({ ...boxes, boxes: [unordered, unordered] }).join(' ')).toContain(
+      'low ≤ q1',
+    );
+  });
+
+  it('has one table row per box, with its outliers, and says which is highlighted', () => {
+    const table = tableOf(boxes, 'Study', 'en', {
+      n: 'n',
+      low: 'low',
+      q1: 'q1',
+      median: 'median',
+      q3: 'q3',
+      high: 'high',
+      outliers: 'outliers',
+      highlighted: 'highlighted',
+    });
+    expect(table.headers).toEqual(['Study', 'n', 'low', 'q1', 'median', 'q3', 'high', 'outliers']);
+    expect(table.rows[0]).toEqual(['Study A', '5', '1 cm', '2 cm', '3 cm', '4 cm', '5 cm', '–']);
+    expect(table.rows[1]![0]).toBe('Study B (highlighted)');
+    expect(table.rows[1]![7]).toBe('12.25 cm (plot 7 · HOR 1)');
+  });
+
+  it('draws boxes and outliers, and outlines a highlighted box in Electric Lime', () => {
+    const option = chartOption(boxes, theme) as {
+      series: { type: string; data: { value: number[]; itemStyle?: { borderColor: string } }[] }[];
+    };
+    expect(option.series.map((series) => series.type)).toEqual(['boxplot', 'scatter']);
+    expect(option.series[0]!.data[0]!.value).toEqual([1, 2, 3, 4, 5]);
+    expect(option.series[0]!.data[1]!.itemStyle?.borderColor).toBe('#ccff33');
+    expect(option.series[1]!.data.map((point) => point.value)).toEqual([[1, 12.25]]);
+  });
+
+  it('outlines a highlighted bar of every series', () => {
+    const option = chartOption({ ...spec, type: 'bar', highlight: [1] }, theme) as {
+      series: { data: unknown[] }[];
+    };
+    for (const series of option.series)
+      expect(series.data[1]).toMatchObject({ itemStyle: { borderColor: '#ccff33' } });
+  });
+});

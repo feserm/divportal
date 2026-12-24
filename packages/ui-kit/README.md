@@ -69,7 +69,7 @@ Content-Security-Policy in a meta tag, so a component that needs an inline style
   leave-page guard while the page says it is `dirty` (`getShell().guardLeave`; the layout asks on a link and on a reload). It keeps no state: the page does.
 - **`Facets`** (`facets.ts`): checkbox and range filters whose selection lives in the address (`?f.status=active&f.year.min=2010`), so a filtered list can be bookmarked. The page reads
   the address with `parseFacets()`; the component writes it back with `href(path)` and `goto()` and drops `page`. A value from an address is checked (length, characters, limits).
-- **`Chart`** (`chart.ts`, `chart-echarts.ts`): a chart described as data (`ChartSpec`: `line`, `bar` or `radar`, categories, series, a unit) and drawn by an adapter. ECharts is behind
+- **`Chart`** (`chart.ts`, `chart-echarts.ts`): a chart described as data (`ChartSpec`: `line`, `bar`, `radar` or `boxplot`, categories, series, a unit) and drawn by an adapter. A box plot (DivPortal ADR-0009) takes one `ChartBox` per category (n, whiskers, quartiles, median, labelled outliers drawn as points); `highlight` outlines categories (bars or boxes) in Electric Lime (`HIGHLIGHT`), and the table names them. ECharts is behind
   the adapter and **loaded when the first chart mounts**, so a page without a chart never fetches it; the SVG renderer needs no inline style. The colours follow the theme (DaisyUI
   variables, light, dark and a change of either) and the size of the box. The text alternative is part of the component: the picture is one labelled image, and a button shows the
   same numbers as a table. A spec that cannot be drawn says so and keeps the table. `createChartController()` owns the late load and is tested with a stub adapter.
