@@ -516,6 +516,8 @@ All three go into `dev` before `release/0.6.0`.
 
 These are generic and can be offered back:
 
+- **contracts, problems:** a `DomainError` may carry further members of its problem (`extensions`, RFC 9457 section 3.2), which `problemFor` writes beside the standard ones and never over them. The `409 results-too-large` uses it for each study's size (PR 1).
+
 - **ui-kit, chart adapter:**
   - the type `boxplot` (five numbers and outliers per category, with ECharts' `BoxplotChart` and `ScatterChart` loaded with the adapter);
   - `select` with a point index;
@@ -546,3 +548,10 @@ The draft left ten questions open:
 8. **Smoke:** the nightly run gains the M5 journey, without assuming any data (section 12).
 9. **Selection:** in `sessionStorage`, at most 5,000 germplasm, with "copy PUIs" **and a CSV download** (section 7).
 10. **Sections:** "Trait summary" and "Observations of this germplasm", **plus a registry `variable.section`** with a fixture module and its E2E check (section 8).
+
+## Found while implementing
+
+- **PR 1, the entry route.** `GET /api/internal/trials` is brapi.core's trial list, so the entry list of the trial results is `GET /api/internal/results/trials` (section 9). Its page stays `/trials/results`.
+- **PR 1, the page size setting.** `brapi.client` keeps its setting `pageSize` (the default for every entity, so stored settings stay valid) and gains `pageSizes`, the size per entity (section 2).
+- **PR 1, the catalogue code.** brapi.core's list helpers (`runList`, the facet values and the list query) moved to `@divportal/contracts/catalogue` and `/facet-values`, so the variable list and the results share them.
+- **PR 1, location and season filters.** A unit's location is its own `locationDbId`, else its study's; its seasons are its observations' `season`, else its study's `seasons` (section 3).
