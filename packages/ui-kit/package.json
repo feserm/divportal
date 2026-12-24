@@ -17,8 +17,8 @@
   },
   "dependencies": {
     "@divportal/contracts": "workspace:*",
-    "@dnd-kit/dom": "0.5.3",
-    "@dnd-kit/svelte": "0.5.3",
+    "@dnd-kit/dom": "0.5.4",
+    "@dnd-kit/svelte": "0.5.4",
     "@snapgridjs/svelte": "0.13.0",
     "echarts": "^6.1.0",
     "leaflet": "1.9.4"
