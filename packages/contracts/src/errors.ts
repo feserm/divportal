@@ -19,6 +19,11 @@ export class DomainError extends Error {
   readonly type: string | undefined;
   /** For a 429: how long the caller should wait. The error mapper writes it as `Retry-After`. */
   retryAfterSeconds: number | undefined;
+  /**
+   * Further members of the problem (RFC 9457, section 3.2) that a client needs to act on it, such as the sizes of a
+   * read that was refused as too large. They never replace a standard member.
+   */
+  extensions: Readonly<Record<string, unknown>> | undefined;
 
   constructor(
     status: number,
@@ -34,6 +39,7 @@ export class DomainError extends Error {
     this.errors = errors;
     this.type = type;
     this.retryAfterSeconds = undefined;
+    this.extensions = undefined;
   }
 }
 
