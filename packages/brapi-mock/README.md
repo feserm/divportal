@@ -22,10 +22,11 @@ For E2E and development, run it as a process: `pnpm --filter @divportal/brapi-mo
 
 ## Fixture sets
 
-| Set          | Source                                                                                                            |
-| ------------ | ----------------------------------------------------------------------------------------------------------------- |
-| `minimal`    | Hand-made and fictional: 24 calls, 29 germplasm, 6 studies, 4 locations, 59 units, 111 observations, 10 variables |
-| `mira-0.6.0` | Recorded from one ARC of MIRA 0.6.0 and anonymised: its 16 calls, 3 studies, 24 units, 2,037 observations         |
+| Set                         | Source                                                                                                                                                                                                                                                 |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `minimal`                   | Hand-made and fictional: 24 calls, 29 germplasm, 6 studies, 4 locations, 59 units, 111 observations, 10 variables                                                                                                                                      |
+| `mira-0.6.0`                | Recorded from one ARC of MIRA 0.6.0 and anonymised: its 16 calls, 3 studies, 24 units, 2,037 observations                                                                                                                                              |
+| `brapi-test-server-2026-12` | Recorded from the BrAPI Community Test Server (December 2026) with `--study study1`: its 148 calls, 1 study, 3 units, 4 observations, and 50 trials, most of them empty sandbox entries. The swappability check (ADR-0009) runs on it with fewer calls |
 
 A set is a folder of JSON files: `serverinfo.json` (the `result` of `/serverinfo`), `<entity>.json` (the objects of a list call), and `details/<a>__<b>.json` for calls below an object (`germplasm__mcpd.json`: MCPD by `germplasmDbId`). Single objects (`studies/{studyDbId}`) are found in the entity's list by the path parameter's name. List filters compare a query parameter, or a search body field (plural or not), with the field of the same name.
 

@@ -1,0 +1,140 @@
+[
+  {
+    "externalReferences": [
+      {
+        "referenceID": "https://brapi.org/specification",
+        "referenceId": "https://brapi.org/specification",
+        "referenceSource": "BrAPI Doc"
+      }
+    ],
+    "abbreviation": "L1",
+    "coordinateDescription": "Northwest corner of greenhouse",
+    "coordinateUncertainty": "20",
+    "coordinates": {
+      "geometry": {
+        "coordinates": [
+          42.44423,
+          -76.46313,
+          123
+        ],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    "countryCode": "PER",
+    "countryName": "Peru",
+    "documentationURL": "https://brapi.org",
+    "environmentType": "Climate Control",
+    "exposure": "Structure, no exposure",
+    "instituteAddress": "71 Pilgrim Avenue Chevy Chase MD 20815",
+    "instituteName": "Plant Science Institute",
+    "locationName": "Location 1",
+    "locationType": "Storage location",
+    "siteStatus": "Private",
+    "slope": "0",
+    "topography": "Structure",
+    "parentLocationDbId": "location_03",
+    "parentLocationName": "Location 3",
+    "locationDbId": "location_01"
+  },
+  {
+    "externalReferences": [
+      {
+        "referenceID": "https://brapi.org/specification",
+        "referenceId": "https://brapi.org/specification",
+        "referenceSource": "BrAPI Doc"
+      }
+    ],
+    "abbreviation": "L2",
+    "coordinateDescription": "Outline of the institute breeding area",
+    "coordinateUncertainty": "20",
+    "coordinates": {
+      "geometry": {
+        "coordinates": [
+          [
+            [
+              42.44556,
+              -76.45888,
+              123
+            ],
+            [
+              42.4415,
+              -76.45888,
+              123
+            ],
+            [
+              42.4415,
+              -76.4632,
+              123
+            ],
+            [
+              42.44556,
+              -76.4632,
+              123
+            ],
+            [
+              42.44556,
+              -76.45888,
+              123
+            ]
+          ]
+        ],
+        "type": "Polygon"
+      },
+      "type": "Feature"
+    },
+    "countryCode": "PER",
+    "countryName": "Peru",
+    "documentationURL": "https://brapi.org",
+    "environmentType": "Wet Field",
+    "exposure": "Direct Sunlight",
+    "instituteAddress": "71 Pilgrim Avenue Chevy Chase MD 20815",
+    "instituteName": "Plant Science Institute",
+    "locationName": "Location 2",
+    "locationType": "Breeding location",
+    "siteStatus": "Private",
+    "slope": "1%",
+    "topography": "Hill",
+    "parentLocationDbId": "location_01",
+    "parentLocationName": "Location 1",
+    "locationDbId": "location_02"
+  },
+  {
+    "externalReferences": [
+      {
+        "referenceID": "https://brapi.org/specification",
+        "referenceId": "https://brapi.org/specification",
+        "referenceSource": "BrAPI Doc"
+      }
+    ],
+    "abbreviation": "L3",
+    "coordinateDescription": "Northwest corner post",
+    "coordinateUncertainty": "20",
+    "coordinates": {
+      "geometry": {
+        "coordinates": [
+          42.44506,
+          -76.46251,
+          123
+        ],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    "countryCode": "PER",
+    "countryName": "Peru",
+    "documentationURL": "https://brapi.org",
+    "environmentType": "Greenhouse",
+    "exposure": "Partial Shade",
+    "instituteAddress": "71 Pilgrim Avenue Chevy Chase MD 20815",
+    "instituteName": "Plant Science Institute",
+    "locationName": "Location 3",
+    "locationType": "Nursery location",
+    "siteStatus": "Private",
+    "slope": "0",
+    "topography": "Structure",
+    "parentLocationDbId": "location_01",
+    "parentLocationName": "Location 1",
+    "locationDbId": "location_03"
+  }
+]

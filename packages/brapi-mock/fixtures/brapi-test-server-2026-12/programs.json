@@ -1,0 +1,59 @@
+[
+  {
+    "externalReferences": [
+      {
+        "referenceID": "https://brapi.org/specification",
+        "referenceId": "https://brapi.org/specification",
+        "referenceSource": "BrAPI Doc"
+      }
+    ],
+    "abbreviation": "P1",
+    "commonCropName": "Tomatillo",
+    "documentationURL": "https://brapi.org",
+    "leadPersonDbId": "program_person_1",
+    "leadPersonName": "Person 1",
+    "objective": "Global Population Improvement",
+    "programName": "The BrAPI Breeding Program",
+    "programType": "STANARD",
+    "fundingInformation": "Generic funding information",
+    "programDbId": "program1"
+  },
+  {
+    "externalReferences": [
+      {
+        "referenceID": "https://brapi.org/specification",
+        "referenceId": "https://brapi.org/specification",
+        "referenceSource": "BrAPI Doc"
+      }
+    ],
+    "abbreviation": "P2",
+    "commonCropName": "Tomatillo",
+    "documentationURL": "https://brapi.org",
+    "leadPersonDbId": "program_person_2",
+    "leadPersonName": "Person 1",
+    "objective": "XYZ",
+    "programName": "The Fake Tomatillo Breeding Program",
+    "programType": "STANARD",
+    "fundingInformation": "USDA Grant 0123456789",
+    "programDbId": "program2"
+  },
+  {
+    "externalReferences": [
+      {
+        "referenceID": "https://brapi.org/specification",
+        "referenceId": "https://brapi.org/specification",
+        "referenceSource": "BrAPI Doc"
+      }
+    ],
+    "abbreviation": "P3",
+    "commonCropName": "Paw Paw",
+    "documentationURL": "https://brapi.org",
+    "leadPersonDbId": "program_person_3",
+    "leadPersonName": "Person 1",
+    "objective": "XYZ",
+    "programName": "The Fake Pawpaw Breeding Program",
+    "programType": "PROJECT",
+    "fundingInformation": "Elixir Project 0123456789",
+    "programDbId": "program3"
+  }
+]

@@ -1,0 +1,382 @@
+[
+  {
+    "externalReferences": [
+      {
+        "referenceID": "https://brapi.org/specification",
+        "referenceId": "https://brapi.org/specification",
+        "referenceSource": "BrAPI Doc"
+      }
+    ],
+    "commonCropName": "Maize",
+    "contextOfUse": [
+      "Trial evaluation",
+      "Nursery evaluation"
+    ],
+    "defaultValue": "10",
+    "documentationURL": "https://brapi.org",
+    "growthStage": "1",
+    "institution": "Cornell",
+    "language": "English",
+    "method": {
+      "externalReferences": [],
+      "bibliographicalReference": "google.com",
+      "description": "Standard rolled measuring tape",
+      "formula": "a^2 + b^2 = c^2",
+      "methodClass": "Numeric",
+      "methodName": "Tape Measure",
+      "methodPUI": "http://dx.doi.org/10.1234/brapi000",
+      "ontologyReference": {
+        "documentationLinks": [],
+        "ontologyDbId": "O_002",
+        "ontologyName": "Custom Maize Ontology",
+        "version": "17"
+      },
+      "methodDbId": "method_variable1"
+    },
+    "ontologyReference": {
+      "documentationLinks": [],
+      "ontologyDbId": "O_002",
+      "ontologyName": "Custom Maize Ontology",
+      "version": "17"
+    },
+    "scale": {
+      "externalReferences": [],
+      "dataType": "Numerical",
+      "decimalPlaces": 1,
+      "units": "cm",
+      "ontologyReference": {
+        "documentationLinks": [],
+        "ontologyDbId": "O_002",
+        "ontologyName": "Custom Maize Ontology",
+        "version": "17"
+      },
+      "scaleName": "Centimeter",
+      "scalePUI": "http://dx.doi.org/10.1234/brapi000",
+      "validValues": {
+        "categories": [],
+        "max": 99999,
+        "min": 0,
+        "maximumValue": "99999",
+        "minimumValue": "0"
+      },
+      "scaleDbId": "scale_variable1"
+    },
+    "scientist": "Bob",
+    "status": "active",
+    "submissionTimestamp": "2011-06-14T22:12:51Z",
+    "synonyms": [
+      "Maize Height",
+      "Stalk Height",
+      "Corn Height"
+    ],
+    "trait": {
+      "externalReferences": [],
+      "alternativeAbbreviations": [],
+      "attribute": "height",
+      "attributePUI": "http://dx.doi.org/10.1234/brapi000",
+      "entity": "stalk",
+      "entityPUI": "http://dx.doi.org/10.1234/brapi000",
+      "mainAbbreviation": "H",
+      "ontologyReference": {
+        "documentationLinks": [],
+        "ontologyDbId": "O_002",
+        "ontologyName": "Custom Maize Ontology",
+        "version": "17"
+      },
+      "status": "active",
+      "synonyms": [],
+      "traitClass": "Phenological",
+      "traitDescription": "plant height",
+      "traitName": "Plant Height",
+      "traitPUI": "http://dx.doi.org/10.1234/brapi000",
+      "traitDbId": "trait_variable1"
+    },
+    "observationVariableDbId": "variable1",
+    "observationVariableName": "Corn Stalk Height"
+  },
+  {
+    "externalReferences": [
+      {
+        "referenceID": "https://brapi.org/specification",
+        "referenceId": "https://brapi.org/specification",
+        "referenceSource": "BrAPI Doc"
+      }
+    ],
+    "commonCropName": "Paw Paw",
+    "contextOfUse": [
+      "Trial evaluation",
+      "Nursery evaluation"
+    ],
+    "defaultValue": "20",
+    "documentationURL": "https://brapi.org",
+    "growthStage": "1",
+    "institution": "Cornell",
+    "language": "English",
+    "method": {
+      "externalReferences": [],
+      "bibliographicalReference": "google.com",
+      "description": "Standard rolled measuring tape",
+      "formula": "a^2 + b^2 = c^2",
+      "methodClass": "Numeric",
+      "methodName": "Tape Measure",
+      "methodPUI": "http://dx.doi.org/10.1234/brapi000",
+      "ontologyReference": {
+        "documentationLinks": [],
+        "ontologyDbId": "O_002",
+        "ontologyName": "Custom Maize Ontology",
+        "version": "17"
+      },
+      "methodDbId": "method_variable1"
+    },
+    "ontologyReference": {
+      "documentationLinks": [],
+      "ontologyDbId": "O_003",
+      "ontologyName": "Custom Pawpaw Ontology",
+      "version": "17"
+    },
+    "scale": {
+      "externalReferences": [],
+      "dataType": "Numerical",
+      "decimalPlaces": 1,
+      "units": "cm",
+      "ontologyReference": {
+        "documentationLinks": [],
+        "ontologyDbId": "O_002",
+        "ontologyName": "Custom Maize Ontology",
+        "version": "17"
+      },
+      "scaleName": "Centimeter",
+      "scalePUI": "http://dx.doi.org/10.1234/brapi000",
+      "validValues": {
+        "categories": [],
+        "max": 99999,
+        "min": 0,
+        "maximumValue": "99999",
+        "minimumValue": "0"
+      },
+      "scaleDbId": "scale_variable1"
+    },
+    "scientist": "Bob",
+    "status": "active",
+    "submissionTimestamp": "2012-06-24T22:22:52Z",
+    "synonyms": [
+      "Pawpaw Canopy",
+      "Tree Height",
+      "Pawpaw Fruit Height"
+    ],
+    "trait": {
+      "externalReferences": [],
+      "alternativeAbbreviations": [],
+      "attribute": "height",
+      "attributePUI": "http://dx.doi.org/10.1234/brapi000",
+      "entity": "stalk",
+      "entityPUI": "http://dx.doi.org/10.1234/brapi000",
+      "mainAbbreviation": "H",
+      "ontologyReference": {
+        "documentationLinks": [],
+        "ontologyDbId": "O_002",
+        "ontologyName": "Custom Maize Ontology",
+        "version": "17"
+      },
+      "status": "active",
+      "synonyms": [],
+      "traitClass": "Phenological",
+      "traitDescription": "plant height",
+      "traitName": "Plant Height",
+      "traitPUI": "http://dx.doi.org/10.1234/brapi000",
+      "traitDbId": "trait_variable2"
+    },
+    "observationVariableDbId": "variable2",
+    "observationVariableName": "Pawpaw Height"
+  },
+  {
+    "externalReferences": [],
+    "commonCropName": "Paw Paw",
+    "contextOfUse": [
+      "Trial evaluation",
+      "Nursery evaluation"
+    ],
+    "defaultValue": null,
+    "documentationURL": "https://brapi.org",
+    "growthStage": "1",
+    "institution": "Cornell",
+    "language": "English",
+    "method": {
+      "externalReferences": [],
+      "bibliographicalReference": "brapi.org",
+      "description": "Weight on a digital scale",
+      "formula": "kg per plot * number of plots per hectare",
+      "methodClass": "Numeric",
+      "methodName": "Digital Scale",
+      "methodPUI": "http://dx.doi.org/10.1234/brapi_m003",
+      "ontologyReference": {
+        "documentationLinks": [],
+        "ontologyDbId": "O_002",
+        "ontologyName": "Custom Maize Ontology",
+        "version": "17"
+      },
+      "methodDbId": "method_variable3"
+    },
+    "ontologyReference": {
+      "documentationLinks": [],
+      "ontologyDbId": "O_003",
+      "ontologyName": "Custom Pawpaw Ontology",
+      "version": "17"
+    },
+    "scale": {
+      "externalReferences": [],
+      "dataType": "Numerical",
+      "decimalPlaces": 1,
+      "units": "kg/hectare",
+      "ontologyReference": {
+        "documentationLinks": [],
+        "ontologyDbId": "O_002",
+        "ontologyName": "Custom Maize Ontology",
+        "version": "17"
+      },
+      "scaleName": "Kilos per Hectare",
+      "scalePUI": "http://dx.doi.org/10.1234/brapi_s003",
+      "validValues": {
+        "categories": [],
+        "max": 99999,
+        "min": 0,
+        "maximumValue": "99999",
+        "minimumValue": "0"
+      },
+      "scaleDbId": "scale_variable3"
+    },
+    "scientist": "Bob",
+    "status": "active",
+    "submissionTimestamp": "2025-06-24T22:22:52Z",
+    "synonyms": [
+      "Yield",
+      "Pawpaw yield",
+      "wet yield"
+    ],
+    "trait": {
+      "externalReferences": [],
+      "alternativeAbbreviations": [],
+      "attribute": "yield",
+      "attributePUI": "http://dx.doi.org/10.1234/brapi_ta003",
+      "entity": "fruit",
+      "entityPUI": "http://dx.doi.org/10.1234/brapi_te003",
+      "mainAbbreviation": "Y",
+      "ontologyReference": {
+        "documentationLinks": [],
+        "ontologyDbId": "O_002",
+        "ontologyName": "Custom Maize Ontology",
+        "version": "17"
+      },
+      "status": "active",
+      "synonyms": [],
+      "traitClass": "Phenological",
+      "traitDescription": "fruit yield",
+      "traitName": "Fruit Yield",
+      "traitPUI": "http://dx.doi.org/10.1234/brapi_t003",
+      "traitDbId": "trait_variable3"
+    },
+    "observationVariableDbId": "variable3",
+    "observationVariableName": "Pawpaw Fruit Yield"
+  },
+  {
+    "externalReferences": [],
+    "commonCropName": "Paw Paw",
+    "contextOfUse": [
+      "Trial evaluation"
+    ],
+    "defaultValue": null,
+    "documentationURL": "https://brapi.org",
+    "growthStage": "1",
+    "institution": "Cornell",
+    "language": "English",
+    "method": {
+      "externalReferences": [],
+      "bibliographicalReference": "brapi.org",
+      "description": "Match to a color code template",
+      "formula": null,
+      "methodClass": "Categorical",
+      "methodName": "Color Code",
+      "methodPUI": "http://dx.doi.org/10.1234/brapi_m004",
+      "ontologyReference": {
+        "documentationLinks": [],
+        "ontologyDbId": "O_003",
+        "ontologyName": "Custom Pawpaw Ontology",
+        "version": "17"
+      },
+      "methodDbId": "method_variable4"
+    },
+    "ontologyReference": {
+      "documentationLinks": [],
+      "ontologyDbId": "O_003",
+      "ontologyName": "Custom Pawpaw Ontology",
+      "version": "17"
+    },
+    "scale": {
+      "externalReferences": [],
+      "dataType": "Code",
+      "decimalPlaces": null,
+      "units": "color code",
+      "ontologyReference": {
+        "documentationLinks": [],
+        "ontologyDbId": "O_003",
+        "ontologyName": "Custom Pawpaw Ontology",
+        "version": "17"
+      },
+      "scaleName": "Color Code",
+      "scalePUI": "http://dx.doi.org/10.1234/brapi_s004",
+      "validValues": {
+        "categories": [
+          {
+            "label": "Green 001",
+            "value": "G001"
+          },
+          {
+            "label": "Green 002",
+            "value": "G002"
+          },
+          {
+            "label": "Green 003",
+            "value": "G003"
+          }
+        ],
+        "max": null,
+        "min": null,
+        "maximumValue": null,
+        "minimumValue": null
+      },
+      "scaleDbId": "scale_variable4"
+    },
+    "scientist": "Bob",
+    "status": "active",
+    "submissionTimestamp": "2025-06-24T22:22:52Z",
+    "synonyms": [
+      "Color",
+      "Pawpaw Color",
+      "Greenness"
+    ],
+    "trait": {
+      "externalReferences": [],
+      "alternativeAbbreviations": [],
+      "attribute": "color",
+      "attributePUI": "http://dx.doi.org/10.1234/brapi_ta004",
+      "entity": "fruit",
+      "entityPUI": "http://dx.doi.org/10.1234/brapi_te004",
+      "mainAbbreviation": "C",
+      "ontologyReference": {
+        "documentationLinks": [],
+        "ontologyDbId": "O_003",
+        "ontologyName": "Custom Pawpaw Ontology",
+        "version": "17"
+      },
+      "status": "active",
+      "synonyms": [],
+      "traitClass": "Quality",
+      "traitDescription": "Fruit Color",
+      "traitName": "Fruit Color",
+      "traitPUI": "http://dx.doi.org/10.1234/brapi_t004",
+      "traitDbId": "trait_variable4"
+    },
+    "observationVariableDbId": "variable4",
+    "observationVariableName": "Pawpaw Fruit Color"
+  }
+]

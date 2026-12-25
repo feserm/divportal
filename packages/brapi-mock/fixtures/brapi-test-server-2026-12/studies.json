@@ -1,0 +1,101 @@
+[
+  {
+    "externalReferences": [
+      {
+        "referenceID": "https://brapi.org/specification",
+        "referenceId": "https://brapi.org/specification",
+        "referenceSource": "BrAPI Doc"
+      }
+    ],
+    "active": true,
+    "commonCropName": "Tomatillo",
+    "contacts": [
+      {
+        "contactDbId": "study_contact_1",
+        "email": "person-d4add6@example.org",
+        "instituteName": "Plant Science Institute",
+        "name": "Person 5",
+        "orcid": "0000-0000-0000-0000",
+        "type": "Breeder"
+      }
+    ],
+    "culturalPractices": "Irrigation was applied according needs during summer to prevent water stress",
+    "dataLinks": [
+      {
+        "dataFormat": "Image Archive",
+        "description": "Raw drone images collected for this study",
+        "fileFormat": "application/zip",
+        "name": "image-archive.zip",
+        "provenance": "Image Processing Pipeline, built at the University of Antarctica: https://github.com/antarctica/pipeline",
+        "scientificType": "Environmental",
+        "url": "https://brapi.org/image-archive.zip",
+        "version": "1.0.3"
+      }
+    ],
+    "documentationURL": "https://brapi.org",
+    "endDate": "2014-01-01T00:00:00Z",
+    "environmentParameters": [
+      {
+        "description": "the soil type was clay",
+        "parameterName": "soil type",
+        "parameterPUI": "PECO:0007155",
+        "unit": "pH",
+        "unitPUI": "PECO:0007059",
+        "value": "clay soil",
+        "valuePUI": "ENVO:00002262"
+      }
+    ],
+    "experimentalDesign": {
+      "PUI": "CO_715:0000145",
+      "description": "Lines were repeated twice at each location using a complete block design. In order to limit competition effects, each block was organized into four sub-blocks corresponding to earliest groups based on a prior information."
+    },
+    "growthFacility": {
+      "PUI": "CO_715:0000162",
+      "description": "field environment condition, greenhouse"
+    },
+    "lastUpdate": {
+      "timestamp": "2020-04-02T20:55:19Z",
+      "version": "1.2.3"
+    },
+    "license": "https://creativecommons.org/licenses/by/4.0",
+    "locationDbId": "location_01",
+    "locationName": "Location 1",
+    "observationLevels": [
+      {
+        "levelName": "field",
+        "levelOrder": 0
+      },
+      {
+        "levelName": "block",
+        "levelOrder": 1
+      },
+      {
+        "levelName": "plot",
+        "levelOrder": 2
+      },
+      {
+        "levelName": "plant",
+        "levelOrder": 3
+      }
+    ],
+    "observationUnitsDescription": "Observation units consisted in individual plots themselves consisting of a row of 15 plants at a density of approximately six plants per square meter.",
+    "seasons": [
+      "winter_2013",
+      "spring_2013",
+      "summer_2013",
+      "fall_2013"
+    ],
+    "startDate": "2013-01-01T00:00:00Z",
+    "studyCode": "Yield_2013",
+    "studyDescription": "This is a yield trial for 2013",
+    "studyName": "Paw paw 2013 yield trial",
+    "studyPUI": "doi:10.155454/fake/12345",
+    "studyType": "Phenotyping",
+    "trialDbId": "trial1",
+    "trialName": "Peru Yield Trial 1",
+    "observationVariableDbIds": [
+      "variable1"
+    ],
+    "studyDbId": "study1"
+  }
+]
