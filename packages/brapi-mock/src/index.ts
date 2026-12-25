@@ -26,6 +26,7 @@ export {
   type FixtureSet,
   type ServerCall,
 } from './fixtures.ts';
+export { generateLargeTrial, LARGE_TRIAL, type LargeTrialOptions } from './generate.ts';
 
 export interface StartedMock extends MockState {
   /** The base URL of the mock's BrAPI root, without a trailing slash. */
