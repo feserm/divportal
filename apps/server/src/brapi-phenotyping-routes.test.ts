@@ -241,6 +241,76 @@ describe('the trial results', () => {
   });
 });
 
+interface DistributionAnswer {
+  summary: { n: number; missing: number; notNumeric: number; median: number | null } | null;
+  groups: { key: string; box: { outliers: unknown[] } | null }[];
+  histogram: { count: number; highlighted: boolean }[];
+  extremes: {
+    top: { germplasmDbId: string | null; rank: number; mean: number }[];
+    bottom: { germplasmDbId: string | null; rank: number }[];
+    withoutValue: number;
+  } | null;
+  categories: { value: string; count: number; inScale: boolean }[] | null;
+  dates: { first: string; last: string } | null;
+  overTime: { days: string[]; lines: { kind: string }[] } | null;
+}
+
+describe('the distribution of a variable', () => {
+  const path = (variable: string, query = '') =>
+    `/trials/trial-3/results/variables/${variable}${query}`;
+
+  it('summarises a numerical variable and ranks the accessions, ties at place 10 included', async () => {
+    const { get } = await start();
+    const reply = await get(path('var-10'));
+    expect(reply.status, JSON.stringify(reply.body)).toBe(200);
+    const answer = reply.body as DistributionAnswer;
+    // 21 plots: 17 numbers, `NA` and `1,5` are not numbers, two plots have no value.
+    expect(answer.summary).toMatchObject({ n: 17, notNumeric: 2, missing: 2 });
+    expect(answer.groups.map((group) => group.key)).toEqual(['study-5', 'study-6']);
+    expect(answer.histogram.reduce((sum, bin) => sum + bin.count, 0)).toBe(17);
+    expect(answer.histogram.some((bin) => bin.highlighted)).toBe(true);
+    const { top, bottom, withoutValue } = answer.extremes!;
+    // germ-001: 9.0 and 9.4 in study-5, 8.8 in study-6.
+    expect(top[0]).toMatchObject({ germplasmDbId: 'germ-001', rank: 1 });
+    expect(top[0]!.mean).toBeCloseTo(9.0667, 4);
+    // Three accessions share place 10 (4.0, 4 and 4.00): twelve are shown.
+    expect(top).toHaveLength(12);
+    expect(top.slice(9).map((entry) => entry.rank)).toEqual([10, 10, 10]);
+    expect(bottom.slice(0, 3).map((entry) => entry.rank)).toEqual([1, 1, 1]);
+    // germ-026 has no yield.
+    expect(withoutValue).toBe(1);
+  });
+
+  it("counts categories in the scale's order, gives dates, and draws a series over time", async () => {
+    const { get } = await start();
+    const ordinal = (await get(path('var-4'))).body as DistributionAnswer;
+    expect(ordinal.summary).toBeNull();
+    expect(ordinal.categories!.filter((c) => c.inScale).map((c) => c.value)).toEqual([
+      '1',
+      '2',
+      '3',
+      '4',
+      '5',
+    ]);
+    // A value outside the scale is counted and marked.
+    expect(ordinal.categories!.some((c) => !c.inScale)).toBe(true);
+    const dates = (await get(path('var-7'))).body as DistributionAnswer;
+    expect(dates.dates).not.toBeNull();
+    const series = (await get(path('var-3', '?by=location'))).body as DistributionAnswer;
+    expect(series.overTime!.days.length).toBeGreaterThan(1);
+    expect(series.overTime!.lines.some((line) => line.kind === 'group')).toBe(true);
+  });
+
+  it.each([
+    ['a group other than study or location', path('var-10', '?by=plot')],
+    ['n outside 1–100', path('var-10', '?n=0')],
+    ['a variable not observed at the level', path('var-1')],
+  ])('answers 422 for %s', async (_case, url) => {
+    const { get } = await start();
+    expect((await get(url)).status).toBe(422);
+  });
+});
+
 describe('who may read', () => {
   it('needs a session and brapi.phenotyping.read on every route', async () => {
     const { app, operator } = await start();
@@ -249,6 +319,8 @@ describe('who may read', () => {
       '/variables/var-3',
       '/results/trials',
       '/trials/trial-3/results',
+      '/trials/trial-3/results/variables/var-10',
+      '/studies/study-5/trait-summary',
     ]) {
       expect((await app.call('GET', path, operator)).status, path).toBe(403);
       expect((await app.call('GET', path)).status, path).toBe(401);
@@ -269,9 +341,25 @@ describe('who may read', () => {
     expect((await get(path)).status).toBe(422);
   });
 
-  it('answers 404 for a trial the server does not have', async () => {
+  it('answers 404 for a trial or a study the server does not have', async () => {
     const { get } = await start();
     expect((await get('/trials/trial-404/results')).status).toBe(404);
+    expect((await get('/studies/study-404/trait-summary')).status).toBe(404);
+  });
+});
+
+describe('the trait summary of a study', () => {
+  it('summarises each variable observed in the study, the latest value per unit', async () => {
+    const { get } = await start();
+    const response = await get('/studies/study-5/trait-summary');
+    expect(response.status).toBe(200);
+    const body = response.body as {
+      trialDbId: string;
+      variables: { observationVariableDbId: string; observed: number; summary?: { n: number } }[];
+    };
+    expect(body.trialDbId).toBe('trial-3');
+    const height = body.variables.find((v) => v.observationVariableDbId === 'var-10');
+    expect(height?.summary?.n).toBeGreaterThan(0);
   });
 });
 

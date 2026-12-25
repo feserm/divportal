@@ -102,10 +102,13 @@ export {
 export {
   chartProblems,
   createChartController,
+  HIGHLIGHT,
   describeCategory,
   nextCategory,
   tableOf,
+  type BoxHeaders,
   type ChartAdapter,
+  type ChartBox,
   type ChartEvents,
   type ChartHandle,
   type ChartSeries,

@@ -9,16 +9,8 @@ export const NOTIFICATION_ROUTES: RouteEntry[] = [
   { path: '/admin/notifications', permission: 'core.notifications.status.read' },
 ];
 
+// The inbox has no menu entry: the header's inbox indicator (a widget) opens it.
 export const NOTIFICATION_NAV: NavEntry[] = [
-  {
-    id: 'account.inbox',
-    label: 'nav.inbox',
-    path: '/inbox',
-    icon: 'bell',
-    section: 'account',
-    order: 20,
-    permission: 'core.notifications.inbox.read',
-  },
   {
     id: 'account.notifications',
     label: 'nav.notificationSettings',

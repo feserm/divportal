@@ -4,14 +4,26 @@
 import type { NavEntry, RouteEntry } from '@divportal/core-ui-shell/public';
 import { PERMISSION_READ } from '../service/calls.ts';
 
-/** The variable list and a variable's page. */
+/** The variables, and the trial results with a variable's distribution. */
 export const PHENOTYPING_ROUTES: RouteEntry[] = [
   '/variables',
   '/variables/:observationVariableDbId',
+  '/trials/results',
+  '/trials/:trialDbId/results',
+  '/trials/:trialDbId/results/variables/:observationVariableDbId',
 ].map((path) => ({ path, permission: PERMISSION_READ }));
 
-/** "Variables" in the section Explore, after brapi.germplasm's Germplasm (order 50). */
+/** "Trial results" and "Variables" in the section Explore, after brapi.germplasm's Germplasm (order 50). */
 export const PHENOTYPING_NAV: NavEntry[] = [
+  {
+    id: 'explore.results',
+    label: 'nav.explore.results',
+    path: '/trials/results',
+    icon: 'list',
+    section: 'explore',
+    order: 55,
+    permission: PERMISSION_READ,
+  },
   {
     id: 'explore.variables',
     label: 'nav.explore.variables',

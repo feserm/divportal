@@ -34,13 +34,15 @@ test.describe('the shell', () => {
       });
       await page.goto(at('/'));
       const nav = page.getByRole('navigation', { name: 'Main navigation' });
+      // The API documentation and About are links of the footer.
+      const footer = page.getByRole('navigation', { name: 'About this portal' });
       // The link of the page that is shown is the current one, under any base path.
       await expect(nav.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page');
-      await expect(nav.getByRole('link', { name: 'API documentation' })).not.toHaveAttribute(
+      await expect(footer.getByRole('link', { name: 'API documentation' })).not.toHaveAttribute(
         'aria-current',
         'page',
       );
-      await nav.getByRole('link', { name: 'API documentation' }).click();
+      await footer.getByRole('link', { name: 'API documentation' }).click();
       await expect(page).toHaveURL(new RegExp(`${at('/docs')}$`));
       await expect(
         page.getByRole('heading', { level: 1, name: 'API documentation' }),
@@ -56,7 +58,7 @@ test.describe('the shell', () => {
         'href',
         at('/profile'),
       );
-      await expect(nav.getByRole('link', { name: 'API documentation' })).toHaveAttribute(
+      await expect(footer.getByRole('link', { name: 'API documentation' })).toHaveAttribute(
         'aria-current',
         'page',
       );

@@ -22,6 +22,8 @@ export const problemSchema = z
       .array(z.object({ in: z.string().optional(), path: z.string(), message: z.string() }))
       .optional(),
   })
+  // Members of a problem type's own (`DomainError.extensions`) are kept, not stripped, so a client can read them.
+  .loose()
   .meta({ id: 'Problem' });
 
 export type Problem = z.infer<typeof problemSchema>;

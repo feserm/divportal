@@ -45,7 +45,18 @@
   let failed = $state(false);
   const tableId = $props.id();
   const problems = $derived(chartProblems(spec));
-  const table = $derived(tableOf(spec, t('kit.chart.category'), locale()));
+  const table = $derived(
+    tableOf(spec, t('kit.chart.category'), locale(), {
+      n: t('kit.chart.box.n'),
+      low: t('kit.chart.box.low'),
+      q1: t('kit.chart.box.q1'),
+      median: t('kit.chart.box.median'),
+      q3: t('kit.chart.box.q3'),
+      high: t('kit.chart.box.high'),
+      outliers: t('kit.chart.box.outliers'),
+      highlighted: t('kit.chart.highlighted'),
+    }),
+  );
   const height = { sm: 'h-56', md: 'h-80', lg: 'h-96', fill: 'min-h-40 flex-1' } as const;
   const hintId = `${tableId}-hint`;
   // Which category the keyboard is on, and what the live region says about it.

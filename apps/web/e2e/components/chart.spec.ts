@@ -31,6 +31,23 @@ test.describe('Chart', () => {
     await expect(figure.getByRole('table')).toBeHidden();
   });
 
+  test('[component:Chart] keyboard: the arrow keys step through the boxes of a box plot', async ({
+    page,
+    scene,
+  }) => {
+    await scene('chart');
+    const group = page.getByRole('group', { name: 'Plant height per study' });
+    await expect(group.getByRole('img').locator('svg')).toBeVisible();
+    await group.focus();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    const status = group.locator('xpath=..').getByRole('status');
+    await expect(status).toContainText('Study B (highlighted)');
+    await expect(status).toContainText('104 cm (Plot 7 · HOR 1000)');
+    await page.keyboard.press('Escape');
+    await expect(status).toBeEmpty();
+  });
+
   axeCheck(
     '[component:Chart] axe: charts and tables',
     'chart',
@@ -38,7 +55,10 @@ test.describe('Chart', () => {
       await expect(
         page.getByRole('img', { name: 'Maturity per principle' }).locator('svg'),
       ).toBeVisible();
-      for (let index = 0; index < 4; index += 1)
+      await expect(
+        page.getByRole('img', { name: 'Plant height per study' }).locator('svg'),
+      ).toBeVisible();
+      for (let index = 0; index < 6; index += 1)
         await page.locator('figure button[aria-controls]').nth(index).click();
     },
     undefined,

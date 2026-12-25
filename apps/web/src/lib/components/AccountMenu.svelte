@@ -1,9 +1,16 @@
 <script lang="ts">
   import { goto, invalidateAll } from '$app/navigation';
+  import { page } from '$app/state';
   import { getShell, UserAvatar } from '@divportal/ui-kit';
   import Icon from './Icon.svelte';
+  import { currentId } from '../nav-tree.ts';
 
-  const { t, href, api, session } = getShell();
+  const { t, href, api, session, navigation } = getShell();
+  // The links of the section `account` (the profile, the notification settings), above signing out.
+  const links = $derived(navigation().nav.filter((item) => item.section === 'account'));
+  const current = $derived(
+    currentId(navigation().nav, (page.data as { pattern?: string }).pattern),
+  );
   let open = $state(false);
   let root = $state<HTMLElement>();
   let busy = $state(false);
@@ -64,6 +71,19 @@
       >
         <p class="px-3 py-2 text-sm">{t('app.account.signedInAs', { name: who.user.username })}</p>
         <ul>
+          {#each links as item (item.id)}
+            <li>
+              <a
+                href={href(item.path)}
+                class={current === item.id ? 'menu-active' : ''}
+                aria-current={current === item.id ? 'page' : undefined}
+                onclick={() => (open = false)}
+              >
+                <Icon name={item.icon ?? 'dot'} size={18} />
+                {t(item.label)}
+              </a>
+            </li>
+          {/each}
           <li>
             <button type="button" onclick={logout} disabled={busy}>
               <Icon name="logout" size={18} />

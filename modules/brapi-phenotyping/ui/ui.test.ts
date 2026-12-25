@@ -2,7 +2,7 @@
 // `index.ts` says what is shown (the web app), each behind a permission the module declares.
 import { describe, expect, it } from 'vitest';
 import manifest from '../module.ts';
-import routes from './index.ts';
+import routes, { widgets } from './index.ts';
 import { messages } from './messages.ts';
 import { PHENOTYPING_NAV, PHENOTYPING_ROUTES } from './routes.ts';
 
@@ -16,6 +16,9 @@ describe('the pages of brapi.phenotyping', () => {
     const declared = new Set(Object.keys(manifest.permissions ?? {}));
     for (const entry of [...PHENOTYPING_ROUTES, ...PHENOTYPING_NAV])
       expect(declared.has(entry.permission!)).toBe(true);
+    // Every component of the module's study page sections is served.
+    const sections = (manifest.contributes?.['study.section'] ?? []) as { component: string }[];
+    expect(Object.keys(widgets).sort()).toEqual(sections.map((s) => s.component).sort());
   });
 
   it('have every text in English and German', () => {

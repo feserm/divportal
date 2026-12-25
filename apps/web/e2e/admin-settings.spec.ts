@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { admin, expect, signInThroughPage, test } from './support/fixtures.ts';
+import { admin, expect, navSection, signInThroughPage, test } from './support/fixtures.ts';
 import { activeUser, adminApi, newPerson, permissionsOf, unique } from './support/admin.ts';
 
 // M5 sprint 3: roles and settings from the browser. An Admin edits the permissions of a role and a setting, the
@@ -61,9 +61,9 @@ test.describe('roles', () => {
       await expect(
         reviewer.getByRole('heading', { name: 'Accounts waiting for approval', level: 1 }),
       ).toBeVisible();
-      const nav = reviewer.getByRole('navigation', { name: 'Main navigation' });
-      await expect(nav.getByRole('link', { name: 'Pending approvals' })).toBeVisible();
-      await expect(nav.getByRole('link', { name: 'Roles' })).toHaveCount(0);
+      const panel = await navSection(reviewer, 'Administration');
+      await expect(panel.getByRole('link', { name: 'Pending approvals' })).toBeVisible();
+      await expect(panel.getByRole('link', { name: 'Roles' })).toHaveCount(0);
 
       // Taking it away works the same way.
       await pending.uncheck();

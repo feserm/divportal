@@ -1,12 +1,20 @@
 // The browser half of the pages of brapi.phenotyping. Only the web app imports this file; the server half (who may
 // open them) is `./routes.ts`, and `ui.test.ts` checks that the two agree.
 import type { UiRoute, UiWidgets } from '@divportal/contracts';
-import { loadVariable, loadVariables } from './loaders.ts';
+import {
+  loadDistribution,
+  loadResults,
+  loadTrialList,
+  loadVariable,
+  loadVariables,
+} from './loaders.ts';
 
 export { messages } from './messages.ts';
 
-/** The components of the module's page sections; none yet (ADR-0009, section 8). */
-export const widgets: UiWidgets = {};
+/** The components of the module's page sections (`module.ts`). */
+export const widgets: UiWidgets = {
+  'brapi-phenotyping-trait-summary': () => import('./TraitSummarySection.svelte'),
+};
 
 const routes: UiRoute[] = [
   { path: '/variables', load: loadVariables, component: () => import('./Variables.svelte') },
@@ -14,6 +22,18 @@ const routes: UiRoute[] = [
     path: '/variables/:observationVariableDbId',
     load: loadVariable,
     component: () => import('./Variable.svelte'),
+  },
+  // Before `/trials/:trialDbId/results`, so `results` is not read as a DbId.
+  { path: '/trials/results', load: loadTrialList, component: () => import('./TrialList.svelte') },
+  {
+    path: '/trials/:trialDbId/results',
+    load: loadResults,
+    component: () => import('./Results.svelte'),
+  },
+  {
+    path: '/trials/:trialDbId/results/variables/:observationVariableDbId',
+    load: loadDistribution,
+    component: () => import('./Distribution.svelte'),
   },
 ];
 

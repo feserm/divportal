@@ -27,7 +27,7 @@
   import AccountMenu from '#lib/components/AccountMenu.svelte';
   import Footer from '#lib/components/Footer.svelte';
   import Icon from '#lib/components/Icon.svelte';
-  import Sidebar from '#lib/components/Sidebar.svelte';
+  import MainNav from '#lib/components/MainNav.svelte';
   import Widget from '#lib/components/Widget.svelte';
   import { shownPage } from '#lib/shown-page.ts';
   import Widgets from '#lib/components/Widgets.svelte';
@@ -178,30 +178,16 @@
     void goto(returned.path, { replaceState: true });
   });
 
-  let menuOpen = $state(false);
-  let collapsed = $state(false);
-  const RAIL_KEY = 'divportal.sidebar';
-  $effect(() => {
-    try {
-      collapsed = window.localStorage.getItem(RAIL_KEY) === 'rail';
-    } catch {
-      // No storage: the sidebar starts open.
-    }
-  });
-  function toggleRail() {
-    collapsed = !collapsed;
-    try {
-      window.localStorage.setItem(RAIL_KEY, collapsed ? 'rail' : 'wide');
-    } catch {
-      // Not stored; the choice holds for this page only.
-    }
-  }
-
   const brand = $derived(data.branding);
-  // The start page uses the full width; every other page keeps a readable column. Wide tables (germplasm, trial results) join this list
-  // when their pages arrive.
-  // The start page, and the germplasm tables (DivPortal ADR-0006, section 8).
-  const WIDE_PAGES = ['/', '/germplasm', '/germplasm/:germplasmDbId'];
+  // The start page uses the full width; every other page keeps a readable column. Wide tables join this list: the germplasm (DivPortal
+  // ADR-0006, section 8) and the trial results (ADR-0009, section 9).
+  const WIDE_PAGES = [
+    '/',
+    '/germplasm',
+    '/germplasm/:germplasmDbId',
+    '/trials/results',
+    '/trials/:trialDbId/results',
+  ];
   const wide = $derived(WIDE_PAGES.includes((page.data as { pattern?: string }).pattern ?? ''));
   const theme = $derived(themeHref(brand, href));
   const logos = $derived(logoSources(brand.logos, (hash) => href(`/api/internal/files/${hash}`)));
@@ -223,35 +209,34 @@
 </a>
 
 <div class="flex min-h-screen">
-  {#if !data.bootstrap}
-    <Sidebar {collapsed} open={menuOpen} onclose={() => (menuOpen = false)} ontoggle={toggleRail} />
-  {/if}
   <div class="flex min-w-0 flex-1 flex-col">
-    <header
-      class="bg-base-100 border-base-300 sticky top-0 z-10 flex items-center gap-3 border-b px-4 py-2"
-    >
-      <button
-        type="button"
-        class="btn btn-ghost btn-sm lg:hidden"
-        class:hidden={data.bootstrap}
-        aria-label={t('app.menu.open')}
-        aria-expanded={menuOpen}
-        aria-controls="sidebar"
-        onclick={() => (menuOpen = true)}
-      >
-        <Icon name="menu" />
-      </button>
-      <a href={href('/')} class="flex items-center gap-2 text-lg font-bold">
-        <!-- The operator's uploaded logo; none until there is one. -->
-        {#if logos.light}<img class="logo-light h-8 w-auto" src={logos.light} alt="" />{/if}
-        {#if logos.dark}<img class="logo-dark h-8 w-auto" src={logos.dark} alt="" />{/if}
-        <span>{brand.instanceName}</span>
-      </a>
-      <div class="flex-1"></div>
+    <header class="navbar bg-base-100 border-base-300 sticky top-0 z-10 gap-2 border-b px-4">
+      <!-- The instance's name and the main navigation on the left (ADR-0009), the theme, the header widgets and
+           the account on the right. -->
+      <div class="flex min-w-0 flex-1 items-center gap-4">
+        <a href={href('/')} class="flex min-w-0 shrink-0 items-center gap-2 text-lg font-bold">
+          <!-- The operator's uploaded logo; none until there is one. -->
+          {#if logos.light}<img class="logo-light h-8 w-auto" src={logos.light} alt="" />{/if}
+          {#if logos.dark}<img class="logo-dark h-8 w-auto" src={logos.dark} alt="" />{/if}
+          <span class="truncate">{brand.instanceName}</span>
+        </a>
+        {#if !data.bootstrap}<MainNav />{/if}
+      </div>
       {#if !data.bootstrap}
-        <ThemeToggle />
-        <Widgets slot="header" />
-        <AccountMenu />
+        <div class="flex shrink-0 items-center gap-2">
+          <!-- Below `sm` there is no room for the theme buttons; the system's choice of light or dark applies. -->
+          <div class="max-sm:hidden"><ThemeToggle /></div>
+          <Widgets slot="header" />
+          <AccountMenu />
+          <button
+            type="button"
+            class="btn btn-ghost btn-sm lg:hidden"
+            aria-label={t('app.menu.open')}
+            popovertarget="main-nav-menu"
+          >
+            <Icon name="menu" />
+          </button>
+        </div>
       {/if}
     </header>
     <main

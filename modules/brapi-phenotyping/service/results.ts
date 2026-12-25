@@ -2,12 +2,7 @@
 // variables, one cell per unit and variable from the time series. The studies are chosen before reading; every other
 // filter, the aggregation, sorting and paging run on the frames and cost no BrAPI call.
 import { Invalid, NotFound, type Actor } from '@divportal/contracts';
-import {
-  runList,
-  type FacetView,
-  type ListSpec,
-  type SortValue,
-} from '@divportal/contracts/catalogue';
+import { runList, type FacetView, type SortValue } from '@divportal/contracts/catalogue';
 import type { AuthzService } from '@divportal/core-authz/public';
 import { asProblem } from '@divportal/brapi-client/public';
 import type { ExploreService, StudySummary, TrialSummary } from '@divportal/brapi-core/public';
@@ -26,14 +21,8 @@ const MS_PER_DAY = 86_400_000;
 
 export const RESULT_FACETS = ['location', 'season'] as const;
 
-export interface ResultsQuery {
-  studies: readonly string[];
-  facets: Readonly<Record<string, readonly string[]>>;
-  level?: string | undefined;
+export interface ResultsQuery extends ViewFilters {
   rows: 'units' | 'germplasm';
-  agg: Aggregation;
-  /** `YYYY-MM-DD`, with `agg` `at` only. */
-  at?: string | undefined;
   cols: readonly string[];
   /** `name`, `germplasm`, `study`, or `v.<observationVariableDbId>`. */
   sort: string;
@@ -85,17 +74,12 @@ export interface ResultsView {
   /** The days with observations of the shown variables, for `agg=at`. */
   days: string[];
   observations: number;
+  /** Whether germplasm names may link to brapi.germplasm's pages. */
+  germplasmPages: boolean;
 }
 
 const invalid = (path: string, message: string) =>
   new Invalid('The request is not valid.', [{ in: 'query', path, message }]);
-
-/** The units in the view, with the values the facets and sorts need. */
-interface UnitRow {
-  unit: FrameUnit;
-  frame: StudyFrame;
-  study: StudySummary | undefined;
-}
 
 function levelKey(unit: FrameUnit): string {
   return unit.level?.levelName ?? NO_LEVEL;
@@ -125,6 +109,168 @@ function endOfDay(at: string): number {
   return Date.parse(`${at}T00:00:00Z`) + MS_PER_DAY;
 }
 
+/** The filters every view of a trial's results shares (the table, a variable's distribution). */
+export interface ViewFilters {
+  studies: readonly string[];
+  facets: Readonly<Record<string, readonly string[]>>;
+  level?: string | undefined;
+  agg: Aggregation;
+  /** `YYYY-MM-DD`, with `agg` `at` only. */
+  at?: string | undefined;
+}
+
+/** A unit of the filtered set, with its study. */
+export interface UnitRow {
+  unit: FrameUnit;
+  frame: StudyFrame;
+  study: StudySummary | undefined;
+}
+
+/** The units of a trial's chosen studies at one level, after the facets: what every view of the results starts from. */
+export interface Selection {
+  trial: TrialSummary;
+  studies: ResultsView['studies'];
+  frames: StudyFrame[];
+  known: Map<string, VariableSummary>;
+  levels: ResultsView['levels'];
+  level: string | null;
+  /** The units after the facets. */
+  units: UnitRow[];
+  facets: FacetView[];
+  /** Every variable observed at the level, by name. */
+  variables: ResultsView['variables'];
+  /** The end of the `at` day, exclusive, for `aggregate`. */
+  at: number | undefined;
+  locationOf: (row: UnitRow) => { id: string | null; name: string | null };
+  observations: number;
+  /** Whether brapi.germplasm is on, so germplasm names may link to its pages. */
+  germplasmPages: boolean;
+}
+
+/** Reads the chosen studies (the only BrAPI reads) and applies the level and the facets to their frames. */
+export async function select(
+  deps: {
+    explore: () => ExploreService;
+    source: () => ResultsSource;
+    variables: () => Promise<Map<string, VariableSummary>>;
+    germplasmOn: () => Promise<boolean>;
+  },
+  trialDbId: string,
+  filters: ViewFilters,
+): Promise<Selection> {
+  if ((filters.agg === 'at') !== (filters.at !== undefined))
+    throw invalid('at', 'is given with agg=at, and only then');
+  const at = filters.at === undefined ? undefined : endOfDay(filters.at);
+  if (at !== undefined && !Number.isFinite(at)) throw invalid('at', 'is not a day');
+
+  const trial = await deps.explore().trial(trialDbId);
+  if (!trial) throw new NotFound('The BrAPI server has no such trial.');
+  const chosen = choose(trial, filters.studies);
+  const frames = await deps.source().frames(chosen.map((study) => study.studyDbId));
+  const known = await deps.variables();
+
+  const studyOf = new Map(chosen.map((study) => [study.studyDbId, study]));
+  const all: UnitRow[] = frames.flatMap((frame) =>
+    frame.units.map((unit) => ({ unit, frame, study: studyOf.get(frame.studyDbId) })),
+  );
+
+  // One level at a time: units of two levels are never mixed in one table.
+  const levelCounts = new Map<string, number>();
+  for (const row of all)
+    levelCounts.set(levelKey(row.unit), (levelCounts.get(levelKey(row.unit)) ?? 0) + 1);
+  const levels = [...levelCounts]
+    .map(([levelName, units]) => ({ levelName, units }))
+    .sort((a, b) => b.units - a.units || a.levelName.localeCompare(b.levelName));
+  if (filters.level !== undefined && !levelCounts.has(filters.level))
+    throw invalid('level', 'is not a level of these units');
+  const level = filters.level ?? levels[0]?.levelName ?? null;
+  const atLevel = all.filter((row) => levelKey(row.unit) === level);
+
+  const locationOf = (row: UnitRow) => ({
+    id: row.unit.locationDbId ?? row.study?.locationDbId ?? null,
+    name: row.unit.locationName ?? row.study?.locationName ?? null,
+  });
+  const locationNames = new Map<string, string>();
+  const seasonNames = new Map<string, string>();
+  for (const row of atLevel) {
+    const { id, name } = locationOf(row);
+    if (id && name) locationNames.set(id, name);
+    for (const season of row.study?.seasons ?? []) seasonNames.set(season.seasonDbId, season.label);
+  }
+  const label = (map: Map<string, string>) => (value: string) => map.get(value) ?? value;
+  const filtered = runList(
+    atLevel,
+    {
+      facets: [
+        { id: 'location', values: (row) => [locationOf(row).id], label: label(locationNames) },
+        { id: 'season', values: seasonsOf, label: label(seasonNames) },
+      ],
+      text: () => [],
+      sorts: {},
+      key: (row) => row.unit.observationUnitDbId,
+    },
+    {
+      facets: filters.facets,
+      sort: '',
+      dir: 'asc',
+      page: 0,
+      pageSize: Math.max(1, atLevel.length),
+    },
+  );
+
+  // The variables observed at this level, by name.
+  const observed = new Map<string, string | null>();
+  for (const row of atLevel)
+    for (const id of row.frame.series.get(row.unit.observationUnitDbId)?.keys() ?? [])
+      if (!observed.has(id)) observed.set(id, row.frame.variables.get(id) ?? null);
+  const variables = [...observed]
+    .map(([id, name]) => {
+      const meta = known.get(id);
+      return {
+        observationVariableDbId: id,
+        observationVariableName: meta?.observationVariableName ?? name ?? id,
+        dataType: meta?.dataType ?? ('Text' as const),
+      };
+    })
+    .sort(
+      (a, b) =>
+        a.observationVariableName.localeCompare(b.observationVariableName) ||
+        a.observationVariableDbId.localeCompare(b.observationVariableDbId),
+    );
+
+  return {
+    trial,
+    studies: trial.studies.map((study) => ({
+      studyDbId: study.studyDbId,
+      studyName: study.studyName,
+      locationName: study.locationName,
+      chosen: studyOf.has(study.studyDbId),
+    })),
+    frames,
+    known,
+    levels,
+    level,
+    units: filtered.matching,
+    facets: filtered.facets,
+    variables,
+    at,
+    locationOf,
+    observations: frames.reduce((sum, frame) => sum + frame.observations, 0),
+    germplasmPages: await deps.germplasmOn(),
+  };
+}
+
+/** The cell of a unit for a variable under the view's aggregation. */
+export function cellOf(
+  row: UnitRow,
+  variable: { observationVariableDbId: string; dataType: DataType },
+  agg: Aggregation,
+  at: number | undefined,
+): Cell | null {
+  const series = row.frame.series.get(row.unit.observationUnitDbId);
+  return aggregate(series?.get(variable.observationVariableDbId) ?? [], variable.dataType, agg, at);
+}
+
 export interface ResultsService {
   view(actor: Actor, trialDbId: string, query: ResultsQuery): Promise<ResultsView>;
 }
@@ -134,274 +280,157 @@ export function createResultsService(deps: {
   explore: () => ExploreService;
   source: () => ResultsSource;
   variables: () => Promise<Map<string, VariableSummary>>;
+  germplasmOn: () => Promise<boolean>;
 }): ResultsService {
   return {
     async view(actor, trialDbId, query) {
       await deps.authz.require(actor, PERMISSION_READ);
-      return asProblem(() => build(trialDbId, query));
+      return asProblem(async () => build(await select(deps, trialDbId, query), query));
     },
   };
+}
 
-  async function build(trialDbId: string, query: ResultsQuery): Promise<ResultsView> {
-    if ((query.agg === 'at') !== (query.at !== undefined))
-      throw invalid('at', 'is given with agg=at, and only then');
-    const at = query.at === undefined ? undefined : endOfDay(query.at);
-    if (at !== undefined && !Number.isFinite(at)) throw invalid('at', 'is not a day');
+function build(selection: Selection, query: ResultsQuery): ResultsView {
+  const { known, variables, at } = selection;
+  const observed = new Set(variables.map((variable) => variable.observationVariableDbId));
+  query.cols.forEach((id, index) => {
+    if (!observed.has(id)) throw invalid(`cols.${index}`, 'is not a variable of these units');
+  });
+  const shown =
+    query.cols.length > 0
+      ? query.cols.map((id) => variables.find((v) => v.observationVariableDbId === id)!)
+      : variables.slice(0, DEFAULT_COLUMNS);
+  const columns: Column[] = shown.map((variable) => ({
+    ...variable,
+    units: known.get(variable.observationVariableDbId)?.units ?? null,
+    fellBack: !fitsType(query.agg, variable.dataType),
+  }));
+  if (
+    query.sort.startsWith('v.') &&
+    !columns.some((c) => `v.${c.observationVariableDbId}` === query.sort)
+  )
+    throw invalid('sort', 'is not a shown variable');
 
-    const trial = await deps.explore().trial(trialDbId);
-    if (!trial) throw new NotFound('The BrAPI server has no such trial.');
-    const chosen = choose(trial, query.studies);
-    const frames = await deps.source().frames(chosen.map((study) => study.studyDbId));
-    const known = await deps.variables();
+  const days = new Set<string>();
+  for (const row of selection.units) {
+    const series = row.frame.series.get(row.unit.observationUnitDbId);
+    for (const column of columns)
+      for (const point of series?.get(column.observationVariableDbId) ?? [])
+        if (point.time !== null) days.add(dayOf(point.time));
+  }
 
-    const studyOf = new Map(chosen.map((study) => [study.studyDbId, study]));
-    const all: UnitRow[] = frames.flatMap((frame) =>
-      frame.units.map((unit) => ({ unit, frame, study: studyOf.get(frame.studyDbId) })),
-    );
-
-    // One level at a time: units of two levels are never mixed in one table.
-    const levelCounts = new Map<string, number>();
-    for (const row of all)
-      levelCounts.set(levelKey(row.unit), (levelCounts.get(levelKey(row.unit)) ?? 0) + 1);
-    const levels = [...levelCounts]
-      .map(([levelName, units]) => ({ levelName, units }))
-      .sort((a, b) => b.units - a.units || a.levelName.localeCompare(b.levelName));
-    if (query.level !== undefined && !levelCounts.has(query.level))
-      throw invalid('level', 'is not a level of these units');
-    const level = query.level ?? levels[0]?.levelName ?? null;
-    const atLevel = all.filter((row) => levelKey(row.unit) === level);
-
-    // The variables observed at this level, by name.
-    const observed = new Map<string, string | null>();
-    for (const row of atLevel)
-      for (const id of row.frame.series.get(row.unit.observationUnitDbId)?.keys() ?? [])
-        if (!observed.has(id)) observed.set(id, row.frame.variables.get(id) ?? null);
-    const variables = [...observed]
-      .map(([id, name]) => {
-        const meta = known.get(id);
-        return {
-          observationVariableDbId: id,
-          observationVariableName: meta?.observationVariableName ?? name ?? id,
-          dataType: meta?.dataType ?? 'Text',
-        };
-      })
-      .sort(
-        (a, b) =>
-          a.observationVariableName.localeCompare(b.observationVariableName) ||
-          a.observationVariableDbId.localeCompare(b.observationVariableDbId),
-      );
-    query.cols.forEach((id, index) => {
-      if (!observed.has(id)) throw invalid(`cols.${index}`, 'is not a variable of these units');
-    });
-    const shown =
-      query.cols.length > 0
-        ? query.cols.map((id) =>
-            variables.find((variable) => variable.observationVariableDbId === id)!,
-          )
-        : variables.slice(0, DEFAULT_COLUMNS);
-    const columns: Column[] = shown.map((variable) => ({
-      ...variable,
-      units: known.get(variable.observationVariableDbId)?.units ?? null,
-      fellBack: !fitsType(query.agg, variable.dataType),
-    }));
-    if (
-      query.sort.startsWith('v.') &&
-      !columns.some((c) => `v.${c.observationVariableDbId}` === query.sort)
-    )
-      throw invalid('sort', 'is not a shown variable');
-
-    const cellsOf = (row: UnitRow): Record<string, Cell | null> => {
-      const series = row.frame.series.get(row.unit.observationUnitDbId);
-      return Object.fromEntries(
+  type Entry = { row: UnitRow | null; view: ResultRow };
+  const unitRows: Entry[] = selection.units.map((row) => ({
+    row,
+    view: {
+      key: row.unit.observationUnitDbId,
+      name: row.unit.observationUnitName,
+      germplasmDbId: row.unit.germplasmDbId,
+      germplasmName: row.unit.germplasmName,
+      studyDbIds: [row.unit.studyDbId],
+      levels: Object.fromEntries(row.unit.relationships.map((r) => [r.levelName, r.levelCode])),
+      units: 1,
+      cells: Object.fromEntries(
         columns.map((column) => [
           column.observationVariableDbId,
-          aggregate(
-            series?.get(column.observationVariableDbId) ?? [],
-            column.dataType,
-            query.agg,
-            at,
-          ),
+          cellOf(row, column, query.agg, at),
         ]),
-      );
-    };
+      ),
+    },
+  }));
 
-    const days = new Set<string>();
-    for (const row of atLevel) {
-      const series = row.frame.series.get(row.unit.observationUnitDbId);
-      for (const column of columns)
-        for (const point of series?.get(column.observationVariableDbId) ?? [])
-          if (point.time !== null) days.add(dayOf(point.time));
-    }
-
-    const relationshipLevels = [
-      ...new Set(atLevel.flatMap((row) => row.unit.relationships.map((r) => r.levelName))),
-    ];
-    const unitRows = atLevel.map((row) => ({
-      row,
-      view: {
-        key: row.unit.observationUnitDbId,
-        name: row.unit.observationUnitName,
-        germplasmDbId: row.unit.germplasmDbId,
-        germplasmName: row.unit.germplasmName,
-        studyDbIds: [row.unit.studyDbId],
-        levels: Object.fromEntries(row.unit.relationships.map((r) => [r.levelName, r.levelCode])),
-        units: 1,
-        cells: cellsOf(row),
-      } satisfies ResultRow,
-    }));
-
-    const label = (map: Map<string, string>) => (value: string) => map.get(value) ?? value;
-    const locationNames = new Map<string, string>();
-    const seasonNames = new Map<string, string>();
-    for (const row of atLevel) {
-      const id = row.unit.locationDbId ?? row.study?.locationDbId;
-      const name = row.unit.locationName ?? row.study?.locationName;
-      if (id && name) locationNames.set(id, name);
-      for (const season of row.study?.seasons ?? [])
-        seasonNames.set(season.seasonDbId, season.label);
-    }
-
-    type Entry = (typeof unitRows)[number];
-    const sortCell = (entry: { view: ResultRow }, id: string): SortValue => {
-      const cell = entry.view.cells[id];
-      const column = columns.find((c) => c.observationVariableDbId === id)!;
-      const categories = known.get(id)?.categories ?? [];
-      return cell ? sortValueOf(column.dataType, cell.value, cell.number, categories) : null;
-    };
-    const variableSorts = Object.fromEntries(
-      columns.map((c) => [
-        `v.${c.observationVariableDbId}`,
-        (entry: { view: ResultRow }) => sortCell(entry, c.observationVariableDbId),
-      ]),
-    );
-
-    if (query.rows === 'units') {
-      const spec: ListSpec<Entry> = {
-        facets: [
-          {
-            id: 'location',
-            values: (e) => [e.row.unit.locationDbId ?? e.row.study?.locationDbId],
-            label: label(locationNames),
-          },
-          { id: 'season', values: (e) => seasonsOf(e.row), label: label(seasonNames) },
-        ],
-        text: () => [],
-        sorts: {
-          name: (e) => e.view.name,
-          germplasm: (e) => e.view.germplasmName,
-          study: (e) => e.row.study?.studyName,
-          ...variableSorts,
-        },
-        key: (e) => e.view.key,
-      };
-      const result = runList(unitRows, spec, { ...query, q: undefined });
-      return {
-        trial: { trialDbId: trial.trialDbId, trialName: trial.trialName },
-        studies: trial.studies.map((study) => ({
-          studyDbId: study.studyDbId,
-          studyName: study.studyName,
-          locationName: study.locationName,
-          chosen: studyOf.has(study.studyDbId),
-        })),
-        levels,
-        level,
-        relationshipLevels,
-        variables,
-        columns,
-        rows: result.rows.map((entry) => entry.view),
-        total: result.total,
-        facets: result.facets,
-        days: [...days].sort(),
-        observations: frames.reduce((sum, frame) => sum + frame.observations, 0),
-      };
-    }
-
-    // One row per germplasm: the mean of its units' cells (ADR-0009, section 4), after the facets.
-    const facetsOnly: ListSpec<Entry> = {
-      facets: [
-        {
-          id: 'location',
-          values: (e) => [e.row.unit.locationDbId ?? e.row.study?.locationDbId],
-          label: label(locationNames),
-        },
-        { id: 'season', values: (e) => seasonsOf(e.row), label: label(seasonNames) },
-      ],
-      text: () => [],
-      sorts: {},
-      key: (e) => e.view.key,
-    };
-    const filtered = runList(unitRows, facetsOnly, {
-      ...query,
-      q: undefined,
-      sort: '',
-      page: 0,
-      pageSize: unitRows.length,
-    });
-    const groups = new Map<string, Entry[]>();
-    for (const entry of filtered.matching) {
-      // A unit without germplasm is a group of its own.
-      const key = entry.row.unit.germplasmDbId ?? `unit:${entry.view.key}`;
-      let group = groups.get(key);
-      if (!group) groups.set(key, (group = []));
-      group.push(entry);
-    }
-    const germplasmRows = [...groups].map(([key, entries]) => {
-      const cells: Record<string, Cell | null> = {};
-      for (const column of columns) {
-        const present = entries
-          .map((entry) => entry.view.cells[column.observationVariableDbId])
-          .filter((cell): cell is Cell => cell !== null && cell !== undefined);
-        cells[column.observationVariableDbId] = meanCell(present, column.dataType);
-      }
-      const first = entries[0]!.view;
-      return {
-        view: {
-          key,
-          name: first.germplasmName ?? first.name,
-          germplasmDbId: first.germplasmDbId,
-          germplasmName: first.germplasmName,
-          studyDbIds: [...new Set(entries.flatMap((entry) => entry.view.studyDbIds))],
-          levels: {},
-          units: entries.length,
-          cells,
-        } satisfies ResultRow,
-      };
-    });
-    const result = runList(
-      germplasmRows,
-      {
-        facets: [],
-        text: () => [],
-        sorts: {
-          name: (e) => e.view.name,
-          germplasm: (e) => e.view.name,
-          study: () => null,
-          ...variableSorts,
-        },
-        key: (e) => e.view.key,
+  // By unit, so that grouping 10,000 units by germplasm stays linear.
+  const entryOf = new Map(unitRows.map((entry) => [entry.row!, entry]));
+  const variableSorts = Object.fromEntries(
+    columns.map((column) => [
+      `v.${column.observationVariableDbId}`,
+      (entry: Entry): SortValue => {
+        const cell = entry.view.cells[column.observationVariableDbId];
+        const categories = known.get(column.observationVariableDbId)?.categories ?? [];
+        return cell ? sortValueOf(column.dataType, cell.value, cell.number, categories) : null;
       },
-      { ...query, q: undefined, facets: {} },
-    );
-    return {
-      trial: { trialDbId: trial.trialDbId, trialName: trial.trialName },
-      studies: trial.studies.map((study) => ({
-        studyDbId: study.studyDbId,
-        studyName: study.studyName,
-        locationName: study.locationName,
-        chosen: studyOf.has(study.studyDbId),
-      })),
-      levels,
-      level,
-      relationshipLevels: [],
-      variables,
-      columns,
-      rows: result.rows.map((entry) => entry.view),
-      total: result.total,
-      facets: filtered.facets,
-      days: [...days].sort(),
-      observations: frames.reduce((sum, frame) => sum + frame.observations, 0),
-    };
+    ]),
+  );
+
+  const rows =
+    query.rows === 'units'
+      ? unitRows
+      : germplasmGroups(selection.units).map(({ key, units }) => {
+          const entries = units.map((row) => entryOf.get(row)!);
+          const first = entries[0]!.view;
+          return {
+            row: null,
+            view: {
+              key,
+              name: first.germplasmName ?? first.name,
+              germplasmDbId: first.germplasmDbId,
+              germplasmName: first.germplasmName,
+              studyDbIds: [...new Set(entries.flatMap((entry) => entry.view.studyDbIds))],
+              levels: {},
+              units: entries.length,
+              cells: Object.fromEntries(
+                columns.map((column) => [
+                  column.observationVariableDbId,
+                  meanCell(
+                    entries
+                      .map((entry) => entry.view.cells[column.observationVariableDbId])
+                      .filter((cell): cell is Cell => cell !== null && cell !== undefined),
+                    column.dataType,
+                  ),
+                ]),
+              ),
+            },
+          };
+        });
+  const result = runList(
+    rows,
+    {
+      facets: [],
+      text: () => [],
+      sorts: {
+        name: (entry) => entry.view.name,
+        germplasm: (entry) => entry.view.germplasmName,
+        study: (entry) => entry.row?.study?.studyName,
+        ...variableSorts,
+      },
+      key: (entry) => entry.view.key,
+    },
+    { ...query, q: undefined, facets: {} },
+  );
+  return {
+    trial: { trialDbId: selection.trial.trialDbId, trialName: selection.trial.trialName },
+    studies: selection.studies,
+    levels: selection.levels,
+    level: selection.level,
+    relationshipLevels:
+      query.rows === 'units'
+        ? [
+            ...new Set(
+              selection.units.flatMap((row) => row.unit.relationships.map((r) => r.levelName)),
+            ),
+          ]
+        : [],
+    variables,
+    columns,
+    rows: result.rows.map((entry) => entry.view),
+    total: result.total,
+    facets: selection.facets,
+    days: [...days].sort(),
+    observations: selection.observations,
+    germplasmPages: selection.germplasmPages,
+  };
+}
+
+/** The units of each germplasm, in order of first appearance; a unit without germplasm is a group of its own. */
+export function germplasmGroups(units: readonly UnitRow[]): { key: string; units: UnitRow[] }[] {
+  const groups = new Map<string, UnitRow[]>();
+  for (const row of units) {
+    const key = row.unit.germplasmDbId ?? `unit:${row.unit.observationUnitDbId}`;
+    let group = groups.get(key);
+    if (!group) groups.set(key, (group = []));
+    group.push(row);
   }
+  return [...groups].map(([key, members]) => ({ key, units: members }));
 }
 
 /**
