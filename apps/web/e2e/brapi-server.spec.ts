@@ -14,9 +14,11 @@ import type { StackBrapi } from './support/stack.ts';
 
 test.describe.configure({ mode: 'serial' });
 
-// The sections of a study page each read through the one BrAPI budget, 50 calls a minute by default (about 1.2 s a
-// call once the burst is spent): on a cold cache the last of the 7 calls of a MIRA study page lands after 8 to 9 s.
-const SECTIONS_LOADED = { timeout: 15_000 };
+// Every BrAPI read goes through one budget, 50 calls a minute by default (about 1.2 s a call once the burst of 5 is
+// spent). A page that reads on a cold cache (a study: the study, its trial, location and program; then each section)
+// can take several seconds, so those waits allow 15 s. On a cold MIRA study page the last of its 7 calls lands after
+// 8 to 9 s.
+const BRAPI_READ = { timeout: 15_000 };
 
 function mockOfStack(): StackBrapi {
   const stacks = JSON.parse(process.env.DIVPORTAL_E2E_STACKS ?? '[]') as {
@@ -80,7 +82,9 @@ test('find a study by location and open it', async ({ page, at }) => {
   await expect(studies.locator('tbody tr')).toHaveCount(2);
   await studies.getByRole('link', { name: 'Field Trial 2016' }).click();
 
-  await expect(page.getByRole('heading', { name: 'Field Trial 2016', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Field Trial 2016', level: 1 })).toBeVisible(
+    BRAPI_READ,
+  );
   const facts = page.getByRole('region', { name: 'About this study' });
   await expect(facts.getByRole('link', { name: 'IPK field site' })).toBeVisible();
   await expect(
@@ -100,17 +104,17 @@ test('find a study by location and open it', async ({ page, at }) => {
   ]);
   await expect(
     page.getByRole('table', { name: 'Variables observed' }).locator('tbody tr'),
-  ).not.toHaveCount(0, SECTIONS_LOADED);
+  ).not.toHaveCount(0, BRAPI_READ);
   await expect(
     page
       .locator('[data-section="brapi.core.units"]')
       .getByText('This study has 8 observation units.'),
-  ).toBeVisible(SECTIONS_LOADED);
+  ).toBeVisible(BRAPI_READ);
   await expect(
     page
       .locator('[data-section="test.study-section.fixture"]')
       .getByText('This study has 8 observation units.'),
-  ).toBeVisible(SECTIONS_LOADED);
+  ).toBeVisible(BRAPI_READ);
 });
 
 test('a researcher searches an accession, opens its passport, and jumps to a study it was grown in', async ({
@@ -133,7 +137,7 @@ test('a researcher searches an accession, opens its passport, and jumps to a stu
   await expect(results.locator('tbody tr')).toHaveCount(1);
   await results.getByRole('link', { name: 'ZEA 324' }).click();
 
-  await expect(page.getByRole('heading', { name: 'ZEA 324', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'ZEA 324', level: 1 })).toBeVisible(BRAPI_READ);
   await expect(page.getByLabel('Permanent unique identifier (PUI)')).toHaveValue(
     'https://doi.org/10.25642/IPK/GBIS/33799',
   );
@@ -154,7 +158,9 @@ test('a researcher searches an accession, opens its passport, and jumps to a stu
   await expect(studies.locator('tbody tr')).toHaveCount(2);
   await studies.getByRole('link', { name: 'Field Trial 2019' }).click();
 
-  await expect(page.getByRole('heading', { name: 'Field Trial 2019', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Field Trial 2019', level: 1 })).toBeVisible(
+    BRAPI_READ,
+  );
   const grown = page.getByRole('table', { name: 'Germplasm in this study' });
-  await expect(grown.getByRole('link', { name: 'ZEA 324' })).toBeVisible(SECTIONS_LOADED);
+  await expect(grown.getByRole('link', { name: 'ZEA 324' })).toBeVisible(BRAPI_READ);
 });
