@@ -3,13 +3,7 @@
 // README with the server and version it was seen on, and has a test that fails without it. Code asks
 // `quirksOf(settings).enabled(name)`; nothing reads the server's name.
 //
-// M2 ships none: MIRA 0.6.0 keeps to the specification for the calls it offers. Add one only with the maintainer's
-// approval, in this form:
-//
-//   {
-//     name: 'serverinfoDataTypes',
-//     description: 'Reads `dataTypes` of /serverinfo as `contentTypes` (seen on <server> <version>; BrAPI 2.1 says contentTypes).',
-//   },
+// MIRA 0.6.0 keeps to the specification for the calls it offers. Add a flag only with the maintainer's approval.
 
 export interface Quirk {
   /** camelCase; the key under `quirks` in the settings. */
@@ -18,7 +12,15 @@ export interface Quirk {
   description: string;
 }
 
-export const QUIRKS: readonly Quirk[] = [];
+export const QUIRKS: readonly Quirk[] = [
+  {
+    name: 'observationsByUnit',
+    description:
+      'Reads the observations of studies through the ids of their observation units: the server answers no observations ' +
+      'to a filter by study (seen on the BrAPI Community Test Server, December 2026; BrAPI 2.1 filters observations by ' +
+      '`studyDbIds`). Costs one unit read per study, and over `GET` one call per unit.',
+  },
+];
 
 export type QuirkName = (typeof QUIRKS)[number]['name'];
 
