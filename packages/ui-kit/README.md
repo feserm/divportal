@@ -168,6 +168,14 @@ directory imports Snapgrid or dnd-kit (ESLint `no-restricted-imports` and `dashb
   attributes the page's policy refuses) in the colours of the theme, `size="fill"` (the height of the box it is in), reading by keyboard (the arrow keys, Home, End and Escape step through the categories, the tooltip
   follows and a live region says the values: `nextCategory`, `describeCategory`) and a focusable table region when the table is wider than its box.
 
+## The selection (DivPortal M5, [ADR-0009](../../docs/adr/0009-brapi-phenotyping.md), section 7)
+
+- **`createSelection({ storage, key, max })`**: germplasm keyed by PUI, with the DbId beside it (a germplasm without a PUI is kept by its DbId and marked). `add`, `remove`, `toggle`, `has`, `clear`, `size`, `items` and a `max` (default `SELECTION_MAX`, 5,000; adding beyond it is refused and counted). A Svelte store (`subscribe`). Each item carries its `source`: where it was selected (trial, studies, variable, aggregation, rank, and a label for people). The storage is `sessionStorage` in the browser; a stored value that does not parse is dropped.
+- **`sharedSelection(basePath)`**: the tab's one selection for the instance at `basePath` (`href('/')`), under the key `divportal.selection:<basePath>`.
+- **`DataTable`'s `select`** (`RowSelection<Row>`): a checkbox per row (Space toggles it; Up and Down move between them), one in the heading for the rows shown, and "Select all N matching" below when the caller can fetch them. The table keeps no selection itself.
+- **`SelectionBar`**: the count, the list with "remove", "clear", "Copy PUIs" (those without one are left out, and the status says how many) and "Download CSV" (`selectionCsv`: PUI, DbId, name and source; `csvCell` prefixes `'` to a cell that starts with `=`, `+`, `-`, `@`, a tab or a carriage return, so a spreadsheet never runs it). Hidden while the selection is empty; `actions` takes more buttons (M7's "Add to collection").
+- Component spec: `apps/web/e2e/components/selection.spec.ts` (keyboard, reload, the maximum, the CSV, axe in both themes).
+
 ## `saveBlob` (M13c)
 
 `saveBlob(blob, name)` hands the person a file the page made (a click on a link to a blob URL, freed at once). The Export menu of a widget and the

@@ -127,3 +127,17 @@ export interface Column<Row> {
   /** Extra classes for the heading and the cells (alignment, width). */
   class?: string;
 }
+
+/** Selectable rows of a `DataTable` (DivPortal ADR-0009, section 7): the caller keeps the selection. */
+export interface RowSelection<Row> {
+  selected: (row: Row) => boolean;
+  /** The checkbox's name for a screen reader, such as "Select ZEA 324". */
+  label: (row: Row) => string;
+  ontoggle: (row: Row) => void;
+  /** The heading's checkbox: every selectable row shown, on or off. */
+  onpage: (rows: Row[], on: boolean) => void;
+  /** Rows without a checkbox (default: every row has one). */
+  can?: (row: Row) => boolean;
+  /** "Select all N matching": all the rows of every page, which the caller fetches. */
+  all?: { total: number; onselect: () => void };
+}
