@@ -1,4 +1,5 @@
 import { admin, expect, navSection, signInThroughPage, test } from './support/fixtures.ts';
+import { journeyData } from './support/journey-data.ts';
 import type { StackBrapi } from './support/stack.ts';
 
 // M2 (DivPortal ADR-0004, Gate 1): the operator connects the BrAPI server. The stack `brapi` runs the full profile
@@ -10,7 +11,11 @@ import type { StackBrapi } from './support/stack.ts';
 //
 // M4 (DivPortal ADR-0006): a researcher searches an accession, opens its passport, and jumps to a study it was grown
 // in; the germplasm page carries the fixture section of `test.germplasm-section`, and the study page lists the
-// germplasm grown in it. The tests run in order: the later ones need the server the first connected.
+// germplasm grown in it.
+//
+// M5 (DivPortal ADR-0009): a researcher opens a trial's results, picks a trait, finds the top 10 accessions and opens
+// one; the variable page carries the fixture section of `test.variable-section`. The tests run in order: the later
+// ones need the server the first connected.
 
 test.describe.configure({ mode: 'serial' });
 
@@ -165,4 +170,57 @@ test('a researcher searches an accession, opens its passport, and jumps to a stu
   );
   const grown = page.getByRole('table', { name: 'Germplasm in this study' });
   await expect(grown.getByRole('link', { name: 'ZEA 324' })).toBeVisible(BRAPI_READ);
+});
+
+test('open a trial, pick a trait, find the top 10 accessions, open one', async ({ page, at }) => {
+  const journey = journeyData(mockOfStack().fixtures);
+  await signInThroughPage(page, at, admin);
+  await page.goto(at('/'));
+  await (await navSection(page, 'Explore')).getByRole('link', { name: 'Trial results' }).click();
+  await page.getByRole('link', { name: journey.trialName }).click(BRAPI_READ);
+  await expect(page.getByRole('heading', { name: journey.trialName, level: 1 })).toBeVisible(
+    BRAPI_READ,
+  );
+
+  // The trait: its distribution, with the top 10 accessions by their mean.
+  await page
+    .getByRole('navigation', { name: 'Distribution of a variable' })
+    .getByRole('link', { name: journey.variableName })
+    .click();
+  await expect(page.getByRole('heading', { name: journey.variableName, level: 1 })).toBeVisible(
+    BRAPI_READ,
+  );
+  const top = page.getByRole('table', { name: 'Top 10' });
+  const accessions = top.getByRole('rowheader');
+  await expect(accessions.first()).toBeVisible(BRAPI_READ);
+  expect(await accessions.count()).toBeGreaterThan(0);
+  expect(await accessions.count()).toBeLessThanOrEqual(10);
+
+  // Select them for later (ADR-0009, section 7): the bar counts what has a germplasm.
+  await page
+    .getByRole('button', { name: /^Select these \d+$/ })
+    .first()
+    .click();
+  await expect(page.getByRole('region', { name: 'Selected germplasm' })).toContainText(
+    'germplasm selected',
+  );
+
+  const first = accessions.first().getByRole('link');
+  const name = (await first.innerText()).trim();
+  await first.click();
+  await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible(BRAPI_READ);
+  await expect(
+    page.locator('[data-section="brapi.phenotyping.germplasm-observations"]').getByRole('table'),
+  ).toBeVisible(BRAPI_READ);
+});
+
+test('a variable page carries the sections of variable.section', async ({ page, at }) => {
+  const journey = journeyData(mockOfStack().fixtures);
+  await signInThroughPage(page, at, admin);
+  await page.goto(at('/variables'));
+  await page.getByRole('link', { name: journey.variableName }).click(BRAPI_READ);
+  await expect(page.getByRole('heading', { name: journey.variableName, level: 1 })).toBeVisible(
+    BRAPI_READ,
+  );
+  await expect(page.locator('[data-section="test.variable-section.fixture"]')).toBeVisible();
 });

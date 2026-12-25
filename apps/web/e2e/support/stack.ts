@@ -52,6 +52,8 @@ export interface StackSpec {
 export interface StackBrapi {
   url: string;
   token: string;
+  /** The fixture set it serves, for the journeys' data (`journey-data.ts`). */
+  fixtures: string;
 }
 
 export interface Stack extends StackSpec {
@@ -235,7 +237,7 @@ export async function startStack(spec: StackSpec, database: StartedPostgres): Pr
     origin,
     databaseUrl: url,
     secretsKey: env.SECRETS_KEY!,
-    ...(mock ? { brapiMock: { url: mock.url, token: brapiToken } } : {}),
+    ...(mock ? { brapiMock: { url: mock.url, token: brapiToken, fixtures: BRAPI_FIXTURES } } : {}),
     logs,
     stop: async () => {
       await mock?.close();
