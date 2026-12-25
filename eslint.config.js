@@ -110,6 +110,8 @@ export default defineConfig(
             'apps/server/src/generated/profile.ts',
             'apps/web/src/generated/ui.ts',
             'apps/server/src/testing/identity-app.ts',
+            // Composes the E2E stacks' profiles; `brapi-large` gives brapi.phenotyping a short memo (ADR-0009).
+            'apps/server/src/testing/e2e-gating-server.ts',
             'modules/core-audit/test/harness.ts',
             'modules/brapi-client/test/harness.ts',
             'modules/core-blob/test/harness.ts',

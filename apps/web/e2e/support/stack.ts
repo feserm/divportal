@@ -6,7 +6,7 @@ import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { resolve } from 'node:path';
-import { startBrapiMock, type StartedMock } from '@divportal/brapi-mock';
+import { generateLargeTrial, startBrapiMock, type StartedMock } from '@divportal/brapi-mock';
 import { startPostgres, type StartedPostgres } from '@divportal/testing';
 import pg from 'pg';
 
@@ -41,6 +41,12 @@ export interface StackSpec {
    */
   brapi?: boolean;
   /**
+   * The fixture set of a `brapi` stack's mock (default `BRAPI_FIXTURES`); `large-trial` is generated
+   * (`generateLargeTrial`, DivPortal ADR-0009, section 11). A stack with its own set runs only `testMatch`, and its
+   * deployment is connected before it starts, with a rate budget the performance check does not measure.
+   */
+  brapiFixtures?: string;
+  /**
    * `true`: the smoke test (DivPortal ADR-0005, section 11). The full profile, connected by its spec to the real
    * server in `SMOKE_BRAPI_URL`; a token only when `SMOKE_BRAPI_TOKEN` is set, piped into `set-secret`. It starts only
    * when `E2E_STACKS` names it (`pnpm test:smoke`), never in `pnpm test:e2e`.
@@ -69,6 +75,9 @@ export interface Stack extends StackSpec {
   stop: () => Promise<void>;
 }
 
+/** The performance check of the results view; it runs on the stack `brapi-large` only. */
+export const LARGE_SPEC = 'brapi-large.spec.ts';
+
 /** The stacks the projects of `playwright.config.ts` use. */
 export const SPECS: StackSpec[] = [
   { name: 'root', basePath: '/', webPort: 4173, apiPort: 4183 },
@@ -79,6 +88,17 @@ export const SPECS: StackSpec[] = [
   { name: 'gating', basePath: '/', webPort: 4176, apiPort: 4186, gating: true },
   // The full profile with brapi.client and a mock BrAPI server: only the BrAPI spec runs on it.
   { name: 'brapi', basePath: '/', webPort: 4177, apiPort: 4187, brapi: true },
+  // A generated trial of 10,000 units: only the performance check of the results view runs on it (ADR-0009).
+  {
+    name: 'brapi-large',
+    basePath: '/',
+    // Not 4190: fetch refuses that port (ManageSieve is on the Fetch standard's list of bad ports).
+    webPort: 4181,
+    apiPort: 4191,
+    brapi: true,
+    brapiFixtures: 'large-trial',
+    testMatch: LARGE_SPEC,
+  },
   // The full profile against a real BrAPI server: only the smoke spec runs on it, and only in `pnpm test:smoke`.
   { name: 'smoke', basePath: '/', webPort: 4178, apiPort: 4188, smoke: true },
 ];
@@ -120,7 +140,12 @@ export async function startStack(spec: StackSpec, database: StartedPostgres): Pr
   const url = await database.createDatabase();
   let mock: StartedMock | undefined;
   const brapiToken = `e2e-${randomBytes(12).toString('hex')}`;
-  if (spec.brapi) mock = await startBrapiMock({ fixtures: BRAPI_FIXTURES, token: brapiToken });
+  const fixtures = spec.brapiFixtures ?? BRAPI_FIXTURES;
+  if (spec.brapi)
+    mock = await startBrapiMock({
+      fixtures: fixtures === 'large-trial' ? generateLargeTrial() : fixtures,
+      token: brapiToken,
+    });
   const origin = `http://localhost:${spec.webPort}`;
   const env: NodeJS.ProcessEnv = {
     ...process.env,
@@ -135,6 +160,7 @@ export async function startStack(spec: StackSpec, database: StartedPostgres): Pr
     // The mock listens on loopback over http; only this stack's deployment allows it.
     ...(spec.brapi ? { E2E_CAPABILITIES: 'brapi', BRAPI_PRIVATE_HOSTS: '127.0.0.1' } : {}),
     ...(spec.gating ? { E2E_CAPABILITIES: 'static' } : {}),
+    ...(spec.brapiFixtures === 'large-trial' ? { E2E_PHENOTYPING_MEMO_MS: '5000' } : {}),
   };
   delete env.NODE_ENV;
 
@@ -171,8 +197,18 @@ export async function startStack(spec: StackSpec, database: StartedPostgres): Pr
         }),
       ],
     );
+    // A stack with its own fixture set starts connected, with a budget that never makes its checks wait.
+    if (mock && spec.brapiFixtures) {
+      await client.query(
+        `insert into settings_setting (module_id, value, version) values ('brapi.client', $1, 1)`,
+        [JSON.stringify({ baseUrl: mock.url, rate: { perMinute: 6000, burst: 100 } })],
+      );
+    }
   } finally {
     await client.end();
+  }
+  if (mock && spec.brapiFixtures) {
+    run(['apps/server/src/cli.ts', 'set-secret', 'brapi.client.token'], env, `${brapiToken}\n`);
   }
   if (spec.admin !== false) {
     run(
@@ -237,7 +273,7 @@ export async function startStack(spec: StackSpec, database: StartedPostgres): Pr
     origin,
     databaseUrl: url,
     secretsKey: env.SECRETS_KEY!,
-    ...(mock ? { brapiMock: { url: mock.url, token: brapiToken, fixtures: BRAPI_FIXTURES } } : {}),
+    ...(mock ? { brapiMock: { url: mock.url, token: brapiToken, fixtures } } : {}),
     logs,
     stop: async () => {
       await mock?.close();

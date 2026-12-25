@@ -1,6 +1,13 @@
 import { defineConfig, devices } from '@playwright/test';
 import { HARNESS_PORT } from './e2e/support/harness.ts';
-import { BRAPI_SPEC, FRESH_SPEC, GATING_SPEC, SMOKE_SPECS, SPECS } from './e2e/support/stack.ts';
+import {
+  BRAPI_SPEC,
+  FRESH_SPEC,
+  GATING_SPEC,
+  LARGE_SPEC,
+  SMOKE_SPECS,
+  SPECS,
+} from './e2e/support/stack.ts';
 
 // The smoke test runs only when its stack is asked for (`pnpm test:smoke`: `E2E_STACKS=smoke`).
 const smoke = process.env.E2E_STACKS?.split(',').includes('smoke') ?? false;
@@ -39,21 +46,24 @@ export default defineConfig<{ basePath: string }>({
       // same for the BrAPI stack and its spec.
       ...(spec.smoke
         ? { testMatch: `**/${SMOKE_SPECS}` }
-        : spec.admin === false
-          ? { testMatch: `**/${FRESH_SPEC}` }
-          : spec.gating
-            ? { testMatch: `**/${GATING_SPEC}` }
-            : spec.brapi
-              ? { testMatch: `**/${BRAPI_SPEC}` }
-              : {
-                  testIgnore: [
-                    `**/${FRESH_SPEC}`,
-                    `**/${GATING_SPEC}`,
-                    `**/${BRAPI_SPEC}`,
-                    '**/components/**',
-                    `**/${SMOKE_SPECS}`,
-                  ],
-                }),
+        : spec.testMatch
+          ? { testMatch: `**/${spec.testMatch}` }
+          : spec.admin === false
+            ? { testMatch: `**/${FRESH_SPEC}` }
+            : spec.gating
+              ? { testMatch: `**/${GATING_SPEC}` }
+              : spec.brapi
+                ? { testMatch: `**/${BRAPI_SPEC}` }
+                : {
+                    testIgnore: [
+                      `**/${FRESH_SPEC}`,
+                      `**/${GATING_SPEC}`,
+                      `**/${BRAPI_SPEC}`,
+                      `**/${LARGE_SPEC}`,
+                      '**/components/**',
+                      `**/${SMOKE_SPECS}`,
+                    ],
+                  }),
       ...(spec.basePath !== '/' ? { grep: /@base-path/ } : {}),
       use: {
         ...devices['Desktop Chrome'],
