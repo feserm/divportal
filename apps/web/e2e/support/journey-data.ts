@@ -12,6 +12,10 @@ const JOURNEYS: Record<string, JourneyData> = {
     trialName: 'Phenosphere Maize Benchmark Experiment',
     variableName: 'Plant_Height',
   },
+  'brapi-test-server-2026-12': {
+    trialName: 'Peru Yield Trial 1',
+    variableName: 'Corn Stalk Height',
+  },
 };
 
 export function journeyData(fixtures: string): JourneyData {

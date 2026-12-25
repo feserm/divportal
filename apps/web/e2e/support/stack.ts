@@ -53,6 +53,8 @@ export interface StackSpec {
    * when `E2E_STACKS` names it (`pnpm test:smoke`), never in `pnpm test:e2e`.
    */
   smoke?: boolean;
+  /** brapi-mock switches off every `POST search/*` and every single-item call (a path with `{`) of its set. */
+  fewerCalls?: boolean;
 }
 
 /** The mock BrAPI server of a stack, for the spec that enters its address and token. */
@@ -76,6 +78,8 @@ export interface Stack extends StackSpec {
   stop: () => Promise<void>;
 }
 
+/** The swappability check (ADR-0009, section 11): the M5 journey on another server's data; stack `brapi-swap` only. */
+export const SWAP_SPEC = 'brapi-swap.spec.ts';
 /** The performance check of the results view; it runs on the stack `brapi-large` only. */
 export const LARGE_SPEC = 'brapi-large.spec.ts';
 
@@ -99,6 +103,18 @@ export const SPECS: StackSpec[] = [
     brapi: true,
     brapiFixtures: 'large-trial',
     testMatch: LARGE_SPEC,
+  },
+  // The swappability check (ADR-0009, section 11): the BrAPI test server's recorded set, with every search and
+  // single-item call switched off, so the GET fallbacks run. Only the M5 journey runs on it.
+  {
+    name: 'brapi-swap',
+    basePath: '/',
+    webPort: 4179,
+    apiPort: 4189,
+    brapi: true,
+    brapiFixtures: 'brapi-test-server-2026-12',
+    fewerCalls: true,
+    testMatch: SWAP_SPEC,
   },
   // The full profile against a real BrAPI server: only the smoke spec runs on it, and only in `pnpm test:smoke`.
   { name: 'smoke', basePath: '/', webPort: 4178, apiPort: 4188, smoke: true },
@@ -147,6 +163,14 @@ export async function startStack(spec: StackSpec, database: StartedPostgres): Pr
       fixtures: fixtures === 'large-trial' ? generateLargeTrial() : fixtures,
       token: brapiToken,
     });
+  if (mock && spec.fewerCalls) {
+    const off = mock.fixtures.serverinfo.calls
+      .flatMap((call) => call.methods.map((method) => `${method.toUpperCase()} ${call.service}`))
+      .filter(
+        (key) => key.startsWith('POST search/') || (key.startsWith('GET ') && key.includes('{')),
+      );
+    mock.switches = { ...mock.switches, calls: Object.fromEntries(off.map((key) => [key, false])) };
+  }
   const origin = `http://localhost:${spec.webPort}`;
   const env: NodeJS.ProcessEnv = {
     ...process.env,

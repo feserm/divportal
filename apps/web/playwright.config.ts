@@ -5,6 +5,7 @@ import {
   FRESH_SPEC,
   GATING_SPEC,
   LARGE_SPEC,
+  SWAP_SPEC,
   SMOKE_SPECS,
   SPECS,
 } from './e2e/support/stack.ts';
@@ -60,6 +61,7 @@ export default defineConfig<{ basePath: string }>({
                       `**/${GATING_SPEC}`,
                       `**/${BRAPI_SPEC}`,
                       `**/${LARGE_SPEC}`,
+                      `**/${SWAP_SPEC}`,
                       '**/components/**',
                       `**/${SMOKE_SPECS}`,
                     ],
