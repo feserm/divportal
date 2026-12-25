@@ -48,7 +48,8 @@ export interface StackSpec {
   brapiFixtures?: string;
   /**
    * `true`: the smoke test (DivPortal ADR-0005, section 11). The full profile, connected by its spec to the real
-   * server in `SMOKE_BRAPI_URL`; a token only when `SMOKE_BRAPI_TOKEN` is set, piped into `set-secret`. It starts only
+   * server in `SMOKE_BRAPI_URL`; a token only when `SMOKE_BRAPI_TOKEN` is set, piped into `set-secret`; the quirk flags
+   * of brapi.client named in `SMOKE_BRAPI_QUIRKS` (comma-separated) stored as on. It starts only
    * when `E2E_STACKS` names it (`pnpm test:smoke`), never in `pnpm test:e2e`.
    */
   smoke?: boolean;
@@ -202,6 +203,14 @@ export async function startStack(spec: StackSpec, database: StartedPostgres): Pr
       await client.query(
         `insert into settings_setting (module_id, value, version) values ('brapi.client', $1, 1)`,
         [JSON.stringify({ baseUrl: mock.url, rate: { perMinute: 6000, burst: 100 } })],
+      );
+    }
+    // The deviations of the smoke run's server, as its workflow names them.
+    const smokeQuirks = (process.env.SMOKE_BRAPI_QUIRKS ?? '').split(',').filter(Boolean);
+    if (spec.smoke && smokeQuirks.length > 0) {
+      await client.query(
+        `insert into settings_setting (module_id, value, version) values ('brapi.client', $1, 1)`,
+        [JSON.stringify({ quirks: Object.fromEntries(smokeQuirks.map((name) => [name, true])) })],
       );
     }
   } finally {

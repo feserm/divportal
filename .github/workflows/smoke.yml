@@ -42,6 +42,8 @@ jobs:
         env:
           SMOKE_BRAPI_URL: https://test-server.brapi.org/brapi/v2/
           SMOKE_BRAPI_TOKEN: XXXX
+          # The test server answers no observations to a filter by study (brapi.client's README, "Quirk flags").
+          SMOKE_BRAPI_QUIRKS: observationsByUnit
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
