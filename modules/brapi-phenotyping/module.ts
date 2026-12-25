@@ -24,6 +24,7 @@ import {
 import { createResultsService, type ResultsService } from './service/results.ts';
 import { createTraitSummaryService, type TraitSummaryService } from './service/trait-summary.ts';
 import { createUnitService, type UnitService } from './service/unit.ts';
+import type { PuiLookup } from './service/puis.ts';
 import { createLiveSource, type ResultsSource } from './service/source.ts';
 import { createVariablesService, type VariablesService } from './service/variables.ts';
 import { settingsSchema, type BrapiPhenotypingSettings } from './settings-schema.ts';
@@ -158,6 +159,11 @@ export function createBrapiPhenotypingModule(options: BrapiPhenotypingModuleOpti
           (await ctx.modules.states()).some(
             (view) => view.id === 'brapi.germplasm' && view.state === 'on',
           ),
+        // The PUIs come from brapi.germplasm's public service, only while it is on (ADR-0009, sections 6 and 7).
+        puis: async (): Promise<PuiLookup | null> => {
+          const germplasm = ctx.deps['brapi.germplasm'];
+          return germplasm && (await reads.germplasmOn()) ? (ids) => germplasm.puis.of(ids) : null;
+        },
       };
       service = {
         variables,
@@ -171,11 +177,7 @@ export function createBrapiPhenotypingModule(options: BrapiPhenotypingModuleOpti
           explore,
           variables: reads.variables,
           germplasmOn: reads.germplasmOn,
-          // The PUIs come from brapi.germplasm's public service, only while it is on (ADR-0009, section 6).
-          puis: () => {
-            const germplasm = ctx.deps['brapi.germplasm'];
-            return Promise.resolve(germplasm ? (ids) => germplasm.puis.of(ids) : null);
-          },
+          puis: reads.puis,
         }),
         germplasmObservations: createGermplasmObservationsService({
           authz,

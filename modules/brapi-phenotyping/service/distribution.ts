@@ -1,6 +1,7 @@
 // The distribution of one variable in a trial's results (DivPortal ADR-0009, section 4): its summary statistics, a
 // histogram and a box per study or location, the extreme accessions by their mean, and the variable over time. Its
 // values are the cells of the units in the view's filtered set (one per unit), so it reads nothing the table did not.
+import { withPuis, type PuiReader } from './puis.ts';
 import { Invalid, type Actor } from '@divportal/contracts';
 import type { AuthzService } from '@divportal/core-authz/public';
 import { asProblem } from '@divportal/brapi-client/public';
@@ -39,6 +40,8 @@ export interface DistributionQuery extends ViewFilters {
 export interface Extreme {
   germplasmDbId: string | null;
   germplasmName: string | null;
+  /** `null`: the germplasm has none; undefined: it could not be asked. */
+  germplasmPUI?: string | null;
   /** The mean of its units' cells (raw). */
   mean: number;
   rank: number;
@@ -101,13 +104,24 @@ export function createDistributionService(deps: {
   source: () => ResultsSource;
   variables: () => Promise<Map<string, VariableSummary>>;
   germplasmOn: () => Promise<boolean>;
+  puis: PuiReader;
 }): DistributionService {
   return {
     async of(actor, trialDbId, observationVariableDbId, query) {
       await deps.authz.require(actor, PERMISSION_READ);
-      return asProblem(async () =>
-        distribution(await select(deps, trialDbId, query), observationVariableDbId, query),
-      );
+      return asProblem(async () => {
+        const answer = distribution(
+          await select(deps, trialDbId, query),
+          observationVariableDbId,
+          query,
+        );
+        if (!answer.extremes) return answer;
+        // One lookup for both ends: the top and the bottom may share germplasm when there are few.
+        const both = await withPuis(deps.puis, [...answer.extremes.top, ...answer.extremes.bottom]);
+        const top = both.slice(0, answer.extremes.top.length);
+        const bottom = both.slice(answer.extremes.top.length);
+        return { ...answer, extremes: { ...answer.extremes, top, bottom } };
+      });
     },
   };
 }

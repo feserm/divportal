@@ -9192,6 +9192,8 @@ export interface paths {
                     /** @description `name`, `germplasm`, `study`, or `v.<observationVariableDbId>`. */
                     sort?: string;
                     dir?: "asc" | "desc";
+                    /** @description `all`: answer the germplasm of every matching row too (`keys`, at most 5000), for "select all". */
+                    keys?: "all";
                 };
                 header?: never;
                 path: {
@@ -10315,6 +10317,7 @@ export interface components {
                 name: string | null;
                 germplasmDbId: string | null;
                 germplasmName: string | null;
+                germplasmPUI?: string | null;
                 studyDbIds: string[];
                 levels: {
                     [key: string]: string | null;
@@ -10344,6 +10347,16 @@ export interface components {
             observations: number;
             /** @description Whether germplasm names may link to their pages. */
             germplasmPages: boolean;
+            /** @description With `keys=all`: the germplasm of every matching row, and how many there are. */
+            keys?: {
+                items: {
+                    germplasmDbId: string;
+                    germplasmName: string | null;
+                    /** @description `null`: the germplasm has none; absent: it could not be asked. */
+                    germplasmPUI?: string | null;
+                }[];
+                total: number;
+            };
         };
         PhenotypingDistribution: {
             trial: {
@@ -10417,6 +10430,7 @@ export interface components {
                 top: {
                     germplasmDbId: string | null;
                     germplasmName: string | null;
+                    germplasmPUI?: string | null;
                     mean: number;
                     rank: number;
                     units: number;
@@ -10425,6 +10439,7 @@ export interface components {
                 bottom: {
                     germplasmDbId: string | null;
                     germplasmName: string | null;
+                    germplasmPUI?: string | null;
                     mean: number;
                     rank: number;
                     units: number;

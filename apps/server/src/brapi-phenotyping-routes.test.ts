@@ -559,3 +559,31 @@ describe('the registry variable.section', () => {
     expect(ids(page.body)).toEqual([]);
   });
 });
+
+describe('selection keys', () => {
+  it('gives each row its PUI, and with keys=all every matching germplasm once', async () => {
+    const { get } = await start('minimal', { germplasm: true });
+    const reply = await get('/trials/trial-3/results?rows=units&pageSize=5&keys=all');
+    expect(reply.status, JSON.stringify(reply.body)).toBe(200);
+    const view = reply.body as {
+      result: { germplasmDbId: string | null; germplasmPUI?: string | null }[];
+      keys: { items: { germplasmDbId: string; germplasmPUI?: string | null }[]; total: number };
+    };
+    expect(view.result).toHaveLength(5);
+    expect(view.result.every((row) => row.germplasmPUI !== undefined)).toBe(true);
+    const ids = view.keys.items.map((item) => item.germplasmDbId);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(view.keys.total).toBe(ids.length);
+    expect(ids.length).toBeGreaterThan(5);
+    // germ-026 has no PUI: it is kept, marked by `null`.
+    expect(
+      view.keys.items.find((item) => item.germplasmDbId === 'germ-026')?.germplasmPUI,
+    ).toBeNull();
+  });
+
+  it('leaves the PUI out when brapi.germplasm is not there to ask', async () => {
+    const { results } = await start();
+    const view = await results('/trials/trial-3/results?pageSize=5');
+    expect(view.result.every((row) => !('germplasmPUI' in row))).toBe(true);
+  });
+});

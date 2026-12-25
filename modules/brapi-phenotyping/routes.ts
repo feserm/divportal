@@ -30,6 +30,7 @@ import {
   GERMPLASM_TOO_LARGE,
   type GermplasmObservationsService,
 } from './service/germplasm-observations.ts';
+import { MAX_SELECTION } from './service/puis.ts';
 import { type TraitSummaryService } from './service/trait-summary.ts';
 import { type UnitService } from './service/unit.ts';
 import { RESULT_FACETS, type ResultsService, type ViewFilters } from './service/results.ts';
@@ -263,6 +264,20 @@ const resultsQuery = paginationQuery({
     .default('name')
     .describe('`name`, `germplasm`, `study`, or `v.<observationVariableDbId>`.'),
   dir: z.enum(['asc', 'desc']).default('asc'),
+  keys: z
+    .enum(['all'])
+    .optional()
+    .describe(
+      `\`all\`: answer the germplasm of every matching row too (\`keys\`, at most ${MAX_SELECTION}), for "select all".`,
+    ),
+});
+
+const selectionKeySchema = z.object({
+  germplasmDbId: z.string(),
+  germplasmName: text,
+  germplasmPUI: text
+    .optional()
+    .describe('`null`: the germplasm has none; absent: it could not be asked.'),
 });
 
 const cellSchema = z
@@ -307,6 +322,7 @@ const resultsAnswer = z
         name: text,
         germplasmDbId: text,
         germplasmName: text,
+        germplasmPUI: text.optional(),
         studyDbIds: z.array(z.string()),
         levels: z.record(z.string(), text),
         units: z.int().min(0),
@@ -317,6 +333,10 @@ const resultsAnswer = z
     days: z.array(z.string()),
     observations: z.int().min(0),
     germplasmPages: z.boolean().describe('Whether germplasm names may link to their pages.'),
+    keys: z
+      .object({ items: z.array(selectionKeySchema), total: z.int().min(0) })
+      .optional()
+      .describe('With `keys=all`: the germplasm of every matching row, and how many there are.'),
   })
   .openapi('PhenotypingResults');
 
@@ -383,6 +403,7 @@ const summarySchema = z
 const extremeSchema = z.object({
   germplasmDbId: text,
   germplasmName: text,
+  germplasmPUI: text.optional(),
   mean: z.number(),
   rank: z.int().min(1),
   units: z.int().min(0),
@@ -738,6 +759,7 @@ export function registerRoutes(
       dir: query.dir,
       page: query.page,
       pageSize: query.pageSize,
+      ...(query.keys ? { keys: query.keys } : {}),
     });
     const { rows, total, ...rest } = view;
     return c.json({ ...paginate(query, total, rows), ...rest }, 200);

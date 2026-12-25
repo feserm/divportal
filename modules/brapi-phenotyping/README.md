@@ -43,6 +43,8 @@ One value per unit and variable (`agg`): `last` (default), `first`, `mean`, `max
 
 Links to germplasm pages are given only while brapi.germplasm is on (`germplasmPages` in the answer); without it the names are plain text.
 
+Each row carries its germplasm's `germplasmPUI` while brapi.germplasm is on (one cached `search/germplasm` per 1,000 germplasm): `null` when the germplasm has none, absent when it could not be asked. With `keys=all` the answer adds `keys`: every matching germplasm once (at most 5,000) and their count, for "select all" (ADR-0009, section 7). The distribution's extremes carry their PUIs the same way.
+
 ## Distributions and the trait summary
 
 `GET /trials/{trialDbId}/results/variables/{observationVariableDbId}` takes the same filters and `agg` as the results, plus `by=study|location` and `n` (1–100, default 10). A numerical variable gives its summary statistics (n, mean, sd, min, quartiles by Hyndman–Fan type 7, max, missing and values that are not numbers), a histogram (Sturges' rule, at most 30 bins, integer-wide bins for integers), a box plot per study or location (Tukey's whiskers at 1.5 IQR, outliers named by unit and germplasm), the top and bottom `n` germplasm by their mean (competition ranking: ties at place `n` are all kept), and the mean per group and of the extreme germplasm per day (`overTime`, from `observationTimeStamp`). An ordinal or nominal variable gives its categories in the scale's order, a date variable its first, median and last day. A variable not observed at the chosen level is `422`. The page highlights the bins and boxes of the top accessions.
