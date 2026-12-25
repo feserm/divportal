@@ -1,6 +1,7 @@
 import { admin, expect, navSection, signInThroughPage, test } from './support/fixtures.ts';
 import { violations } from './support/a11y.ts';
 import { journeyData } from './support/journey-data.ts';
+import { BRAPI_READ, trialResultsJourney } from './support/journeys.ts';
 import type { StackBrapi } from './support/stack.ts';
 
 // M2 (DivPortal ADR-0004, Gate 1): the operator connects the BrAPI server. The stack `brapi` runs the full profile
@@ -21,11 +22,7 @@ import type { StackBrapi } from './support/stack.ts';
 
 test.describe.configure({ mode: 'serial' });
 
-// Every BrAPI read goes through one budget, 50 calls a minute by default (about 1.2 s a call once the burst of 5 is
-// spent). A page that reads on a cold cache (a study: the study, its trial, location and program; then each section)
-// can take several seconds, so those waits allow 15 s. On a cold MIRA study page the last of its 7 calls lands after
-// 8 to 9 s. The start page's tiles (recent studies, trial results) spend part of the budget too.
-const BRAPI_READ = { timeout: 15_000 };
+// BRAPI_READ: the wait of a read on a cold cache (./support/journeys.ts).
 
 function mockOfStack(): StackBrapi {
   const stacks = JSON.parse(process.env.DIVPORTAL_E2E_STACKS ?? '[]') as {
@@ -175,45 +172,8 @@ test('a researcher searches an accession, opens its passport, and jumps to a stu
 });
 
 test('open a trial, pick a trait, find the top 10 accessions, open one', async ({ page, at }) => {
-  const journey = journeyData(mockOfStack().fixtures);
   await signInThroughPage(page, at, admin);
-  await page.goto(at('/'));
-  await (await navSection(page, 'Explore')).getByRole('link', { name: 'Trial results' }).click();
-  await page.getByRole('link', { name: journey.trialName }).click(BRAPI_READ);
-  await expect(page.getByRole('heading', { name: journey.trialName, level: 1 })).toBeVisible(
-    BRAPI_READ,
-  );
-
-  // The trait: its distribution, with the top 10 accessions by their mean.
-  await page
-    .getByRole('navigation', { name: 'Distribution of a variable' })
-    .getByRole('link', { name: journey.variableName })
-    .click();
-  await expect(page.getByRole('heading', { name: journey.variableName, level: 1 })).toBeVisible(
-    BRAPI_READ,
-  );
-  const top = page.getByRole('table', { name: 'Top 10' });
-  const accessions = top.getByRole('rowheader');
-  await expect(accessions.first()).toBeVisible(BRAPI_READ);
-  expect(await accessions.count()).toBeGreaterThan(0);
-  expect(await accessions.count()).toBeLessThanOrEqual(10);
-
-  // Select them for later (ADR-0009, section 7): the bar counts what has a germplasm.
-  await page
-    .getByRole('button', { name: /^Select these \d+$/ })
-    .first()
-    .click();
-  await expect(page.getByRole('region', { name: 'Selected germplasm' })).toContainText(
-    'germplasm selected',
-  );
-
-  const first = accessions.first().getByRole('link');
-  const name = (await first.innerText()).trim();
-  await first.click();
-  await expect(page.getByRole('heading', { name, level: 1 })).toBeVisible(BRAPI_READ);
-  await expect(
-    page.locator('[data-section="brapi.phenotyping.germplasm-observations"]').getByRole('table'),
-  ).toBeVisible(BRAPI_READ);
+  await trialResultsJourney(page, at, journeyData(mockOfStack().fixtures));
 });
 
 test('a variable page carries the sections of variable.section', async ({ page, at }) => {
