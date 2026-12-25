@@ -5,6 +5,7 @@ import {
   loadDistribution,
   loadResults,
   loadTrialList,
+  loadUnit,
   loadVariable,
   loadVariables,
 } from './loaders.ts';
@@ -34,6 +35,11 @@ const routes: UiRoute[] = [
     path: '/trials/:trialDbId/results/variables/:observationVariableDbId',
     load: loadDistribution,
     component: () => import('./Distribution.svelte'),
+  },
+  {
+    path: '/observationunits/:observationUnitDbId',
+    load: loadUnit,
+    component: () => import('./Unit.svelte'),
   },
 ];
 

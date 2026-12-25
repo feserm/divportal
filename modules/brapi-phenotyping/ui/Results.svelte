@@ -7,7 +7,7 @@
   import Failure from './Failure.svelte';
   import { formatNumber } from './format.ts';
   import type { ResultsAnswer, ResultsData } from './loaders.ts';
-  import { distributionPath, germplasmPath, resultsPath, sharedSearch } from './paths.ts';
+  import { distributionPath, germplasmPath, resultsPath, sharedSearch, unitPath } from './paths.ts';
 
   let { data }: { data: ResultsData } = $props();
   const { t, href, goto, locale, navigating } = getShell();
@@ -146,6 +146,9 @@
 {#snippet nameCell(row: Row)}
   {#if germplasmRows && row.germplasmDbId && answer?.germplasmPages && germplasmPath(row.germplasmDbId)}
     <a class="link" href={href(germplasmPath(row.germplasmDbId)!)}>{row.name ?? row.key}</a>
+  {:else if !germplasmRows && unitPath(row.key)}
+    <!-- A unit row's key is its observationUnitDbId: the unit's page (ADR-0009, section 6). -->
+    <a class="link" href={href(unitPath(row.key)!)}>{row.name ?? row.key}</a>
   {:else}
     {row.name ?? row.key}
   {/if}

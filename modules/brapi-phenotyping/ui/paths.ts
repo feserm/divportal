@@ -33,6 +33,12 @@ export function distributionPath(
     : `/trials/${trial}/results/variables/${variable}`;
 }
 
+/** `/observationunits/<observationUnitDbId>`, or `null` when the DbId cannot be a path segment. */
+export function unitPath(observationUnitDbId: string): string | null {
+  const id = segment(observationUnitDbId);
+  return id === null ? null : `/observationunits/${id}`;
+}
+
 /** brapi.germplasm's `/germplasm/<germplasmDbId>` (the caller checks that the module is on). */
 export function germplasmPath(germplasmDbId: string): string | null {
   const id = segment(germplasmDbId);

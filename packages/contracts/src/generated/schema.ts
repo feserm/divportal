@@ -9438,6 +9438,101 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/observationunits/{observationUnitDbId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description The observation unit, as the BrAPI server writes it. */
+                    observationUnitDbId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description One observation unit: its study, trial and location, germplasm (with the PUI while brapi.germplasm is on), position, level relationships and observations per variable. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PhenotypingObservationUnit"];
+                    };
+                };
+                /** @description Not authenticated. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Not allowed. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description The BrAPI server has no such observation unit. */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The input is not valid. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Unexpected error. */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description The BrAPI server cannot be reached, answered wrongly or too late (problem `brapi-unavailable`). */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The BrAPI server is busy; `Retry-After` says when to try again (problem `brapi-busy`). */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/studies/{studyDbId}/trait-summary": {
         parameters: {
             query?: never;
@@ -10258,6 +10353,68 @@ export interface components {
                     values: (number | null)[];
                 }[];
             } | null;
+        };
+        PhenotypingObservationUnit: {
+            observationUnitDbId: string;
+            observationUnitName: string | null;
+            observationUnitPUI: string | null;
+            study: {
+                studyDbId: string;
+                studyName: string | null;
+            } | null;
+            trial: {
+                trialDbId: string;
+                trialName: string | null;
+            } | null;
+            location: {
+                locationDbId: string | null;
+                locationName: string | null;
+            } | null;
+            germplasm: {
+                germplasmDbId: string;
+                germplasmName: string | null;
+                germplasmPUI?: string | null;
+            } | null;
+            germplasmPages: boolean;
+            seedLot: string | null;
+            treatments: {
+                factor: string | null;
+                modality: string | null;
+            }[];
+            position: {
+                x: string | null;
+                xType: string | null;
+                y: string | null;
+                yType: string | null;
+                entryType: string | null;
+                point: {
+                    latitude: number;
+                    longitude: number;
+                } | null;
+            };
+            levels: {
+                levelName: string;
+                levelCode: string | null;
+                levelOrder: number | null;
+                observationUnitDbId: string | null;
+                own: boolean;
+            }[];
+            variables: {
+                observationVariableDbId: string;
+                observationVariableName: string;
+                /** @enum {string} */
+                dataType: "Numerical" | "Ordinal" | "Nominal" | "Code" | "Date" | "Duration" | "Text";
+                units: string | null;
+                decimalPlaces: number | null;
+                observations: {
+                    observationDbId: string;
+                    observationTimeStamp: string | null;
+                    time: number | null;
+                    value: string;
+                    season: string | null;
+                    collector: string | null;
+                }[];
+            }[];
         };
         PhenotypingTraitSummary: {
             studyDbId: string;

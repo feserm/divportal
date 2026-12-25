@@ -44,10 +44,11 @@ interface Results {
 }
 
 /** A deployment connected to `set`, its operator, and a reader who holds the role `user`. */
-async function start(set = 'minimal') {
+async function start(set = 'minimal', extra: { germplasm?: boolean } = {}) {
   const mock = mocks[set]!;
   const app = await harness.start({
     permissions: OPERATOR,
+    ...(extra.germplasm ? { brapiGermplasm: true } : {}),
     brapiClient: { env: { BRAPI_PRIVATE_HOSTS: '127.0.0.1' } },
     brapiCore: { memoMs: 0 },
     brapiPhenotyping: { memoMs: 0 },
@@ -321,6 +322,7 @@ describe('who may read', () => {
       '/trials/trial-3/results',
       '/trials/trial-3/results/variables/var-10',
       '/studies/study-5/trait-summary',
+      '/observationunits/study-5-plot-1',
     ]) {
       expect((await app.call('GET', path, operator)).status, path).toBe(403);
       expect((await app.call('GET', path)).status, path).toBe(401);
@@ -345,6 +347,82 @@ describe('who may read', () => {
     const { get } = await start();
     expect((await get('/trials/trial-404/results')).status).toBe(404);
     expect((await get('/studies/study-404/trait-summary')).status).toBe(404);
+    expect((await get('/observationunits/unit-404')).status).toBe(404);
+  });
+
+  it('answers 422 for a unit DbId no server gives', async () => {
+    const { get } = await start();
+    expect((await get(`/observationunits/${'x'.repeat(201)}`)).status).toBe(422);
+  });
+});
+
+interface UnitAnswer {
+  observationUnitName: string | null;
+  study: { studyDbId: string } | null;
+  trial: { trialDbId: string } | null;
+  germplasm: { germplasmDbId: string; germplasmPUI?: string | null } | null;
+  germplasmPages: boolean;
+  position: { point: { latitude: number; longitude: number } | null };
+  levels: {
+    levelName: string;
+    levelCode: string | null;
+    observationUnitDbId: string | null;
+    own: boolean;
+  }[];
+  variables: {
+    observationVariableDbId: string;
+    observations: { time: number | null; value: string }[];
+  }[];
+}
+
+describe('the observation unit page', () => {
+  it('shows a plant with its own level first, its relationships by order, its observations and its PUI (contract, minimal)', async () => {
+    const { get } = await start('minimal', { germplasm: true });
+    const reply = await get('/observationunits/study-5-plot-1-plant-1');
+    expect(reply.status, JSON.stringify(reply.body)).toBe(200);
+    const unit = reply.body as UnitAnswer;
+    expect(unit.study?.studyDbId).toBe('study-5');
+    expect(unit.trial?.trialDbId).toBe('trial-3');
+    expect(unit.levels.map((l) => `${l.levelName}:${l.levelCode}`)).toEqual([
+      'plant:1',
+      'field:A',
+      'rep:1',
+      'block:B1',
+      'plot:1',
+    ]);
+    expect(unit.levels[0]!.own).toBe(true);
+    expect(unit.levels.at(-1)!.observationUnitDbId).toBe('study-5-plot-1');
+    expect(unit.germplasmPages).toBe(true);
+    expect(unit.germplasm?.germplasmPUI).toMatch(/^https?:|^doi:/);
+  });
+
+  it('reads a plot with its time series, sorted by time, and its position on the map', async () => {
+    const { get } = await start();
+    const unit = (await get('/observationunits/study-5-plot-1')).body as UnitAnswer;
+    expect(unit.position.point).not.toBeNull();
+    const series = unit.variables.find((v) => v.observationVariableDbId === 'var-3')!;
+    expect(series.observations).toHaveLength(4);
+    const times = series.observations.map((o) => o.time ?? -Infinity);
+    expect(times).toEqual([...times].sort((a, b) => a - b));
+    // Without brapi.germplasm there is no PUI to ask for and no germplasm page to link.
+    expect(unit.germplasmPages).toBe(false);
+    expect(unit.germplasm?.germplasmPUI).toBeUndefined();
+  });
+
+  it('says a germplasm has no PUI', async () => {
+    const { get } = await start('minimal', { germplasm: true });
+    const unit = (await get('/observationunits/study-5-plot-15')).body as UnitAnswer;
+    expect(unit.germplasm?.germplasmDbId).toBe('germ-026');
+    expect(unit.germplasm?.germplasmPUI).toBeNull();
+  });
+
+  it('reads a MIRA plant with its time series (contract, mira-0.6.0)', async () => {
+    const { get, results } = await start('mira-0.6.0');
+    const view = await results(`/trials/${MIRA_TRIAL}/results`);
+    const unitId = view.result[0]!.key;
+    const unit = (await get(`/observationunits/${encodeURIComponent(unitId)}`)).body as UnitAnswer;
+    expect(unit.levels.some((l) => l.levelName === 'rep')).toBe(true);
+    expect(Math.max(...unit.variables.map((v) => v.observations.length))).toBeGreaterThan(10);
   });
 });
 

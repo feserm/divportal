@@ -5,12 +5,14 @@ import type { PageSectionEntry } from '@divportal/contracts/sections';
 import type { AuthzService } from '@divportal/core-authz/public';
 import type { BrapiClient } from '@divportal/brapi-client/public';
 import type { ExploreService } from '@divportal/brapi-core/public';
+import type {} from '@divportal/brapi-germplasm/public';
 import { defineModule } from '@divportal/kernel';
 import { registerRoutes } from './routes.ts';
 import { CALLS, PERMISSION_READ } from './service/calls.ts';
 import { createDistributionService, type DistributionService } from './service/distribution.ts';
 import { createResultsService, type ResultsService } from './service/results.ts';
 import { createTraitSummaryService, type TraitSummaryService } from './service/trait-summary.ts';
+import { createUnitService, type UnitService } from './service/unit.ts';
 import { createLiveSource, type ResultsSource } from './service/source.ts';
 import { createVariablesService, type VariablesService } from './service/variables.ts';
 import { settingsSchema, type BrapiPhenotypingSettings } from './settings-schema.ts';
@@ -46,6 +48,7 @@ export interface BrapiPhenotypingInternals {
   results: ResultsService;
   distribution: DistributionService;
   traitSummary: TraitSummaryService;
+  units: UnitService;
   source: ResultsSource & { forget(): void };
 }
 
@@ -58,7 +61,11 @@ export function createBrapiPhenotypingModule(options: BrapiPhenotypingModuleOpti
     return service;
   };
 
-  return defineModule<BrapiPhenotypingInternals, 'core.authz' | 'brapi.client' | 'brapi.core'>({
+  return defineModule<
+    BrapiPhenotypingInternals,
+    'core.authz' | 'brapi.client' | 'brapi.core',
+    'brapi.germplasm'
+  >({
     id: MODULE_ID,
     displayName: 'Phenotyping',
     version: '0.1.0',
@@ -120,6 +127,18 @@ export function createBrapiPhenotypingModule(options: BrapiPhenotypingModuleOpti
         results: createResultsService(reads),
         distribution: createDistributionService(reads),
         traitSummary: createTraitSummaryService(reads),
+        units: createUnitService({
+          authz,
+          client,
+          explore,
+          variables: reads.variables,
+          germplasmOn: reads.germplasmOn,
+          // The PUIs come from brapi.germplasm's public service, only while it is on (ADR-0009, section 6).
+          puis: () => {
+            const germplasm = ctx.deps['brapi.germplasm'];
+            return Promise.resolve(germplasm ? (ids) => germplasm.puis.of(ids) : null);
+          },
+        }),
       };
       return service;
     },
@@ -130,6 +149,7 @@ export function createBrapiPhenotypingModule(options: BrapiPhenotypingModuleOpti
         results: () => current().results,
         distribution: () => current().distribution,
         traitSummary: () => current().traitSummary,
+        units: () => current().units,
         explore: () => explore!(),
         allowed: (actor) => authz!.require(actor, PERMISSION_READ),
       });
