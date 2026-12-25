@@ -2,7 +2,7 @@
 
 The observation variables of the BrAPI server and the results of its trials: the variable list and page, and the trial results (units or germplasm × variables, one value per unit and variable from its time series), read study by study within the bounds of one view. Design and decisions: [DivPortal ADR-0009](../../docs/adr/0009-brapi-phenotyping.md).
 
-Status: M5 in progress. Done: the variables, the trial results with distributions, the trait summary, the observation unit page, the germplasm section and the registry `variable.section`. Selection and the home page widgets follow.
+Status: M5 in progress. Done: the variables, the trial results with distributions, the trait summary, the observation unit page, the germplasm section and the registry `variable.section` and selection. The home page widgets follow.
 
 ## Manifest
 
@@ -62,6 +62,10 @@ Errors: a busy BrAPI server is `503` with `Retry-After` (`brapi-busy`), a failin
 ## The germplasm section
 
 `GET /germplasm/{germplasmDbId}/observations` backs the section "Observations of this germplasm" on brapi.germplasm's page. It reads the germplasm's units and observations (filtered by `germplasmDbIds`, the searches when offered) and groups them per study, the units' own level and variable: the units with a value, the days with a value, for a numerical variable the mean, min and max of the latest value per unit, and per day the mean over the units' values that day. Units of different levels are never averaged together. A numerical variable observed on several days gets a line chart, one line per study. The first page of observations says how many there are: above the setting `resultsLimit` or 50 calls the route answers `409 germplasm-observations-too-large`. brapi.germplasm is an optional peer: without it the section's entry is skipped.
+
+## Selection
+
+The results table, the distribution's extremes and the germplasm section select germplasm into the tab's selection (ui-kit's `sharedSelection`, ADR-0009, section 7): by PUI with the DbId beside it, at most 5,000, with where each was selected (the trial, the studies, the variable, the aggregation and the rank). A row without germplasm has no checkbox. "Select all N matching" reads the results once more with `keys=all`. The bar under the results and the extremes copies the PUIs and downloads a CSV. Units are not selectable; M7's collections take the germplasm. Selecting a histogram bar or a box plot outlier is in the backlog.
 
 ## The registry `variable.section`
 

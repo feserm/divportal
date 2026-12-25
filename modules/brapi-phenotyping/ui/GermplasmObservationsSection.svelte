@@ -6,14 +6,29 @@
   // the chart adapter's table beside it. Each row links to the trial results of its study and variable.
   import type { UiSectionProps } from '@divportal/contracts';
   import { unwrap } from '@divportal/contracts/client';
-  import { Chart, DataTable, getShell, type ChartSpec, type Column } from '@divportal/ui-kit';
+  import {
+    Chart,
+    DataTable,
+    getShell,
+    sharedSelection,
+    type ChartSpec,
+    type Column,
+    type SelectedGermplasm,
+  } from '@divportal/ui-kit';
   import Failure from './Failure.svelte';
   import { formatNumber } from './format.ts';
   import { failureOf, type Failure as FailureKind } from './loaders.ts';
   import { distributionPath } from './paths.ts';
+  import { isSelected, itemOf, selectedSets } from './selection.ts';
 
   // The part of brapi.germplasm's `GermplasmContext` this section reads.
-  let { context }: UiSectionProps<{ germplasmDbId: string }> = $props();
+  let {
+    context,
+  }: UiSectionProps<{
+    germplasmDbId: string;
+    germplasmPUI: string | null;
+    germplasmName: string | null;
+  }> = $props();
   const { t, api, href, locale } = getShell();
 
   type Answer = {
@@ -90,6 +105,20 @@
     });
   });
   const levels = $derived(new Set(answer?.rows.map((row) => row.levelName)).size > 1);
+
+  // The tab's selection (ADR-0009, section 7): this germplasm, with the PUI the page already has.
+  const selection = sharedSelection(href('/'));
+  let picked = $state.raw<readonly SelectedGermplasm[]>([]);
+  $effect(() => selection.subscribe((now) => (picked = now)));
+  const chosen = $derived(isSelected(selectedSets(picked), context));
+  function toggleThis() {
+    const item = itemOf(context, {
+      label: t('phenotyping.selection.fromGermplasm', {
+        name: context.germplasmName ?? context.germplasmDbId,
+      }),
+    });
+    if (item) selection.toggle(item);
+  }
 </script>
 
 {#snippet variable(row: Row)}
@@ -168,6 +197,11 @@
       JSON.stringify([row.studyDbId, row.levelName, row.observationVariableDbId])}
   />
   <p class="text-muted text-sm">{t('phenotyping.germplasmObservations.note')}</p>
+  <p>
+    <button type="button" class="btn btn-sm" aria-pressed={chosen} onclick={toggleThis}>
+      {t(chosen ? 'phenotyping.selection.unselectThis' : 'phenotyping.selection.selectThis')}
+    </button>
+  </p>
   {#each charts as chart (chart.variable.observationVariableDbId)}
     <Chart
       spec={chart.spec}

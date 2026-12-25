@@ -2,11 +2,20 @@
   // Explore › Trial results › one trial › one variable (DivPortal ADR-0009, section 4): its summary statistics, the
   // histogram and a box per study or location, the extreme accessions by their mean (highlighted in the charts), and
   // the variable over time. Each chart has its table; the filters are the results view's, carried in the address.
-  import { Breadcrumb, Chart, getShell, type ChartSpec } from '@divportal/ui-kit';
+  import {
+    Breadcrumb,
+    Chart,
+    getShell,
+    SelectionBar,
+    sharedSelection,
+    type ChartSpec,
+    type SelectedGermplasm,
+  } from '@divportal/ui-kit';
   import Failure from './Failure.svelte';
   import { formatNumber } from './format.ts';
   import type { DistributionAnswer, DistributionData } from './loaders.ts';
   import { distributionPath, germplasmPath, resultsPath, sharedSearch } from './paths.ts';
+  import { isSelected, itemOf, selectedSets } from './selection.ts';
 
   let { data }: { data: DistributionData } = $props();
   const { t, href, goto, locale } = getShell();
@@ -25,6 +34,40 @@
   const unit = $derived(answer?.variable.units ?? undefined);
   const by = $derived(params.get('by') === 'location' ? 'location' : 'study');
   const n = $derived(Number(params.get('n') ?? 10));
+
+  // The tab's selection of germplasm (ADR-0009, section 7): the extremes select their germplasm, with their rank.
+  type Extreme = NonNullable<Answer['extremes']>['top'][number];
+  const selection = sharedSelection(href('/'));
+  let picked = $state.raw<readonly SelectedGermplasm[]>([]);
+  $effect(() => selection.subscribe((now) => (picked = now)));
+  const sets = $derived(selectedSets(picked));
+  let selectStatus = $state('');
+  function itemFor(row: Extreme, end: 'top' | 'bottom') {
+    return itemOf(row, {
+      label: t('phenotyping.selection.fromExtremes', {
+        variable: title,
+        trial: answer?.trial.trialName ?? data.trialDbId,
+        end: t(`phenotyping.selection.${end}`),
+        rank: row.rank,
+      }),
+      trialDbId: data.trialDbId,
+      observationVariableDbId: data.observationVariableDbId,
+      ...(params.getAll('f.study').length > 0 ? { studyDbIds: params.getAll('f.study') } : {}),
+      aggregation: params.get('agg') ?? 'last',
+      rank: row.rank,
+    });
+  }
+  function add(rows: readonly Extreme[], end: 'top' | 'bottom') {
+    const { refused } = selection.add(rows.flatMap((row) => itemFor(row, end) ?? []));
+    selectStatus =
+      refused > 0 ? t('kit.selection.refused', { max: selection.max, count: refused }) : '';
+  }
+  function toggle(row: Extreme, end: 'top' | 'bottom') {
+    const item = itemFor(row, end);
+    if (!item) return;
+    if (isSelected(sets, row)) selection.remove([item]);
+    else add([row], end);
+  }
 
   function go(change: Record<string, string | undefined>) {
     // A local copy that is built and read once, never state.
@@ -127,12 +170,15 @@
   );
 </script>
 
-{#snippet extremeTable(caption: string, rows: NonNullable<Answer['extremes']>['top'])}
-  <div class="overflow-x-auto">
+{#snippet extremeTable(caption: string, rows: Extreme[], end: 'top' | 'bottom')}
+  <div class="flex flex-col gap-2 overflow-x-auto">
     <table class="table table-sm w-auto">
       <caption class="text-left font-medium">{caption}</caption>
       <thead>
         <tr>
+          <th scope="col" class="w-0">
+            <span class="sr-only">{t('kit.selection.label')}</span>
+          </th>
           <th scope="col" class="text-right">{t('phenotyping.column.rank')}</th>
           <th scope="col">{t('phenotyping.column.germplasm')}</th>
           <th scope="col" class="text-right">{t('phenotyping.distribution.meanOfUnits')}</th>
@@ -144,7 +190,20 @@
         {#each rows as row, index (index)}
           {@const path =
             row.germplasmDbId && answer?.germplasmPages ? germplasmPath(row.germplasmDbId) : null}
-          <tr>
+          <tr class={isSelected(sets, row) ? 'bg-base-200' : ''}>
+            <td class="w-0">
+              {#if row.germplasmDbId}
+                <input
+                  type="checkbox"
+                  class="checkbox checkbox-sm"
+                  aria-label={t('phenotyping.selection.select', {
+                    name: row.germplasmName ?? row.germplasmDbId,
+                  })}
+                  checked={isSelected(sets, row)}
+                  onchange={() => toggle(row, end)}
+                />
+              {/if}
+            </td>
             <td class="text-right">{row.rank}</td>
             <th scope="row">
               {#if path}
@@ -160,6 +219,11 @@
         {/each}
       </tbody>
     </table>
+    <p>
+      <button type="button" class="btn btn-sm" onclick={() => add(rows, end)}>
+        {t('phenotyping.selection.these', { count: rows.length })}
+      </button>
+    </p>
   </div>
 {/snippet}
 
@@ -290,12 +354,16 @@
             {@render extremeTable(
               t('phenotyping.distribution.top', { n: answer.extremes.n }),
               answer.extremes.top,
+              'top',
             )}
             {@render extremeTable(
               t('phenotyping.distribution.bottom', { n: answer.extremes.n }),
               answer.extremes.bottom,
+              'bottom',
             )}
           </div>
+          <p class="text-sm" role="status" aria-live="polite">{selectStatus}</p>
+          <SelectionBar {selection} filename="divportal-selection.csv" />
         </section>
       {/if}
 

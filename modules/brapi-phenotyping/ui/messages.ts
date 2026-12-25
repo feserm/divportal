@@ -81,6 +81,16 @@ export const messages: UiMessages = {
     'phenotyping.results.reading':
       'Reading the results from the BrAPI server. A large trial can take a while the first time.',
     'phenotyping.results.caption': 'Results of {trial}',
+    'phenotyping.selection.select': 'Select {name}',
+    'phenotyping.selection.fromResults': 'Results of {trial}',
+    'phenotyping.selection.fromExtremes': '{variable} in {trial}, {end} {rank}',
+    'phenotyping.selection.top': 'top',
+    'phenotyping.selection.bottom': 'bottom',
+    'phenotyping.selection.these': 'Select these {count}',
+    'phenotyping.selection.fromGermplasm': 'The page of {name}',
+    'phenotyping.selection.selectThis': 'Select this germplasm',
+    'phenotyping.selection.unselectThis': 'Remove it from the selection',
+    'phenotyping.selection.failed': 'Reading every matching germplasm failed. Try again.',
     'phenotyping.results.empty': 'No unit matches these filters.',
     'phenotyping.results.legend':
       'In brackets: how many values the unit has over time. *: several values at the chosen time (their mean, or the first).',
@@ -285,6 +295,17 @@ export const messages: UiMessages = {
     'phenotyping.results.reading':
       'Die Ergebnisse werden vom BrAPI-Server gelesen. Ein großer Versuch kann beim ersten Mal eine Weile dauern.',
     'phenotyping.results.caption': 'Ergebnisse von {trial}',
+    'phenotyping.selection.select': '{name} auswählen',
+    'phenotyping.selection.fromResults': 'Ergebnisse von {trial}',
+    'phenotyping.selection.fromExtremes': '{variable} in {trial}, {end} {rank}',
+    'phenotyping.selection.top': 'oben',
+    'phenotyping.selection.bottom': 'unten',
+    'phenotyping.selection.these': 'Diese {count} auswählen',
+    'phenotyping.selection.fromGermplasm': 'Die Seite von {name}',
+    'phenotyping.selection.selectThis': 'Dieses Keimplasma auswählen',
+    'phenotyping.selection.unselectThis': 'Aus der Auswahl entfernen',
+    'phenotyping.selection.failed':
+      'Das Lesen aller Treffer ist fehlgeschlagen. Bitte erneut versuchen.',
     'phenotyping.results.empty': 'Keine Einheit passt zu diesen Filtern.',
     'phenotyping.results.legend':
       'In Klammern: wie viele Werte die Einheit über die Zeit hat. *: mehrere Werte zum gewählten Zeitpunkt (ihr Mittel oder der erste).',
