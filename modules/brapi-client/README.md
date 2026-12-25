@@ -117,7 +117,7 @@ grep '^MIRA_TOKEN=' .env | cut -d= -f2- | \
   BRAPI_PRIVATE_HOSTS=mira.ipk-gatersleben.de pnpm --filter @divportal/brapi-client record --url "$MIRA_URL"
 ```
 
-It reads `/serverinfo`, every program, trial, location, study type and variable, three studies with eight observation units each and exactly their observations, the germplasm they name and the MCPD of five, anonymises (person names, e-mails and ORCIDs replaced; URLs of the server and PLANTdataHUB replaced; the ARC path replaced; `additionalInfo` dropped), and writes `packages/brapi-mock/fixtures/<set>/`. Review the set before committing it.
+It reads `/serverinfo`, every program, trial, location, study type and variable, three studies (or those named by `--study <id>`, repeatable) with eight observation units each and exactly their observations, the germplasm they name and the MCPD of five, anonymises (person names, e-mails and ORCIDs replaced; URLs of the server and PLANTdataHUB replaced; the ARC path replaced; `additionalInfo` dropped), and writes `packages/brapi-mock/fixtures/<set>/`. Review the set before committing it.
 
 ## Tests
 

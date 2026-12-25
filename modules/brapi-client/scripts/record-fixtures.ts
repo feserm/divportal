@@ -1,4 +1,4 @@
-// `pnpm --filter @divportal/brapi-client record --url <base URL> [--set mira-0.6.0]`: records a fixture set for
+// `pnpm --filter @divportal/brapi-client record --url <base URL> [--set mira-0.6.0] [--study <id> …]`: records a fixture set for
 // brapi-mock from a real BrAPI server (DivPortal ADR-0004, section 11). Never run in CI.
 //
 // - Like the module, it connects to a private address only when BRAPI_PRIVATE_HOSTS lists the host.
@@ -7,7 +7,8 @@
 // - Every request goes through brapi.client's own transport, request path and paging (BrAPI rule 1), with a rate far
 //   under the server's limit.
 // - It reads `/serverinfo` and a bounded sample: every program, trial, location, study type and variable, up to
-//   `--studies` studies with up to `--units` observation units each and exactly their observations, the germplasm those
+//   `--studies` studies (or the studies named by `--study`, repeatable) with up to `--units` observation units each and
+//   exactly their observations, the germplasm those
 //   units name (with MCPD for a few), all through the calls the server offers.
 // - It anonymises before anything is written (see `anonymise`), writes `packages/brapi-mock/fixtures/<set>/`, and prints
 //   counts and sizes. A person reviews the set before it is committed.
@@ -28,6 +29,7 @@ const { values } = parseArgs({
     url: { type: 'string' },
     set: { type: 'string', default: 'mira-0.6.0' },
     studies: { type: 'string', default: '3' },
+    study: { type: 'string', multiple: true },
     units: { type: 'string', default: '8' },
     mcpd: { type: 'string', default: '5' },
   },
@@ -140,7 +142,16 @@ const entities: Record<string, unknown[]> = {};
 for (const service of ['programs', 'trials', 'locations', 'studytypes', 'variables'])
   if (offers('GET', service)) entities[service] = await list(service);
 
-const studies = (await list('studies')).slice(0, Number(values.studies));
+const named = values.study ?? [];
+const allStudies = await list('studies');
+const studies =
+  named.length > 0
+    ? named.map((id) => {
+        const study = allStudies.find((item) => item.studyDbId === id);
+        if (!study) throw new Error(`--study ${id}: the server has no such study`);
+        return study;
+      })
+    : allStudies.slice(0, Number(values.studies));
 entities.studies = studies;
 const units: Item[] = [];
 const observations: Item[] = [];
