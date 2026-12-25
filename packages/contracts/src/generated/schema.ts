@@ -9533,6 +9533,101 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/germplasm/{germplasmDbId}/observations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description The germplasm, as the BrAPI server writes it. */
+                    germplasmDbId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Per study, level and variable: the germplasm's units with a value, their days, and for a numerical variable the mean, min and max of the latest value per unit and the mean per day. */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PhenotypingGermplasmObservations"];
+                    };
+                };
+                /** @description Not authenticated. */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Not allowed. */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description The germplasm has more observations than one view reads (problem `germplasm-observations-too-large`). */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The input is not valid. */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description Unexpected error. */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["Problem"];
+                    };
+                };
+                /** @description The BrAPI server cannot be reached, answered wrongly or too late (problem `brapi-unavailable`). */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description The BrAPI server is busy; `Retry-After` says when to try again (problem `brapi-busy`). */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/studies/{studyDbId}/trait-summary": {
         parameters: {
             query?: never;
@@ -10413,6 +10508,32 @@ export interface components {
                     value: string;
                     season: string | null;
                     collector: string | null;
+                }[];
+            }[];
+        };
+        PhenotypingGermplasmObservations: {
+            germplasmDbId: string;
+            observations: number;
+            rows: {
+                studyDbId: string;
+                studyName: string | null;
+                trialDbId: string | null;
+                levelName: string | null;
+                observationVariableDbId: string;
+                observationVariableName: string;
+                /** @enum {string} */
+                dataType: "Numerical" | "Ordinal" | "Nominal" | "Code" | "Date" | "Duration" | "Text";
+                units: string | null;
+                decimalPlaces: number | null;
+                observed: number;
+                days: number;
+                mean: number | null;
+                min: number | null;
+                max: number | null;
+                perDay: {
+                    day: string;
+                    mean: number;
+                    units: number;
                 }[];
             }[];
         };

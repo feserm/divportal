@@ -142,6 +142,13 @@ export const messages: UiMessages = {
     'phenotyping.stat.q3': 'Q3',
     'phenotyping.stat.max': 'Max',
 
+    'phenotyping.germplasmObservations.title': 'Observations of this germplasm',
+    'phenotyping.germplasmObservations.none': 'No observations of this germplasm.',
+    'phenotyping.germplasmObservations.level': 'Level',
+    'phenotyping.germplasmObservations.days': 'Days',
+    'phenotyping.germplasmObservations.note':
+      'Mean, min and max of the latest value of each unit. A variable observed on several days shows the mean per day, one line per study.',
+    'phenotyping.germplasmObservations.overTime': '{variable} over time',
     'phenotyping.traitSummary.title': 'Trait summary',
     'phenotyping.traitSummary.none': 'No observations in this study.',
     'phenotyping.traitSummary.note':
@@ -340,6 +347,13 @@ export const messages: UiMessages = {
     'phenotyping.stat.q3': 'Q3',
     'phenotyping.stat.max': 'Max',
 
+    'phenotyping.germplasmObservations.title': 'Beobachtungen dieses Keimplasmas',
+    'phenotyping.germplasmObservations.none': 'Keine Beobachtungen dieses Keimplasmas.',
+    'phenotyping.germplasmObservations.level': 'Ebene',
+    'phenotyping.germplasmObservations.days': 'Tage',
+    'phenotyping.germplasmObservations.note':
+      'Mittel, Min und Max des jeweils letzten Werts jeder Einheit. Eine an mehreren Tagen beobachtete Variable zeigt das Mittel je Tag, eine Linie je Studie.',
+    'phenotyping.germplasmObservations.overTime': '{variable} im Zeitverlauf',
     'phenotyping.traitSummary.title': 'Merkmalsübersicht',
     'phenotyping.traitSummary.none': 'Keine Beobachtungen in dieser Studie.',
     'phenotyping.traitSummary.note':

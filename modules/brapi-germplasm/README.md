@@ -61,7 +61,7 @@ Errors (ADR-0006, section 9): a busy BrAPI server is `503` with `Retry-After` (p
 
 ## The registry `germplasm.section`
 
-The same entries as brapi.core's `study.section` (`id`, `order`, `label`, `permission`, `component`, optional `brapi`; the code is shared in `@divportal/contracts/sections`). The component receives `UiSectionProps<GermplasmContext>`: the germplasm's DbId, PUI and name. brapi.germplasm's own sections take the orders 10 (passport) and 20 (studies).
+The same entries as brapi.core's `study.section` (`id`, `order`, `label`, `permission`, `component`, optional `brapi`; the code is shared in `@divportal/contracts/sections`). The component receives `UiSectionProps<GermplasmContext>`: the germplasm's DbId, PUI and name. brapi.germplasm's own sections take the orders 10 (passport) and 20 (studies). brapi.phenotyping adds "Observations of this germplasm" at 30.
 
 ## Tests
 

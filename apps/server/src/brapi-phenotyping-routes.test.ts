@@ -323,6 +323,7 @@ describe('who may read', () => {
       '/trials/trial-3/results/variables/var-10',
       '/studies/study-5/trait-summary',
       '/observationunits/study-5-plot-1',
+      '/germplasm/germ-001/observations',
     ]) {
       expect((await app.call('GET', path, operator)).status, path).toBe(403);
       expect((await app.call('GET', path)).status, path).toBe(401);
@@ -476,5 +477,56 @@ describe('BrAPI failures', () => {
     expect(down.status).toBe(502);
     expect(down.body).toMatchObject({ type: 'brapi-unavailable' });
     expect(JSON.stringify(down.body)).not.toContain('Refused by a switch');
+  });
+});
+
+interface GermplasmObservationsAnswer {
+  observations: number;
+  rows: {
+    studyDbId: string;
+    levelName: string | null;
+    observationVariableDbId: string;
+    observed: number;
+    days: number;
+    mean: number | null;
+    perDay: { day: string; mean: number }[];
+  }[];
+}
+
+describe("a germplasm's observations", () => {
+  it('groups them per study, level and variable, with the mean per day (contract, minimal)', async () => {
+    const { get } = await start();
+    const reply = await get('/germplasm/germ-001/observations');
+    expect(reply.status, JSON.stringify(reply.body)).toBe(200);
+    const answer = reply.body as GermplasmObservationsAnswer;
+    expect(answer.observations).toBeGreaterThan(0);
+    const studies = new Set(answer.rows.map((row) => row.studyDbId));
+    expect(studies.size).toBeGreaterThan(1);
+    // study-5 has plots and plants of germ-001: they are never averaged together.
+    const levels = new Set(
+      answer.rows.filter((row) => row.studyDbId === 'study-5').map((row) => row.levelName),
+    );
+    expect(levels).toEqual(new Set(['plot', 'plant']));
+    const series = answer.rows.find(
+      (row) =>
+        row.studyDbId === 'study-5' &&
+        row.levelName === 'plot' &&
+        row.observationVariableDbId === 'var-3',
+    )!;
+    expect(series.perDay.length).toBeGreaterThan(1);
+    expect(series.days).toBe(series.perDay.length);
+  });
+
+  it("reads a MIRA plant's time series (contract, mira-0.6.0)", async () => {
+    const { get } = await start('mira-0.6.0');
+    const answer = (await get('/germplasm/14502d15-9a39-5cbb-84b7-42c5073eb0e7/observations'))
+      .body as GermplasmObservationsAnswer;
+    expect(answer.rows.length).toBeGreaterThan(0);
+    expect(Math.max(...answer.rows.map((row) => row.perDay.length))).toBeGreaterThan(10);
+  });
+
+  it('answers 422 for an impossible DbId', async () => {
+    const { get } = await start();
+    expect((await get(`/germplasm/${'x'.repeat(201)}/observations`)).status).toBe(422);
   });
 });

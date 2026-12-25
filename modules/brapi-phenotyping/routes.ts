@@ -25,6 +25,10 @@ import type { RouteRegistrar } from '@divportal/kernel';
 import { AGGREGATIONS } from './service/aggregate.ts';
 import { PERMISSION_READ } from './service/calls.ts';
 import { type DistributionService } from './service/distribution.ts';
+import {
+  GERMPLASM_TOO_LARGE,
+  type GermplasmObservationsService,
+} from './service/germplasm-observations.ts';
 import { type TraitSummaryService } from './service/trait-summary.ts';
 import { type UnitService } from './service/unit.ts';
 import { RESULT_FACETS, type ResultsService, type ViewFilters } from './service/results.ts';
@@ -596,6 +600,54 @@ export const traitSummaryRoute = createRoute({
   },
 });
 
+export const germplasmObservationsRoute = createRoute({
+  method: 'get',
+  path: '/germplasm/{germplasmDbId}/observations',
+  permission: PERMISSION_READ,
+  request: { params: z.object({ germplasmDbId: dbId('germplasm') }) },
+  responses: {
+    200: {
+      description:
+        "Per study, level and variable: the germplasm's units with a value, their days, and for a numerical variable the mean, min and max of the latest value per unit and the mean per day.",
+      content: {
+        'application/json': {
+          schema: z
+            .object({
+              germplasmDbId: z.string(),
+              observations: z.int().min(0),
+              rows: z.array(
+                z.object({
+                  studyDbId: z.string(),
+                  studyName: text,
+                  trialDbId: text,
+                  levelName: text,
+                  observationVariableDbId: z.string(),
+                  observationVariableName: z.string(),
+                  dataType: z.enum(DATA_TYPES),
+                  units: text,
+                  decimalPlaces: z.int().min(0).nullable(),
+                  observed: z.int().min(0),
+                  days: z.int().min(0),
+                  mean: z.number().nullable(),
+                  min: z.number().nullable(),
+                  max: z.number().nullable(),
+                  perDay: z.array(
+                    z.object({ day: z.string(), mean: z.number(), units: z.int().min(1) }),
+                  ),
+                }),
+              ),
+            })
+            .openapi('PhenotypingGermplasmObservations'),
+        },
+      },
+    },
+    409: {
+      description: `The germplasm has more observations than one view reads (problem \`${GERMPLASM_TOO_LARGE}\`).`,
+    },
+    ...failures,
+  },
+});
+
 const many = (value: string | string[] | undefined): string[] =>
   value === undefined ? [] : Array.isArray(value) ? value : [value];
 
@@ -630,6 +682,7 @@ export function registerRoutes(
     distribution: () => DistributionService;
     traitSummary: () => TraitSummaryService;
     units: () => UnitService;
+    germplasmObservations: () => GermplasmObservationsService;
     explore: () => ExploreService;
     allowed: (actor: AppEnv['Variables']['actor']) => Promise<void>;
   },
@@ -700,6 +753,11 @@ export function registerRoutes(
     const { observationUnitDbId } = c.req.valid('param');
     return c.json(await services.units().one(c.get('actor'), observationUnitDbId), 200);
   }) satisfies RouteHandler<typeof unitRoute, AppEnv>);
+
+  r.internal(germplasmObservationsRoute, (async (c) => {
+    const { germplasmDbId } = c.req.valid('param');
+    return c.json(await services.germplasmObservations().of(c.get('actor'), germplasmDbId), 200);
+  }) satisfies RouteHandler<typeof germplasmObservationsRoute, AppEnv>);
 
   r.internal(traitSummaryRoute, (async (c) => {
     const { studyDbId } = c.req.valid('param');

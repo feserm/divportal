@@ -10,6 +10,10 @@ import { defineModule } from '@divportal/kernel';
 import { registerRoutes } from './routes.ts';
 import { CALLS, PERMISSION_READ } from './service/calls.ts';
 import { createDistributionService, type DistributionService } from './service/distribution.ts';
+import {
+  createGermplasmObservationsService,
+  type GermplasmObservationsService,
+} from './service/germplasm-observations.ts';
 import { createResultsService, type ResultsService } from './service/results.ts';
 import { createTraitSummaryService, type TraitSummaryService } from './service/trait-summary.ts';
 import { createUnitService, type UnitService } from './service/unit.ts';
@@ -37,6 +41,22 @@ const STUDY_SECTIONS: PageSectionEntry[] = [
   },
 ];
 
+const GERMPLASM_SECTION_REGISTRY = 'germplasm.section';
+
+/**
+ * "Observations of this germplasm" on brapi.germplasm's page (ADR-0009, section 8), after its "Studies" (order 20).
+ * brapi.germplasm is an optional peer: without it nobody reads this registry, and the entry stays unused.
+ */
+const GERMPLASM_SECTIONS: PageSectionEntry[] = [
+  {
+    id: 'brapi.phenotyping.germplasm-observations',
+    order: 30,
+    label: 'phenotyping.germplasmObservations.title',
+    permission: PERMISSION_READ,
+    component: 'brapi-phenotyping-germplasm-observations',
+  },
+];
+
 export interface BrapiPhenotypingModuleOptions {
   /** How long a study's frame is remembered (default 60 s); tests set 0. */
   memoMs?: number;
@@ -49,6 +69,7 @@ export interface BrapiPhenotypingInternals {
   distribution: DistributionService;
   traitSummary: TraitSummaryService;
   units: UnitService;
+  germplasmObservations: GermplasmObservationsService;
   source: ResultsSource & { forget(): void };
 }
 
@@ -91,6 +112,7 @@ export function createBrapiPhenotypingModule(options: BrapiPhenotypingModuleOpti
       // Every signed-in user sees all BrAPI data (CLAUDE.md, security rules); roles hide features, not data.
       'authz.defaultRole': [{ role: 'user', permissions: [PERMISSION_READ] }],
       [STUDY_SECTION_REGISTRY]: STUDY_SECTIONS,
+      [GERMPLASM_SECTION_REGISTRY]: GERMPLASM_SECTIONS,
     },
 
     services: (ctx) => {
@@ -139,6 +161,13 @@ export function createBrapiPhenotypingModule(options: BrapiPhenotypingModuleOpti
             return Promise.resolve(germplasm ? (ids) => germplasm.puis.of(ids) : null);
           },
         }),
+        germplasmObservations: createGermplasmObservationsService({
+          authz,
+          client,
+          explore,
+          variables: reads.variables,
+          resultsLimit: async () => (await settings()).resultsLimit,
+        }),
       };
       return service;
     },
@@ -150,6 +179,7 @@ export function createBrapiPhenotypingModule(options: BrapiPhenotypingModuleOpti
         distribution: () => current().distribution,
         traitSummary: () => current().traitSummary,
         units: () => current().units,
+        germplasmObservations: () => current().germplasmObservations,
         explore: () => explore!(),
         allowed: (actor) => authz!.require(actor, PERMISSION_READ),
       });

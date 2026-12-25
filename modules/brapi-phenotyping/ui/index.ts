@@ -15,6 +15,7 @@ export { messages } from './messages.ts';
 /** The components of the module's page sections (`module.ts`). */
 export const widgets: UiWidgets = {
   'brapi-phenotyping-trait-summary': () => import('./TraitSummarySection.svelte'),
+  'brapi-phenotyping-germplasm-observations': () => import('./GermplasmObservationsSection.svelte'),
 };
 
 const routes: UiRoute[] = [

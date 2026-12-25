@@ -295,6 +295,9 @@ export function useIdentityApp(options: { shared?: boolean } = {}) {
           'public-api': '@divportal/public-api',
           'brapi.client': '@divportal/brapi-client',
           'brapi.core': '@divportal/brapi-core',
+          // Known even when absent: then they are optional peers that a profile may leave out.
+          'brapi.germplasm': '@divportal/brapi-germplasm',
+          'brapi.phenotyping': '@divportal/brapi-phenotyping',
           ...Object.fromEntries(
             (options.extraModules ?? []).map((extra) => [
               extra.id,
