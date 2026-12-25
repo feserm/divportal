@@ -2,14 +2,16 @@
   // Explore › Variables › one variable (DivPortal ADR-0009, section 5): the variable, its trait, method and scale with
   // the scale's categories, and the ontology references as the server gives them. Every value is the server's, shown
   // as escaped text; descriptions keep their line breaks and are never Markdown.
+  import type { UiSectionProps } from '@divportal/contracts';
   import { Alert, Breadcrumb, getShell } from '@divportal/ui-kit';
   import External from './External.svelte';
   import Ontology from './Ontology.svelte';
   import type { VariableData } from './loaders.ts';
   import { variablePath } from './paths.ts';
+  import type { VariableContext } from './variable-context.ts';
 
   let { data }: { data: VariableData } = $props();
-  const { t, href, goto } = getShell();
+  const { t, href, goto, Widget } = getShell();
 
   const v = $derived(data.variable);
   const title = $derived(v?.observationVariableName ?? data.observationVariableDbId);
@@ -17,6 +19,16 @@
     v && (v.scale.minimumValue !== null || v.scale.maximumValue !== null)
       ? `${v.scale.minimumValue ?? '…'} – ${v.scale.maximumValue ?? '…'}`
       : null,
+  );
+  const context = $derived<UiSectionProps<VariableContext> | undefined>(
+    v
+      ? {
+          context: {
+            observationVariableDbId: v.observationVariableDbId,
+            observationVariableName: v.observationVariableName,
+          },
+        }
+      : undefined,
   );
   const retry = () => {
     const path = variablePath(data.observationVariableDbId);
@@ -150,5 +162,16 @@
         </div>
       {/if}
     </section>
+
+    {#each v.sections as section (section.id)}
+      <section
+        aria-labelledby={`section-${section.id}`}
+        class="flex flex-col gap-2"
+        data-section={section.id}
+      >
+        <h2 id={`section-${section.id}`} class="text-2xl font-semibold">{t(section.label)}</h2>
+        <Widget name={section.component} props={context} />
+      </section>
+    {/each}
   {/if}
 </div>

@@ -1,6 +1,7 @@
 // The internal routes of brapi.phenotyping (DivPortal ADR-0009, section 9). Thin: parse, call one service method, map
 // the result. Every route needs `brapi.phenotyping.read`; the module gate answers 404 while a required BrAPI call is
 // missing.
+import type { SectionView } from '@divportal/contracts/sections';
 import {
   createRoute,
   Invalid,
@@ -128,6 +129,9 @@ const variableDetailSchema = variableSummarySchema
       maximumValue: text,
       ontology: ontologySchema,
     }),
+    sections: z
+      .array(z.object({ id: z.string(), label: z.string(), component: z.string() }))
+      .describe('The sections of the registry `variable.section` the caller sees, in order.'),
   })
   .openapi('PhenotypingVariableDetail');
 
@@ -683,6 +687,7 @@ export function registerRoutes(
     traitSummary: () => TraitSummaryService;
     units: () => UnitService;
     germplasmObservations: () => GermplasmObservationsService;
+    variableSections: (actor: AppEnv['Variables']['actor']) => Promise<SectionView[]>;
     explore: () => ExploreService;
     allowed: (actor: AppEnv['Variables']['actor']) => Promise<void>;
   },
@@ -695,7 +700,9 @@ export function registerRoutes(
 
   r.internal(variableRoute, (async (c) => {
     const { observationVariableDbId } = c.req.valid('param');
-    return c.json(await services.variables().one(c.get('actor'), observationVariableDbId), 200);
+    const actor = c.get('actor');
+    const variable = await services.variables().one(actor, observationVariableDbId);
+    return c.json({ ...variable, sections: await services.variableSections(actor) }, 200);
   }) satisfies RouteHandler<typeof variableRoute, AppEnv>);
 
   r.internal(resultTrialsRoute, (async (c) => {

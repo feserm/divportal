@@ -141,14 +141,16 @@ test('a researcher searches an accession, opens its passport, and jumps to a stu
   await expect(page.getByLabel('Permanent unique identifier (PUI)')).toHaveValue(
     'https://doi.org/10.25642/IPK/GBIS/33799',
   );
-  // brapi.germplasm's passport and studies, then the fixture's section, in the registry's order.
+  // brapi.germplasm's passport and studies, brapi.phenotyping's observations, then the fixture's section, in the
+  // registry's order.
   const sections = page.locator('[data-section]');
-  await expect(sections).toHaveCount(3);
+  await expect(sections).toHaveCount(4);
   expect(
     await sections.evaluateAll((all) => all.map((el) => el.getAttribute('data-section'))),
   ).toEqual([
     'brapi.germplasm.passport',
     'brapi.germplasm.studies',
+    'brapi.phenotyping.germplasm-observations',
     'test.germplasm-section.fixture',
   ]);
   const passport = page.getByRole('region', { name: 'Passport (MCPD)' });

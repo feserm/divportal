@@ -5,6 +5,7 @@
 import { startBrapiMock, type StartedMock } from '@divportal/brapi-mock';
 import { TOKEN_SECRET } from '@divportal/brapi-client/public';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { VARIABLE_SECTION_ID, variableSectionModule } from './testing/gating-fixture.ts';
 import { useIdentityApp } from './testing/identity-app.ts';
 
 const TOKEN = 'brapi-phenotyping-test-token-41d9';
@@ -44,11 +45,22 @@ interface Results {
 }
 
 /** A deployment connected to `set`, its operator, and a reader who holds the role `user`. */
-async function start(set = 'minimal', extra: { germplasm?: boolean } = {}) {
+async function start(set = 'minimal', extra: { germplasm?: boolean; section?: boolean } = {}) {
   const mock = mocks[set]!;
   const app = await harness.start({
     permissions: OPERATOR,
     ...(extra.germplasm ? { brapiGermplasm: true } : {}),
+    ...(extra.section
+      ? {
+          extraModules: [
+            {
+              id: 'test.variable-section',
+              manifest: variableSectionModule,
+              requires: ['@divportal/brapi-phenotyping', '@divportal/core-authz'],
+            },
+          ],
+        }
+      : {}),
     brapiClient: { env: { BRAPI_PRIVATE_HOSTS: '127.0.0.1' } },
     brapiCore: { memoMs: 0 },
     brapiPhenotyping: { memoMs: 0 },
@@ -528,5 +540,22 @@ describe("a germplasm's observations", () => {
   it('answers 422 for an impossible DbId', async () => {
     const { get } = await start();
     expect((await get(`/germplasm/${'x'.repeat(201)}/observations`)).status).toBe(422);
+  });
+});
+
+describe('the registry variable.section', () => {
+  const ids = (body: unknown) => (body as { sections: { id: string }[] }).sections.map((s) => s.id);
+  const MIRA_VARIABLE = '7da1073e-1376-55ea-918b-e984f137499a';
+
+  it('shows a section while its call is offered, and hides only the section without it', async () => {
+    const { get, mock, recheck } = await start('mira-0.6.0', { section: true });
+    expect(ids((await get(`/variables/${MIRA_VARIABLE}`)).body)).toEqual([VARIABLE_SECTION_ID]);
+
+    // Without its optional call, only the section disappears; the page still answers.
+    mock.switches.calls['GET variables/{observationVariableDbId}'] = false;
+    await recheck();
+    const page = await get(`/variables/${MIRA_VARIABLE}`);
+    expect(page.status).toBe(200);
+    expect(ids(page.body)).toEqual([]);
   });
 });

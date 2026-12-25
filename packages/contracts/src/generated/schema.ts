@@ -10251,6 +10251,12 @@ export interface components {
                     }[];
                 } | null;
             };
+            /** @description The sections of the registry `variable.section` the caller sees, in order. */
+            sections: {
+                id: string;
+                label: string;
+                component: string;
+            }[];
         };
         PhenotypingTrials: {
             result: {

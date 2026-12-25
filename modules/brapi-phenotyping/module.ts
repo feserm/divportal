@@ -1,7 +1,14 @@
 // brapi.phenotyping: the observation variables of the BrAPI server and the results of its trials (DivPortal
 // ADR-0009). It reads only through `brapi.client`, study by study within the bounds of one view, and declares every
 // call it makes; it stores nothing of its own. Trials, studies and locations come from brapi.core's public service.
-import type { PageSectionEntry } from '@divportal/contracts/sections';
+import type { Actor } from '@divportal/contracts';
+import {
+  checkSections,
+  pageSectionSchema,
+  visibleSections,
+  type PageSectionEntry,
+  type SectionView,
+} from '@divportal/contracts/sections';
 import type { AuthzService } from '@divportal/core-authz/public';
 import type { BrapiClient } from '@divportal/brapi-client/public';
 import type { ExploreService } from '@divportal/brapi-core/public';
@@ -43,6 +50,9 @@ const STUDY_SECTIONS: PageSectionEntry[] = [
 
 const GERMPLASM_SECTION_REGISTRY = 'germplasm.section';
 
+/** The registry through which modules add sections to the variable page (ADR-0009, section 8). */
+export const VARIABLE_SECTION_REGISTRY = 'variable.section';
+
 /**
  * "Observations of this germplasm" on brapi.germplasm's page (ADR-0009, section 8), after its "Studies" (order 20).
  * brapi.germplasm is an optional peer: without it nobody reads this registry, and the entry stays unused.
@@ -70,6 +80,8 @@ export interface BrapiPhenotypingInternals {
   traitSummary: TraitSummaryService;
   units: UnitService;
   germplasmObservations: GermplasmObservationsService;
+  /** The sections of the variable page that `actor` sees. */
+  variableSections: (actor: Actor) => Promise<SectionView[]>;
   source: ResultsSource & { forget(): void };
 }
 
@@ -106,6 +118,8 @@ export function createBrapiPhenotypingModule(options: BrapiPhenotypingModuleOpti
       ],
     },
 
+    registries: { [VARIABLE_SECTION_REGISTRY]: pageSectionSchema },
+
     contributes: {
       'ui.routes': PHENOTYPING_ROUTES,
       'ui.nav': PHENOTYPING_NAV,
@@ -120,6 +134,8 @@ export function createBrapiPhenotypingModule(options: BrapiPhenotypingModuleOpti
       const settings = async (): Promise<BrapiPhenotypingSettings> =>
         (await ctx.settings.get()) as BrapiPhenotypingSettings;
       authz = ctx.deps['core.authz'];
+      const variableSections = ctx.registryEntries(VARIABLE_SECTION_REGISTRY);
+      checkSections(VARIABLE_SECTION_REGISTRY, variableSections, ctx.permissions);
       explore = () => ctx.deps['brapi.core'].explore;
       const variables = createVariablesService({
         authz,
@@ -168,6 +184,13 @@ export function createBrapiPhenotypingModule(options: BrapiPhenotypingModuleOpti
           variables: reads.variables,
           resultsLimit: async () => (await settings()).resultsLimit,
         }),
+        variableSections: (actor) =>
+          visibleSections(actor, {
+            entries: variableSections,
+            modules: ctx.modules,
+            capabilities: ctx.capabilities,
+            authz: ctx.deps['core.authz'],
+          }),
       };
       return service;
     },
@@ -180,6 +203,7 @@ export function createBrapiPhenotypingModule(options: BrapiPhenotypingModuleOpti
         traitSummary: () => current().traitSummary,
         units: () => current().units,
         germplasmObservations: () => current().germplasmObservations,
+        variableSections: (actor) => current().variableSections(actor),
         explore: () => explore!(),
         allowed: (actor) => authz!.require(actor, PERMISSION_READ),
       });

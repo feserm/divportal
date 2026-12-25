@@ -2,7 +2,7 @@
 
 The observation variables of the BrAPI server and the results of its trials: the variable list and page, and the trial results (units or germplasm × variables, one value per unit and variable from its time series), read study by study within the bounds of one view. Design and decisions: [DivPortal ADR-0009](../../docs/adr/0009-brapi-phenotyping.md).
 
-Status: M5 in progress. Done: the variables, the trial results with distributions, the trait summary, the observation unit page and the germplasm section. Selection, the registry `variable.section` and the home page widgets follow.
+Status: M5 in progress. Done: the variables, the trial results with distributions, the trait summary, the observation unit page, the germplasm section and the registry `variable.section`. Selection and the home page widgets follow.
 
 ## Manifest
 
@@ -15,7 +15,7 @@ Status: M5 in progress. Done: the variables, the trial results with distribution
 | permissions  | `brapi.phenotyping.read` (see variables, trial results and observation units); the role `user` holds it by default (`authz.defaultRole`), Admin holds every permission                                                                                                                                                                                              |
 | settings     | `resultsLimit` (observations per results view, default 200,000, at most 1,000,000), `variableLimit` (variables in the list, default 5,000)                                                                                                                                                                                                                          |
 | routes       | `GET /variables`, `GET /variables/{observationVariableDbId}`, `GET /results/trials`, `GET /trials/{trialDbId}/results`, `GET /trials/{trialDbId}/results/variables/{observationVariableDbId}`, `GET /studies/{studyDbId}/trait-summary`, `GET /observationunits/{observationUnitDbId}`, `GET /germplasm/{germplasmDbId}/observations`; all `brapi.phenotyping.read` |
-| registries   | contributes `ui.routes`, `ui.nav` (Trial results and Variables in the section Explore), `authz.defaultRole`, `study.section` ("Trait summary", order 15, between brapi.core's two sections), `germplasm.section` ("Observations of this germplasm", order 30, after brapi.germplasm's own)                                                                          |
+| registries   | declares `variable.section` ([below](#the-registry-variablesection)); contributes `ui.routes`, `ui.nav` (Trial results and Variables in the section Explore), `authz.defaultRole`, `study.section` ("Trait summary", order 15, between brapi.core's two sections), `germplasm.section` ("Observations of this germplasm", order 30, after brapi.germplasm's own)    |
 | UI           | pages `/variables`, `/variables/:observationVariableDbId`, `/trials/results`, `/trials/:trialDbId/results`, `/trials/:trialDbId/results/variables/:observationVariableDbId`, `/observationunits/:observationUnitDbId`; widgets `brapi-phenotyping-trait-summary` (its study section) and `brapi-phenotyping-germplasm-observations` (its germplasm section)         |
 | jobs, events | none                                                                                                                                                                                                                                                                                                                                                                |
 | public API   | `public.ts` exports the permission's name; no service yet                                                                                                                                                                                                                                                                                                           |
@@ -60,6 +60,10 @@ Errors: a busy BrAPI server is `503` with `Retry-After` (`brapi-busy`), a failin
 ## The germplasm section
 
 `GET /germplasm/{germplasmDbId}/observations` backs the section "Observations of this germplasm" on brapi.germplasm's page. It reads the germplasm's units and observations (filtered by `germplasmDbIds`, the searches when offered) and groups them per study, the units' own level and variable: the units with a value, the days with a value, for a numerical variable the mean, min and max of the latest value per unit, and per day the mean over the units' values that day. Units of different levels are never averaged together. A numerical variable observed on several days gets a line chart, one line per study. The first page of observations says how many there are: above the setting `resultsLimit` or 50 calls the route answers `409 germplasm-observations-too-large`. brapi.germplasm is an optional peer: without it the section's entry is skipped.
+
+## The registry `variable.section`
+
+Modules add sections to the variable page through `variable.section`: the same entries as `study.section` and `germplasm.section` (`id`, `order`, `label`, `permission`, `component`, optional `brapi`; the code is shared in `@divportal/contracts/sections`). The component receives `UiSectionProps<VariableContext>` (`observationVariableDbId`, `observationVariableName`), exported from `public.ts` with `VARIABLE_SECTION_REGISTRY`. `GET /variables/{observationVariableDbId}` answers the sections the caller sees: the contributing module is on, its permission is held and every call of its `brapi` list is offered. brapi.phenotyping has no section of its own there in M5; the fixture module `test.variable-section` (stack `brapi`) shows one.
 
 ## The variables
 
