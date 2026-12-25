@@ -152,6 +152,16 @@ export const messages: UiMessages = {
     'phenotyping.stat.q3': 'Q3',
     'phenotyping.stat.max': 'Max',
 
+    'phenotyping.widget.trials.title': 'Trial results',
+    'phenotyping.widget.trials.about': 'The trials that started last, each linked to its results.',
+    'phenotyping.widget.trials.none': 'The BrAPI server has no trials.',
+    'phenotyping.widget.trials.failed': 'The trials could not be read. Try again later.',
+    'phenotyping.widget.trials.all': 'All trial results',
+    'phenotyping.widget.selection.title': 'Your selection',
+    'phenotyping.widget.selection.about':
+      'The germplasm you selected in this tab: copy their PUIs or download them as CSV.',
+    'phenotyping.widget.selection.empty':
+      'Nothing selected yet. Select germplasm in the results of a trial.',
     'phenotyping.germplasmObservations.title': 'Observations of this germplasm',
     'phenotyping.germplasmObservations.none': 'No observations of this germplasm.',
     'phenotyping.germplasmObservations.level': 'Level',
@@ -302,7 +312,7 @@ export const messages: UiMessages = {
     'phenotyping.selection.bottom': 'unten',
     'phenotyping.selection.these': 'Diese {count} auswählen',
     'phenotyping.selection.fromGermplasm': 'Die Seite von {name}',
-    'phenotyping.selection.selectThis': 'Dieses Keimplasma auswählen',
+    'phenotyping.selection.selectThis': 'Dieses Genbankmaterial auswählen',
     'phenotyping.selection.unselectThis': 'Aus der Auswahl entfernen',
     'phenotyping.selection.failed':
       'Das Lesen aller Treffer ist fehlgeschlagen. Bitte erneut versuchen.',
@@ -368,8 +378,20 @@ export const messages: UiMessages = {
     'phenotyping.stat.q3': 'Q3',
     'phenotyping.stat.max': 'Max',
 
-    'phenotyping.germplasmObservations.title': 'Beobachtungen dieses Keimplasmas',
-    'phenotyping.germplasmObservations.none': 'Keine Beobachtungen dieses Keimplasmas.',
+    'phenotyping.widget.trials.title': 'Versuchsergebnisse',
+    'phenotyping.widget.trials.about':
+      'Die zuletzt begonnenen Versuche, jeweils mit ihren Ergebnissen verlinkt.',
+    'phenotyping.widget.trials.none': 'Der BrAPI-Server hat keine Versuche.',
+    'phenotyping.widget.trials.failed':
+      'Die Versuche konnten nicht gelesen werden. Bitte später erneut versuchen.',
+    'phenotyping.widget.trials.all': 'Alle Versuchsergebnisse',
+    'phenotyping.widget.selection.title': 'Ihre Auswahl',
+    'phenotyping.widget.selection.about':
+      'Das in diesem Tab ausgewählte Genbankmaterial: PUIs kopieren oder als CSV herunterladen.',
+    'phenotyping.widget.selection.empty':
+      'Noch nichts ausgewählt. Wählen Sie Genbankmaterial in den Ergebnissen eines Versuchs aus.',
+    'phenotyping.germplasmObservations.title': 'Beobachtungen dieses Genbankmaterials',
+    'phenotyping.germplasmObservations.none': 'Keine Beobachtungen dieses Genbankmaterials.',
     'phenotyping.germplasmObservations.level': 'Ebene',
     'phenotyping.germplasmObservations.days': 'Tage',
     'phenotyping.germplasmObservations.note':

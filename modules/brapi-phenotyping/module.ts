@@ -28,7 +28,7 @@ import type { PuiLookup } from './service/puis.ts';
 import { createLiveSource, type ResultsSource } from './service/source.ts';
 import { createVariablesService, type VariablesService } from './service/variables.ts';
 import { settingsSchema, type BrapiPhenotypingSettings } from './settings-schema.ts';
-import { PHENOTYPING_NAV, PHENOTYPING_ROUTES } from './ui/routes.ts';
+import { PHENOTYPING_NAV, PHENOTYPING_ROUTES, PHENOTYPING_WIDGETS } from './ui/routes.ts';
 
 export { settingsSchema, type BrapiPhenotypingSettings } from './settings-schema.ts';
 
@@ -124,6 +124,7 @@ export function createBrapiPhenotypingModule(options: BrapiPhenotypingModuleOpti
     contributes: {
       'ui.routes': PHENOTYPING_ROUTES,
       'ui.nav': PHENOTYPING_NAV,
+      'ui.widget': PHENOTYPING_WIDGETS,
       // Every signed-in user sees all BrAPI data (CLAUDE.md, security rules); roles hide features, not data.
       'authz.defaultRole': [{ role: 'user', permissions: [PERMISSION_READ] }],
       [STUDY_SECTION_REGISTRY]: STUDY_SECTIONS,
