@@ -2,12 +2,24 @@
   // A table for the list envelope of the API: pages from 0, a sort the server does (or, for a short list,
   // the table itself, stable by the row key), a state for loading, failing and being empty, and an actions
   // column. Semantics first: a real `<table>` with a caption, `scope`d headings and `aria-sort`, so a screen
-  // reader can read it as a table. Up and Down move between the rows' buttons and links.
+  // reader can read it as a table. Up and Down move between the rows' buttons, links and checkboxes.
+  //
+  // With `select`, the rows get a checkbox each (Space toggles the focused one), the heading one for the rows shown,
+  // and below the table "Select all N matching" when the caller can give them (DivPortal ADR-0009, section 7). The
+  // table keeps no selection of its own: `select` says what is selected and hears what changes.
   import type { Snippet } from 'svelte';
   import Alert from './Alert.svelte';
   import { getShell } from './context.ts';
   import Pagination from './Pagination.svelte';
-  import { ariaSort, columnValue, nextSort, sortRows, type Column, type Sort } from './table.ts';
+  import {
+    ariaSort,
+    columnValue,
+    nextSort,
+    sortRows,
+    type Column,
+    type RowSelection,
+    type Sort,
+  } from './table.ts';
 
   let {
     columns,
@@ -28,6 +40,7 @@
     empty,
     actions,
     actionsLabel,
+    select,
   }: {
     columns: readonly Column<Row>[];
     rows: readonly Row[];
@@ -53,6 +66,8 @@
     /** The buttons of one row, shown in the last column. */
     actions?: Snippet<[Row]>;
     actionsLabel?: string;
+    /** Selectable rows; a row that `select.can` refuses gets no checkbox. */
+    select?: RowSelection<Row>;
   } = $props();
   const { t } = getShell();
 
@@ -71,12 +86,18 @@
     else local = next;
   }
 
-  const span = $derived(columns.length + (actions ? 1 : 0));
+  const span = $derived(columns.length + (actions ? 1 : 0) + (select ? 1 : 0));
+  const choosable = $derived(select ? shown.filter((row) => select.can?.(row) ?? true) : []);
+  const chosen = $derived(select ? choosable.filter((row) => select.selected(row)).length : 0);
+  let pageBox = $state<HTMLInputElement>();
+  $effect(() => {
+    if (pageBox) pageBox.indeterminate = chosen > 0 && chosen < choosable.length;
+  });
   const paged = $derived(
     page !== undefined && pageSize !== undefined && total !== undefined && onpage !== undefined,
   );
 
-  const FOCUSABLE = 'a[href], button:not([disabled])';
+  const FOCUSABLE = 'a[href], button:not([disabled]), input[type="checkbox"]:not([disabled])';
   /** Up and Down move to the same control in the next or the previous row; nothing else changes. */
   function moveBetweenRows(event: KeyboardEvent) {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
@@ -111,6 +132,19 @@
       <caption class="sr-only">{caption}</caption>
       <thead class="text-base-content">
         <tr>
+          {#if select}
+            <th scope="col" class="w-0">
+              <input
+                bind:this={pageBox}
+                type="checkbox"
+                class="checkbox checkbox-sm"
+                aria-label={t('kit.table.selectPage')}
+                checked={choosable.length > 0 && chosen === choosable.length}
+                disabled={choosable.length === 0}
+                onchange={(event) => select.onpage(choosable, event.currentTarget.checked)}
+              />
+            </th>
+          {/if}
           {#each columns as column (column.key)}
             <th
               scope="col"
@@ -149,7 +183,20 @@
           </tr>
         {/if}
         {#each shown as row (rowKey(row))}
-          <tr>
+          <tr class={select?.selected(row) ? 'bg-base-200' : ''}>
+            {#if select}
+              <td class="w-0">
+                {#if select.can?.(row) ?? true}
+                  <input
+                    type="checkbox"
+                    class="checkbox checkbox-sm"
+                    aria-label={select.label(row)}
+                    checked={select.selected(row)}
+                    onchange={() => select.ontoggle(row)}
+                  />
+                {/if}
+              </td>
+            {/if}
             {#each columns as column (column.key)}
               {#if column.rowHeader}
                 <th scope="row" class={column.class}>
@@ -171,6 +218,13 @@
       </tbody>
     </table>
   </div>
+  {#if select?.all && select.all.total > choosable.length}
+    <p>
+      <button type="button" class="btn btn-sm" onclick={select.all.onselect}>
+        {t('kit.table.selectAll', { count: select.all.total })}
+      </button>
+    </p>
+  {/if}
   {#if paged}
     <Pagination
       page={page!}

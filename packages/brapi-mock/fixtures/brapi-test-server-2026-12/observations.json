@@ -1,0 +1,150 @@
+[
+  {
+    "externalReferences": [
+      {
+        "referenceID": "https://brapi.org/specification",
+        "referenceId": "https://brapi.org/specification",
+        "referenceSource": "BrAPI Doc"
+      }
+    ],
+    "collector": "Person 6",
+    "germplasmDbId": "germplasm1",
+    "germplasmName": "Tomatillo Fantastico",
+    "geoCoordinates": {
+      "geometry": {
+        "coordinates": [
+          42.41423,
+          -76.44313,
+          123
+        ],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    "observationTimeStamp": "2013-05-13T09:09:09Z",
+    "observationUnitDbId": "observation_unit1",
+    "observationUnitName": "Plot 1",
+    "observationVariableDbId": "variable1",
+    "observationVariableName": "Corn Stalk Height",
+    "season": {
+      "seasonDbId": "spring_2013",
+      "seasonName": "spring",
+      "year": 2013
+    },
+    "studyDbId": "study1",
+    "uploadedBy": "Person 7",
+    "value": "10",
+    "observationDbId": "observation1"
+  },
+  {
+    "externalReferences": [
+      {
+        "referenceID": "https://brapi.org/specification",
+        "referenceId": "https://brapi.org/specification",
+        "referenceSource": "BrAPI Doc"
+      }
+    ],
+    "collector": "Person 6",
+    "germplasmDbId": "germplasm1",
+    "germplasmName": "Tomatillo Fantastico",
+    "geoCoordinates": {
+      "geometry": {
+        "coordinates": [
+          42.42423,
+          -76.43313,
+          123
+        ],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    "observationTimeStamp": "2013-05-13T09:09:09Z",
+    "observationUnitDbId": "observation_unit1",
+    "observationUnitName": "Plot 1",
+    "observationVariableDbId": "variable1",
+    "observationVariableName": "Corn Stalk Height",
+    "season": {
+      "seasonDbId": "spring_2013",
+      "seasonName": "spring",
+      "year": 2013
+    },
+    "studyDbId": "study1",
+    "uploadedBy": "Person 7",
+    "value": "20",
+    "observationDbId": "observation2"
+  },
+  {
+    "externalReferences": [
+      {
+        "referenceID": "https://brapi.org/specification",
+        "referenceId": "https://brapi.org/specification",
+        "referenceSource": "BrAPI Doc"
+      }
+    ],
+    "collector": "Person 6",
+    "germplasmDbId": "germplasm2",
+    "germplasmName": "updated",
+    "geoCoordinates": {
+      "geometry": {
+        "coordinates": [
+          42.43423,
+          -76.42313,
+          123
+        ],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    "observationTimeStamp": "2013-05-13T09:09:09Z",
+    "observationUnitDbId": "observation_unit2",
+    "observationUnitName": "Plot 2",
+    "observationVariableDbId": "variable1",
+    "observationVariableName": "Corn Stalk Height",
+    "season": {
+      "seasonDbId": "spring_2013",
+      "seasonName": "spring",
+      "year": 2013
+    },
+    "studyDbId": "study1",
+    "uploadedBy": "Person 7",
+    "value": "30",
+    "observationDbId": "observation3"
+  },
+  {
+    "externalReferences": [
+      {
+        "referenceID": "https://brapi.org/specification",
+        "referenceId": "https://brapi.org/specification",
+        "referenceSource": "BrAPI Doc"
+      }
+    ],
+    "collector": "Person 6",
+    "germplasmDbId": "germplasm2",
+    "germplasmName": "updated",
+    "geoCoordinates": {
+      "geometry": {
+        "coordinates": [
+          42.44423,
+          -76.41313,
+          123
+        ],
+        "type": "Point"
+      },
+      "type": "Feature"
+    },
+    "observationTimeStamp": "2013-05-13T09:09:09Z",
+    "observationUnitDbId": "observation_unit2",
+    "observationUnitName": "Plot 2",
+    "observationVariableDbId": "variable1",
+    "observationVariableName": "Corn Stalk Height",
+    "season": {
+      "seasonDbId": "spring_2013",
+      "seasonName": "spring",
+      "year": 2013
+    },
+    "studyDbId": "study1",
+    "uploadedBy": "Person 7",
+    "value": "40",
+    "observationDbId": "observation4"
+  }
+]

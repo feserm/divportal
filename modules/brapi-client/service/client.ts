@@ -14,6 +14,7 @@ import { entityOf } from './cache.ts';
 import { listResultSchema, type Envelope, type Pagination } from './envelope.ts';
 import { BrapiError } from './errors.ts';
 import { sleep } from './limiter.ts';
+import { quirksOf } from './quirks.ts';
 import type { QueryValue, Requests, RequestOptions } from './requests.ts';
 
 /** The schedule of polls of a `202` search: waits in ms, then every 5 s, up to `SEARCH_POLL_LIMIT_MS` in all. */
@@ -45,6 +46,9 @@ export interface SearchPageOptions extends Omit<RequestOptions, 'body' | 'noCach
 export type SearchFilter = Readonly<
   Record<string, string | number | boolean | readonly (string | number)[] | null | undefined>
 >;
+
+/** Units per search under the quirk `observationsByUnit` (a `GET` takes one). */
+export const UNITS_PER_SEARCH = 1000;
 
 /** Whether a call only reads: `GET`, or the `POST` of a search. */
 export const isRead = (call: BrapiCall) =>
@@ -228,6 +232,11 @@ export function createClient(core: ClientCore, consumer: ServiceConsumer) {
       options: PagingOptions = {},
     ): AsyncGenerator<Page> {
       return (async function* () {
+        const units = await unitsInstead(entity, filter, options);
+        if (units) {
+          yield* byUnits(units, filter, options);
+          return;
+        }
         const { via, call } = await chooseSearch(entity, refusal);
         if (via === 'get') {
           const query = { ...options.query, ...filterAsQuery(entity, filter) };
@@ -306,6 +315,50 @@ export function createClient(core: ClientCore, consumer: ServiceConsumer) {
     },
   };
   return api;
+
+  /**
+   * Quirk `observationsByUnit`: the ids of the units of the filter's studies, when observations are searched by study
+   * on a server that answers none to that filter; else `undefined`, and the search goes as asked.
+   */
+  async function unitsInstead(
+    entity: string,
+    filter: SearchFilter,
+    options: PagingOptions,
+  ): Promise<string[] | undefined> {
+    const studies = filter.studyDbIds;
+    if (entity !== 'observations' || !Array.isArray(studies) || studies.length === 0)
+      return undefined;
+    if (filter.observationUnitDbIds !== undefined) return undefined;
+    if (!quirksOf(await core.settings()).enabled('observationsByUnit')) return undefined;
+    const ids: string[] = [];
+    for await (const page of api.searchPages(
+      'observationunits',
+      { studyDbIds: studies },
+      { signal: options.signal },
+    ))
+      for (const unit of page.data as { observationUnitDbId?: unknown }[])
+        if (typeof unit.observationUnitDbId === 'string') ids.push(unit.observationUnitDbId);
+    return ids;
+  }
+
+  /** The observations of `units`, in batches: `UNITS_PER_SEARCH` per `POST`, one per `GET`. */
+  async function* byUnits(
+    units: readonly string[],
+    filter: SearchFilter,
+    options: PagingOptions,
+  ): AsyncGenerator<Page> {
+    const { via } = await chooseSearch('observations', refusal);
+    const size = via === 'post' ? UNITS_PER_SEARCH : 1;
+    const rest = Object.fromEntries(
+      Object.entries(filter).filter(([field]) => field !== 'studyDbIds'),
+    );
+    for (let at = 0; at < units.length; at += size)
+      yield* api.searchPages(
+        'observations',
+        { ...rest, observationUnitDbIds: units.slice(at, at + size) },
+        options,
+      );
+  }
 
   /** Asks for one page of a search's results, waiting while the server answers `202`. */
   async function pollResults(

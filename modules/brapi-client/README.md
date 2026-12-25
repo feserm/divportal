@@ -98,9 +98,11 @@ The server makes requests, with the token, to the address an Admin enters. Publi
 
 Deviations of one server from BrAPI 2.1 are handled here, behind a flag that is off by default, and nowhere else (BrAPI rule 3). Each is declared in `service/quirks.ts`, appears as `quirks.<name>` in the settings, is listed below with the server and version it was seen on, and has a test that fails without it.
 
-| Flag | Server | Deviation                                                        |
-| ---- | ------ | ---------------------------------------------------------------- |
-| none |        | MIRA 0.6.0 keeps to the specification for the 16 calls it offers |
+| Flag                 | Server                                     | Deviation                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| -------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `observationsByUnit` | BrAPI Community Test Server, December 2026 | Answers no observations to a filter by study (`studyDbIds`, `GET ?studyDbId=`), though its observations name their study. With the flag on, a search of observations by study reads the study's units first and then their observations by `observationUnitDbIds`: `UNITS_PER_SEARCH` (1,000) units per `POST`, one unit per `GET`. A module that uses it must declare a units call. The first page then counts only the first batch, so a reader's bound on observations sees part of the total. Meant for small servers. |
+
+MIRA 0.6.0 needs no flag for the 16 calls it offers.
 
 ## Generated types
 
@@ -115,11 +117,11 @@ grep '^MIRA_TOKEN=' .env | cut -d= -f2- | \
   BRAPI_PRIVATE_HOSTS=mira.ipk-gatersleben.de pnpm --filter @divportal/brapi-client record --url "$MIRA_URL"
 ```
 
-It reads `/serverinfo`, every program, trial, location, study type and variable, three studies with eight observation units each and exactly their observations, the germplasm they name and the MCPD of five, anonymises (person names, e-mails and ORCIDs replaced; URLs of the server and PLANTdataHUB replaced; the ARC path replaced; `additionalInfo` dropped), and writes `packages/brapi-mock/fixtures/<set>/`. Review the set before committing it.
+It reads `/serverinfo`, every program, trial, location, study type and variable, three studies (or those named by `--study <id>`, repeatable) with eight observation units each and exactly their observations, the germplasm they name and the MCPD of five, anonymises (person names, e-mails and ORCIDs replaced; URLs of the server and PLANTdataHUB replaced; the ARC path replaced; `additionalInfo` dropped), and writes `packages/brapi-mock/fixtures/<set>/`. Review the set before committing it.
 
 ## Tests
 
-- `service/client.test.ts`: paging and the page cap, page sizes per entity and a server's smaller pages; the search decision (`POST` or `GET`, `200` or `202`).
+- `service/client.test.ts`: paging and the page cap, page sizes per entity and a server's smaller pages; the search decision (`POST` or `GET`, `200` or `202`); the quirk `observationsByUnit` off and on.
 - `service/cache.test.ts`: cache key normalisation.
 - `service/limiter.test.ts`: the concurrency of a process, and `Retry-After` honoured by a second process (acceptance criterion).
 - `contract.test.ts`: every call of every fixture set (`minimal`, `mira-0.6.0`) read back through the client.

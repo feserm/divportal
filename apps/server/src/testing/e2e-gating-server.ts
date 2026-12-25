@@ -6,12 +6,22 @@
 //   (brapi.core, …), plus the fixture modules and a static capability source that offers `GET studies` and
 //   `GET seasons`.
 // - `E2E_CAPABILITIES=brapi` (stack `brapi`): the `full` profile plus `test.gating`, `test.study-section` (a
-//   section of the study page) and `test.germplasm-section` (a section of the germplasm page); the capabilities come from brapi.client's `/serverinfo` of the brapi-mock that the
+//   section of the study page), `test.germplasm-section` (a section of the germplasm page) and `test.variable-section` (a
+//   section of the variable page); the capabilities come from brapi.client's `/serverinfo` of the brapi-mock that the
 //   stack starts.
+// - `E2E_PHENOTYPING_MEMO_MS` (stack `brapi-large`): brapi.phenotyping remembers a study's frame for no longer than this,
+//   so that every timed read of the performance check parses from brapi.client's cache (DivPortal ADR-0009,
+//   section 11).
+import { createBrapiPhenotypingModule } from '@divportal/brapi-phenotyping/module';
 import { createLogger, KernelStartupError, loadConfig } from '@divportal/kernel';
 import { moduleIds, profileName, sources } from '../generated/profile.ts';
 import { startServer } from '../runtime.ts';
-import { gatingSources, germplasmSectionSource, studySectionSource } from './gating-fixture.ts';
+import {
+  gatingSources,
+  germplasmSectionSource,
+  studySectionSource,
+  variableSectionSource,
+} from './gating-fixture.ts';
 
 const fixtures = gatingSources();
 const brapi = process.env.E2E_CAPABILITIES === 'brapi';
@@ -20,6 +30,7 @@ const extra = brapi
       ...fixtures.sources.filter((source) => source.manifest.id === 'test.gating'),
       studySectionSource,
       germplasmSectionSource,
+      variableSectionSource,
     ]
   : fixtures.sources;
 // Only one module may provide the capability source: the static one replaces brapi.client, and the modules that
@@ -33,6 +44,14 @@ const dropped = new Set(
   brapi ? [] : sources.filter(needsClient).map((source) => source.manifest.id),
 );
 const base = moduleIds.filter((id) => !dropped.has(id));
+const memoMs = process.env.E2E_PHENOTYPING_MEMO_MS;
+const profileSources = sources
+  .filter((source) => !dropped.has(source.manifest.id))
+  .map((source) =>
+    memoMs !== undefined && source.manifest.id === 'brapi.phenotyping'
+      ? { ...source, manifest: createBrapiPhenotypingModule({ memoMs: Number(memoMs) }) }
+      : source,
+  );
 const config = loadConfig({ PROFILE: profileName, ...process.env });
 const log = createLogger({ level: config.LOG_LEVEL });
 const running = startServer({
@@ -42,7 +61,7 @@ const running = startServer({
     name: profileName,
     modules: [...base, ...extra.map((source) => source.manifest.id)] as never,
   },
-  sources: [...sources.filter((source) => !dropped.has(source.manifest.id)), ...extra],
+  sources: [...profileSources, ...extra],
 });
 
 running.ready.catch((error: unknown) => {

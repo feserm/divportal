@@ -5,6 +5,7 @@ import {
   loadDistribution,
   loadResults,
   loadTrialList,
+  loadUnit,
   loadVariable,
   loadVariables,
 } from './loaders.ts';
@@ -14,6 +15,9 @@ export { messages } from './messages.ts';
 /** The components of the module's page sections (`module.ts`). */
 export const widgets: UiWidgets = {
   'brapi-phenotyping-trait-summary': () => import('./TraitSummarySection.svelte'),
+  'brapi-phenotyping-trial-results': () => import('./TrialResultsWidget.svelte'),
+  'brapi-phenotyping-selection': () => import('./SelectionWidget.svelte'),
+  'brapi-phenotyping-germplasm-observations': () => import('./GermplasmObservationsSection.svelte'),
 };
 
 const routes: UiRoute[] = [
@@ -34,6 +38,11 @@ const routes: UiRoute[] = [
     path: '/trials/:trialDbId/results/variables/:observationVariableDbId',
     load: loadDistribution,
     component: () => import('./Distribution.svelte'),
+  },
+  {
+    path: '/observationunits/:observationUnitDbId',
+    load: loadUnit,
+    component: () => import('./Unit.svelte'),
   },
 ];
 

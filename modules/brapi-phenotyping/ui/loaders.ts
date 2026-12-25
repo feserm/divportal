@@ -160,3 +160,21 @@ export async function loadDistribution({ api, params, url }: UiLoadContext) {
 
 export type DistributionData = Awaited<ReturnType<typeof loadDistribution>>;
 export type DistributionAnswer = NonNullable<DistributionData['answer']>;
+
+/** One observation unit; one the server does not have is the shell's "not found". */
+export async function loadUnit({ api, params }: UiLoadContext) {
+  const observationUnitDbId = params.observationUnitDbId!;
+  try {
+    const unit = await unwrap(
+      api.GET('/observationunits/{observationUnitDbId}', {
+        params: { path: { observationUnitDbId } },
+      }),
+    );
+    return { observationUnitDbId, unit, failure: undefined };
+  } catch (error) {
+    return { observationUnitDbId, unit: undefined, failure: failureOf(error) };
+  }
+}
+
+export type UnitData = Awaited<ReturnType<typeof loadUnit>>;
+export type UnitAnswer = NonNullable<UnitData['unit']>;

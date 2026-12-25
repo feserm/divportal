@@ -6,10 +6,11 @@ import { loadStudy } from './study-loader.ts';
 
 export { messages } from './messages.ts';
 
-/** The components of brapi.core's own `study.section` entries (`module.ts`). */
+/** The components of brapi.core's own `study.section` entries (`module.ts`) and of its tile of the start page. */
 export const widgets: UiWidgets = {
   'brapi-core-variables': () => import('./VariablesSection.svelte'),
   'brapi-core-units': () => import('./UnitsSection.svelte'),
+  'brapi-core-recent-studies': () => import('./RecentStudiesWidget.svelte'),
 };
 
 const routes: UiRoute[] = [

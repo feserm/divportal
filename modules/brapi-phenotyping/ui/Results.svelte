@@ -3,14 +3,25 @@
   // × its variables, one value per unit and variable from the time series. Every filter is in the address, so a view
   // can be shared; sorting and paging are done by the route, so the browser never holds the whole set. A view over the
   // bounds lists each study's size and offers to read fewer, never a part of the results.
-  import { Breadcrumb, DataTable, getShell, type Column, type Sort } from '@divportal/ui-kit';
+  import { unwrap } from '@divportal/contracts/client';
+  import {
+    Breadcrumb,
+    DataTable,
+    getShell,
+    SelectionBar,
+    sharedSelection,
+    type Column,
+    type SelectedGermplasm,
+    type Sort,
+  } from '@divportal/ui-kit';
   import Failure from './Failure.svelte';
   import { formatNumber } from './format.ts';
-  import type { ResultsAnswer, ResultsData } from './loaders.ts';
-  import { distributionPath, germplasmPath, resultsPath, sharedSearch } from './paths.ts';
+  import { resultsQuery, type ResultsAnswer, type ResultsData } from './loaders.ts';
+  import { isSelected, itemOf, selectedSets } from './selection.ts';
+  import { distributionPath, germplasmPath, resultsPath, sharedSearch, unitPath } from './paths.ts';
 
   let { data }: { data: ResultsData } = $props();
-  const { t, href, goto, locale, navigating } = getShell();
+  const { t, href, goto, locale, navigating, api } = getShell();
 
   type Row = ResultsAnswer['result'][number];
   const answer = $derived(data.answer);
@@ -18,6 +29,48 @@
   const path = $derived(resultsPath(data.trialDbId) ?? '/trials/results');
   const title = $derived(answer?.trial.trialName ?? data.trialDbId);
   const germplasmRows = $derived(params.get('rows') === 'germplasm');
+
+  // The tab's selection of germplasm (ADR-0009, section 7): a row selects its germplasm.
+  const selection = sharedSelection(href('/'));
+  let picked = $state.raw<readonly SelectedGermplasm[]>([]);
+  $effect(() => selection.subscribe((now) => (picked = now)));
+  const sets = $derived(selectedSets(picked));
+  let selectStatus = $state('');
+  const source = $derived({
+    label: t('phenotyping.selection.fromResults', { trial: title }),
+    trialDbId: data.trialDbId,
+    ...(params.getAll('f.study').length > 0 ? { studyDbIds: params.getAll('f.study') } : {}),
+    aggregation: params.get('agg') ?? 'last',
+  });
+  function add(rows: readonly Row[]) {
+    const items = rows.flatMap((row) => itemOf(row, source) ?? []);
+    const { refused } = selection.add(items);
+    selectStatus =
+      refused > 0 ? t('kit.selection.refused', { max: selection.max, count: refused }) : '';
+  }
+  function toggle(row: Row) {
+    const item = itemOf(row, source);
+    if (!item) return;
+    if (isSelected(sets, row)) selection.remove([item]);
+    else add([row]);
+  }
+  /** Every matching germplasm, read with `keys=all` (at most the selection's maximum). */
+  async function selectAll() {
+    const url = new URL(`http://x/${data.search}`);
+    try {
+      const all = await unwrap(
+        api.GET('/trials/{trialDbId}/results', {
+          params: {
+            path: { trialDbId: data.trialDbId },
+            query: { ...resultsQuery(url), keys: 'all', pageSize: 1 } as never,
+          },
+        }),
+      );
+      add((all.keys?.items ?? []) as Row[]);
+    } catch {
+      selectStatus = t('phenotyping.selection.failed');
+    }
+  }
 
   /** The same address with `change` applied; `undefined` removes a parameter, a list repeats it. */
   function addressWith(change: Record<string, string | string[] | undefined>): string {
@@ -146,6 +199,9 @@
 {#snippet nameCell(row: Row)}
   {#if germplasmRows && row.germplasmDbId && answer?.germplasmPages && germplasmPath(row.germplasmDbId)}
     <a class="link" href={href(germplasmPath(row.germplasmDbId)!)}>{row.name ?? row.key}</a>
+  {:else if !germplasmRows && unitPath(row.key)}
+    <!-- A unit row's key is its observationUnitDbId: the unit's page (ADR-0009, section 6). -->
+    <a class="link" href={href(unitPath(row.key)!)}>{row.name ?? row.key}</a>
   {:else}
     {row.name ?? row.key}
   {/if}
@@ -362,6 +418,22 @@
       onpage={(page: number) => go({ page: String(page) })}
       onpagesize={(pageSize: number) => go({ pageSize: String(pageSize), page: undefined })}
       empty={t('phenotyping.results.empty')}
+      select={{
+        selected: (row: Row) => isSelected(sets, row),
+        label: (row: Row) =>
+          t('phenotyping.selection.select', {
+            name: row.germplasmName ?? row.germplasmDbId ?? row.key,
+          }),
+        can: (row: Row) => row.germplasmDbId !== null,
+        ontoggle: toggle,
+        onpage: (rows: Row[], on: boolean) => {
+          if (on) add(rows);
+          else selection.remove(rows.flatMap((row) => itemOf(row, source) ?? []));
+        },
+        all: { total: answer.metadata.totalCount, onselect: () => void selectAll() },
+      }}
     />
+    <p class="text-sm" role="status" aria-live="polite">{selectStatus}</p>
+    <SelectionBar {selection} filename="divportal-selection.csv" />
   {/if}
 </div>

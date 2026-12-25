@@ -8,6 +8,12 @@ export const messages: UiMessages = {
     'nav.explore.programs': 'Programs',
     'nav.explore.trials': 'Trials',
     'nav.explore.studies': 'Studies',
+    'core.widget.loading': 'Loading …',
+    'core.widget.recent.title': 'Recent studies',
+    'core.widget.recent.about': 'The studies that started last, linked to their pages.',
+    'core.widget.recent.none': 'The BrAPI server has no studies.',
+    'core.widget.recent.failed': 'The studies could not be read. Try again later.',
+    'core.widget.recent.all': 'All studies',
     'nav.explore.locations': 'Locations',
     'admin.settings.module.brapi.core': 'Programs, trials, studies and locations',
 
@@ -106,6 +112,13 @@ export const messages: UiMessages = {
     'nav.explore.programs': 'Programme',
     'nav.explore.trials': 'Versuche',
     'nav.explore.studies': 'Studien',
+    'core.widget.loading': 'Wird geladen …',
+    'core.widget.recent.title': 'Neueste Studien',
+    'core.widget.recent.about': 'Die zuletzt begonnenen Studien, verlinkt mit ihren Seiten.',
+    'core.widget.recent.none': 'Der BrAPI-Server hat keine Studien.',
+    'core.widget.recent.failed':
+      'Die Studien konnten nicht gelesen werden. Bitte später erneut versuchen.',
+    'core.widget.recent.all': 'Alle Studien',
     'nav.explore.locations': 'Standorte',
     'admin.settings.module.brapi.core': 'Programme, Versuche, Studien und Standorte',
 

@@ -1,6 +1,7 @@
 // The internal routes of brapi.phenotyping (DivPortal ADR-0009, section 9). Thin: parse, call one service method, map
 // the result. Every route needs `brapi.phenotyping.read`; the module gate answers 404 while a required BrAPI call is
 // missing.
+import type { SectionView } from '@divportal/contracts/sections';
 import {
   createRoute,
   Invalid,
@@ -25,7 +26,13 @@ import type { RouteRegistrar } from '@divportal/kernel';
 import { AGGREGATIONS } from './service/aggregate.ts';
 import { PERMISSION_READ } from './service/calls.ts';
 import { type DistributionService } from './service/distribution.ts';
+import {
+  GERMPLASM_TOO_LARGE,
+  type GermplasmObservationsService,
+} from './service/germplasm-observations.ts';
+import { MAX_SELECTION } from './service/puis.ts';
 import { type TraitSummaryService } from './service/trait-summary.ts';
+import { type UnitService } from './service/unit.ts';
 import { RESULT_FACETS, type ResultsService, type ViewFilters } from './service/results.ts';
 import { MAX_STUDIES, RESULTS_TOO_LARGE } from './service/source.ts';
 import { DATA_TYPES } from './service/values.ts';
@@ -123,6 +130,9 @@ const variableDetailSchema = variableSummarySchema
       maximumValue: text,
       ontology: ontologySchema,
     }),
+    sections: z
+      .array(z.object({ id: z.string(), label: z.string(), component: z.string() }))
+      .describe('The sections of the registry `variable.section` the caller sees, in order.'),
   })
   .openapi('PhenotypingVariableDetail');
 
@@ -254,6 +264,20 @@ const resultsQuery = paginationQuery({
     .default('name')
     .describe('`name`, `germplasm`, `study`, or `v.<observationVariableDbId>`.'),
   dir: z.enum(['asc', 'desc']).default('asc'),
+  keys: z
+    .enum(['all'])
+    .optional()
+    .describe(
+      `\`all\`: answer the germplasm of every matching row too (\`keys\`, at most ${MAX_SELECTION}), for "select all".`,
+    ),
+});
+
+const selectionKeySchema = z.object({
+  germplasmDbId: z.string(),
+  germplasmName: text,
+  germplasmPUI: text
+    .optional()
+    .describe('`null`: the germplasm has none; absent: it could not be asked.'),
 });
 
 const cellSchema = z
@@ -298,6 +322,7 @@ const resultsAnswer = z
         name: text,
         germplasmDbId: text,
         germplasmName: text,
+        germplasmPUI: text.optional(),
         studyDbIds: z.array(z.string()),
         levels: z.record(z.string(), text),
         units: z.int().min(0),
@@ -308,6 +333,10 @@ const resultsAnswer = z
     days: z.array(z.string()),
     observations: z.int().min(0),
     germplasmPages: z.boolean().describe('Whether germplasm names may link to their pages.'),
+    keys: z
+      .object({ items: z.array(selectionKeySchema), total: z.int().min(0) })
+      .optional()
+      .describe('With `keys=all`: the germplasm of every matching row, and how many there are.'),
   })
   .openapi('PhenotypingResults');
 
@@ -374,6 +403,7 @@ const summarySchema = z
 const extremeSchema = z.object({
   germplasmDbId: text,
   germplasmName: text,
+  germplasmPUI: text.optional(),
   mean: z.number(),
   rank: z.int().min(1),
   units: z.int().min(0),
@@ -480,6 +510,83 @@ export const distributionRoute = createRoute({
   },
 });
 
+// ---- One observation unit ----
+
+const levelSchema = z.object({
+  levelName: z.string(),
+  levelCode: text,
+  levelOrder: z.number().nullable(),
+  observationUnitDbId: text,
+  own: z.boolean(),
+});
+
+export const unitRoute = createRoute({
+  method: 'get',
+  path: '/observationunits/{observationUnitDbId}',
+  permission: PERMISSION_READ,
+  request: { params: z.object({ observationUnitDbId: dbId('observation unit') }) },
+  responses: {
+    200: {
+      description:
+        'One observation unit: its study, trial and location, germplasm (with the PUI while brapi.germplasm is on), position, level relationships and observations per variable.',
+      content: {
+        'application/json': {
+          schema: z
+            .object({
+              observationUnitDbId: z.string(),
+              observationUnitName: text,
+              observationUnitPUI: text,
+              study: z.object({ studyDbId: z.string(), studyName: text }).nullable(),
+              trial: z.object({ trialDbId: z.string(), trialName: text }).nullable(),
+              location: z.object({ locationDbId: text, locationName: text }).nullable(),
+              germplasm: z
+                .object({
+                  germplasmDbId: z.string(),
+                  germplasmName: text,
+                  germplasmPUI: text.optional(),
+                })
+                .nullable(),
+              germplasmPages: z.boolean(),
+              seedLot: text,
+              treatments: z.array(z.object({ factor: text, modality: text })),
+              position: z.object({
+                x: text,
+                xType: text,
+                y: text,
+                yType: text,
+                entryType: text,
+                point: z.object({ latitude: z.number(), longitude: z.number() }).nullable(),
+              }),
+              levels: z.array(levelSchema),
+              variables: z.array(
+                z.object({
+                  observationVariableDbId: z.string(),
+                  observationVariableName: z.string(),
+                  dataType: z.enum(DATA_TYPES),
+                  units: text,
+                  decimalPlaces: z.number().nullable(),
+                  observations: z.array(
+                    z.object({
+                      observationDbId: z.string(),
+                      observationTimeStamp: text,
+                      time: z.number().nullable(),
+                      value: z.string(),
+                      season: text,
+                      collector: text,
+                    }),
+                  ),
+                }),
+              ),
+            })
+            .openapi('PhenotypingObservationUnit'),
+        },
+      },
+    },
+    404: { description: 'The BrAPI server has no such observation unit.' },
+    ...failures,
+  },
+});
+
 export const traitSummaryRoute = createRoute({
   method: 'get',
   path: '/studies/{studyDbId}/trait-summary',
@@ -518,6 +625,54 @@ export const traitSummaryRoute = createRoute({
   },
 });
 
+export const germplasmObservationsRoute = createRoute({
+  method: 'get',
+  path: '/germplasm/{germplasmDbId}/observations',
+  permission: PERMISSION_READ,
+  request: { params: z.object({ germplasmDbId: dbId('germplasm') }) },
+  responses: {
+    200: {
+      description:
+        "Per study, level and variable: the germplasm's units with a value, their days, and for a numerical variable the mean, min and max of the latest value per unit and the mean per day.",
+      content: {
+        'application/json': {
+          schema: z
+            .object({
+              germplasmDbId: z.string(),
+              observations: z.int().min(0),
+              rows: z.array(
+                z.object({
+                  studyDbId: z.string(),
+                  studyName: text,
+                  trialDbId: text,
+                  levelName: text,
+                  observationVariableDbId: z.string(),
+                  observationVariableName: z.string(),
+                  dataType: z.enum(DATA_TYPES),
+                  units: text,
+                  decimalPlaces: z.int().min(0).nullable(),
+                  observed: z.int().min(0),
+                  days: z.int().min(0),
+                  mean: z.number().nullable(),
+                  min: z.number().nullable(),
+                  max: z.number().nullable(),
+                  perDay: z.array(
+                    z.object({ day: z.string(), mean: z.number(), units: z.int().min(1) }),
+                  ),
+                }),
+              ),
+            })
+            .openapi('PhenotypingGermplasmObservations'),
+        },
+      },
+    },
+    409: {
+      description: `The germplasm has more observations than one view reads (problem \`${GERMPLASM_TOO_LARGE}\`).`,
+    },
+    ...failures,
+  },
+});
+
 const many = (value: string | string[] | undefined): string[] =>
   value === undefined ? [] : Array.isArray(value) ? value : [value];
 
@@ -551,6 +706,9 @@ export function registerRoutes(
     results: () => ResultsService;
     distribution: () => DistributionService;
     traitSummary: () => TraitSummaryService;
+    units: () => UnitService;
+    germplasmObservations: () => GermplasmObservationsService;
+    variableSections: (actor: AppEnv['Variables']['actor']) => Promise<SectionView[]>;
     explore: () => ExploreService;
     allowed: (actor: AppEnv['Variables']['actor']) => Promise<void>;
   },
@@ -563,7 +721,9 @@ export function registerRoutes(
 
   r.internal(variableRoute, (async (c) => {
     const { observationVariableDbId } = c.req.valid('param');
-    return c.json(await services.variables().one(c.get('actor'), observationVariableDbId), 200);
+    const actor = c.get('actor');
+    const variable = await services.variables().one(actor, observationVariableDbId);
+    return c.json({ ...variable, sections: await services.variableSections(actor) }, 200);
   }) satisfies RouteHandler<typeof variableRoute, AppEnv>);
 
   r.internal(resultTrialsRoute, (async (c) => {
@@ -599,6 +759,7 @@ export function registerRoutes(
       dir: query.dir,
       page: query.page,
       pageSize: query.pageSize,
+      ...(query.keys ? { keys: query.keys } : {}),
     });
     const { rows, total, ...rest } = view;
     return c.json({ ...paginate(query, total, rows), ...rest }, 200);
@@ -616,6 +777,16 @@ export function registerRoutes(
       200,
     );
   }) satisfies RouteHandler<typeof distributionRoute, AppEnv>);
+
+  r.internal(unitRoute, (async (c) => {
+    const { observationUnitDbId } = c.req.valid('param');
+    return c.json(await services.units().one(c.get('actor'), observationUnitDbId), 200);
+  }) satisfies RouteHandler<typeof unitRoute, AppEnv>);
+
+  r.internal(germplasmObservationsRoute, (async (c) => {
+    const { germplasmDbId } = c.req.valid('param');
+    return c.json(await services.germplasmObservations().of(c.get('actor'), germplasmDbId), 200);
+  }) satisfies RouteHandler<typeof germplasmObservationsRoute, AppEnv>);
 
   r.internal(traitSummaryRoute, (async (c) => {
     const { studyDbId } = c.req.valid('param');

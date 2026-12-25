@@ -1,6 +1,7 @@
 // The trial results view (DivPortal ADR-0009, section 3): the units (or germplasm) of a trial's studies × its
 // variables, one cell per unit and variable from the time series. The studies are chosen before reading; every other
 // filter, the aggregation, sorting and paging run on the frames and cost no BrAPI call.
+import { MAX_SELECTION, withPuis, type PuiReader } from './puis.ts';
 import { Invalid, NotFound, type Actor } from '@divportal/contracts';
 import { runList, type FacetView, type SortValue } from '@divportal/contracts/catalogue';
 import type { AuthzService } from '@divportal/core-authz/public';
@@ -29,6 +30,16 @@ export interface ResultsQuery extends ViewFilters {
   dir: 'asc' | 'desc';
   page: number;
   pageSize: number;
+  /** `all`: answer the germplasm of every matching row too, for "select all" (at most `MAX_SELECTION`). */
+  keys?: 'all';
+}
+
+/** A germplasm as selection takes it (ADR-0009, section 7). */
+export interface SelectionKey {
+  germplasmDbId: string;
+  germplasmName: string | null;
+  /** `null`: the germplasm has none; undefined: it could not be asked. */
+  germplasmPUI?: string | null;
 }
 
 export interface Column {
@@ -46,6 +57,8 @@ export interface ResultRow {
   name: string | null;
   germplasmDbId: string | null;
   germplasmName: string | null;
+  /** `null`: the germplasm has none; undefined: it could not be asked. */
+  germplasmPUI?: string | null;
   /** For units: the unit's study; for germplasm: the studies of its units. */
   studyDbIds: string[];
   /** For units: the unit's level relationships (rep, block, plot …) by name. */
@@ -76,6 +89,8 @@ export interface ResultsView {
   observations: number;
   /** Whether germplasm names may link to brapi.germplasm's pages. */
   germplasmPages: boolean;
+  /** With `keys=all`: the germplasm of every matching row, at most `MAX_SELECTION`, and how many there are. */
+  keys?: { items: SelectionKey[]; total: number };
 }
 
 const invalid = (path: string, message: string) =>
@@ -281,13 +296,35 @@ export function createResultsService(deps: {
   source: () => ResultsSource;
   variables: () => Promise<Map<string, VariableSummary>>;
   germplasmOn: () => Promise<boolean>;
+  puis: PuiReader;
 }): ResultsService {
   return {
     async view(actor, trialDbId, query) {
       await deps.authz.require(actor, PERMISSION_READ);
-      return asProblem(async () => build(await select(deps, trialDbId, query), query));
+      return asProblem(async () => {
+        const selection = await select(deps, trialDbId, query);
+        const view = build(selection, query);
+        if (query.keys !== 'all') return { ...view, rows: await withPuis(deps.puis, view.rows) };
+        const all = keysOf(selection.units);
+        const [rows, items] = await Promise.all([
+          withPuis(deps.puis, view.rows),
+          withPuis(deps.puis, all.slice(0, MAX_SELECTION)),
+        ]);
+        return { ...view, rows, keys: { items, total: all.length } };
+      });
     },
   };
+}
+
+/** The germplasm of `units`, each once, in order of first appearance. */
+export function keysOf(units: readonly UnitRow[]): SelectionKey[] {
+  const seen = new Map<string, SelectionKey>();
+  for (const row of units) {
+    const id = row.unit.germplasmDbId;
+    if (id && !seen.has(id))
+      seen.set(id, { germplasmDbId: id, germplasmName: row.unit.germplasmName });
+  }
+  return [...seen.values()];
 }
 
 function build(selection: Selection, query: ResultsQuery): ResultsView {

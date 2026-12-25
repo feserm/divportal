@@ -1,4 +1,7 @@
 import { admin, expect, navSection, signInThroughPage, test } from './support/fixtures.ts';
+import { violations } from './support/a11y.ts';
+import { journeyData } from './support/journey-data.ts';
+import { BRAPI_READ, trialResultsJourney } from './support/journeys.ts';
 import type { StackBrapi } from './support/stack.ts';
 
 // M2 (DivPortal ADR-0004, Gate 1): the operator connects the BrAPI server. The stack `brapi` runs the full profile
@@ -10,15 +13,16 @@ import type { StackBrapi } from './support/stack.ts';
 //
 // M4 (DivPortal ADR-0006): a researcher searches an accession, opens its passport, and jumps to a study it was grown
 // in; the germplasm page carries the fixture section of `test.germplasm-section`, and the study page lists the
-// germplasm grown in it. The tests run in order: the later ones need the server the first connected.
+// germplasm grown in it.
+//
+// M5 (DivPortal ADR-0009): a researcher opens a trial's results, picks a trait, finds the top 10 accessions and opens
+// one; the variable page carries the fixture section of `test.variable-section`; the start page offers the tiles of
+// brapi.core, brapi.germplasm and brapi.phenotyping. The tests run in order: the later ones need the server the first
+// connected.
 
 test.describe.configure({ mode: 'serial' });
 
-// Every BrAPI read goes through one budget, 50 calls a minute by default (about 1.2 s a call once the burst of 5 is
-// spent). A page that reads on a cold cache (a study: the study, its trial, location and program; then each section)
-// can take several seconds, so those waits allow 15 s. On a cold MIRA study page the last of its 7 calls lands after
-// 8 to 9 s.
-const BRAPI_READ = { timeout: 15_000 };
+// BRAPI_READ: the wait of a read on a cold cache (./support/journeys.ts).
 
 function mockOfStack(): StackBrapi {
   const stacks = JSON.parse(process.env.DIVPORTAL_E2E_STACKS ?? '[]') as {
@@ -141,21 +145,23 @@ test('a researcher searches an accession, opens its passport, and jumps to a stu
   await expect(page.getByLabel('Permanent unique identifier (PUI)')).toHaveValue(
     'https://doi.org/10.25642/IPK/GBIS/33799',
   );
-  // brapi.germplasm's passport and studies, then the fixture's section, in the registry's order.
+  // brapi.germplasm's passport and studies, brapi.phenotyping's observations, then the fixture's section, in the
+  // registry's order.
   const sections = page.locator('[data-section]');
-  await expect(sections).toHaveCount(3);
+  await expect(sections).toHaveCount(4);
   expect(
     await sections.evaluateAll((all) => all.map((el) => el.getAttribute('data-section'))),
   ).toEqual([
     'brapi.germplasm.passport',
     'brapi.germplasm.studies',
+    'brapi.phenotyping.germplasm-observations',
     'test.germplasm-section.fixture',
   ]);
   const passport = page.getByRole('region', { name: 'Passport (MCPD)' });
-  await expect(passport.getByText("Lady's Fingers")).toBeVisible();
+  await expect(passport.getByText("Lady's Fingers")).toBeVisible(BRAPI_READ);
 
   const studies = page.getByRole('table', { name: 'Studies' }).first();
-  await expect(studies.locator('tbody tr')).toHaveCount(2);
+  await expect(studies.locator('tbody tr')).toHaveCount(2, BRAPI_READ);
   await studies.getByRole('link', { name: 'Field Trial 2019' }).click();
 
   await expect(page.getByRole('heading', { name: 'Field Trial 2019', level: 1 })).toBeVisible(
@@ -163,4 +169,38 @@ test('a researcher searches an accession, opens its passport, and jumps to a stu
   );
   const grown = page.getByRole('table', { name: 'Germplasm in this study' });
   await expect(grown.getByRole('link', { name: 'ZEA 324' })).toBeVisible(BRAPI_READ);
+});
+
+test('open a trial, pick a trait, find the top 10 accessions, open one', async ({ page, at }) => {
+  await signInThroughPage(page, at, admin);
+  await trialResultsJourney(page, at, journeyData(mockOfStack().fixtures));
+});
+
+test('a variable page carries the sections of variable.section', async ({ page, at }) => {
+  const journey = journeyData(mockOfStack().fixtures);
+  await signInThroughPage(page, at, admin);
+  await page.goto(at('/variables'));
+  await page.getByRole('link', { name: journey.variableName }).click(BRAPI_READ);
+  await expect(page.getByRole('heading', { name: journey.variableName, level: 1 })).toBeVisible(
+    BRAPI_READ,
+  );
+  await expect(page.locator('[data-section="test.variable-section.fixture"]')).toBeVisible();
+});
+
+test('the start page offers the tiles of the BrAPI modules', async ({ page, at }) => {
+  const journey = journeyData(mockOfStack().fixtures);
+  await signInThroughPage(page, at, admin);
+  await page.goto(at('/'));
+  const tile = (name: string) => page.getByRole('region', { name });
+  await expect(tile('Recent studies').getByRole('listitem').first()).toBeVisible(BRAPI_READ);
+  await expect(tile('Find germplasm').getByRole('searchbox')).toBeVisible();
+  await expect(tile('Trial results').getByRole('link', { name: journey.trialName })).toBeVisible(
+    BRAPI_READ,
+  );
+  await expect(tile('Your selection')).toContainText('Nothing selected yet');
+  expect(await violations(page)).toEqual([]);
+
+  await tile('Find germplasm').getByRole('searchbox').fill('ZEA 324');
+  await tile('Find germplasm').getByRole('button', { name: 'Search' }).click();
+  await expect(page).toHaveURL(/\/germplasm\?q=ZEA%20324$/);
 });

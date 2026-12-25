@@ -13,6 +13,10 @@
 // - `test.germplasm-section` (stack `brapi` only) adds a section to brapi.germplasm's germplasm page through the
 //   registry `germplasm.section` (DivPortal ADR-0006, section 5), with its own permission and an optional call
 //   (`GET germplasm/{germplasmDbId}/mcpd`). It reuses a component brapi.germplasm's browser half serves.
+// - `test.variable-section` (stack `brapi` only) adds a section to brapi.phenotyping's variable page through the
+//   registry `variable.section` (DivPortal ADR-0009, section 8), with its own permission and an optional call
+//   (`GET variables/{observationVariableDbId}`). Its component is one no browser half serves: the shell draws its
+//   heading and nothing below it, which is all the tests look for.
 import { createRoute, z } from '@divportal/contracts';
 import {
   createStaticCapabilitySource,
@@ -131,7 +135,8 @@ export const germplasmSectionModule: ModuleManifest = defineModule({
     'germplasm.section': [
       {
         id: GERMPLASM_SECTION_ID,
-        order: 30,
+        // After brapi.phenotyping's "Observations of this germplasm" (30).
+        order: 40,
         label: 'test.germplasmSection.label',
         permission: 'test.germplasm-section.read',
         component: 'brapi-germplasm-studies',
@@ -148,6 +153,45 @@ export const germplasmSectionSource: ModuleSource = {
     name: '@divportal/test-germplasm-section',
     dependencies: {
       '@divportal/brapi-germplasm': 'workspace:*',
+      '@divportal/core-authz': 'workspace:*',
+    },
+  },
+};
+
+export const VARIABLE_SECTION_ID = 'test.variable-section.fixture';
+export const VARIABLE: BrapiCall = {
+  service: 'variables/{observationVariableDbId}',
+  method: 'GET',
+};
+
+export const variableSectionModule: ModuleManifest = defineModule({
+  id: 'test.variable-section',
+  displayName: 'Variable section fixture',
+  version: '1.0.0',
+  permissions: { 'test.variable-section.read': { description: 'See the fixture section' } },
+  brapi: { optional: [VARIABLE] },
+  contributes: {
+    'authz.defaultRole': [{ role: 'user', permissions: ['test.variable-section.read'] }],
+    'variable.section': [
+      {
+        id: VARIABLE_SECTION_ID,
+        order: 10,
+        label: 'test.variableSection.label',
+        permission: 'test.variable-section.read',
+        component: 'test-variable-section',
+        brapi: [VARIABLE],
+      },
+    ],
+  },
+});
+
+/** The fixture section as a source; it needs brapi.phenotyping, which declares the registry. */
+export const variableSectionSource: ModuleSource = {
+  manifest: variableSectionModule,
+  packageJson: {
+    name: '@divportal/test-variable-section',
+    dependencies: {
+      '@divportal/brapi-phenotyping': 'workspace:*',
       '@divportal/core-authz': 'workspace:*',
     },
   },

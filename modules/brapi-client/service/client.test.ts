@@ -238,3 +238,83 @@ describe('one page of a search', () => {
     ]);
   });
 });
+
+describe('the quirk observationsByUnit', () => {
+  const declared: BrapiCall[] = [
+    { service: 'search/observations', method: 'POST' },
+    { service: 'observations', method: 'GET' },
+    { service: 'search/observationunits', method: 'POST' },
+    { service: 'observationunits', method: 'GET' },
+  ];
+  // A server like the BrAPI Community Test Server: units by study, but no observations by study.
+  const server: Handler = (call, options) => {
+    const filter = (call.method === 'POST' ? options.body : options.query) as Record<
+      string,
+      unknown
+    >;
+    if (call.service.endsWith('observationunits'))
+      return list(
+        ['u1', 'u2', 'u3'].map((id) => ({ observationUnitDbId: id })),
+        1,
+      );
+    if (filter.studyDbIds !== undefined || filter.studyDbId !== undefined) return list([], 1);
+    const units = (filter.observationUnitDbIds ?? [filter.observationUnitDbId]) as string[];
+    return list(
+      units.map((id) => ({ observationDbId: `o-${id}` })),
+      1,
+    );
+  };
+  const all = [
+    'POST search/observations',
+    'GET observations',
+    'POST search/observationunits',
+    'GET observationunits',
+  ];
+  const ids = (pages: { data: unknown[] }[]) =>
+    pages.flatMap((page) =>
+      page.data.map((o) => (o as { observationDbId: string }).observationDbId),
+    );
+
+  it('is off by default: observations are read by study, as BrAPI 2.1 says', async () => {
+    const { client, seen } = setup(server, { offered: all, declared });
+    expect(ids(await collect(client.searchPages('observations', { studyDbIds: ['s1'] })))).toEqual(
+      [],
+    );
+    expect(seen.map((s) => s.call)).toEqual(['POST search/observations']);
+  });
+
+  it('reads the observations of a study through its units: one search for all of them, or one GET per unit', async () => {
+    const quirks = { quirks: { observationsByUnit: true } };
+    const post = setup(server, { offered: all, declared, settings: quirks });
+    const filter = { studyDbIds: ['s1'], observationVariableDbIds: ['v1'] };
+    expect(ids(await collect(post.client.searchPages('observations', filter)))).toEqual([
+      'o-u1',
+      'o-u2',
+      'o-u3',
+    ]);
+    expect(post.seen.map((s) => s.call)).toEqual([
+      'POST search/observationunits',
+      'POST search/observations',
+    ]);
+    expect(post.seen[1]!.options.body).toMatchObject({
+      observationUnitDbIds: ['u1', 'u2', 'u3'],
+      observationVariableDbIds: ['v1'],
+    });
+    expect(post.seen[1]!.options.body).not.toHaveProperty('studyDbIds');
+
+    const get = setup(server, {
+      offered: ['GET observations', 'GET observationunits'],
+      declared,
+      settings: quirks,
+    });
+    expect(
+      ids(await collect(get.client.searchPages('observations', { studyDbIds: ['s1'] }))),
+    ).toEqual(['o-u1', 'o-u2', 'o-u3']);
+    expect(get.seen.map((s) => s.call)).toEqual([
+      'GET observationunits',
+      'GET observations',
+      'GET observations',
+      'GET observations',
+    ]);
+  });
+});

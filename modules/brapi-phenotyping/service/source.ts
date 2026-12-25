@@ -50,7 +50,7 @@ export interface ResultsSource {
 }
 
 /** The size of a whole read, from its first page: the items and the pages. */
-function sizeOf(page: Page, pageSize: number): { items: number; pages: number } {
+export function sizeOf(page: Page, pageSize: number): { items: number; pages: number } {
   const pagination = page.pagination;
   const items =
     typeof pagination?.totalCount === 'number' ? pagination.totalCount : page.data.length;

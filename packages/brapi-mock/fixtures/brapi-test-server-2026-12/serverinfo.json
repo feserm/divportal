@@ -1,0 +1,2411 @@
+{
+  "calls": [
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "serverinfo",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "commoncropnames",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "service": "lists",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "service": "lists/{listDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "POST"
+      ],
+      "service": "search/lists",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "search/lists/{searchResultsDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "service": "locations",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "service": "locations/{locationDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "POST"
+      ],
+      "service": "search/locations",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "search/locations/{searchResultsDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "service": "people",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "service": "people/{personDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "POST"
+      ],
+      "service": "search/people",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "search/people/{searchResultsDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "service": "programs",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "service": "programs/{programDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "POST"
+      ],
+      "service": "search/programs",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "search/programs/{searchResultsDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "service": "seasons",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "service": "seasons/{seasonDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "service": "studies",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "service": "studies/{studyDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "POST"
+      ],
+      "service": "search/studies",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "search/studies/{searchResultsDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "studytypes",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "service": "trials",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "service": "trials/{trialDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "POST"
+      ],
+      "service": "search/trials",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "search/trials/{searchResultsDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "service": "attributes",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "service": "attributes/{attributeDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "attributes/categories",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "POST"
+      ],
+      "service": "search/attributes",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "search/attributes/{searchResultsDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "service": "attributevalues",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "service": "attributevalues/{attributeValueDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "POST"
+      ],
+      "service": "search/attributevalues",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "search/attributevalues/{searchResultsDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "breedingmethods",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "breedingmethods/{breedingMethodDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "POST",
+        "PUT"
+      ],
+      "service": "crosses",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "POST",
+        "PUT"
+      ],
+      "service": "plannedcrosses",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "service": "crossingprojects",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "service": "crossingprojects/{crossingProjectDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "service": "seedlots",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "service": "seedlots/transactions",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "service": "seedlots/{seedLotDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "seedlots/{seedLotDbId}/transactions",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "service": "germplasm",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "service": "germplasm/{germplasmDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "germplasm/{germplasmDbId}/mcpd",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "POST"
+      ],
+      "service": "search/germplasm",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "search/germplasm/{searchResultsDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "events",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "service": "images",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "service": "images/{imageDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "PUT"
+      ],
+      "service": "images/{imageDbId}/imagecontent",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "POST"
+      ],
+      "service": "search/images",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "search/images/{searchResultsDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "ontologies",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "service": "traits",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "service": "traits/{traitDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "service": "methods",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "service": "methods/{methodDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "service": "scales",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "service": "scales/{scaleDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "service": "variables",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "service": "variables/{observationVariableDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "POST"
+      ],
+      "service": "search/variables",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "search/variables/{searchResultsDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "POST",
+        "PUT"
+      ],
+      "service": "observationunits",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "service": "observationunits/{observationUnitDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "observationunits/table",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "POST"
+      ],
+      "service": "search/observationunits",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "search/observationunits/{searchResultsDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "POST",
+        "PUT"
+      ],
+      "service": "observations",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "service": "observations/{observationDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "observations/table",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "POST"
+      ],
+      "service": "search/observations",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "search/observations/{searchResultsDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "observationlevels",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "calls",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "POST"
+      ],
+      "service": "search/calls",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "search/calls/{searchResultsDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "callsets",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "callsets/{callSetDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "callsets/{callSetDbId}/calls",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "POST"
+      ],
+      "service": "search/callsets",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "search/callsets/{searchResultsDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "maps",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "maps/{mapDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "maps/{mapDbId}/linkagegroups",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "markerpositions",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "POST"
+      ],
+      "service": "search/markerpositions",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "search/markerpositions/{searchResultsDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "references",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "references/{referenceDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "references/{referenceDbId}/bases",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "POST"
+      ],
+      "service": "search/references",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "search/references/{searchResultsDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "referencesets",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "referencesets/{referenceSetDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "POST"
+      ],
+      "service": "search/referencesets",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "search/referencesets/{searchResultsDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "service": "samples",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "service": "samples/{sampleDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "POST"
+      ],
+      "service": "search/samples",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "search/samples/{searchResultsDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "variants",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "variants/{variantDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "variants/{variantDbId}/calls",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "POST"
+      ],
+      "service": "search/variants",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "search/variants/{searchResultsDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "variantsets",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "POST"
+      ],
+      "service": "variantsets/extract",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "variantsets/{variantSetDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "variantsets/{variantSetDbId}/calls",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "variantsets/{variantSetDbId}/callsets",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "variantsets/{variantSetDbId}/variants",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "POST"
+      ],
+      "service": "search/variantsets",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "search/variantsets/{searchResultsDbId}",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "vendor/specifications",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "POST"
+      ],
+      "service": "vendor/plates",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "service": "vendor/orders",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "vendor/orders/{orderId}/plates",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "vendor/orders/{orderId}/results",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "vendor/orders/{orderId}/status",
+      "versions": [
+        "2.0",
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "germplasm/{germplasmDbId}/pedigree",
+      "versions": [
+        "2.0"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "germplasm/{germplasmDbId}/progeny",
+      "versions": [
+        "2.0"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "POST"
+      ],
+      "service": "lists/{listDbId}/items",
+      "versions": [
+        "2.0"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "PUT"
+      ],
+      "service": "samples/{sampleDbId}",
+      "versions": [
+        "2.0"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "allelematrix",
+      "versions": [
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "POST"
+      ],
+      "service": "search/allelematrix",
+      "versions": [
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "search/allelematrix/{searchResultsDbId}",
+      "versions": [
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "PUT"
+      ],
+      "service": "calls",
+      "versions": [
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "POST"
+      ],
+      "service": "delete/images",
+      "versions": [
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "POST"
+      ],
+      "service": "delete/observations",
+      "versions": [
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "POST"
+      ],
+      "service": "lists/{listDbId}/data",
+      "versions": [
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "POST"
+      ],
+      "service": "ontologies",
+      "versions": [
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "PUT"
+      ],
+      "service": "ontologies/{ontologyDbId}",
+      "versions": [
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "POST",
+        "PUT"
+      ],
+      "service": "pedigree",
+      "versions": [
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "POST"
+      ],
+      "service": "search/pedigree",
+      "versions": [
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "search/pedigree/{searchResultsDbId}",
+      "versions": [
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET",
+        "POST",
+        "PUT"
+      ],
+      "service": "plates",
+      "versions": [
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "plates/{plateDbId}",
+      "versions": [
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "POST"
+      ],
+      "service": "search/plates",
+      "versions": [
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "GET"
+      ],
+      "service": "search/plates/{searchResultsDbId}",
+      "versions": [
+        "2.1"
+      ]
+    },
+    {
+      "dataTypes": [
+        "application/json"
+      ],
+      "contentTypes": [
+        "application/json"
+      ],
+      "methods": [
+        "PUT"
+      ],
+      "service": "samples",
+      "versions": [
+        "2.1"
+      ]
+    }
+  ],
+  "contactEmail": "person-bbf10f@example.org",
+  "documentationURL": "https://brapi.org/specification",
+  "location": "Ithaca, NY, USA",
+  "organizationName": "BrAPI Community",
+  "organizationURL": "https://brapi.org",
+  "serverDescription": "BrAPI Community Test Server",
+  "serverName": "BrAPI Community Test Server"
+}

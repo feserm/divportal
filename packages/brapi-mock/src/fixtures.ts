@@ -26,7 +26,7 @@ export interface FixtureSet {
 
 export const FIXTURES_DIR = join(import.meta.dirname, '..', 'fixtures');
 
-/** The fixture sets in the repository: `minimal` (hand-made) and the recordings (`mira-0.6.0`). */
+/** The fixture sets in the repository: `minimal` (hand-made) and the recordings (`mira-0.6.0`, `brapi-test-server-2026-12`). */
 export function fixtureSetNames(): string[] {
   return readdirSync(FIXTURES_DIR, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())

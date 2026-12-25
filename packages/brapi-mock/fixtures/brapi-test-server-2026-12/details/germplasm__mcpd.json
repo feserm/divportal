@@ -1,0 +1,233 @@
+{
+  "germplasm1": {
+    "accessionNames": [
+      "A0000001",
+      "Tomatillo Fantastico",
+      "Fantastico",
+      "Variety 123"
+    ],
+    "accessionNumber": "A0000001",
+    "acquisitionDate": "2000-04-09",
+    "acquisitionSourceCode": "12",
+    "alternateIDs": [
+      "A0000001",
+      "germplasm1",
+      "doi:10.12345/A0000001",
+      "Variety 123"
+    ],
+    "ancestralData": "A2342345/A1231234",
+    "biologicalStatusOfAccessionCode": "120",
+    "breedingInstitutes": [
+      {
+        "instituteCode": "USA999",
+        "instituteName": "BrAPI Science Institute"
+      }
+    ],
+    "collectingInfo": {
+      "collectingDate": "2000-04-09",
+      "collectingInstitutes": [
+        {
+          "instituteAddress": "123 Main St, Freeville, New York, USA",
+          "instituteCode": "USA999",
+          "instituteName": "BrAPI Science Institute"
+        }
+      ],
+      "collectingMissionIdentifier": "Fake Foods Collection",
+      "collectingNumber": "A0000001",
+      "collectingSite": {
+        "coordinateUncertainty": "20",
+        "elevation": "123.099800",
+        "georeferencingMethod": "WGS84",
+        "latitudeDecimal": "42.535140",
+        "latitudeDegrees": "42 32' 6.504\"",
+        "locationDescription": "123 Main St, Freeville, New York, USA",
+        "longitudeDecimal": "-76.554040",
+        "longitudeDegrees": "-76 33' 14.544\"",
+        "spatialReferenceSystem": "WGS84"
+      }
+    },
+    "commonCropName": "Tomatillo",
+    "countryOfOrigin": "USA",
+    "donorInfo": {
+      "donorAccessionNumber": "A1111111",
+      "donorAccessionPui": "doi:10.12345/A1111111",
+      "donorInstitute": {
+        "instituteCode": "USA999",
+        "instituteName": "BrAPI Science Institute"
+      }
+    },
+    "genus": "Aspergillus",
+    "germplasmDbId": "germplasm1",
+    "germplasmPUI": "doi:10.12345/A0000001",
+    "instituteCode": "USA999",
+    "mlsStatus": "",
+    "remarks": "Fantastico",
+    "safetyDuplicateInstitutes": [
+      {
+        "instituteCode": "USA999",
+        "instituteName": "BrAPI Science Institute"
+      }
+    ],
+    "species": "fructus",
+    "speciesAuthority": "Smith, 1822",
+    "storageTypeCodes": [
+      "10"
+    ],
+    "subtaxon": "Aspergillus fructus A",
+    "subtaxonAuthority": "Smith, 1822"
+  },
+  "germplasm2": {
+    "accessionNames": [
+      "A0000002",
+      "updated",
+      "Fantastico",
+      "Variety 234"
+    ],
+    "accessionNumber": "A0000002",
+    "acquisitionDate": "2000-04-09",
+    "acquisitionSourceCode": "12",
+    "alternateIDs": [
+      "A0000002",
+      "germplasm2",
+      "doi:10.12345/A0000002",
+      "Variety 234"
+    ],
+    "ancestralData": "A2342345/A4564565",
+    "biologicalStatusOfAccessionCode": "120",
+    "breedingInstitutes": [
+      {
+        "instituteCode": "USA999",
+        "instituteName": "BrAPI Science Institute"
+      }
+    ],
+    "collectingInfo": {
+      "collectingDate": "2000-04-09",
+      "collectingInstitutes": [
+        {
+          "instituteAddress": "123 Main St, Freeville, New York, USA",
+          "instituteCode": "USA999",
+          "instituteName": "BrAPI Science Institute"
+        }
+      ],
+      "collectingMissionIdentifier": "Fake Foods Collection",
+      "collectingNumber": "A0000002",
+      "collectingSite": {
+        "coordinateUncertainty": "20",
+        "elevation": "123.099800",
+        "georeferencingMethod": "WGS84",
+        "latitudeDecimal": "42.535140",
+        "latitudeDegrees": "42 32' 6.504\"",
+        "locationDescription": "123 Main St, Freeville, New York, USA",
+        "longitudeDecimal": "-76.554040",
+        "longitudeDegrees": "-76 33' 14.544\"",
+        "spatialReferenceSystem": "WGS84"
+      }
+    },
+    "commonCropName": "Tomatillo",
+    "countryOfOrigin": "USA",
+    "donorInfo": {
+      "donorAccessionNumber": "A2222222",
+      "donorAccessionPui": "doi:10.12345/A2222222",
+      "donorInstitute": {
+        "instituteCode": "USA999",
+        "instituteName": "BrAPI Science Institute"
+      }
+    },
+    "genus": "Aspergillus",
+    "germplasmDbId": "germplasm2",
+    "germplasmPUI": "doi:10.12345/A0000002",
+    "instituteCode": "USA999",
+    "mlsStatus": "",
+    "remarks": "Fantastico",
+    "safetyDuplicateInstitutes": [
+      {
+        "instituteCode": "USA999",
+        "instituteName": "BrAPI Science Institute"
+      }
+    ],
+    "species": "fructus",
+    "speciesAuthority": "Smith, 1822",
+    "storageTypeCodes": [
+      "10"
+    ],
+    "subtaxon": "Aspergillus fructus A",
+    "subtaxonAuthority": "Smith, 1822"
+  },
+  "germplasm3": {
+    "accessionNames": [
+      "A0000003",
+      "x",
+      "Fantastico",
+      "Variety 345"
+    ],
+    "accessionNumber": "A0000003",
+    "acquisitionDate": "2000-04-09",
+    "acquisitionSourceCode": "12",
+    "alternateIDs": [
+      "A0000003",
+      "germplasm3",
+      "doi:10.12345/A0000003",
+      "Variety 345"
+    ],
+    "ancestralData": "A0000001/A0000002",
+    "biologicalStatusOfAccessionCode": "120",
+    "breedingInstitutes": [
+      {
+        "instituteCode": "USA999",
+        "instituteName": "BrAPI Science Institute"
+      }
+    ],
+    "collectingInfo": {
+      "collectingDate": "2000-04-09",
+      "collectingInstitutes": [
+        {
+          "instituteAddress": "123 Main St, Freeville, New York, USA",
+          "instituteCode": "USA999",
+          "instituteName": "BrAPI Science Institute"
+        }
+      ],
+      "collectingMissionIdentifier": "Fake Foods Collection",
+      "collectingNumber": "A0000003",
+      "collectingSite": {
+        "coordinateUncertainty": "20",
+        "elevation": "123.099800",
+        "georeferencingMethod": "WGS84",
+        "latitudeDecimal": "42.535140",
+        "latitudeDegrees": "42 32' 6.504\"",
+        "locationDescription": "123 Main St, Freeville, New York, USA",
+        "longitudeDecimal": "-76.554040",
+        "longitudeDegrees": "-76 33' 14.544\"",
+        "spatialReferenceSystem": "WGS84"
+      }
+    },
+    "commonCropName": "y",
+    "countryOfOrigin": "USA",
+    "donorInfo": {
+      "donorAccessionNumber": "A3333333",
+      "donorAccessionPui": "doi:10.12345/A3333333",
+      "donorInstitute": {
+        "instituteCode": "USA999",
+        "instituteName": "BrAPI Science Institute"
+      }
+    },
+    "genus": "Aspergillus",
+    "germplasmDbId": "germplasm3",
+    "germplasmPUI": "doi:10.12345/A0000003",
+    "instituteCode": "USA999",
+    "mlsStatus": "",
+    "remarks": "Fantastico",
+    "safetyDuplicateInstitutes": [
+      {
+        "instituteCode": "USA999",
+        "instituteName": "BrAPI Science Institute"
+      }
+    ],
+    "species": "fructus",
+    "speciesAuthority": "Smith, 1822",
+    "storageTypeCodes": [
+      "10"
+    ],
+    "subtaxon": "Aspergillus fructus A",
+    "subtaxonAuthority": "Smith, 1822"
+  }
+}

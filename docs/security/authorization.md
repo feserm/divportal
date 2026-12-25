@@ -47,6 +47,8 @@ The table is generated from the live route registry. `apps/server/src/authorizat
 | `GET /germplasm/{germplasmDbId}/studies`                              | brapi.germplasm    | `brapi.germplasm.read`                 | default    | no             |
 | `GET /germplasm/by-pui`                                               | brapi.germplasm    | `brapi.germplasm.read`                 | default    | no             |
 | `GET /studies/{studyDbId}/germplasm`                                  | brapi.germplasm    | `brapi.germplasm.read`                 | default    | no             |
+| `GET /germplasm/{germplasmDbId}/observations`                         | brapi.phenotyping  | `brapi.phenotyping.read`               | default    | no             |
+| `GET /observationunits/{observationUnitDbId}`                         | brapi.phenotyping  | `brapi.phenotyping.read`               | default    | no             |
 | `GET /results/trials`                                                 | brapi.phenotyping  | `brapi.phenotyping.read`               | default    | no             |
 | `GET /studies/{studyDbId}/trait-summary`                              | brapi.phenotyping  | `brapi.phenotyping.read`               | default    | no             |
 | `GET /trials/{trialDbId}/results`                                     | brapi.phenotyping  | `brapi.phenotyping.read`               | default    | no             |

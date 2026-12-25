@@ -16,8 +16,10 @@ describe('the pages of brapi.phenotyping', () => {
     const declared = new Set(Object.keys(manifest.permissions ?? {}));
     for (const entry of [...PHENOTYPING_ROUTES, ...PHENOTYPING_NAV])
       expect(declared.has(entry.permission!)).toBe(true);
-    // Every component of the module's study page sections is served.
-    const sections = (manifest.contributes?.['study.section'] ?? []) as { component: string }[];
+    // Every component of the module's page sections is served.
+    const sections = ['study.section', 'germplasm.section', 'ui.widget'].flatMap(
+      (registry) => (manifest.contributes?.[registry] ?? []) as { component: string }[],
+    );
     expect(Object.keys(widgets).sort()).toEqual(sections.map((s) => s.component).sort());
   });
 

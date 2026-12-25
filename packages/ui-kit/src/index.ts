@@ -57,6 +57,19 @@ export {
 } from './place-map.ts';
 export { default as ConfirmDialog } from './ConfirmDialog.svelte';
 export { default as DataTable } from './DataTable.svelte';
+export { default as SelectionBar } from './SelectionBar.svelte';
+export {
+  createSelection,
+  csvCell,
+  SELECTION_MAX,
+  selectionCsv,
+  selectionKey,
+  sharedSelection,
+  type SelectedGermplasm,
+  type Selection,
+  type SelectionSource,
+  type SelectionStorage,
+} from './selection.ts';
 export { default as Facets } from './Facets.svelte';
 export { default as FacetSearch } from './FacetSearch.svelte';
 export { default as FieldShell } from './FieldShell.svelte';
@@ -78,6 +91,7 @@ export {
   sortRows,
   type AriaSort,
   type Column,
+  type RowSelection,
   type Sort,
   type SortDirection,
 } from './table.ts';

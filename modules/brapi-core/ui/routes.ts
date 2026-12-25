@@ -1,7 +1,7 @@
 // The server half of the pages of brapi.core (DivPortal ADR-0005, section 8): who may open them. Plain data, so the
 // manifest can use it without loading Svelte. The browser half (`./index.ts`) lists the same paths with their
 // components, and `ui.test.ts` checks that the two agree.
-import type { NavEntry, RouteEntry } from '@divportal/core-ui-shell/public';
+import type { NavEntry, RouteEntry, WidgetEntry } from '@divportal/core-ui-shell/public';
 import { PERMISSION_READ } from '../service/lists.ts';
 
 export const EXPLORE_PATHS = ['/programs', '/trials', '/studies', '/locations'] as const;
@@ -28,3 +28,18 @@ export const EXPLORE_NAV: NavEntry[] = EXPLORE_PATHS.map((path, index) => ({
   order: 10 + index * 10,
   permission: PERMISSION_READ,
 }));
+
+/** brapi.core's tile of the start page (ADR-0009, section 8): the studies that started last. */
+export const EXPLORE_WIDGETS: WidgetEntry[] = [
+  {
+    id: 'brapi.core.recent-studies',
+    slot: 'dashboard',
+    component: 'brapi-core-recent-studies',
+    order: 30,
+    permission: PERMISSION_READ,
+    label: 'core.widget.recent.title',
+    description: 'core.widget.recent.about',
+    icon: 'list',
+    grid: { w: 6, h: 4, minW: 4, minH: 3, maxW: 12, maxH: 8, default: { x: 0, y: 3, w: 6, h: 4 } },
+  },
+];

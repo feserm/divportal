@@ -19,7 +19,7 @@ import {
 } from './service/sections.ts';
 import { createStudyService, SECTION_CALLS, SINGLE, type StudyService } from './service/study.ts';
 import { settingsSchema, type BrapiCoreSettings } from './settings-schema.ts';
-import { EXPLORE_NAV, EXPLORE_ROUTES } from './ui/routes.ts';
+import { EXPLORE_NAV, EXPLORE_WIDGETS, EXPLORE_ROUTES } from './ui/routes.ts';
 import type { Actor } from '@divportal/contracts';
 
 export { settingsSchema, type BrapiCoreSettings } from './settings-schema.ts';
@@ -97,6 +97,7 @@ export function createBrapiCoreModule(options: BrapiCoreModuleOptions = {}) {
     contributes: {
       'ui.routes': EXPLORE_ROUTES,
       'ui.nav': EXPLORE_NAV,
+      'ui.widget': EXPLORE_WIDGETS,
       // Every signed-in user sees all BrAPI data (CLAUDE.md, security rules); roles hide features, not data.
       'authz.defaultRole': [{ role: 'user', permissions: [PERMISSION_READ] }],
       [STUDY_SECTION_REGISTRY]: OWN_SECTIONS,

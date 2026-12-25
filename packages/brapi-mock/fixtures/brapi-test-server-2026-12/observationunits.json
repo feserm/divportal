@@ -1,0 +1,230 @@
+[
+  {
+    "externalReferences": [
+      {
+        "referenceID": "https://brapi.org/specification",
+        "referenceId": "https://brapi.org/specification",
+        "referenceSource": "BrAPI Doc"
+      }
+    ],
+    "germplasmDbId": "germplasm1",
+    "germplasmName": "Tomatillo Fantastico",
+    "crossDbId": "cross1",
+    "crossName": "germ1 X germ2",
+    "locationDbId": "location_01",
+    "locationName": "Location 1",
+    "observationUnitName": "Plot 1",
+    "observationUnitPUI": "doi:10.12345/plot/1a9afc14",
+    "observationUnitPosition": {
+      "entryType": "TEST",
+      "geoCoordinates": {
+        "geometry": {
+          "coordinates": [
+            42.44423,
+            -76.46313,
+            123
+          ],
+          "type": "Point"
+        },
+        "type": "Feature"
+      },
+      "observationLevel": {
+        "levelName": "plot",
+        "levelOrder": 4,
+        "levelCode": "plot_1"
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "block",
+          "levelOrder": 3,
+          "levelCode": "block1",
+          "observationUnitDbId": null
+        },
+        {
+          "levelName": "rep",
+          "levelOrder": 2,
+          "levelCode": "rep1",
+          "observationUnitDbId": null
+        },
+        {
+          "levelName": "field",
+          "levelOrder": 1,
+          "levelCode": "fieldA",
+          "observationUnitDbId": null
+        }
+      ],
+      "positionCoordinateX": "1",
+      "positionCoordinateXType": "PLANTED_ROW",
+      "positionCoordinateY": "1",
+      "positionCoordinateYType": "PLANTED_INDIVIDUAL"
+    },
+    "programDbId": "program1",
+    "programName": "The BrAPI Breeding Program",
+    "seedLotDbId": "seed_lot1",
+    "seedLotName": "Seed Lot 1",
+    "studyDbId": "study1",
+    "studyName": "Paw paw 2013 yield trial",
+    "treatments": [
+      {
+        "factor": "fertilizer",
+        "modality": "low fertilizer"
+      }
+    ],
+    "trialDbId": "trial1",
+    "trialName": "Peru Yield Trial 1",
+    "observationUnitDbId": "observation_unit1",
+    "observations": null
+  },
+  {
+    "externalReferences": [
+      {
+        "referenceID": "https://brapi.org/specification",
+        "referenceId": "https://brapi.org/specification",
+        "referenceSource": "BrAPI Doc"
+      }
+    ],
+    "germplasmDbId": "germplasm2",
+    "germplasmName": "updated",
+    "crossDbId": "cross1",
+    "crossName": "germ1 X germ2",
+    "locationDbId": "location_01",
+    "locationName": "Location 1",
+    "observationUnitName": "Plot 2",
+    "observationUnitPUI": "doi:10.12345/plot/2a9afc24",
+    "observationUnitPosition": {
+      "entryType": "TEST",
+      "geoCoordinates": {
+        "geometry": {
+          "coordinates": [
+            42.44423,
+            -76.46313,
+            123
+          ],
+          "type": "Point"
+        },
+        "type": "Feature"
+      },
+      "observationLevel": {
+        "levelName": "plot",
+        "levelOrder": 4,
+        "levelCode": "plot_2"
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "block",
+          "levelOrder": 3,
+          "levelCode": "block2",
+          "observationUnitDbId": null
+        },
+        {
+          "levelName": "rep",
+          "levelOrder": 2,
+          "levelCode": "rep1",
+          "observationUnitDbId": null
+        },
+        {
+          "levelName": "field",
+          "levelOrder": 1,
+          "levelCode": "fieldA",
+          "observationUnitDbId": null
+        }
+      ],
+      "positionCoordinateX": "1",
+      "positionCoordinateXType": "PLANTED_ROW",
+      "positionCoordinateY": "2",
+      "positionCoordinateYType": "PLANTED_INDIVIDUAL"
+    },
+    "programDbId": "program1",
+    "programName": "The BrAPI Breeding Program",
+    "seedLotDbId": "seed_lot1",
+    "seedLotName": "Seed Lot 1",
+    "studyDbId": "study1",
+    "studyName": "Paw paw 2013 yield trial",
+    "treatments": [
+      {
+        "factor": "fertilizer",
+        "modality": "low fertilizer"
+      }
+    ],
+    "trialDbId": "trial1",
+    "trialName": "Peru Yield Trial 1",
+    "observationUnitDbId": "observation_unit2",
+    "observations": null
+  },
+  {
+    "externalReferences": [
+      {
+        "referenceID": "https://brapi.org/specification",
+        "referenceId": "https://brapi.org/specification",
+        "referenceSource": "BrAPI Doc"
+      }
+    ],
+    "germplasmDbId": "germplasm3",
+    "germplasmName": "x",
+    "crossDbId": "cross2",
+    "crossName": "germ2 X germ3",
+    "locationDbId": "location_01",
+    "locationName": "Location 1",
+    "observationUnitName": "Plot 3",
+    "observationUnitPUI": "doi:10.12345/plot/3a9afc34",
+    "observationUnitPosition": {
+      "entryType": "TEST",
+      "geoCoordinates": {
+        "geometry": {
+          "coordinates": [
+            42.44423,
+            -76.46313,
+            123
+          ],
+          "type": "Point"
+        },
+        "type": "Feature"
+      },
+      "observationLevel": {
+        "levelName": "plot",
+        "levelOrder": 4,
+        "levelCode": "plot_3"
+      },
+      "observationLevelRelationships": [
+        {
+          "levelName": "block",
+          "levelOrder": 3,
+          "levelCode": "block1",
+          "observationUnitDbId": null
+        },
+        {
+          "levelName": "rep",
+          "levelOrder": 2,
+          "levelCode": "rep2",
+          "observationUnitDbId": null
+        },
+        {
+          "levelName": "field",
+          "levelOrder": 1,
+          "levelCode": "fieldA",
+          "observationUnitDbId": null
+        }
+      ],
+      "positionCoordinateX": "1",
+      "positionCoordinateXType": "PLANTED_ROW",
+      "positionCoordinateY": "3",
+      "positionCoordinateYType": "PLANTED_INDIVIDUAL"
+    },
+    "programDbId": "program1",
+    "programName": "The BrAPI Breeding Program",
+    "seedLotDbId": "seed_lot1",
+    "seedLotName": "Seed Lot 1",
+    "studyDbId": "study1",
+    "studyName": "Paw paw 2013 yield trial",
+    "treatments": [
+      {
+        "factor": "fertilizer",
+        "modality": "low fertilizer"
+      }
+    ],
+    "trialDbId": "trial1",
+    "trialName": "Peru Yield Trial 1",
+    "observationUnitDbId": "observation_unit3",
+    "observations": null
+  }
+]
