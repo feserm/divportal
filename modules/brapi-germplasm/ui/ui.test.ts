@@ -15,6 +15,7 @@ describe('the pages of brapi.germplasm', () => {
     const sections = [
       ...((manifest.contributes?.['germplasm.section'] ?? []) as { component: string }[]),
       ...((manifest.contributes?.['study.section'] ?? []) as { component: string }[]),
+      ...((manifest.contributes?.['ui.widget'] ?? []) as { component: string }[]),
     ];
     expect(Object.keys(widgets).sort()).toEqual(sections.map((s) => s.component).sort());
     const declared = new Set(Object.keys(manifest.permissions ?? {}));

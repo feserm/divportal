@@ -5,6 +5,12 @@ import type { UiMessages } from '@divportal/contracts';
 export const messages: UiMessages = {
   en: {
     'nav.explore.germplasm': 'Germplasm',
+    'germplasm.widget.title': 'Find germplasm',
+    'germplasm.widget.about':
+      'Search the germplasm of the BrAPI server by name, PUI or accession number.',
+    'germplasm.widget.label': 'Name, PUI or accession number',
+    'germplasm.widget.placeholder': 'Name, PUI or accession number',
+    'germplasm.widget.search': 'Search',
 
     'germplasm.search.title': 'Germplasm',
     'germplasm.search.lead':
@@ -130,6 +136,12 @@ export const messages: UiMessages = {
   },
   de: {
     'nav.explore.germplasm': 'Genbankmaterial',
+    'germplasm.widget.title': 'Genbankmaterial finden',
+    'germplasm.widget.about':
+      'Das Genbankmaterial des BrAPI-Servers nach Name, PUI oder Akzessionsnummer durchsuchen.',
+    'germplasm.widget.label': 'Name, PUI oder Akzessionsnummer',
+    'germplasm.widget.placeholder': 'Name, PUI oder Akzessionsnummer',
+    'germplasm.widget.search': 'Suchen',
 
     'germplasm.search.title': 'Genbankmaterial',
     'germplasm.search.lead':

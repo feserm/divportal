@@ -7,6 +7,7 @@ export { messages } from './messages.ts';
 
 /** The components of brapi.germplasm's `germplasm.section` and `study.section` entries (`module.ts`). */
 export const widgets: UiWidgets = {
+  'brapi-germplasm-search': () => import('./SearchWidget.svelte'),
   'brapi-germplasm-passport': () => import('./PassportSection.svelte'),
   'brapi-germplasm-studies': () => import('./StudiesSection.svelte'),
   'brapi-germplasm-in-study': () => import('./InStudySection.svelte'),

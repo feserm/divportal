@@ -22,7 +22,7 @@ import {
   PERMISSION_READ,
   type SearchService,
 } from './service/search.ts';
-import { GERMPLASM_NAV, GERMPLASM_ROUTES } from './ui/routes.ts';
+import { GERMPLASM_NAV, GERMPLASM_ROUTES, GERMPLASM_WIDGETS } from './ui/routes.ts';
 
 export const MODULE_ID = 'brapi.germplasm';
 
@@ -97,6 +97,7 @@ export function createBrapiGermplasmModule() {
     contributes: {
       'ui.routes': GERMPLASM_ROUTES,
       'ui.nav': GERMPLASM_NAV,
+      'ui.widget': GERMPLASM_WIDGETS,
       // Every signed-in user sees all BrAPI data (CLAUDE.md, security rules); roles hide features, not data.
       'authz.defaultRole': [{ role: 'user', permissions: [PERMISSION_READ] }],
       [GERMPLASM_SECTION_REGISTRY]: OWN_SECTIONS,
